@@ -320,7 +320,7 @@ Every line the Marlin spincoater layer emits is wrapped as `echo:SPIN <PREFIX>`.
 | `WARN: Settle failed — datum PRESERVED at <n> turns; rotor stopped <n> deg away` | `spincoater.cpp:797-801` | Operator datum intact |
 | `WARN: Settle failed — datum PRESERVED (rotor position unreadable)` | `spincoater.cpp:804` | Operator datum intact |
 | `WARN: Chuck rests <n> deg from the zero angle (goal 0.18)` | `spincoater.cpp`, `doIndexHome()` | The home passed and the chuck stands, but more than 0.18° off (#616). It can come on every layer until the bench shows how close the chuck can rest. What counts is that the angle is the same each time |
-| `WARN: Chuck not at rest yet, last read <n> deg from the zero angle` | the same place | The home passed, but within 1 s after the motor went off there were not 6 still readings (#616) |
+| `WARN: Chuck not at rest yet, last read <n> deg from the zero angle` | the same place | The home passed, but within 1 s after the motor went off there were not 6 still readings: the chuck still moves, or too many readings were lost to tell (#616) |
 | `WARN: Angle at rest not readable` | the same place | The home passed, but no reading came after the motor went off (#616). No `HomeSettleErr` for this home. If the link was already dead when the motor went off, `ERR: Could not confirm ODrive IDLE` comes first: the motor may still be on |
 | `WARN: Index search done, no datum; adopting a first datum at the rotor, run M751 to set your intended zero` | `M750.cpp:483` | H1 path: the search completed with no datum; precedes the fallback `doSetHome()` (#45) |
 | `WARN: Index homing failed — datum PRESERVED at <n> turns (not re-datuming)` | `M750.cpp:498-500` | H1 path, the home failed, datum intact |

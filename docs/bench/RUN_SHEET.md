@@ -918,31 +918,43 @@ waits. Record the lines. Make sure that the search still ends with `ERR: INDEX_H
 ## Task 23 — Test that the chuck stops at the same angle each time (issue #616)
 
 Added 2026-12-25. Do this task after the firmware of issue #616 is installed. A person must be in the room with a hand on
-the E-stop. Put nothing on the chuck. Do not touch the chuck while its motor is on. Send `G28` first.
+the E-stop. Do not touch the chuck while its motor is on. Send `G28` first.
+
+Attach the usual disk to the chuck in the same way as for a real device. Make sure that it cannot come loose. Put nothing
+else on the chuck. The disk stays on for the full task, also for `M752`: its mass is a part of this test, and the bare chuck
+is too small for the photographs.
 
 The motor now stays on until the chuck stands. Then the firmware turns it off and reads the angle again. `HomeSettleErr` is
 that angle at rest. Its older values are the angle at the moment when the motor went off.
 
-Make a thin mark on the edge of the chuck and a thin mark on the frame next to it. Put the camera on a stand, so that it
+Make a thin mark on the rim of the disk and a thin mark on the frame next to it. Put the camera on a stand, so that it
 does not move between the photographs. Put a ruler in the picture, at the height of the marks.
 
-**Step 23.1** — Send `M752` and wait for the last line. Turn the chuck by hand to the marks. Let it go and wait until it
+**Step 23.1** — Send `M752` and wait for the last line. Turn the disk by hand until the marks are in line. Let it go and wait until it
 stands by itself. Send `M751`. Make sure that it ends with `OK: HOME_SET`. In this way the zero is at an angle at which the
 chuck can rest. Take a photograph.
 
 **Step 23.2** — Do this ten times, and do not reset the board between them:
-1. Close the lid (`M280 P1 S115`). Send `M750 S1000 D10 A3 C3 H1`. If the motor power comes from a separate 24 V bench
-   supply, use `A10 C20` and not `A3 C3`.
+1. Close the lid (`M280 P1 S115`). Send `M750 S1000 D10 A5 C3 H1`. If the motor power comes from a separate 24 V bench
+   supply, use `A10 C20` and not `A5 C3`.
 2. Make sure that the last line is `OK: CYCLE_COMPLETE`.
-3. Open the lid. Do not touch the chuck. Take a photograph of the marks.
+3. Open the lid. Do not touch the disk. Take a photograph of the marks.
 4. Record `HomeSettleErr`, the `DEG` of the last `TELEM:` line, and each `WARN:` line with the word `Chuck` or `Angle`.
 
-Measure the distance between the marks in each photograph. Change it to degrees: distance x 57.3 / radius of the chuck mark,
-both in mm. The largest and the smallest of the ten angles must be at most 0.27 deg apart. That is 0.47 mm at a radius of
-100 mm. Make sure that the photographs and `DEG` agree.
-- `WARN: Chuck rests <n> deg from the zero angle (goal 0.18)` is not a failure. If `<n>` is almost the same ten times, the
-  layers still match. Record it and tell the owner.
+Measure the distance between the marks in each photograph. Change it to degrees: distance x 57.3 / radius of the mark on
+the disk, both in mm. Give the angles to one side a plus and the angles to the other side a minus. The largest and the
+smallest of the ten angles must be at most 0.27 deg apart. That is 0.5 mm at a radius of 105 mm.
+
+Make sure that the photographs and `DEG` agree. `DEG` 0.90 is 0.90 deg to one side, and `DEG` 359.10 is 0.90 deg to the other
+side. `HomeSettleErr` and `<n>` in the warnings have no sign: they show 0.90 for both, and these two angles are 1.8 deg apart.
+Thus use the photographs and `DEG` to compare the ten angles, and not `<n>`.
+- `WARN: Chuck rests <n> deg from the zero angle (goal 0.18)` is not a failure. If the ten angles
+  are at most 0.27 deg apart, the layers still match. Record it and tell the owner.
 - `WARN: Chuck not at rest yet` or `WARN: Angle at rest not readable`: record how often it comes, and tell the owner.
+
+If you have time: after the tenth photograph, make sure that the last line has come and the disk does not move. Push the disk
+down by hand near its rim, as a stamp does. Remove your hand and take one more photograph. It shows if a press turns the chuck
+(issue #340). Do not count it with the ten.
 
 **Step 23.3** — Send `M752` five times, without a spin between them. Make sure that each one ends with
 `OK: INDEX_COMPLETE`. Record the time from `STATE:HOME_SETTLE` to the last line. The firmware needs less than 1 second more
