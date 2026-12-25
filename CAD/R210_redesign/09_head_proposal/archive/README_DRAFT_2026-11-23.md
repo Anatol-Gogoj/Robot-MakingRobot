@@ -81,7 +81,7 @@ Each mask goes through these tests, most of them 10 times:
 - CNT storage contact, on the chosen mask only.
 
 The recess is chosen by force margins, not by slide distance. The full procedure, assembly steps and results
-sheet are in the RMR repository's `CAD/Filter Cartridge/Latch test/README.md`.
+sheet are in the RMR repository's `CAD/08_latch_test/README.md`.
 
 Parts to buy, with about 20 % spares:
 - four 6-04 plates;

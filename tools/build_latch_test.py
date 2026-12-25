@@ -3,7 +3,7 @@
 # latch magnets in its bottom and released by a 10 mm slide in +Y.
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_latch_test.py
-# Writes print-ready STEP files and an acrylic DXF to CAD/Filter Cartridge/Latch test/.
+# Writes print-ready STEP files and an acrylic DXF to CAD/08_latch_test/.
 #
 # The mask, cartridge and coupling geometry come from tools/build_filter_cartridge.py (its P
 # dict and Build()), so the test pieces follow any change made there. Frame for the mask:
@@ -361,6 +361,19 @@ def Checks(p, masks, tool, toolBalls, seat):
     return bad
 
 
+# File names, without the extension. This is the only place with the version numbers: when a part's shape changes, give
+# it the next vNN here and move the old file to CAD/90_superseded/. The models keep v01 and show the current state.
+FileNames = dict(
+    Mask="8-%02d_Latch_mask_recess%.1f_v05_1pcs_N0.4",                 # % (part number 1 to 3, recess)
+    Tool="8-04_Pull_tool_v03_1pcs_N0.4",
+    Seat="8-05_Pile_seat_v04_1pcs_N0.4",
+    Base="8-06_Base_acrylic_3mm_v02_1pcs_laser",
+    LobeTool="8-07_Pull_tool_LobeHold_v03_1pcs_N0.4",
+    LobeMask="8-%02d_Latch_mask_LobeHold_recess%.1f_v05_1pcs_N0.4",    # % (part number 8 to 10, recess)
+    Model="8-00_Latch_test_model_v01",
+)
+
+
 def ToBed(shape, flip=False):
     s = shape.copy()
     if flip:
@@ -382,7 +395,7 @@ def Export(files, outDir):
         if err or len(back.Solids) != 1 or abs(back.Volume - shape.Volume) > 1e-3 * shape.Volume:
             raise RuntimeError("%s fails after STEP round trip: solids=%d; %s" % (name, len(back.Solids), err[:200]))
         bb = shape.BoundBox
-        print("  %-36s %6.1f x %6.1f x %5.2f mm  self-check ok, re-import ok" %
+        print("  %-56s %6.1f x %6.1f x %5.2f mm  self-check ok, re-import ok" %
               (name, bb.XLength, bb.YLength, bb.ZLength))
 
 
@@ -396,21 +409,22 @@ def Main():
     bad = Checks(p, masks, tool, toolBalls, seat)
     if bad:
         raise SystemExit("latch test checks failed: %d" % bad)
-    outDir = os.path.join(os.path.dirname(Here), "CAD", "Filter Cartridge", "Latch test")
-    files = {}
-    for r, m in masks.items():
-        files["LatchTest-Mask-Recess%.1f.step" % r] = ToBed(m)          # stencil on the bed
-    files["LatchTest-PullTool.step"] = ToBed(tool)                       # face on the bed
-    files["LatchTest-PileSeat.step"] = ToBed(seat)                       # ring recess up
+    outDir = os.path.join(os.path.dirname(Here), "CAD", "08_latch_test")
+    files, objects = {}, {}
+    for i, (r, m) in enumerate(masks.items()):
+        name = FileNames["Mask"] % (1 + i, r) + ".step"
+        files[name] = ToBed(m)                                           # stencil on the bed
+        objects["Mask-Recess%d_%d" % (int(r), round(10 * r) % 10)] = files[name]
+    files[FileNames["Tool"] + ".step"] = objects["PullTool"] = ToBed(tool)    # face on the bed
+    files[FileNames["Seat"] + ".step"] = objects["PileSeat"] = ToBed(seat)    # ring recess up
     Export(files, outDir)
-    DxfBase(os.path.join(outDir, "LatchTest-Base-acrylic-3mm.dxf"),
-            os.path.join(outDir, "LatchTest-Base-acrylic-3mm-engrave.dxf"))
-    print("  LatchTest-Base-acrylic-3mm.dxf (cut) and -engrave.dxf written, same origin")
+    base = FileNames["Base"]
+    DxfBase(os.path.join(outDir, base + ".dxf"), os.path.join(outDir, base + "_engrave.dxf"))
+    print("  %s.dxf (cut) and _engrave.dxf written, same origin" % base)
     doc = FreeCAD.newDocument("LatchTest")
-    for name, shape in list(files.items()):
-        o = doc.addObject("Part::Feature", name.replace("LatchTest-", "").replace(".step", "").replace(".", "_"))
-        o.Shape = shape
-    doc.saveAs(os.path.join(outDir, "LatchTest.FCStd"))
+    for name, shape in objects.items():
+        doc.addObject("Part::Feature", name).Shape = shape
+    doc.saveAs(os.path.join(outDir, FileNames["Model"] + ".FCStd"))
     FreeCAD.closeDocument(doc.Name)
     print("Saved", outDir)
     # lobe hold variant (issue 230): masks held by magnets in the head's lobes, no weak magnets.
@@ -423,12 +437,11 @@ def Main():
     bad = Checks(q, masks, tool, toolBalls, seat)
     if bad:
         raise SystemExit("lobe hold latch test checks failed: %d" % bad)
-    lobeDir = os.path.join(outDir, "Lobe hold")
     files = {}
-    for r, m in masks.items():
-        files["LatchTest-LobeHold-Mask-Recess%.1f.step" % r] = ToBed(m)
-    files["LatchTest-LobeHold-PullTool.step"] = ToBed(tool)
-    Export(files, lobeDir)
+    for i, (r, m) in enumerate(masks.items()):
+        files[FileNames["LobeMask"] % (8 + i, r) + ".step"] = ToBed(m)
+    files[FileNames["LobeTool"] + ".step"] = ToBed(tool)
+    Export(files, outDir)
 
 
 Main()

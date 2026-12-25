@@ -3,8 +3,9 @@
 # STEP files for a 0.4 mm nozzle.
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_filter_cartridge.py
-# Writes CAD/Filter Cartridge/<variant>.FCStd, one STEP per part, and the
-# print set in CAD/Filter Cartridge/Print 0.4mm nozzle/.
+# Writes the cartridge's print set and the steel plate's DXF to CAD/06_filter_cartridge/,
+# the models (<variant>.FCStd and one STEP per part) to its model/ folder, and the lobe hold
+# mask with its model to CAD/07_mask/. The file names and their versions are in FileNames.
 #
 # Frame: z = 0 is the mask bottom (the elastomer surface), z up, axis = Z.
 # All dimensions in mm. Every value below is a design proposal except where a
@@ -18,6 +19,20 @@ import FreeCAD
 import Part
 
 V = FreeCAD.Vector
+
+# File names, without the extension. This is the only place with the version numbers: when a part's shape changes, give
+# it the next vNN here and move the old file to CAD/90_superseded/. The models keep v01 and show the current state.
+FileNames = dict(
+    Body="6-01_Cartridge_body_v02_3pcs_N0.4",
+    Collar="6-02_Collar_gap%+.2f_printed_jaw_v01_3pcs_N0.4",       # % the locked gap
+    Spanner="6-03_Collar_spanner_v01_1pcs_N0.4",
+    PlateDxf="6-04_Plate_v02_G90_galvanized_0.030in_4pcs_laser",
+    PlateStandIn="6-05_Plate_standin_printed_fit_only_v02_1pcs_N0.4",
+    Mask="7-02_Mask_ThinMask20261016_LobeHold_v06_1pcs_N0.4",
+    ModelShim="6-00_Cartridge_model_v01",
+    ModelPrintedFlange="6-00_Cartridge_model_printed_flange_v01",
+    ModelMask="7-00_Mask_LobeHold_model_v01",
+)
 
 # ---------------------------------------------------------------- parameters
 P = dict(
@@ -72,7 +87,7 @@ P = dict(
     LugZ1=2.2,
     LugWidth=5.0,          # arc length at the lug mid radius
     # Body (printed): clamp sleeve + bridge + outer wall
-    SleeveID=78.0,         # proven bore: FilterSandwich_v20260909 STEP, 78.0 mm
+    SleeveID=78.0,         # proven bore: CAD/90_superseded/90_filter_sandwich/90-00_Filter_sandwich_v02, 78.0 mm
     SleeveOD=90.1,         # covers the band to the 90 mm filter edge; 0.25 mm to the collar
     WallID=94.1,           # 0.4 mm radial clearance to the collar
     BodyOD=100.4,
@@ -199,7 +214,7 @@ P = dict(
     # Stencil pattern, relative to the repo root: the owner's ThinMask_20261016 (0.5 mm rim, thinned
     # to 0.1 mm over the Ø75 CNT area, two L-shaped electrode openings), used as drawn and centred
     # on the mask axis. None falls back to a solid stencil with the OpenW x OpenH placeholder.
-    StencilPattern="CAD/Exploratory Masks/ThinMask_20261016.STEP",
+    StencilPattern="CAD/07_mask/7-90_Stencil_ThinMask20261016_v01_ref.STEP",
     OpenW=45.0,
     OpenH=40.0,
 )
@@ -1002,7 +1017,7 @@ def CheckPadBore(parts, levels, p):
         raise ValueError("the pad (r %.1f) does not go into the body's bore (r %.1f)" % (p["PadR"], p["SleeveID"] / 2))
 
 
-def Save(parts, outDir, docName, stepNames=("Body", "Collar", "Shim", "Plate", "Mask")):
+def Save(parts, outDir, docName, stepNames=("Body", "Collar", "Plate", "Mask")):   # the shim is not used (6-06)
     os.makedirs(outDir, exist_ok=True)
     doc = FreeCAD.newDocument(docName)
     for name, shape in parts.items():
@@ -1013,7 +1028,7 @@ def Save(parts, outDir, docName, stepNames=("Body", "Collar", "Shim", "Plate", "
     doc.saveAs(fcstd)
     for name in stepNames:
         if doc.getObject(name):
-            Part.export([doc.getObject(name)], os.path.join(outDir, "%s-%s.step" % (docName, name)))
+            Part.export([doc.getObject(name)], os.path.join(outDir, "%s_%s.step" % (docName, name)))
     print("Saved", fcstd)
     FreeCAD.closeDocument(doc.Name)
 
@@ -1063,14 +1078,13 @@ def ExportPrintSet(p, outDir):
                                    spanner.distToShape(parts["Body"])[0],
                                    spanner.distToShape(parts["CntFilm"])[0]))
     files = {
-        "FilterCartridge-Body.step": ToBed(parts["Body"], flip=True),     # plate face on the bed
-        "FilterCartridge-Mask.step": ToBed(parts["Mask"]),                 # stencil on the bed
-        "FilterCartridge-PlateStandIn.step": ToBed(parts["Plate"]),       # printed fit-test stand-in
-        "FilterCartridge-CollarSpanner.step": ToBed(spanner),             # back on the bed, teeth up
+        FileNames["Body"] + ".step": ToBed(parts["Body"], flip=True),       # plate face on the bed
+        FileNames["PlateStandIn"] + ".step": ToBed(parts["Plate"]),         # printed fit-test stand-in
+        FileNames["Spanner"] + ".step": ToBed(spanner),                     # back on the bed, teeth up
     }
     # remove collars from earlier exports so a stale gap value cannot be printed
     for old in os.listdir(outDir):
-        if old.startswith("FilterCartridge-Collar-Gap") and old.endswith(".step"):
+        if old.startswith("6-02_Collar_gap") and old.endswith(".step"):
             os.remove(os.path.join(outDir, old))
     # owner, 2026-11-05: the six-lug ramped collar at locked gap -0.10 has the right
     # feel, so it is the one collar exported (Squeeze 0.1 against ClampGap 0.0).
@@ -1080,7 +1094,7 @@ def ExportPrintSet(p, outDir):
         q["Squeeze"] = s
         collar = Build(q)[0]["Collar"]
         gap = p["ClampGap"] - s
-        files["FilterCartridge-Collar-Gap%+.2f.step" % gap] = ToBed(collar)  # flange on the bed
+        files[FileNames["Collar"] % gap + ".step"] = ToBed(collar)  # flange on the bed
     for name, shape in files.items():
         err = GeometryErrors(shape)
         if err:
@@ -1094,14 +1108,14 @@ def ExportPrintSet(p, outDir):
             raise RuntimeError("%s fails after STEP round trip: solids=%d vol %.1f vs %.1f; %s" %
                                (name, len(back.Solids), back.Volume, shape.Volume, err[:200]))
         bb = shape.BoundBox
-        print("  %-40s %6.1f x %6.1f x %5.2f mm  self-check ok, re-import ok" %
+        print("  %-56s %6.1f x %6.1f x %5.2f mm  self-check ok, re-import ok" %
               (name, bb.XLength, bb.YLength, bb.ZLength))
 
 
 def ExportLobeMask(p, outDir):
-    """The lobe hold mask in print orientation (stencil on the bed, 0.2 mm nozzle)."""
+    """The lobe hold mask in print orientation (stencil on the bed, 0.4 mm nozzle, 0.1 mm first layer)."""
     parts, _ = Build(p)
-    name = "FilterCartridge-Mask-LobeHold.step"
+    name = FileNames["Mask"] + ".step"
     shape = ToBed(parts["Mask"])
     err = GeometryErrors(shape)
     if err:
@@ -1112,7 +1126,7 @@ def ExportLobeMask(p, outDir):
     if GeometryErrors(back) or len(back.Solids) != 1 or abs(back.Volume - shape.Volume) > 1e-3 * shape.Volume:
         raise RuntimeError("%s fails after STEP round trip" % name)
     bb = shape.BoundBox
-    print("  %-40s %6.1f x %6.1f x %5.2f mm  self-check ok, re-import ok" % (name, bb.XLength, bb.YLength, bb.ZLength))
+    print("  %-56s %6.1f x %6.1f x %5.2f mm  self-check ok, re-import ok" % (name, bb.XLength, bb.YLength, bb.ZLength))
 
 
 def PlateDxf(p, path):
@@ -1140,38 +1154,39 @@ def PlateDxf(p, path):
 
 
 Variants = (
-    ("FilterCartridge", {}),                                    # bonded stainless shim
-    ("FilterCartridgePrintedFlange", {"PrintedFlange": True}),  # collar with printed jaw
+    (FileNames["ModelShim"], {}),                                    # bonded stainless shim
+    (FileNames["ModelPrintedFlange"], {"PrintedFlange": True}),      # collar with printed jaw
 )
 
 
 def Main():
     here = os.path.dirname(os.path.abspath(__file__))
-    outDir = os.path.join(os.path.dirname(here), "CAD", "Filter Cartridge")
+    cad = os.path.join(os.path.dirname(here), "CAD")
+    outDir = os.path.join(cad, "06_filter_cartridge")
     for docName, override in Variants:
         p = dict(P)
         p.update(override)
         print("==== %s" % docName)
         parts, levels = Build(p)
         Check(parts, levels, p)
-        Save(parts, outDir, docName)
+        Save(parts, os.path.join(outDir, "model"), docName)
     print("==== print set (printed flange, 0.4 mm nozzle)")
     p = dict(P)
     p["PrintedFlange"] = True
-    ExportPrintSet(p, os.path.join(outDir, "Print 0.4mm nozzle"))
+    ExportPrintSet(p, outDir)
     print("==== plate flat pattern (laser-cut steel)")
     for old in os.listdir(outDir):          # a renamed or re-thicknessed plate must not linger
-        if old.startswith("FilterCartridge-Plate-") and old.endswith(".dxf"):
+        if old.startswith("6-04_Plate_") and old.endswith(".dxf"):
             os.remove(os.path.join(outDir, old))
-    PlateDxf(p, os.path.join(outDir, "FilterCartridge-Plate-G90-0.030in.dxf"))
+    PlateDxf(p, os.path.join(outDir, FileNames["PlateDxf"] + ".dxf"))
     print("==== lobe hold variant (issue 230)")
     q = dict(P)
     q.update(LobeVariant)
     parts, levels = Build(q)
     Check(parts, levels, q)
-    lobeDir = os.path.join(outDir, "Lobe hold")
-    Save(parts, lobeDir, "FilterCartridgeLobeHold", stepNames=())   # the cartridge is unchanged; mask STEP below
-    ExportLobeMask(q, lobeDir)
+    maskDir = os.path.join(cad, "07_mask")
+    Save(parts, maskDir, FileNames["ModelMask"], stepNames=())   # the cartridge is unchanged; mask STEP below
+    ExportLobeMask(q, maskDir)
 
 
 Main()

@@ -97,7 +97,7 @@ P = dict(
 # Loose fits and tolerances the worst corners use (no RSS)
 Tol = dict(
     RingPlay=0.50,          # the lifted ring sideways in its foot slots, rod play included (head lead, 2026-12-22)
-    PlateCenter=0.803,      # the steel plate on its body, worst corner of the plate jig (PlateBondJig_checks.txt)
+    PlateCenter=0.803,      # the steel plate on its body, worst corner of the plate jig (6-10_Plate_jig_v01_checks.txt)
     FootFit=0.20,           # the foot on its rod (0.1 socket clearance) and its print (0.1)
 )
 

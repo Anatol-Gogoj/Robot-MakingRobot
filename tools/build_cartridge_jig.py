@@ -8,14 +8,15 @@
 # Assembly: collar into the jig, filter into the collar (CNT side down), knob onto the body (plate up), then the body
 # onto the collar with the knob's pointer (the grip rib's ends) at an OPEN mark on the jig: the body's bayonet legs
 # are then over the collar's lugs and the body drops. Turn the knob clockwise, seen from above, to the LOCK mark,
-# TwistDeg further. The procedure is CAD/Filter Cartridge/Assembly jig/README.md.
+# TwistDeg further. The procedure is CAD/06_filter_cartridge/assembly_jig/README.md.
 #
 # Both parts print in two colors on a Bambu P1S with an AMS: the marks and text are inlays, flush with the top
 # faces and InlayDepth deep, exported as a separate black solid in the same coordinates as the white part.
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_cartridge_jig.py
-# Writes CAD/Filter Cartridge/Assembly jig/: <part>_White.step and <part>_Black.step for the jig and the knob, in
-# print orientation, and CartridgeAssemblyJig.FCStd (jig, knob and a locked cartridge, for checking the fit).
+# Writes CAD/06_filter_cartridge/assembly_jig/: <part>_white.step and <part>_black.step for the jig (6-07) and the
+# knob (6-08), in print orientation, and 6-07_Assembly_jig_v03.FCStd (jig, knob and a locked cartridge, for checking
+# the fit).
 #
 # The cartridge geometry comes from tools/build_filter_cartridge.py (its P dict and Build()), printed-flange
 # variant, with the collar as printed (Squeeze from PrintSqueezes). Frame: the cartridge generator's, z = 0 at
@@ -96,8 +97,11 @@ FontCandidates = ("C:/Windows/Fonts/arialbd.ttf",
                   "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
                   "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
                   "/Library/Fonts/Arial Bold.ttf")
-Out = os.path.join(os.path.dirname(Here), "CAD", "Filter Cartridge", "Assembly jig")
-JigName, KnobName = "CartridgeAssemblyJig", "CartridgeKnob"
+Out = os.path.join(os.path.dirname(Here), "CAD", "06_filter_cartridge", "assembly_jig")
+# Only place with the version numbers: when a part's shape changes, give it the next vNN here and move the old file to
+# CAD/90_superseded/. The model has the jig's number.
+ModelName = "6-07_Assembly_jig_v03"
+JigName, KnobName = ModelName + "_1pcs_N0.4_PLA", "6-08_Assembly_jig_knob_v01_1pcs_N0.4_PLA"
 
 
 def Cartridge():
@@ -491,11 +495,11 @@ def Check(jig, jigBlack, k, knob, knobBlack, kk, parts, lv, p):
 
 # ------------------------------------------------------------------ export
 def Export(name, white, black):
-    """Writes <name>_White.step and <name>_Black.step in print orientation (the white part's lowest point on the
+    """Writes <name>_white.step and <name>_black.step in print orientation (the white part's lowest point on the
     bed), checks both read back, and returns the bed-placed pair."""
     dz = -white.BoundBox.ZMin
     pair = []
-    for color, s in (("White", white), ("Black", black)):
+    for color, s in (("white", white), ("black", black)):
         t = s.copy()
         t.translate(V(0, 0, dz))
         path = os.path.join(Out, "%s_%s.step" % (name, color))
@@ -522,7 +526,7 @@ def Main():
         raise SystemExit("cartridge jig checks failed")
     os.makedirs(Out, exist_ok=True)
     for old in os.listdir(Out):                        # a renamed or retired export must not linger
-        if old.endswith(".step"):
+        if old.startswith(("6-07_", "6-08_")) and old.endswith(".step"):
             os.remove(os.path.join(Out, old))
     Export(JigName, jigWhite, jigBlack)
     Export(KnobName, knobWhite, knobBlack)
@@ -534,7 +538,7 @@ def Main():
     for n, s in items:
         doc.addObject("Part::Feature", n).Shape = s
     doc.recompute()
-    fc = os.path.join(Out, JigName + ".FCStd")
+    fc = os.path.join(Out, ModelName + ".FCStd")
     doc.saveAs(fc)
     FreeCAD.closeDocument(doc.Name)
     print("Saved", fc)

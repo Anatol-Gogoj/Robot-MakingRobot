@@ -67,11 +67,11 @@ Stack: 12 levels of 7.637 (plate 0.762, body 3.70, ring 3.175); bottom seat z 0,
   so each 1 MPa the joint takes in tension allows 14.7 N per foot. J-B Weld gives 6220 psi (43 MPa) tensile for the bulk epoxy, not for a joint on zinc and printed plastic: the cap per foot is UNKNOWN. The rigid-plate model understates the edge peak (a thin plate on a compliant bond concentrates it)
 Checks failing: 0
 Exports (print orientation):
-  wrote PlateBondJig-Base.step: 115.3 x 115.3 x 122.47 mm, re-import ok
-  wrote PlateBondJig-Weight.step: 122.0 x 122.0 x 103.16 mm, re-import ok
-  wrote PlateBondJig-Stencil.step: 113.6 x 113.6 x 0.80 mm, re-import ok
+  wrote 6-11_Plate_jig_base_v04.step: 115.3 x 115.3 x 122.47 mm, re-import ok
+  wrote 6-12_Plate_jig_weight_v06.step: 122.0 x 122.0 x 103.16 mm, re-import ok
+  wrote 6-13_Plate_jig_glue_stencil_v01.step: 113.6 x 113.6 x 0.80 mm, re-import ok
 Laser files (cast acrylic, 1/8 in):
-  wrote PlateBondJig-Ring.dxf: 1 ring(s) of OD 108.6, ID 94.6, on 108.6 x 108.6, read back ok
-  wrote PlateBondJig-Ring-20pcs-24x18in.dxf: 20 ring(s) of OD 108.6, ID 94.6, on 609.6 x 457.2, read back ok
-  wrote PlateBondJig-Ring-5pcs-24x6in.dxf: 5 ring(s) of OD 108.6, ID 94.6, on 609.6 x 152.4, read back ok
-  saved PlateBondJig.FCStd (one whole stack)
+  wrote 6-14_Plate_jig_ring_acrylic_0.125in_v01_laser.dxf: 1 ring(s) of OD 108.6, ID 94.6, on 108.6 x 108.6, read back ok
+  wrote 6-14_Plate_jig_ring_acrylic_0.125in_v01_nest_20pcs_24x18in.dxf: 20 ring(s) of OD 108.6, ID 94.6, on 609.6 x 457.2, read back ok
+  wrote 6-14_Plate_jig_ring_acrylic_0.125in_v01_nest_5pcs_24x6in.dxf: 5 ring(s) of OD 108.6, ID 94.6, on 609.6 x 152.4, read back ok
+  saved 6-10_Plate_jig_v01.FCStd (one whole stack)

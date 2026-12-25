@@ -1,4 +1,8 @@
-# Latch test: combo piles
+# Latch test: combo piles (CAD group 8)
+
+**State:** parked. **Do not print this set.** It tests masks stored in piles and held by latch magnets. The current storage plan ([ADR-0040](../../docs/adr/0040-x1-forklift-tower-replaces-the-belt-towers.md)) holds masks in racks and does not use latch magnets. The files stay as a record.
+
+These are test parts, not machine parts.
 
 Bench test for the combo-pile mask library. In that design each mask is stored with a fresh
 cartridge seated in it, and the combos are stacked in piles. Two latch magnets in each mask's
@@ -26,21 +30,21 @@ the ones printed after.
 
 | Label | File | Make | Qty | Notes |
 |---|---|---|---|---|
-| 8-01 | `LatchTest-Mask-Recess0.0.step` | print, stencil down, 0.2 mm nozzle | 1 | latch magnet face flush with the mask bottom; no dot |
-| 8-02 | `LatchTest-Mask-Recess0.5.step` | print, stencil down, 0.2 mm nozzle | 1 | magnet face 0.5 mm up; 1 dot at 150 deg on the frame top |
-| 8-03 | `LatchTest-Mask-Recess1.0.step` | print, stencil down, 0.2 mm nozzle | 1 | magnet face 1.0 mm up; 2 dots |
-| 8-04 | `LatchTest-PullTool.step` | print, face down, 0.4 mm nozzle | 1 | stand-in for the Gripper-B ring face: 6 pick magnets, 3 ball pairs, cord hub; notch marks +Y |
-| 8-05 | `LatchTest-PileSeat.step` | print, ring recess up, 0.4 mm nozzle | 1 | OD 144. Holds one steel plate ring flush with its top; notch marks +Y, small marks show the ears; a 0 to 10 mm slide scale right of the notch |
-| 8-06 | `LatchTest-Base-acrylic-3mm.dxf` | laser-cut 1/8 in acrylic | 1 | cut file (layer CUT) |
-| 8-06 | `LatchTest-Base-acrylic-3mm-engrave.dxf` | laser-engrave, same origin | 1 | seat outline and a +Y arrow just outside it |
-| | Cartridges (body + printed-flange collar) | existing print set, `Print 0.4mm nozzle/` | 3 | a plain filter or no filter is fine; CNT is needed only for test 8 |
+| 8-01 | `8-01_Latch_mask_recess0.0_v05_1pcs_N0.4.step` | print, stencil down, 0.4 mm nozzle | 1 | latch magnet face flush with the mask bottom; no dot |
+| 8-02 | `8-02_Latch_mask_recess0.5_v05_1pcs_N0.4.step` | print, stencil down, 0.4 mm nozzle | 1 | magnet face 0.5 mm up; 1 dot at 150 deg on the frame top |
+| 8-03 | `8-03_Latch_mask_recess1.0_v05_1pcs_N0.4.step` | print, stencil down, 0.4 mm nozzle | 1 | magnet face 1.0 mm up; 2 dots |
+| 8-04 | `8-04_Pull_tool_v03_1pcs_N0.4.step` | print, face down, 0.4 mm nozzle | 1 | stand-in for the Gripper-B ring face: 6 pick magnets, 3 ball pairs, cord hub; notch marks +Y |
+| 8-05 | `8-05_Pile_seat_v04_1pcs_N0.4.step` | print, ring recess up, 0.4 mm nozzle | 1 | OD 144. Holds one steel plate ring flush with its top; notch marks +Y, small marks show the ears; a 0 to 10 mm slide scale right of the notch |
+| 8-06 | `8-06_Base_acrylic_3mm_v02_1pcs_laser.dxf` | laser-cut 1/8 in acrylic | 1 | cut file (layer CUT) |
+| 8-06 | `8-06_Base_acrylic_3mm_v02_1pcs_laser_engrave.dxf` | laser-engrave, same origin | 1 | seat outline and a +Y arrow just outside it |
+| | Cartridges (body + printed-flange collar) | `6-01` and `6-02` in [`06_filter_cartridge/`](../06_filter_cartridge/) | 3 | a plain filter or no filter is fine; CNT is needed only for test 8 |
 
 **Hardware.** The counts are what the test uses; buy about 20 % spares, since small N52 discs chip.
 - **Steel plate rings** (ID 92, OD 109): 4. One for each cartridge and one for the seat.
   - Material: G90 galvanized steel, 0.030 in (0.762 mm), cut from
-    `CAD/Filter Cartridge/FilterCartridge-Plate-G90-0.030in.dxf`.
+    `CAD/06_filter_cartridge/6-04_Plate_v02_G90_galvanized_0.030in_4pcs_laser.dxf`.
   - SendCutSend stocks this sheet. Their 304 stainless is not magnetic, and they do not offer 430.
-  - They must be real steel. The printed `PlateStandIn` is not magnetic and is useless here.
+  - They must be real steel. The printed stand-in `6-05` is not magnetic and is useless here.
   - A CO2 laser cannot cut steel. If no rings exist yet, order them laser-cut, for example from SendCutSend or OSH Cut.
 - **3 x 2 mm N52 disc magnets, axially magnetized:** 15 (buy 18 or more). Each mask takes 2 latch plus 3 weak.
   - The 2.0 mm thickness sets the recess, so no other size substitutes; 1/8 x 1/16 in (3.18 x 1.59) does not.
@@ -60,12 +64,11 @@ the ones printed after.
   closed box for loose magnets. Swallowed magnets that attract each other through tissue are a medical
   emergency; keep the parts away from children.
 
-**Printing the masks.** The masks carry the real stencil, `CAD/Exploratory Masks/ThinMask_20261016.STEP`:
+**Printing the masks.** The masks carry the stencil pattern `CAD/07_mask/7-90_Stencil_ThinMask20261016_v01_ref.STEP`:
 - the stencil is 0.5 mm thick at the rim and thinned to 0.1 mm over the Ø75 CNT area;
 - it has two L-shaped electrode openings.
 
-So the first layer must be 0.1 mm. That is the FFF setup the ThinMask was made for: a 0.2 mm nozzle on a
-smooth plate. The latch tests do not depend on the pattern, so a mask whose thin area prints poorly is
+So the first layer must be 0.1 mm. Print with the 0.4 mm nozzle on a smooth plate. The latch tests do not depend on the pattern, so a mask whose thin area prints poorly is
 still usable for tests 1 to 7.
 
 ## Assembly
@@ -310,11 +313,11 @@ The step height is the stage 1 travel plus 1.93 mm, the depth of the flange belo
 pushers are the head's part (the proposed feet, 2-11P in `CAD/R210_redesign/09_head_proposal/`). On the bench, L3 stands in for them: press the flange down by
 hand at two places 180 deg apart.
 
-| File (in `Lobe hold/`) | Make | Qty | Notes |
-|---|---|---|---|
-| `LatchTest-LobeHold-Mask-Recess0.0/0.5/1.0.step` | print, stencil down, 0.2 mm nozzle | 1 each | the three test masks with ear bosses and the push flange, no weak magnets |
-| `LatchTest-LobeHold-PullTool.step` | print, face down, 0.4 mm nozzle | 1 | lobes to r 66.5 with a magnet pocket open at the face |
-| `../Lobe hold/FilterCartridge-Mask-LobeHold.step` | print, stencil down, 0.2 mm nozzle | 1 | the production mask in the lobe hold variant (`../Lobe hold/` also has its assembly model) |
+| Label | File | Make | Qty | Notes |
+|---|---|---|---|---|
+| 8-08, 8-09, 8-10 | `8-08_Latch_mask_LobeHold_recess0.0_v05_1pcs_N0.4.step`, `8-09...recess0.5...`, `8-10...recess1.0...` | print, stencil down, 0.4 mm nozzle | 1 each | the three test masks with ear bosses and the push flange, no weak magnets |
+| 8-07 | `8-07_Pull_tool_LobeHold_v03_1pcs_N0.4.step` | print, face down, 0.4 mm nozzle | 1 | lobes to r 66.5 with a magnet pocket open at the face |
+| 7-02 | the mask in [`07_mask/`](../07_mask/) | print, stencil down, 0.4 mm nozzle | 1 | the production mask in the lobe hold variant (that folder also has its assembly model) |
 
 The pile seat and the acrylic base are the same parts.
 
@@ -365,3 +368,17 @@ measures it.
 - **Seat:** the ring recess is 0.76 mm deep, the plate thickness.
 - **Slide scale:** six ticks at r 56 to 66, 1.06 mm outside the plate recess and 5 mm inside the seat rim,
   clear of the +Y notch; the pull tool's notch corner, the pointer, sits at r 55.96 on the 0 tick.
+
+## Old file names
+
+These files were in `CAD/Filter Cartridge/Latch test/` until December 2026.
+
+| Old name | Now |
+|---|---|
+| `LatchTest-Mask-Recess0.0.step`, `0.5`, `1.0` | `8-01`, `8-02`, `8-03` v05 |
+| `LatchTest-PullTool.step` | `8-04` v03 |
+| `LatchTest-PileSeat.step` | `8-05` v04 |
+| `LatchTest-Base-acrylic-3mm.dxf`, `-engrave.dxf` | `8-06` v02 |
+| `Lobe hold/LatchTest-LobeHold-PullTool.step` | `8-07` v03 |
+| `Lobe hold/LatchTest-LobeHold-Mask-Recess0.0.step`, `0.5`, `1.0` | `8-08`, `8-09`, `8-10` v05 |
+| `LatchTest.FCStd` | `8-00` v01. The model always shows the current state, so its number stays v01 |
