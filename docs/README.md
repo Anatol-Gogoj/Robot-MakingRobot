@@ -45,6 +45,7 @@ These say how much space, travel and which signals each part may use. Read them 
 | [`enclosure/INTERFACE.md`](enclosure/INTERFACE.md) | the enclosure |
 | [`sensors/SENSOR_HUB.md`](sensors/SENSOR_HUB.md) | the USB sensor hub (nothing is built yet) |
 | [`sensors/HEAD_CAMERA.md`](sensors/HEAD_CAMERA.md) | the program that reads mask tags and checks stencils with the head camera (the camera is not bought yet) |
+| [`sensors/THICKNESS_GAUGE.md`](sensors/THICKNESS_GAUGE.md) | an optical gauge for the thickness of one layer: study and desk test (nothing is bought or built yet) |
 
 ## Decisions and rules
 

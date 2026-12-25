@@ -18,6 +18,7 @@ One folder per part of the machine. Each folder's `README.md` names its state an
 | [`16_head_interface/`](16_head_interface/) | the space each head needs, and the head camera holder | reference | `16-00_Head_interface_v01_assembly.step` |
 | [`17_enclosure/`](17_enclosure/) | acrylic skin and tent around the machine | paused, do not cut | `17-10_Enclosure_skin_v01_assembly.step` |
 | [`18_machine_assembly/`](18_machine_assembly/) | the whole machine | reference | `18-01_Asbuilt_assembly_v01_asscanned_view_iso.png` |
+| [`21_thickness_gauge/`](21_thickness_gauge/) | desk fixture for the layer thickness gauge test | drawn, waits for measurements, do not print | `21-00_Thickness_gauge_fixture_v01_assembly.step` |
 | [`90_superseded/`](90_superseded/) | old versions of parts from the other folders | do not print or use | - |
 
 A STEP file opens in any CAD program. An `.FCStd` file needs FreeCAD 1.1. `.SLDPRT` and `.SLDASM` files need SolidWorks.
@@ -45,11 +46,12 @@ A STEP file opens in any CAD program. An `.FCStd` file needs FreeCAD 1.1. `.SLDP
 | `SLA_ClearV5` | resin print, Clear V5 |
 | `laser` | laser cut |
 | `machined` | needs a mill or a lathe |
+| `not-for-print` | drawn, waits for measurements: do not print (only in `21_thickness_gauge/`) |
 | `stock` | cut by hand from bought bar, tube or film |
 
 A `.dxf` with `nest_sheet` in its name is several laser parts laid out on one sheet. Any other name with no `pcs` and no process is not a file to print or cut: it is a source (`.FCStd`, `.SLDPRT`), an `_assembly`, a check report (`_checks.txt`), a picture, or a reference shape (`_ref`). One exception: the pad's mold `20-11` is a print, but its process is not recorded.
 
-`Filter Cartridge/` and `Exploratory Masks/` still have their old names. The files in `R210_redesign/` keep the names their designer gave them. The full naming rules are in [`docs/layout/CAD_NAMING.md`](../docs/layout/CAD_NAMING.md). They do not list group 20 (Gripper-B) yet.
+`Filter Cartridge/` and `Exploratory Masks/` still have their old names. The files in `R210_redesign/` keep the names their designer gave them. The full naming rules are in [`docs/layout/CAD_NAMING.md`](../docs/layout/CAD_NAMING.md). They do not list groups 20 (Gripper-B) and 21 (thickness gauge) yet.
 
 ## Old folder names
 

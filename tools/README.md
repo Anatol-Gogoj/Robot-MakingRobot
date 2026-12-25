@@ -33,6 +33,7 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `build_x1_tower.py`, with `x1_tower_model.py` and `x1_tower_views.py` | X1 storage tower | `CAD/19_x1_tower/` |
 | `x1_tower_animation.py` | the X1 tower's animations | `CAD/19_x1_tower/` |
 | `export_gripper_b.py` | Gripper-B's assembly STEP | `CAD/20_gripper_b/` |
+| `build_thickness_gauge_fixture.py` | desk fixture of the thickness gauge (not for print yet) | `CAD/21_thickness_gauge/` |
 | `build_sla_ring.py` | Gripper-B's ring for resin printing | `CAD/R210_redesign/09_head_proposal/sla_ring/` |
 | `build_foam_pad.py` | Gripper-B's foam press pad with its gluing jig, and the pusher foot with its step at r 56.2 | `CAD/R210_redesign/09_head_proposal/foam_pad/` and `foot_r56.2/` |
 
@@ -80,3 +81,5 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `sync_runlog.py` | copies the Run Log code from `RMR_Controller.html` to `RMR_Touch.html` |
 | `contrast_check.py` | checks the color themes of both pages for readable contrast |
 | `layout_study/` | the study that found the control box layout (ADR-0010) |
+| `thickness_gauge_calc.py` | the numbers of the layer thickness gauge study ([`docs/sensors/THICKNESS_GAUGE.md`](../docs/sensors/THICKNESS_GAUGE.md)) |
+| `thickness_gauge_capture.py` | takes and fits the camera pictures of the thickness gauge's desk test. `--selftest` needs no camera; no real camera has been tried yet |
