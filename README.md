@@ -18,9 +18,9 @@ Start there. It holds only the open tasks.
 | the head on the machine today (Gripper-A) | [`CAD/14_gripper_a/`](CAD/14_gripper_a/) |
 | the next head (Gripper-B), as one assembly | [`CAD/20_gripper_b/`](CAD/20_gripper_b/) |
 | Gripper-B's press pad, its base and its mold | [`CAD/20_gripper_b/`](CAD/20_gripper_b/) |
-| the stamping mask to print | [`CAD/Filter Cartridge/`](CAD/Filter%20Cartridge/) |
+| the stamping mask to print | [`CAD/07_mask/`](CAD/07_mask/) |
 | to make a mask from your own drawings (trial, not for printing yet) | [`tools/mask_generator/`](tools/mask_generator/README.md) |
-| the filter cartridge to print | [`CAD/Filter Cartridge/`](CAD/Filter%20Cartridge/) |
+| the filter cartridge to print | [`CAD/06_filter_cartridge/`](CAD/06_filter_cartridge/) |
 | any other part | [`CAD/README.md`](CAD/README.md), one line per folder |
 | an old CAD file, by its old name | [`CAD/90_superseded/README.md`](CAD/90_superseded/README.md) |
 | to control the machine | [`ui/RMR_Touch.html`](ui/RMR_Touch.html) (operation) or [`ui/RMR_Controller.html`](ui/RMR_Controller.html) (tuning), in Chrome or Edge. See [Using the Machine](#using-the-machine) |
@@ -64,6 +64,9 @@ Robot-MakingRobot/
 │   └── tests/                       # Node checks for the two pages (see ui/tests/README.md)
 ├── pi-panel/                     # Raspberry Pi touch-panel bridge, GPIO config, systemd unit, udev rules, README, head camera reader
 ├── CAD/                          # CAD files, one folder per part of the machine. Start with CAD/README.md
+│   ├── 06_filter_cartridge/         # Filter cartridge, and the jigs to glue and assemble it
+│   ├── 07_mask/                     # Stamping mask, and the stencil pattern in it
+│   ├── 08_latch_test/               # Test masks and a test pile, not machine parts
 │   ├── 10_dispense/                 # Syringe adapter, plunger clamp, tip cap
 │   ├── 11_spin_coater/              # Catch basin and the lid argon diffuser
 │   ├── 12_frame/                    # Endstop, power switch and power supply mounts
@@ -76,9 +79,7 @@ Robot-MakingRobot/
 │   ├── 19_x1_tower/                 # X1 forklift tower, the plan for storage (concept)
 │   ├── 20_gripper_b/                # Gripper-B, the next head
 │   ├── R210_redesign/               # Gripper-B's source files, by Wonjin Kim
-│   ├── 90_superseded/               # Old versions, do not use
-│   ├── Exploratory Masks/           # The stencil pattern for the masks
-│   └── Filter Cartridge/            # Filter cartridge, stamping mask, jigs, latch test
+│   └── 90_superseded/               # Old versions, do not use
 ├── tools/                        # Scripts that make and check the CAD files, drawings and lists. See tools/README.md
 ├── docs/                         # Documents, one folder per subject. Start with docs/README.md
 │   ├── adr/                         # Decision records (index in docs/adr/README.md)

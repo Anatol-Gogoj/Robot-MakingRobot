@@ -12,10 +12,10 @@ The comment at the top of each script says what it reads, what it writes and wha
 
 | Script | Makes | In |
 |---|---|---|
-| `build_filter_cartridge.py` | filter cartridge, stamping mask, print set | `CAD/Filter Cartridge/` |
-| `build_cartridge_jig.py` | jig and knob to assemble a cartridge | `CAD/Filter Cartridge/Assembly jig/` |
-| `build_plate_jig.py` | jig to glue the steel plates | `CAD/Filter Cartridge/Plate jig/` |
-| `build_latch_test.py` | test masks and test pile | `CAD/Filter Cartridge/Latch test/` |
+| `build_filter_cartridge.py` | filter cartridge, its steel plate, the stamping mask | `CAD/06_filter_cartridge/` and `CAD/07_mask/` |
+| `build_cartridge_jig.py` | jig and knob to assemble a cartridge | `CAD/06_filter_cartridge/assembly_jig/` |
+| `build_plate_jig.py` | jig to glue the steel plates | `CAD/06_filter_cartridge/plate_jig/` |
+| `build_latch_test.py` | test masks and test pile | `CAD/08_latch_test/` |
 | `mask_generator/` | masks from the P and N drawings of a device. A program with its own window. See its [README](mask_generator/README.md) | your mask library, outside this repository |
 | `build_plunger_wedge.py` | syringe adapter v06 and its plunger clamp | `CAD/10_dispense/` |
 | `build_tip_cap.py` | syringe tip cap | `CAD/10_dispense/` |

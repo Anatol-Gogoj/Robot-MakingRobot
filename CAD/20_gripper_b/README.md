@@ -22,7 +22,8 @@ The head is **Wonjin Kim's** RMR 210 design, version 33. This project changed th
 | the planned foam press pad, not made or tested yet | [`foam_pad/`](../R210_redesign/09_head_proposal/foam_pad/): a pad cut from silicone foam, to replace the cast one, with its own printed base, gluing jig and guide |
 | the planned feet, not made or tested yet | [`foot_r56.2/`](../R210_redesign/09_head_proposal/foot_r56.2/): the same feet with the lower step moved out, so they never land on a cartridge plate |
 | the space the head needs | [`docs/head/INTERFACE.md`](../../docs/head/INTERFACE.md) |
-| the mask and the cartridge | [`Filter Cartridge/`](../Filter%20Cartridge/) |
+| the mask | [`07_mask/`](../07_mask/) |
+| the filter cartridge | [`06_filter_cartridge/`](../06_filter_cartridge/) |
 
 **Do not print these for Gripper-B:** `2-05` and `2-11` (the ring and the feet above replace them), and `2-01`, `2-09` and `2-10` (an older cassette).
 
