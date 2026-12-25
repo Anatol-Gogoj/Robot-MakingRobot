@@ -70,7 +70,7 @@ python -m unittest pi-panel/test_rmr_bridge.py pi-panel/test_mask_service.py pi-
 python -m reuse lint
 ```
 
-These five need a C++ compiler on the PC. Run the one whose code you changed: `python tools/keepout_host_test.py`, `python tools/syringe_guard_host_test.py`, `python tools/lid_chuck_host_test.py`, `python tools/rmr_stop_host_test.py`, `python tools/g28_rules_host_test.py`.
+These six need a C++ compiler on the PC. Run the one whose code you changed: `python tools/keepout_host_test.py`, `python tools/syringe_guard_host_test.py`, `python tools/lid_chuck_host_test.py`, `python tools/spincoater_host_test.py`, `python tools/rmr_stop_host_test.py`, `python tools/g28_rules_host_test.py`.
 
 - Build from a short path. The AVR toolchain fails above 260 characters.
 - The board is `BOARD_RAMPS_14_RMR`, ID **1025**. ID 1020 compiles too, but it is a stock board with the wrong pins.
