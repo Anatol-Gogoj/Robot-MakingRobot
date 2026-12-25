@@ -1,0 +1,60 @@
+A planning table, not a cover: nothing here is for use before the board is measured.
+
+Which boards fit the control box with the printed cover (tools/build_psu_cover.py, issue 581)
+Room as drawn in tools/draw_wiring.py: x 20.0 to 264.9, y 183.7 to 322.9.
+
+1. Longest board for each width, between the outermost live parts, if the board may still be moved.
+
+   live width   longest live length   with V-0 film on the front wall and no slots there
+      100         216.8               218.2
+      102         216.8               218.2
+      104         216.8               218.2
+      106         216.8               218.2
+      108         216.8               218.2
+      110         216.8               218.2
+      112          none               -
+      114          none               -
+      116          none               -
+
+2. Height: the tallest part may reach 70.5 over the base plate if the lowest thing above it is at 87.5, as drawn.
+   In general: lowest thing above, less 17.
+
+3. Full model and all checks, board placed where it fits best. Live margins are 0 unless given.
+
+   160 x 100, tallest 50                                        fits
+      with V-0 film: tongue
+   200 x 105, tallest 56                                        fits
+      with V-0 film: tongue
+   210 x 111, tallest 62                                        fits
+      with V-0 film: tongue
+   217 x 111, tallest 60                                        fits
+      with V-0 film: tongue; front wall; front left screw post; front right screw post; back left screw post; back right screw post
+   217 x 118, tallest 60                                        refused
+      right side: 7.2 from the board's outside to what stands there, 14.0 is the least: this wall has openings and cannot take film
+   217 x 118, tallest 60, LiveLeft 3.5, LiveRight 1, LiveRightAtFan 8 refused
+      right side: 10.7 from the board's outside to what stands there, 13.0 is the least: this wall has openings and cannot take film
+   217 x 118, tallest 60, LiveLeft 4, LiveRight 4, LiveRightAtFan 4 fits
+      the hood only goes in with the mid ring off
+      with V-0 film: tongue; front wall; front left screw post; front right screw post; back left screw post; back right screw post
+   210 x 114, tallest 62, SinkEarthed no, SinkRight 1, LiveLeft 2, LiveRight 4, LiveRightAtFan 4 fits
+      the hood only goes in with the mid ring off
+      with V-0 film: tongue
+   190 x 95, tallest 58                                         fits
+      with V-0 film: tongue
+   232 x 122, tallest 62                                        refused
+      front side: -1.1 from the board's outside to what stands there, 7.4 is the least, even with film
+      right side: 3.2 from the board's outside to what stands there, 14.0 is the least: this wall has openings and cannot take film
+      front right screw: its insert would be -2.5 from live metal, 5 is the least, even with film
+      hatch: only 11 x 22 left for its opening behind the fans, 22 x 15 is the least
+   210 x 114, tallest 62                                        refused
+      right side: 11.2 from the board's outside to what stands there, 14.0 is the least: this wall has openings and cannot take film
+   210 x 114, tallest 62, LiveLeft 2, LiveRight 2, LiveRightAtFan 2 fits
+      the hood only goes in with the mid ring off
+      with V-0 film: tongue
+   210 x 111, tallest 72                                        refused
+      height: the cover's top is at 85.0 and wants 4 free over it, the lowest thing above is at 87.5
+   210 x 111, tallest 62, PastRight 4                           fits
+      the hood only goes in with the mid ring off
+      with V-0 film: tongue
+   210 x 111, tallest 62, FrontGap 16, RightGap 14.2            fits
+      with V-0 film: tongue; front left screw post; front right screw post

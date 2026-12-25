@@ -23,6 +23,7 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `build_lid_diffuser.py` | argon diffuser in the lid | `CAD/11_spin_coater/` |
 | `build_box_model.py` | control box block model | `CAD/13_control_box/` |
 | `build_operator_panel.py` | operator panel | `CAD/13_control_box/` |
+| `build_psu_cover.py` | printed cover for the bare 24 V supply board (trial set, for a look at the fit only). Read its last line, `RESULT: PASS` or `FAIL` | `CAD/13_control_box/` |
 | `build_mask_stowage.py` | layout of the belt towers (parked) | `CAD/15_storage_towers/` |
 | `build_belt_elevator.py` | belt towers and their shop files (parked) | `CAD/15_storage_towers/` |
 | `build_camera_holder.py` | head camera holder and light | `CAD/16_head_interface/` |
@@ -47,6 +48,7 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `stowage_interface.py`, `build_stowage_interface.py` | belt towers (parked) | [`docs/storage/INTERFACE.md`](../docs/storage/INTERFACE.md) |
 | `enclosure_interface.py`, `build_enclosure_interface.py` | enclosure | [`docs/enclosure/INTERFACE.md`](../docs/enclosure/INTERFACE.md) |
 | `x1_tower_interface.py` | X1 tower | [`docs/storage/X1_TOWER.md`](../docs/storage/X1_TOWER.md) |
+| `psu_board.py` | sizes of the bare 24 V supply board, each MEASURED or ASSUMED, and the rules for its cover. **After measuring the board, edit only this file** and run `build_psu_cover.py` again | [ADR-0044](../docs/adr/0044-control-box-air-inlet-and-kept-places-in-one-layout.md) |
 
 ## 3. Drawings, lists and pictures
 
