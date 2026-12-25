@@ -361,6 +361,19 @@ def Checks(p, masks, tool, toolBalls, seat):
     return bad
 
 
+# File names, without the extension. This is the only place with the version numbers: when a part's shape changes, give
+# it the next vNN here and move the old file to CAD/90_superseded/. The models keep v01 and show the current state.
+FileNames = dict(
+    Mask="8-%02d_Latch_mask_recess%.1f_v05_1pcs_N0.4",                 # % (part number 1 to 3, recess)
+    Tool="8-04_Pull_tool_v03_1pcs_N0.4",
+    Seat="8-05_Pile_seat_v04_1pcs_N0.4",
+    Base="8-06_Base_acrylic_3mm_v02_1pcs_laser",
+    LobeTool="8-07_Pull_tool_LobeHold_v03_1pcs_N0.4",
+    LobeMask="8-%02d_Latch_mask_LobeHold_recess%.1f_v05_1pcs_N0.4",    # % (part number 8 to 10, recess)
+    Model="8-00_Latch_test_model_v01",
+)
+
+
 def ToBed(shape, flip=False):
     s = shape.copy()
     if flip:
@@ -399,19 +412,19 @@ def Main():
     outDir = os.path.join(os.path.dirname(Here), "CAD", "08_latch_test")
     files, objects = {}, {}
     for i, (r, m) in enumerate(masks.items()):
-        name = "8-%02d_Latch_mask_recess%.1f_v05_1pcs_N0.4.step" % (1 + i, r)
+        name = FileNames["Mask"] % (1 + i, r) + ".step"
         files[name] = ToBed(m)                                           # stencil on the bed
         objects["Mask-Recess%d_%d" % (int(r), round(10 * r) % 10)] = files[name]
-    files["8-04_Pull_tool_v03_1pcs_N0.4.step"] = objects["PullTool"] = ToBed(tool)    # face on the bed
-    files["8-05_Pile_seat_v04_1pcs_N0.4.step"] = objects["PileSeat"] = ToBed(seat)    # ring recess up
+    files[FileNames["Tool"] + ".step"] = objects["PullTool"] = ToBed(tool)    # face on the bed
+    files[FileNames["Seat"] + ".step"] = objects["PileSeat"] = ToBed(seat)    # ring recess up
     Export(files, outDir)
-    base = "8-06_Base_acrylic_3mm_v02_1pcs_laser"
+    base = FileNames["Base"]
     DxfBase(os.path.join(outDir, base + ".dxf"), os.path.join(outDir, base + "_engrave.dxf"))
     print("  %s.dxf (cut) and _engrave.dxf written, same origin" % base)
     doc = FreeCAD.newDocument("LatchTest")
     for name, shape in objects.items():
         doc.addObject("Part::Feature", name).Shape = shape
-    doc.saveAs(os.path.join(outDir, "8-00_Latch_test_model_v01.FCStd"))
+    doc.saveAs(os.path.join(outDir, FileNames["Model"] + ".FCStd"))
     FreeCAD.closeDocument(doc.Name)
     print("Saved", outDir)
     # lobe hold variant (issue 230): masks held by magnets in the head's lobes, no weak magnets.
@@ -426,8 +439,8 @@ def Main():
         raise SystemExit("lobe hold latch test checks failed: %d" % bad)
     files = {}
     for i, (r, m) in enumerate(masks.items()):
-        files["8-%02d_Latch_mask_LobeHold_recess%.1f_v05_1pcs_N0.4.step" % (8 + i, r)] = ToBed(m)
-    files["8-07_Pull_tool_LobeHold_v03_1pcs_N0.4.step"] = ToBed(tool)
+        files[FileNames["LobeMask"] % (8 + i, r) + ".step"] = ToBed(m)
+    files[FileNames["LobeTool"] + ".step"] = ToBed(tool)
     Export(files, outDir)
 
 

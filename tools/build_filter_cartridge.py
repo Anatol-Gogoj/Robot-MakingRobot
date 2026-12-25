@@ -5,8 +5,7 @@
 # Run with FreeCAD's console:  freecadcmd tools/build_filter_cartridge.py
 # Writes the cartridge's print set and the steel plate's DXF to CAD/06_filter_cartridge/,
 # the models (<variant>.FCStd and one STEP per part) to its model/ folder, and the lobe hold
-# mask with its model to CAD/07_mask/. A change of shape needs a new vNN in the file's name:
-# move the old file to CAD/90_superseded/ first.
+# mask with its model to CAD/07_mask/. The file names and their versions are in FileNames.
 #
 # Frame: z = 0 is the mask bottom (the elastomer surface), z up, axis = Z.
 # All dimensions in mm. Every value below is a design proposal except where a
@@ -20,6 +19,20 @@ import FreeCAD
 import Part
 
 V = FreeCAD.Vector
+
+# File names, without the extension. This is the only place with the version numbers: when a part's shape changes, give
+# it the next vNN here and move the old file to CAD/90_superseded/. The models keep v01 and show the current state.
+FileNames = dict(
+    Body="6-01_Cartridge_body_v02_3pcs_N0.4",
+    Collar="6-02_Collar_gap%+.2f_printed_jaw_v01_3pcs_N0.4",       # % the locked gap
+    Spanner="6-03_Collar_spanner_v01_1pcs_N0.4",
+    PlateDxf="6-04_Plate_v02_G90_galvanized_0.030in_4pcs_laser",
+    PlateStandIn="6-05_Plate_standin_printed_fit_only_v02_1pcs_N0.4",
+    Mask="7-02_Mask_ThinMask20261016_LobeHold_v06_1pcs_N0.4",
+    ModelShim="6-00_Cartridge_model_v01",
+    ModelPrintedFlange="6-00_Cartridge_model_printed_flange_v01",
+    ModelMask="7-00_Mask_LobeHold_model_v01",
+)
 
 # ---------------------------------------------------------------- parameters
 P = dict(
@@ -1065,9 +1078,9 @@ def ExportPrintSet(p, outDir):
                                    spanner.distToShape(parts["Body"])[0],
                                    spanner.distToShape(parts["CntFilm"])[0]))
     files = {
-        "6-01_Cartridge_body_v02_3pcs_N0.4.step": ToBed(parts["Body"], flip=True),              # plate face on the bed
-        "6-05_Plate_standin_printed_fit_only_v02_1pcs_N0.4.step": ToBed(parts["Plate"]),        # printed fit-test stand-in
-        "6-03_Collar_spanner_v01_1pcs_N0.4.step": ToBed(spanner),                               # back on the bed, teeth up
+        FileNames["Body"] + ".step": ToBed(parts["Body"], flip=True),       # plate face on the bed
+        FileNames["PlateStandIn"] + ".step": ToBed(parts["Plate"]),         # printed fit-test stand-in
+        FileNames["Spanner"] + ".step": ToBed(spanner),                     # back on the bed, teeth up
     }
     # remove collars from earlier exports so a stale gap value cannot be printed
     for old in os.listdir(outDir):
@@ -1081,7 +1094,7 @@ def ExportPrintSet(p, outDir):
         q["Squeeze"] = s
         collar = Build(q)[0]["Collar"]
         gap = p["ClampGap"] - s
-        files["6-02_Collar_gap%+.2f_printed_jaw_v01_3pcs_N0.4.step" % gap] = ToBed(collar)  # flange on the bed
+        files[FileNames["Collar"] % gap + ".step"] = ToBed(collar)  # flange on the bed
     for name, shape in files.items():
         err = GeometryErrors(shape)
         if err:
@@ -1102,7 +1115,7 @@ def ExportPrintSet(p, outDir):
 def ExportLobeMask(p, outDir):
     """The lobe hold mask in print orientation (stencil on the bed, 0.4 mm nozzle, 0.1 mm first layer)."""
     parts, _ = Build(p)
-    name = "7-02_Mask_ThinMask20261016_LobeHold_v06_1pcs_N0.4.step"
+    name = FileNames["Mask"] + ".step"
     shape = ToBed(parts["Mask"])
     err = GeometryErrors(shape)
     if err:
@@ -1141,8 +1154,8 @@ def PlateDxf(p, path):
 
 
 Variants = (
-    ("6-00_Cartridge_model_v01", {}),                                        # bonded stainless shim
-    ("6-00_Cartridge_model_printed_flange_v01", {"PrintedFlange": True}),    # collar with printed jaw
+    (FileNames["ModelShim"], {}),                                    # bonded stainless shim
+    (FileNames["ModelPrintedFlange"], {"PrintedFlange": True}),      # collar with printed jaw
 )
 
 
@@ -1165,14 +1178,14 @@ def Main():
     for old in os.listdir(outDir):          # a renamed or re-thicknessed plate must not linger
         if old.startswith("6-04_Plate_") and old.endswith(".dxf"):
             os.remove(os.path.join(outDir, old))
-    PlateDxf(p, os.path.join(outDir, "6-04_Plate_v02_G90_galvanized_0.030in_4pcs_laser.dxf"))
+    PlateDxf(p, os.path.join(outDir, FileNames["PlateDxf"] + ".dxf"))
     print("==== lobe hold variant (issue 230)")
     q = dict(P)
     q.update(LobeVariant)
     parts, levels = Build(q)
     Check(parts, levels, q)
     maskDir = os.path.join(cad, "07_mask")
-    Save(parts, maskDir, "7-00_Mask_LobeHold_model_v01", stepNames=())   # the cartridge is unchanged; mask STEP below
+    Save(parts, maskDir, FileNames["ModelMask"], stepNames=())   # the cartridge is unchanged; mask STEP below
     ExportLobeMask(q, maskDir)
 
 

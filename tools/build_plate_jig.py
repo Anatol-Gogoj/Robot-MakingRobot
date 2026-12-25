@@ -43,7 +43,11 @@ exec(compile(Src[:Src.rindex("\nMain()")], "build_filter_cartridge.py", "exec"),
 P, Build, Annulus, Sector, Rotated, GeometryErrors = (
     Gen[n] for n in ("P", "Build", "Annulus", "Sector", "Rotated", "GeometryErrors"))
 
-JigName, RingName = "6-10_Plate_jig_v01", "6-14_Plate_jig_ring_acrylic_0.125in_v01"
+# File names, without the extension. This is the only place with the version numbers: when a part's shape changes, give
+# it the next vNN here and move the old file to CAD/90_superseded/. The models keep v01 and show the current state.
+JigName = "6-10_Plate_jig_v01"             # the model and the check report
+BaseName, WeightName = "6-11_Plate_jig_base_v04", "6-12_Plate_jig_weight_v06"
+StencilName, RingName = "6-13_Plate_jig_glue_stencil_v01", "6-14_Plate_jig_ring_acrylic_0.125in_v01"
 
 # ---- jig parameters (design proposals unless a comment names a source)
 J = dict(
@@ -752,9 +756,9 @@ def Main():
             os.remove(os.path.join(Out, old))
     if not bad:
         Log("Exports (print orientation):")
-        Export("6-11_Plate_jig_base_v04.step", base, False)
-        Export("6-12_Plate_jig_weight_v06.step", weight, True)
-        Export("6-13_Plate_jig_glue_stencil_v01.step", stencil, False)
+        Export(BaseName + ".step", base, False)
+        Export(WeightName + ".step", weight, True)
+        Export(StencilName + ".step", stencil, False)
         Log("Laser files (cast acrylic, 1/8 in):")
         RingDxf(p, os.path.join(Out, RingName + "_laser.dxf"))
         for w, h, n, name in M["Sheets"]:

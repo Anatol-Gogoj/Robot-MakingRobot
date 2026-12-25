@@ -1,6 +1,6 @@
 # Latch test: combo piles (CAD group 8)
 
-**State:** parked, do not print. The test is for masks that are stored in piles and held by magnets. The storage plan of today uses racks instead ([ADR-0040](../../docs/adr/0040-x1-forklift-tower-replaces-the-belt-towers.md)), so nothing waits for this test. The files stay as a record.
+**State:** parked. **Do not print this set.** It tests masks stored in piles and held by latch magnets. The current storage plan ([ADR-0040](../../docs/adr/0040-x1-forklift-tower-replaces-the-belt-towers.md)) holds masks in racks and does not use latch magnets. The files stay as a record.
 
 These are test parts, not machine parts.
 
@@ -381,4 +381,4 @@ These files were in `CAD/Filter Cartridge/Latch test/` until December 2026.
 | `LatchTest-Base-acrylic-3mm.dxf`, `-engrave.dxf` | `8-06` v02 |
 | `Lobe hold/LatchTest-LobeHold-PullTool.step` | `8-07` v03 |
 | `Lobe hold/LatchTest-LobeHold-Mask-Recess0.0.step`, `0.5`, `1.0` | `8-08`, `8-09`, `8-10` v05 |
-| `LatchTest.FCStd` | `8-00` v01 |
+| `LatchTest.FCStd` | `8-00` v01. The model always shows the current state, so its number stays v01 |

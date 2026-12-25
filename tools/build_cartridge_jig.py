@@ -15,7 +15,7 @@
 #
 # Run with FreeCAD's console:  freecadcmd tools/build_cartridge_jig.py
 # Writes CAD/06_filter_cartridge/assembly_jig/: <part>_white.step and <part>_black.step for the jig (6-07) and the
-# knob (6-08), in print orientation, and 6-07_Assembly_jig_v02.FCStd (jig, knob and a locked cartridge, for checking
+# knob (6-08), in print orientation, and 6-07_Assembly_jig_v03.FCStd (jig, knob and a locked cartridge, for checking
 # the fit).
 #
 # The cartridge geometry comes from tools/build_filter_cartridge.py (its P dict and Build()), printed-flange
@@ -98,8 +98,10 @@ FontCandidates = ("C:/Windows/Fonts/arialbd.ttf",
                   "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
                   "/Library/Fonts/Arial Bold.ttf")
 Out = os.path.join(os.path.dirname(Here), "CAD", "06_filter_cartridge", "assembly_jig")
-JigName, KnobName = "6-07_Assembly_jig_v02_1pcs_N0.4_PLA", "6-08_Assembly_jig_knob_v01_1pcs_N0.4_PLA"
-ModelName = "6-07_Assembly_jig_v02"
+# Only place with the version numbers: when a part's shape changes, give it the next vNN here and move the old file to
+# CAD/90_superseded/. The model has the jig's number.
+ModelName = "6-07_Assembly_jig_v03"
+JigName, KnobName = ModelName + "_1pcs_N0.4_PLA", "6-08_Assembly_jig_knob_v01_1pcs_N0.4_PLA"
 
 
 def Cartridge():
