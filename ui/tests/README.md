@@ -49,7 +49,7 @@ to feed a line in. That is all of it: no browser, no headless Chrome, no mock fr
 
 ## Expected result
 
-**`node ui/tests/run.mjs` reports 43 passed, 0 failed, 0 skipped** (measured 2026-12-24). A change that
+**`node ui/tests/run.mjs` reports 44 passed, 0 failed, 0 skipped** (measured 2026-12-25). A change that
 adds a check raises this number here. Any failure, or any other change in the count, is a regression.
 
 A check whose target file is not on the branch is **skipped**. A section covering a feature the
@@ -93,6 +93,7 @@ branch predates is skipped too.
 | `after-stop.test.mjs` | #594 | Both pages from one row. `Skipped after Stop: <command>` fails a step or a program of the page that sent the command, before its `ok`, and only warns on another page; the quoted command matches no other pattern; a skipped `G28` leaves C, the towers, the full-home flag and the lid angle as they were. An `M410` of another page or of the panel stops this page's run and program once, with the lamp off and no second `M410`; a late echo of the page's own Stop does not stop its next run; Start Spin sends no `M750` after a Stop. An old skip line does not fail a run or program that started after the Stop; a step that was on its way behind another sender's Stop gets a second `M410`; on Touch a held jog button ends and a skipped gripper move clears its buttons. |
 | `g28-rules.test.mjs` | #593, #404 | Both pages from one row. `Home refused: X and Y need the head up: <why>` fails the sender's step or program and only warns elsewhere, and the marker behind it unlocks nothing. `G28: lid left at <n> deg` puts the tracked lid angle back, whoever sent the `G28`. |
 | `lid-recheck.test.mjs` | #576 | Both pages from one row, over a fake bridge. Another page's lid opening is echoed, this page starts Dispense, Purge, Lower or Stamp, and `Lid refused:` arrives after the block's first lid check: nothing goes down over the chuck, the block stops with the head up and sends nothing more. With the lid really opened each block runs to its end. A lid closed by another page during the stamp's pick stops the stamp before it goes down |
+| `serial-port.test.mjs` | #64 | Both pages from one row, on Web Serial against a fake port that follows the specification (a close is refused while a stream is locked), with the pages' timers ten times as fast. Disconnect really closes the port, and Connect works again without a reload; so it does after a read error and after a lost board, and an old retry leaves the new connection alone. The list closed while connected changes nothing. A pipe that never ends holds nothing up for more than a second. A port that hangs while it opens or closes does not hold up a Connect to another one. The messages for a held port, a closed list and a lost link are the same in the console and the toast. A bridge that loses its board warns once, and says once that it is back. A lost board under a Homing run fails that run once, also after the Connect that follows |
 
 ## What they do not cover
 
