@@ -20,7 +20,6 @@ The cartridge holds the filter. The mask holds the cartridge and has the stencil
 
 **Do not print these:**
 
-- `Print 0.4mm nozzle/FilterCartridge-Mask.step` is a retired mask, for an older way to hold it on the cartridge.
 - `FilterCartridge-Shim.step` is not used.
 - `Print 0.4mm nozzle/FilterCartridge-PlateStandIn.step` is a plastic plate for fit checks only. It does not replace the steel plate.
 - The other files at the top of this folder, `FilterCartridge.FCStd`, `FilterCartridge-*.step` and `FilterCartridgePrintedFlange*`, are exports of the models.

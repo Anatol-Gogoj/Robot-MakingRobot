@@ -1064,7 +1064,6 @@ def ExportPrintSet(p, outDir):
                                    spanner.distToShape(parts["CntFilm"])[0]))
     files = {
         "FilterCartridge-Body.step": ToBed(parts["Body"], flip=True),     # plate face on the bed
-        "FilterCartridge-Mask.step": ToBed(parts["Mask"]),                 # stencil on the bed
         "FilterCartridge-PlateStandIn.step": ToBed(parts["Plate"]),       # printed fit-test stand-in
         "FilterCartridge-CollarSpanner.step": ToBed(spanner),             # back on the bed, teeth up
     }
