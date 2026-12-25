@@ -356,7 +356,6 @@ bool Spincoater::feedbackStable(float &pos, float &vel) {
     idle();
     const millis_t t1 = millis();
     if (feedback(p1, v1)) {
-      const millis_t t2 = millis();
       if (feedback(p2, v2)) {
         const millis_t t3 = millis();
         // Generous span: both round trips, plus a floor for millis() coarseness.
