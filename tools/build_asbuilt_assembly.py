@@ -73,6 +73,7 @@ OutDir = os.path.join(Root, "CAD", "18_machine_assembly")
 #   RMR_ASSEMBLY_OUT   the folder for the outputs instead of CAD/18_machine_assembly
 #   RMR_ASSEMBLY_IN    a folder of input files that replace the repo's by key (Basin.step, ControlBox.step, ...)
 #   RMR_STATES         the states to build, comma separated (scanned,planned)
+#   RMR_ROUTES         1 draws the cable and hose routes of tools/machine_routes.py too; tools/check_machine_routes.py checks them
 #   RMR_SCENE          a folder for the planned state's meshes (tools/cad_mesh.py), for tools/render_meshes.py
 #   RMR_CHECKS         0 leaves out the clash checks and the model files (with RMR_SCENE: a quick look);
 #                      "model" writes the model files alone; a comma list of the
@@ -846,6 +847,9 @@ def BuildPlanned(st, Enc, Hd):
     M["BuildEnclosure"](Enc)
     for it in M["Items"][before:]:
         it.Group, it.Mesh, it.Look = "", None, 88
+    if os.environ.get("RMR_ROUTES") == "1":
+        import machine_routes as Routes
+        Routes.AddTo(Put, M, st)
 
 
 def Overrides():

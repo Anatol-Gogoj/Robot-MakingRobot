@@ -29,6 +29,7 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `build_enclosure_skin.py` | acrylic skin | `CAD/17_enclosure/` |
 | `build_enclosure_tent.py` | tent | `CAD/17_enclosure/` |
 | `build_asbuilt_assembly.py`, with `machine_parts.py` and `machine_checks.py` | the machine as scanned and as planned (18-01), with its clash checks and the table of its moving parts | `CAD/18_machine_assembly/` |
+| `check_machine_routes.py`, with `machine_routes.py` | cable and hose routes of the planned machine (18-02), with their smallest gaps over all allowed poses. It also writes the cut lengths in [`docs/wiring/ROUTES.md`](../docs/wiring/ROUTES.md) | `CAD/18_machine_assembly/` |
 | `build_machine_assembly.py` | every design in its planned place (18-00) | `CAD/18_machine_assembly/` |
 | `build_x1_tower.py`, with `x1_tower_model.py` and `x1_tower_views.py` | X1 storage tower | `CAD/19_x1_tower/` |
 | `x1_tower_animation.py` | the X1 tower's animations | `CAD/19_x1_tower/` |
