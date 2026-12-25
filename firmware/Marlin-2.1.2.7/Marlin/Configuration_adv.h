@@ -3529,6 +3529,20 @@
   #define SPINCOATER_DEFAULT_RISE       5.0f    // ramp-up time (seconds)
   #define SPINCOATER_DEFAULT_SINK       1.0f    // ramp-down time (seconds)
   #define SPINCOATER_DEFAULT_HOME       true    // encoder index search after spin
+  // The return to the datum (#616): the motor stays on until the chuck stands, then the angle at
+  // rest is read. PROVISIONAL until the bench shows how close the chuck can rest.
+  #ifndef SPINCOATER_STILL_READS
+    #define SPINCOATER_STILL_READS      6       // good readings in a row, about 0.33 s
+  #endif
+  #ifndef SPINCOATER_STILL_TURNS
+    #define SPINCOATER_STILL_TURNS      0.0005f // 0.18 deg: their spread, and the goal for the angle at rest
+  #endif
+  #ifndef SPINCOATER_STILL_MAX_MS
+    #define SPINCOATER_STILL_MAX_MS     2000    // longest wait for that with the motor on
+  #endif
+  #ifndef SPINCOATER_REST_MAX_MS
+    #define SPINCOATER_REST_MAX_MS      1000    // longest look at the angle after the motor is off
+  #endif
 #endif
 
 /**

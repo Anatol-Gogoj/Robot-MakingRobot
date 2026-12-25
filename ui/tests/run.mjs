@@ -64,6 +64,7 @@ const checks = [
   { issue: '#594', name: 'commands skipped after a Stop: both pages', script: 'after-stop.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#593', name: 'G28 with a low head, and the lid it leaves: both pages', script: 'g28-rules.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#576', name: 'second lid check before going down: both pages', script: 'lid-recheck.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#616', name: 'chuck angle at rest after the return to the zero angle: both pages', script: 'settle-rest.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 
 const verbose = process.argv.includes('-v');
