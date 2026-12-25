@@ -128,7 +128,7 @@ speed. ADR-0017 allows index searches with the lid open only if they stay below 
 | `axis0.config.index_search_at_target_vel_only` | | bool | |
 | Measured index search speed (chuck mark, stopwatch or video) | | RPM | Bench step b of #201. |
 
-**DC bus and regen.** `M750` brakes actively in its ramp-down (default 5000 RPM to 0 in 1 s), the
+**DC bus and regen.** `M750` brakes actively in its ramp-down (default 1000 RPM to 0 in 1 s; the limit is 1500 RPM since #567), the
 ODrive shares the 24 V supply with the stepper drivers and the DIN converters, and no brake
 resistor is known to be fitted. The API reference gives two trips for `DC_BUS_OVER_REGEN_CURRENT`:
 at board level when `ibus` is more negative than `config.dc_max_negative_current` (documented
@@ -150,7 +150,7 @@ should only be used together with brake resistor control.
 | `axis0.config.motor.current_soft_max` | | A | Caps the braking current. |
 | `vbus_voltage` | | V | Snapshot at rest. |
 | `ibus` | | A | Snapshot at rest; a peak needs a clamp meter or a scope. |
-| Peak bus voltage at the ODrive DC terminals, `M750 S5000 D10 A5 C1 H0` | | V | Bench step c of #201. |
+| Peak bus voltage at the ODrive DC terminals, `M750 S1500 D10 A5 C1 H0` (1500 RPM is the limit since #567) | | V | Bench step c of #201. |
 | Peak bus voltage at the 24 V PSU output terminals, same run | | V | Bench step c of #201. |
 | PSU dropped out during the ramp-down? | | yes / no | |
 | `axis0.active_errors` / `axis0.disarm_reason` after the run | | raw | From the `M754` after the run. |

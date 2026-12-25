@@ -50,8 +50,10 @@ CAD/14_gripper_a/ (Gripper-A): CC-BY-SA-4.0
   Gripper-A's rack-and-pinion gripper was modified from OpenBuilds designs,
   which OpenBuilds shared under CC BY-SA 4.0. An adaptation of CC BY-SA 4.0
   material cannot be licensed under CERN-OHL-S-2.0, so those files stay
-  CC-BY-SA-4.0. The rubber pad and its overmold (14-20, 14-21) are new work
-  under CERN-OHL-S-2.0.
+  CC-BY-SA-4.0, and so do their old versions in
+  CAD/90_superseded/14_gripper_a/. The base and the mold of the press pad
+  (14-20 and 14-21, and their files that are now named 20-10 and 20-11) are
+  new work under CERN-OHL-S-2.0.
   "This design incorporates OpenBuilds, LLC design work(s) shared Open
   Source under the CC BY-SA 4.0 License." (https://openbuilds.com,
   https://creativecommons.org/licenses/by-sa/4.0/)

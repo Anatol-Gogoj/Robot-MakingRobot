@@ -111,7 +111,7 @@ it on 2026-12-05 (geometry, keep-ins and B2), with the reader, seek-bound and re
 | CB2 | 47 | 60, 84 | 195, 84 | 346.1 | 32.15 | a second stack-top beam at CB1's height on its own chord (no firmware endstop); the host reads CB1 and CB2 after every short raise and stops on any disagreement |
 
 The beams stop nothing by themselves outside a home: Marlin's endstops act only while homing
-(`ENDSTOPS_ALWAYS_ON_DEFAULT` is off, `claude.md` gotcha 1), so the pick program reads them between short moves. On
+(`ENDSTOPS_ALWAYS_ON_DEFAULT` is off, `docs/firmware/REFERENCE.md`, Limit Switches), so the pick program reads them between short moves. On
 main every beam has a reader since #393: `M757` prints `echo:RMR_BEAMS: A=<0|1> B=<0|1> C1=<0|1> C2=<0|1>` from
 pins 57, 58, 15 and 47 (1 = broken), and `M119` reports the three endstops (U_MAX, U_MIN, I_MAX).
 `G28 U` homes on LibraryA (+U raises A) and `G28 A` on CB1 (+A raises C: the firmware homes I to I_MAX, so a move
@@ -863,14 +863,14 @@ is the highest item. The generator checks it against the head's lowest point on 
 What the single plane costs:
 
 - Each descent or ascent at A or B grows from 354.0 - 344.328 = 9.672 mm to 15.672 mm.
-- A triangular Z move of d takes 2 sqrt(d / a). At Z's 100 mm/s^2 (claude.md, Configuration.h) that is 0.622 s
+- A triangular Z move of d takes 2 sqrt(d / a). At Z's 100 mm/s^2 (docs/firmware/REFERENCE.md, Configuration.h) that is 0.622 s
   against 0.792 s one way. The peak is 39.6 mm/s, under Z's 50.
 - That is 0.340 s more per descent and ascent. A pile move is a pick at one column and a place at the other, so it
   costs 0.679 s more.
 - The #233 search planner gives at most 31 pile moves per layer and, for its worst recipe, a mean of 10.9.
 - So a layer takes 21.1 s more at worst and 7.4 s more on the mean, against a 475 s window.
 - The window comes from the 2026-11-20 storage study brief, section 2 (storage lead). `idle()` does not read serial
-  commands during `M750` (claude.md, Bench findings), so nothing moves during the spin. That leaves the 480 s cure,
+  commands during `M750` (docs/firmware/BENCH_FINDINGS.md), so nothing moves during the spin. That leaves the 480 s cure,
   less 5 s for the step in flight at UV-off.
 - `build_mask_stowage.py`'s `SpinCureSeconds` (530, spin plus cure) is wrong for this purpose.
 
@@ -890,7 +890,7 @@ Gripper-B's own Z limit is still #222's. The tower floor zones are #274's. `Head
 - each descent from the transit plane to a work face, with the latch slide;
 - the crossing plane over the reach band (head axis x 0 to 345) from 360 up.
 
-West of x 0 (machine X under 350), Y reaches only 150 (claude.md), and that route is the head lead's.
+West of x 0 (machine X under 350), Y reaches only 150 (docs/firmware/REFERENCE.md), and that route is the head lead's.
 
 ## State rules
 
@@ -1150,7 +1150,7 @@ box lead sized the member for it. The stand itself is not sized for 1530 N, whic
 either it survives the load, or it is a sacrificial part whose failure does not damage the lid.
 
 Mass per tower, an upper bound: the stand is 224 g if printed solid in PETG (1.27 g/cm3, ASSUMED: foot 73, post 2,
-seat 90 cm3), with a 16 g G90 ring. An armed mask is about 46 g (its printed parts as PETG; its balls, magnets and
+seat 90 cm3), with a 16 g G90 ring. An armed mask is about 45 g (its printed parts as PETG; its balls, magnets and
 plate as steel). That is 0.27 kg static per tower.
 
 ## Operating rules

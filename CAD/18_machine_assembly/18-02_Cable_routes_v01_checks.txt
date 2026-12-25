@@ -1,0 +1,252 @@
+Cable and hose routes of the planned machine (issue 585): v20261224-A, tools/machine_routes.py and tools/check_machine_routes.py
+FOR PLANNING: places rest on issue 583 and the scan (+-5). Nothing is cut or ordered before the places are taped.
+
+Cases with known answers and cases that must fail
+  ok   finds a clash at one pose                               gap 0.0 at {'GantryX': 432.9, 'GantryY': 77.0, 'HeadZ': 30.7}, 14 steps
+  ok   the same clash is missed by 9 x 9 x 9 sampled poses     nearest sampled pose is 35.0 away
+  ok   gives a known gap of 7                                  gap 7.345971927932954
+  ok   a gap of 1.64 fails a need of 2                         gap 1.905106243164591, 18 steps
+  ok   a moving pair takes the stricter rule                   12.0
+  ok   a tied route through a member fails                     gap -4.7
+  ok   two solids that share 100 mm3 are found                 100.0 mm3
+  ok   a path is cut at both ends                              [[40.0, 0.0, 0.0], [100.0, 0.0, 0.0], [100.0, 30.0, 0.0]]
+  ok   fast distances agree with FreeCAD's                     180 pairs, largest difference 0.0000
+  ok   keeps to the allowed poses                              free 0.0, with the rules None
+  ok   finds a clash in mid swing of the lid                   gap 0.0 at {'Lid': 36.25}
+  ok   finds a chain's bend against a pin                      gap -0.05 at {'HeadZ': 81.75}
+  ok   a chain of 500 is too short                             straight ends -44.8 and 309.2
+  ok   a corner with no room is reported                       corner radii overlap by 10.0 between points 0 and 1; corner radii overlap by 10.0 between points 1 and 2
+  ok   a Y loop of 430 is too short                            radius 41.8, residual 1.7e-09
+  ok   one more motor cable overfills the X chain              64.9 into 63.0
+  ok   a half circle of 100 comes out as one                   radius 100.0, depth 100.0
+
+Allowed poses searched
+  Every other axis has its whole travel; deck and fork of the storage tower too
+  head up, syringe up, X 300 and more: X 300 to 770, Y 0 to 170, B 0 to 20, Z 0 to 10, ring float 0 to 0
+  head up, syringe up, X below 300: X min to 300, Y 0 to 50, B 0 to 20, Z 0 to 10, ring float 0 to 0
+  syringe down, head up, lid parked: X 300 to 770, Y 0 to 110, B 20 to 295, lid 72.5 to 72.5, Z 0 to 10, ring float 0 to 0
+  head down over the chuck, from the center to the right-rear press: X 121 to 181.1, Y 0 to 47.7, B 0 to 20, lid 72.5 to 72.5
+  head down, take the mask at the presentation: X 335.8 to 345.8, Y 50.1 to 60.1, Z 0 to 45.85, B 0 to 20
+  head down, fresh cartridge: X 456 to 466, Y 162.7 to 170, Z 0 to 52.1, B 0 to 20
+  head down, spent cartridge: X 458 to 468, Y 42.7 to 52.7, Z 0 to 48.6, B 0 to 20
+  Pairs of parts: 38863, steps of the search: 18503
+  A gap below may be smaller than shown by up to 0.5, or by half of what it has to spare, but not more than 0.05 under its need
+
+Chains
+  igus E2 mini series 10, width 63, radius 75: inner 63 x 18, outer 76 x 23, pitch 30.5, cable at most 16 (assets.rs-online.com, series 10 catalog page)
+  X chain: inner width 63, outer 76, 23 links = 701.5 long, radius 75; fixed end at X 440 on the beam's tray, moving end 60 right of machine X, bend to the right
+     straight left at the two ends of the travel: fixed run 55.9 and 427.9, moving run 409.9 and 37.9
+     cables: 8, sum of the ODs 47.6; needs 56.2 of 63 inside with the divider, height 9.0 of 18; about 1.21 kg/m with its chain
+  Z chain: inner width 50, outer 63, 13 links = 396.5 long, radius 75; an arch: fixed end on the carriage, moving end at the Z module's top plate
+     straight left at the two ends of the travel: fixed run 118.9 and 37.2, moving run 41.9 and 123.7
+     cables: 7, sum of the ODs 40.1; needs 47.6 of 50 inside with the divider, height 9.0 of 18; about 1.14 kg/m with its chain
+
+Loops
+  Y loop, motors   560 long, axis Y 0 to 200, smallest radius 61.8; its shape is good to 1.0, which the gaps below include
+  Y loop, signals  650 long, axis Y 0 to 200, smallest radius 70.4; its shape is good to 1.0, which the gaps below include
+  B loop, motor    327 long, axis B 0 to 295, smallest radius 45.9; its shape is good to 1.0, which the gaps below include
+  B loop, signals  327 long, axis B 0 to 295, smallest radius 45.9; its shape is good to 1.0, which the gaps below include
+  Lid loop, lamp   248 long, axis T 0 to 72.5, smallest radius 51.2; its shape is good to 0.4, which the gaps below include
+  Lid loop, hose   247 long, axis T 0 to 72.5, smallest radius 45.5; its shape is good to 0.5, which the gaps below include
+
+Stretches: bundle diameter, length, smallest corner radius, smallest gap to a part it is not tied to, and where
+  X chain                  D 76.0  L  701.5  R  75.0  6.4 (needs 5.0) to Enc_Tent_Film at X 571.7, Y 0.7
+  Z chain                  D 63.0  L  396.5  R  75.0  11.3 (needs 5.0) to Head_Z_motor at Z 81.8
+  Y loop, motors           D 18.8  L  560.0  R  61.8  12.5 (needs 12.0) to Box to Y loop, signals at Y 85
+  Y loop, signals          D 16.4  L  650.0  R  70.4  13.1 (needs 12.0) to Enc_Skin_R_hand at Y 85
+  Box to Y loop, motors    D 18.0  L  428.5  R  30.0  nothing within 10
+  Ground trunk             D  3.3  L  155.3  R  13.0  9.2 (needs 1.0) to Box to Y loop, signals 
+  Ground bar to Y loop     D  4.5  L  286.9  R  18.0  nothing within 10
+  Ground bar to frame      D  3.3  L   45.0  R   inf  nothing within 10
+  Box to Y loop, signals   D 15.0  L 1181.3  R  30.0  12.5 (needs 12.0) to Y loop, motors at Y 85
+  Beam lane, signals       D 15.3  L  844.7  R  42.0  1.6 (needs 1.0) to Y2 motor lead 
+  Beam lane, motors        D 13.8  L 1064.0  R  30.0  2.1 (needs 1.0) to X switch lead 
+  X switch lead            D  5.0  L 1168.3  R  25.0  2.1 (needs 1.0) to Beam lane, motors 
+  Y2 motor lead            D  5.5  L 1459.0  R  27.5  1.6 (needs 1.0) to Beam lane, signals 
+  Y1 motor lead            D  7.5  L  167.0  R  30.0  nothing within 10
+  X to Z, motors           D 10.5  L  411.8  R  30.0  nothing within 10
+  X to Z, signals          D 15.3  L  402.9  R  42.0  nothing within 10
+  X motor lead             D  7.5  L  666.2  R  30.0  3.2 (needs 2.5) to Route_lane_shelf at X 505.6
+  Z chain to head          D 14.1  L  210.0  R  42.0  7.0 (needs 1.0) to Head_Z_plate_top 
+  Z motor lead             D  7.5  L   60.0  R   inf  nothing within 10
+  Z switch lead            D  5.0  L  235.2  R  25.0  7.2 (needs 1.0) to Gantry_X_z_nut_block at Z 81.8
+  B loop, motor            D  7.5  L  327.0  R  45.9  12.8 (needs 12.0) to Ref_camera_room at B 10, X 94.5, Y 49.6, Z 5
+  B loop, signals          D 12.4  L  327.0  R  45.9  12.0 (needs 12.0) to Frame_left_rail2040 at B 252
+  Box to syringe, motors   D 12.7  L 1156.4  R  30.0  13.6 (needs 12.0) to Y loop, motors at Y 85
+  Mast, C motor            D  7.5  L  466.6  R  30.0  8.3 (needs 1.0) to Mast, C signals 
+  B motor lead             D  7.5  L  528.5  R  30.0  1.1 (needs 1.0) to Route_mast_screen 
+  B loop to C motor        D  7.5  L  417.9  R  40.0  nothing within 10
+  Left trunk               D 22.4  L  402.4  R  30.0  2.2 (needs 1.0) to Enc_ChaseBaffle_Rear 
+  Left trunk, end          D 19.7  L  290.0  R   inf  2.3 (needs 1.0) to Argon hose, left side 
+  Left side                D 13.7  L  496.9  R  30.0  6.5 (needs 1.0) to Enc_ChaseBaffle_Rear 
+  Y switch lead            D  5.0  L  343.8  R  25.0  7.7 (needs 1.0) to Enc_Tent_Film 
+  Argon valve lead         D  7.5  L  518.2  R  30.0  3.2 (needs 1.0) to Argon hose, left side 
+  Mast, C signals          D 12.4  L  447.4  R  30.0  13.1 (needs 12.0) to B loop, motor at B 252
+  B switch lead            D  5.0  L  339.7  R  25.0  9.0 (needs 1.0) to Box to syringe, motors 
+  B loop to C switches     D 12.4  L  270.9  R  40.0  nothing within 10
+  Lid loop, lamp           D  7.5  L  248.0  R  51.2  15.8 (needs 12.0) to Left trunk, end at T 71.4
+  Lid loop, hose           D  4.0  L  246.6  R  45.5  nothing within 10
+  Lamp lead                D  7.5  L  155.5  R  30.0  9.7 (needs 1.0) to Enc_ChaseBaffle_Rear 
+  S5 lead                  D  5.0  L   63.8  R  30.0  nothing within 10
+  Lamp on the lid          D  7.5  L   69.4  R  30.0  nothing within 10
+  Argon hose, left side    D  4.0  L  805.3  R  32.0  2.3 (needs 1.0) to Left trunk, end 
+  Argon hose on the lid    D  4.0  L  104.1  R  32.0  nothing within 10
+  ODrive feed              D  6.0  L  813.7  R  24.0  nothing within 10
+  J11 serial link          D  6.5  L  791.9  R  26.0  nothing within 10
+
+Moving routes against the basin and the lid, smallest gap over all allowed poses
+  X chain              to the basin  over 80
+  X chain              to the lid    over 80
+  Y loop, motors       to the basin  over 80
+  Y loop, motors       to the lid    over 80
+  Beam lane, signals   to the basin  over 80
+  Beam lane, signals   to the lid    over 80
+  X switch lead        to the basin  over 80
+  X switch lead        to the lid    over 80
+  Y1 motor lead        to the basin  over 80
+  Y1 motor lead        to the lid    over 80
+  X to Z, signals      to the basin  over 80
+  X to Z, signals      to the lid    over 80
+  Z chain to head      to the basin  over 80
+  Z chain to head      to the lid    over 80
+  Z switch lead        to the basin  over 80
+  Z switch lead        to the lid    over 80
+  B loop, signals      to the basin  over 80
+  B loop, signals      to the lid    over 80
+  B loop to C switches to the basin  over 80
+  B loop to C switches to the lid    over 80
+  Lid loop, hose       to the basin  62.2 Spin_catch_basin_11-01 at T 36.2
+  Lid loop, hose       to the lid    2.5 Spin_lid_pivot_shaft at T 0.1
+  Argon hose on the lid to the basin  41.2 Spin_catch_basin_11-01 at T 40.8
+  Argon hose on the lid to the lid    over 80
+  Z chain              to the basin  over 80
+  Z chain              to the lid    over 80
+  Y loop, signals      to the basin  over 80
+  Y loop, signals      to the lid    over 80
+  Beam lane, motors    to the basin  over 80
+  Beam lane, motors    to the lid    over 80
+  Y2 motor lead        to the basin  over 80
+  Y2 motor lead        to the lid    61.4 Spin_lid_plate_upper at T 54.4, Y 85
+  X to Z, motors       to the basin  over 80
+  X to Z, motors       to the lid    over 80
+  X motor lead         to the basin  over 80
+  X motor lead         to the lid    over 80
+  Z motor lead         to the basin  over 80
+  Z motor lead         to the lid    over 80
+  B loop, motor        to the basin  over 80
+  B loop, motor        to the lid    over 80
+  B loop to C motor    to the basin  over 80
+  B loop to C motor    to the lid    over 80
+  Lid loop, lamp       to the basin  60.5 Spin_catch_basin_11-01 at T 36.2
+  Lid loop, lamp       to the lid    1.1 Spin_lid_plate_upper at T 36.2
+  Lamp on the lid      to the basin  61.0 Spin_catch_basin_11-01 at T 36.2
+  Lamp on the lid      to the lid    over 80
+
+Walls and grommets the routes pass through
+  Box to Y loop, motors    Box_grommet, Upper side, right at 120, Box_Upper side, right
+  Ground trunk             Box_grommet, Upper side, right at 120, Box_Upper side, right
+  Box to Y loop, signals   Box_grommet, Upper back at 70, Box_Upper back, Enc_ChaseBaffle_CornerRight
+  Box to syringe, motors   Box_grommet, Upper side, right at 120, Box_Upper side, right
+  Left trunk               Box_grommet, Upper back at 70, Box_Upper back
+  Argon valve lead         Enc_Skin_L
+  Argon hose, left side    Enc_Skin_L
+  ODrive feed              Box_grommet, Lower back, Box_Lower back, Spin_module
+  J11 serial link          Box_grommet, Lower back, Box_Lower back, Spin_module
+  The notch in the enclosure's right rear corner baffle and the bulkhead P-AR are requests to the enclosure (issue 332)
+
+Pairs that miss their gap: 0
+
+Motor and signal bundles outside the chains that run along each other less than 42 apart; right-angle crossings are left out
+  Where they move against each other: the worst of sampled poses, 5 on each axis in each allowed region
+  Y loop, motors along Y loop, signals: 456 long, 26.2 apart at least at Y 85; between them: NOTHING
+  Y loop, motors along Box to Y loop, signals: 264 long, 13.5 apart at least at Y 0; between them: NOTHING
+  Y loop, motors along X switch lead: 23 long, 36.7 apart at least at Y 85; between them: NOTHING
+  Box to Y loop, motors along Y loop, signals: 37 long, 27.0 apart at least at Y 0; between them: NOTHING
+  Box to Y loop, motors along Box to Y loop, signals: 86 long, 21.5 apart at least ; between them: NOTHING
+  Ground trunk along Box to Y loop, signals: 30 long, 9.4 apart at least ; between them: NOTHING
+  Ground bar to Y loop along Y loop, signals: 24 long, 33.7 apart at least at Y 0; between them: NOTHING
+  Ground bar to Y loop along Box to Y loop, signals: 57 long, 34.5 apart at least ; between them: NOTHING
+  Ground bar to frame along Box to Y loop, signals: 36 long, 12.0 apart at least ; between them: NOTHING
+  Beam lane, motors along Box to Y loop, signals: 59 long, 35.3 apart at least at Y 170; between them: NOTHING
+  Beam lane, motors along Beam lane, signals: 696 long, 2.4 apart at least ; between them: the lane shelf
+  Beam lane, motors along X switch lead: 103 long, 33.7 apart at least ; between them: the beam's top wall
+  Beam lane, motors along X to Z, signals: 96 long, 26.4 apart at least at X 300; between them: NOTHING
+  Y2 motor lead along Box to Y loop, signals: 59 long, 33.6 apart at least at Y 170; between them: NOTHING
+  Y2 motor lead along Beam lane, signals: 513 long, 2.1 apart at least ; between them: the beam's slot up to X 840; nothing beyond it, both are shielded
+  Y2 motor lead along X switch lead: 931 long, 19.5 apart at least ; between them: the beam itself, where each is in its own slot
+  Y2 motor lead along Y switch lead: 75 long, 21.3 apart at least at Y 0; between them: NOTHING
+  Y1 motor lead along Y loop, signals: 100 long, 36.3 apart at least at Y 170; between them: NOTHING
+  Y1 motor lead along Beam lane, signals: 72 long, 30.8 apart at least ; between them: NOTHING
+  Y1 motor lead along X switch lead: 74 long, 27.7 apart at least ; between them: NOTHING
+  X to Z, motors along Beam lane, signals: 24 long, 39.7 apart at least at X 417.5; between them: NOTHING
+  X to Z, motors along X to Z, signals: 412 long, 5.5 apart at least ; between them: the carriage's two screens
+  X motor lead along Beam lane, signals: 84 long, 21.1 apart at least at X 417.5; between them: NOTHING
+  X motor lead along X to Z, signals: 261 long, 8.9 apart at least ; between them: the carriage's first screen
+  Z motor lead along Z chain to head: 60 long, 14.2 apart at least ; between them: NOTHING
+  Z motor lead along Z switch lead: 60 long, 18.8 apart at least ; between them: NOTHING
+  B loop, motor along Mast, C signals: 202 long, 14.6 apart at least at B 226.2; between them: NOTHING
+  Box to syringe, motors along B switch lead: 21 long, 19.6 apart at least ; between them: NOTHING
+  Mast, C motor along B loop, signals: 219 long, 32.1 apart at least at B 295; between them: the mast's screen strip
+  Mast, C motor along Mast, C signals: 136 long, 25.3 apart at least ; between them: NOTHING
+  Mast, C motor along B switch lead: 51 long, 22.7 apart at least ; between them: NOTHING
+  B motor lead along B switch lead: 176 long, 19.7 apart at least ; between them: the mast's screen strip down to h 225
+  B loop to C motor along B loop to C switches: 116 long, 23.9 apart at least ; between them: NOTHING
+  ODrive feed along J11 serial link: 813 long, 2.8 apart at least ; between them: the back lower member; nothing at the box and over the last 100 at the module
+  Inside both chains they lie side by side with a divider between them, for the whole chain
+
+Fill of the box's 50 holes by cable area, 40 % allowed; the cables with no route here are not in it
+  LB  3 %: ODrive feed, 24 V 6.0, ODrive serial link, J11 6.5
+  UB 20 %: X limit switch 5.0, Y limit switch 5.0, Z limit switch 5.0, Gripper servo 7.5, Head light 5.0, Crash switch 5.0, B limit switch 5.0, C_MIN switch 5.0, C_MAX switch 5.0, Tip cap servo 7.5, Lamp supply 7.5, Lid servo 7.5, Lid switch S5 5.0, Argon valve 7.5
+  UR 14 %: X motor 7.5, Y1 motor (right) 7.5, Y2 motor (left), moving part 7.5, Z motor 7.5, Ground trunk 3.3, B motor (syringe height) 7.5, C motor (plunger) 7.5
+
+The head carries a mask on its ring, and the camera with its light as 16-10 draws them. Ref_camera_room is the room that
+also holds the camera's corrected place (issue 346), which is not drawn yet: X -20 to 60 from the head's axis, 40 to 88 in
+front of it, h 417 to 550 at Z 0. ASSUMED
+Left out: the tip cap's arm and the head's pinion stand still here; loops do not sway or sag sideways; the lid loop's own
+weight; the tower's cables. An allowed pose rests on the syringe guard of issue 568, on the lid being parked before the
+syringe goes down, and on X staying over 26 (issue 545)
+Not compared, since they are clamped or joined over their whole length: Ground trunk / Ground bar to frame; Z motor lead / Route_z_clamp; Lid loop, lamp / Lid loop, hose; Lamp on the lid / Route_lid_post; Z chain / Z motor lead; Ground bar to Y loop / Ground bar to frame; Ground bar to frame / Route_y_fixed_clamps; Ground bar to frame / Route_ground_bar; Z chain to head / Z motor lead; Z motor lead / Z switch lead; Left trunk / S5 lead; Left trunk, end / S5 lead; Lid loop, lamp / Lamp on the lid; Lamp lead / S5 lead
+
+Room that must stay free: outlet fan, supply fans, box lift-out
+  nothing stands in it
+
+Cables of the box with no route here
+  Status tower               5 cores, 22 AWG, entry UB: its place on the machine is OPEN
+  Sensor hub's cables, up to 6 not chosen, entry LB: docs/sensors/SENSOR_HUB.md
+  SDP810 tubes, 2            tube, entry LB: issue #333
+  Storage tower's cables     docs/storage/INTERFACE.md, entry UL and ULM: one connector place each, no route
+  Operator panel's cables    docs/wiring/interface.md, entry LF and UF: the panel has no place on the machine
+
+Runs
+  OPEN X motor                      5 x 22 AWG, shielded, continuous flex, cut 3850: which way the motor's plug faces (photo)
+  PASS Y1 motor (right)             5 x 22 AWG, shielded, continuous flex, cut 1500
+  PASS Y2 motor (left), moving part 5 x 22 AWG, shielded, continuous flex, cut 1350
+  PASS Y2 motor (left), beam part   4 x 24 AWG, shielded, thin enough for a 2020 slot, cut 1850: 24 AWG: at most 2 A peak (ASSUMED), so its driver at 1.5 A before the motor gets power
+  OPEN Z motor                      5 x 22 AWG, shielded, continuous flex, cut 4050: which way the Z motor's plug faces (photo): the lead passes a gap of 11 beside the motor
+  PASS Ground trunk                 12 AWG green THHN wire, cut 500
+  OPEN Ground wire, gantry          12 AWG green silicone wire, cut 3850: ring lugs on the beam, the carriage and the Z module: spots to scrape bare
+  PASS Ground wire, frame           12 AWG green THHN wire, cut 350
+  OPEN X limit switch               4 x 26 AWG, shielded, continuous flex, cut 3450: the switch's place along the beam (photo, +-4)
+  OPEN Y limit switch               4 x 26 AWG, shielded, continuous flex, cut 1400: the switch's place on the rail (photo, +-4)
+  OPEN Z limit switch               1 shielded twisted pair, 24 AWG, continuous flex, cut 4850: the switch's size on the column (photo of issue #583): its board's top is at about h 517 at Z0, and h 480 to 520 is kept free for 20 to the right
+  OPEN Gripper servo                5 x 22 AWG, shielded, continuous flex, cut 4850: the head's adapter (issue #542) is not designed, so its connector place is ASSUMED
+  OPEN Head light                   4 x 26 AWG, shielded, continuous flex, cut 4850: the head's adapter (issue #542) is not designed, so its connector place is ASSUMED
+  OPEN Crash switch                 1 shielded twisted pair, 24 AWG, continuous flex, cut 4850: the head's adapter (issue #542) is not designed, so its connector place is ASSUMED
+  OPEN Camera USB, moving part      USB 2.0, continuous flex, A plug to A socket, cut 3600: the fixed part to the Pi: the operator panel has no place on the machine yet
+  PASS B motor (syringe height)     5 x 22 AWG, shielded, continuous flex, cut 2100
+  PASS C motor (plunger)            5 x 22 AWG, shielded, continuous flex, cut 2800
+  PASS B limit switch               4 x 26 AWG, shielded, continuous flex, cut 1950
+  PASS C_MIN switch                 4 x 26 AWG, shielded, continuous flex, cut 2650
+  OPEN C_MAX switch                 4 x 26 AWG, shielded, continuous flex, cut 2650: the switch is not fitted; drawn to C_MIN's place
+  OPEN Tip cap servo                5 x 22 AWG, shielded, continuous flex, cut 2650: the box has no terminal for it yet; its lead's length down to the cap; drawn to C_MIN's place
+  OPEN Lamp supply                  5 x 22 AWG, shielded, continuous flex, cut 1250: the place of lid switch S4, which this cable passes first: drawn at the lid loop's fixed end; where the LED drivers' terminals are on the lid; what carries the loop between the lid's plate and the member: its sag is not checked
+  OPEN Lid servo                    5 x 22 AWG, shielded, continuous flex, cut 1050: the lid's servo has no place yet (issue #540): cut length to the left rear corner, longer than to the pivot
+  OPEN Lid switch S5                4 x 26 AWG, shielded, continuous flex, cut 800: the two lid switches (S4 in the lamp's 24 V, S5 to pin 39) are not fitted and have no place
+  OPEN Argon valve                  5 x 22 AWG, shielded, continuous flex, cut 1600: the valve's place outside the left skin: add the length from the gland to it; the coil's current (its fuse is 2 A)
+  OPEN ODrive feed, 24 V            2 x 14 AWG twisted pair, 24 V, cut 1200: the module's cable entry (photo): left rear is ASSUMED
+  OPEN ODrive serial link, J11      2 shielded twisted pairs, 24 AWG, continuous flex, cut 1150: the module's cable entry (photo): left rear is ASSUMED
+  OPEN Argon hose                   PTFE tube 4 x 2 mm, cut 1550: the valve's place outside the left skin and its thread (issue #251)
+
+Camera USB: route 3206, cut to 3600; 1400 of its 5000 limit are left for the fixed part to the Pi
+28 runs: 9 pass, 19 open, 0 fail. Search time 368 s over all shares
+Every length also rests on the tape readings of issue 583

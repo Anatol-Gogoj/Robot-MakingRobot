@@ -94,6 +94,18 @@ P = dict(
     GrooveClear=0.8,       # extra arc length of the vertical leg over the lug
     GrooveTopClear=0.3,    # groove ceiling above the lug top
     TwistDeg=22.0,         # bayonet twist to lock
+    # Clamp band check: the ring of filter between the sleeve face and the lower jaw
+    FilterDMin=89.0,       # owner, 2026-11-04: some 90 mm filters shrink to about 89
+    PrintDiaTol=0.15,      # ASSUMED: +-0.15 on a printed diameter (as tools/build_plate_jig.py)
+    ClampBandMin=6.0,      # today's nominal band, r 39..45: a floor against a change of bore, not a tested limit
+    # Gripper-B's soft pad, for the pad check. r 37 is the planned pad, which is not cast yet; today's r 40 pad does not
+    # enter the r 39 bore. The gauge is the check's stand-in for the pad, not a part to print
+    PadR=37.0,
+    PadBoreMin=0.5,        # least radial clearance, as PadBore in tools/stowage_interface.py
+    PadBelowRing=3.8,      # pad bottom under the ring face with the ring seated
+    GaugeFlangeR=52.0,     # the gauge's flange rests on the steel plate (r 46..54.5)
+    GaugeFlangeT=2.0,
+    GaugeHoleR=20.0,
     # Steel target plate, bonded once: G90 galvanized steel 0.030 in (0.762 mm), the magnetic sheet
     # SendCutSend stocks near 0.8 mm (its 304 is not magnetic; 430 is not offered), 2026-11-16
     PlateID=92.0,
@@ -147,6 +159,19 @@ P = dict(
     PushFlangeGap=(78.0, 102.0),   # cut away around +Y for the pile seat's slide scale (r 56..66, x 2.5..9.5)
     PushFlangeLift=0.3,    # the flange's underside starts this high at the frame wall and rises at 45 deg: it never
                            # touches the layer and prints stencil-down without support
+    # Room for the head's legs (issue 573). In a crash the ring floats up and carries the mask toward three legs that are
+    # fixed to the head's body. Without these recesses in the mask's top the legs meet the push flange after 3.38 mm of
+    # lift, short of the 3.6 the crash rule asks for; with them, after 4.58. Lobe hold only: the plate hold masks have no
+    # push flange. Each recess runs from the frame wall (r 56) outward through everything, the X1 tower's tabs included
+    # (tools/x1_tower_model.py cuts LegRecess() again after it adds them). 0 leaves the recesses out, for the control
+    LegRecessDepth=1.2,    # from the frame top
+    # azimuths of the mask as mounted, label ear in front: they follow the head's legs, not the frame's handedness, so
+    # they do not go through Handed(). The third starts at 228.0 and not 227.5: a pusher foot ends at about 231
+    LegRecessAz=((-12.5, 12.5), (107.5, 132.5), (228.0, 252.5)),
+    LegRecessFlangeR=57.6, # the flange ends here inside a recess: 0.42 thick at its edge, as the rim is elsewhere;
+                           # untrimmed, its 45 deg underside would run out to a knife edge at r 58.0
+    LegRecessFloorMin=2.0, # least height left under a recess (2.33 today) and least thickness of the flange's edge there
+    LegRecessEdgeMin=0.4,  # (0.42 today): floors against a change, not strength limits
     # Label ear (issue 240): the mask's lab ID on a code-only tag (12 mm TZe tape cut 12 mm long, a 16x16 Data
     # Matrix at 4 dots per module, 9.03 mm), pressed into a pocket on a fourth ear and read by a camera over the
     # prep towers. Lobe hold only. The pocket starts outside the push flange, so the pushers' lower step
@@ -187,7 +212,18 @@ HeadMountDeg = 180.0
 FrontDeg = 270.0           # the label ear's side (owner, 2026-12-04)
 HeadLobeCadDeg = (0.0, 120.0, 240.0)
 HeadLegCadDeg = (60.0, 180.0, 300.0)
-HeadLegHalfDeg = 8.0
+HeadLegHalfDeg = 9.9
+# the legs' toes, the lowest part of each leg (same file; CAD, not measured on parts)
+HeadLegToeR = (57.5, 74.15)
+HeadLegToeAboveRing = 1.45  # the toes' underside above the ring face with the ring seated
+# what the lifted ring, and the mask with it, can move before its own foot slots stop it (head lead's calculation, 2026-12-22)
+HeadRingShift = 0.5
+HeadRingTurnDeg = 0.55
+# ring lift, mm: the crash rule needs 3.6 before anything goes solid (issue 573). The recesses are held to more, so that a
+# print a little too tall still meets it: free at 4.4 with the play, and first contact at 4.5 or later
+HeadLiftRule = 3.6
+HeadLiftFree = 4.4
+HeadLiftContact = 4.5
 HeadLobeAngles = tuple(sorted((a + HeadMountDeg) % 360.0 for a in HeadLobeCadDeg))      # 60, 180, 300
 HeadLegAngles = tuple(sorted((a + HeadMountDeg) % 360.0 for a in HeadLegCadDeg))        # 0, 120, 240
 
@@ -366,6 +402,22 @@ def LabelEarParts(p, zFrameTop):
     return Rotated(ear, a), Rotated(pocket, a), Rotated(tag, a)
 
 
+def LegRecess(p, zFrameTop):
+    """The solid that cuts the recesses under the head's legs into the mask's top, or None. It reaches past every part of
+    a mask, so a script that adds material outside the frame wall cuts it again (tools/x1_tower_model.py)."""
+    if p["MaskHold"] != "lobe" or p["LegRecessDepth"] <= 0:
+        return None
+    z0 = zFrameTop - p["LegRecessDepth"]
+    return Part.makeCompound([Sector(p["FrameOD"] / 2, 90.0, z0, zFrameTop + 10.0, a0, a1)
+                              for a0, a1 in p["LegRecessAz"]])
+
+
+def LegFlangeTrim(p, zFrameTop):
+    """What the push flange loses at its edge inside the recesses. For the flange alone: a tab keeps its outline."""
+    return Part.makeCompound([Sector(p["LegRecessFlangeR"], p["PushFlangeR"] + 1.0, -1.0, zFrameTop + 1.0, a0, a1)
+                              for a0, a1 in p["LegRecessAz"]])
+
+
 def Build(p):
     zc = p["StencilT"] + p["SeatGap"]           # cartridge bottom
     zb = p["FlangeT"] if p["PrintedFlange"] else p["ShimT"]   # lower jaw thickness
@@ -479,7 +531,12 @@ def Build(p):
                                            V(r0, 0, zFrameTop), V(r0, 0, z0)]))
         flange = prof.revolve(V(0, 0, 0), V(0, 0, 1), 360.0 - (g1 - g0))
         flange.rotate(V(0, 0, 0), V(0, 0, 1), g1)
+        recess = LegRecess(p, zFrameTop)
+        if recess:
+            flange = flange.cut(LegFlangeTrim(p, zFrameTop))
         frame = frame.fuse(flange)
+        if recess:
+            frame = frame.cut(recess)
     labelEar = lobe and p["LabelEar"]
     if labelEar:
         labelSolid, labelPocket, labelTag = LabelEarParts(p, zFrameTop)
@@ -607,6 +664,83 @@ def CheckMount(p):
         raise ValueError("the push flange gap is not on the mirror line")
 
 
+def LegToes(levels, lift, dx=0.0, dy=0.0, turn=0.0):
+    """The toes of the head's three legs over a held mask, in the mask's frame, with the ring lifted by lift and moved by
+    its play."""
+    z = levels["RingFace"] + HeadLegToeAboveRing - lift
+    toes = Part.makeCompound([Sector(HeadLegToeR[0], HeadLegToeR[1], z, z + 5.0, a - HeadLegHalfDeg, a + HeadLegHalfDeg)
+                              for a in HeadLegAngles])
+    toes.rotate(V(0, 0, 0), V(0, 0, 1), turn)
+    toes.translate(V(dx, dy, 0))
+    return toes
+
+
+def LegContact(mask, levels):
+    """The ring lift at which the toes first touch the mask, to 0.002; None if they are free up to 6."""
+    lo, hi = 0.0, 6.0
+    if mask.common(LegToes(levels, hi)).Volume <= 1e-3:
+        return None
+    while hi - lo > 0.002:
+        mid = (lo + hi) / 2
+        if mask.common(LegToes(levels, mid)).Volume > 1e-3:
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
+def LegRoom(mask, levels, p):
+    """Issue 573 on one mask: what the recesses leave, and what is wrong with it (a list of texts, empty when all is well).
+    tools/build_x1_tower.py runs it on its own mask, whose tabs also lie under a leg."""
+    moves = [(0.0, 0.0)] + [(HeadRingShift * math.cos(math.radians(45.0 * i)), HeadRingShift * math.sin(math.radians(45.0 * i)))
+                            for i in range(8)]
+    turns = (-HeadRingTurnDeg, 0.0, HeadRingTurnDeg)
+    played = max(mask.common(LegToes(levels, HeadLiftFree, dx, dy, t)).Volume for dx, dy in moves for t in turns)
+    first = LegContact(mask, levels)
+    floor, edge = 99.0, 99.0
+    for a0, a1 in p["LegRecessAz"]:
+        # in the middle of each recess, just inside the flange's edge: the recess floor's height and the flange under it
+        a, r = math.radians((a0 + a1) / 2), p["LegRecessFlangeR"] - 0.002
+        x, y = r * math.cos(a), r * math.sin(a)
+        c = mask.common(Part.makeLine(V(x, y, -1.0), V(x, y, 20.0)))
+        floor = min(floor, c.BoundBox.ZMax if c.Edges else 0.0)
+        edge = min(edge, sum(e.Length for e in c.Edges))
+        # nothing thinner than that may be left outside the edge
+        out = mask.common(Sector(p["LegRecessFlangeR"] + 0.01, p["PushFlangeR"] + 0.1, -1.0, 20.0,
+                                 math.degrees(a) - 1.0, math.degrees(a) + 1.0))
+        edge = 0.0 if out.Volume > 1e-3 else edge
+    wrong = []
+    if played > 1e-3:
+        wrong.append("lifted %.1f, with the ring's play, a leg cuts %.4f mm^3 of the mask" % (HeadLiftFree, played))
+    if first is None:
+        wrong.append("the legs touch nothing up to 6 of lift: a recess is cut through")
+    elif first < HeadLiftContact:
+        wrong.append("the legs land after %.2f of ring lift, under %.2f" % (first, HeadLiftContact))
+    if floor < p["LegRecessFloorMin"]:
+        wrong.append("a recess leaves %.2f above the mask's bottom, under %.2f" % (floor, p["LegRecessFloorMin"]))
+    if edge < p["LegRecessEdgeMin"]:
+        wrong.append("the flange's edge in a recess is %.2f thick, under %.2f" % (edge, p["LegRecessEdgeMin"]))
+    return dict(Played=played, First=first, Floor=floor, Edge=edge), wrong
+
+
+def CheckLegRoom(mask, levels, p):
+    """Issue 573: the mask leaves the head's legs their room, wherever the ring's play puts it."""
+    room, wrong = LegRoom(mask, levels, p)
+    bare = Build(dict(p, LegRecessDepth=0.0))[0]["Mask"]
+    was, control = LegContact(bare, levels), bare.common(LegToes(levels, HeadLiftRule)).Volume
+    print("  %-24s first contact at %s of ring lift (%.2f without the recesses), needs %.2f" % (
+        "legs over the mask", "%.2f" % room["First"] if room["First"] else "more than 6", was or 0.0, HeadLiftContact))
+    print("    lifted %.1f, shifted %.1f in eight directions and turned %.2f deg either way: overlap %.4f (must be 0)" % (
+        HeadLiftFree, HeadRingShift, HeadRingTurnDeg, room["Played"]))
+    print("    recess floor %.2f above the mask's bottom (at least %.2f), flange edge there %.2f thick (at least %.2f)" % (
+        room["Floor"], p["LegRecessFloorMin"], room["Edge"], p["LegRecessEdgeMin"]))
+    print("    control: without the recesses, lifted %.1f: overlap %.4f (must be > 0)" % (HeadLiftRule, control))
+    if wrong:
+        raise ValueError("room for the head's legs: " + "; ".join(wrong))
+    if control <= 1e-3 or not LegRoom(bare, levels, p)[1]:
+        raise ValueError("the leg check does not see a mask without recesses")
+
+
 def Check(parts, levels, p):
     CheckMount(p)
     print("Geometry self-check:")
@@ -668,6 +802,8 @@ def Check(parts, levels, p):
                   ("head ring to ear boss", parts["HeadRingRef"], boss)]
     for label, a, b in pairs:
         print("  %-24s %.3f" % (label, a.distToShape(b)[0]))
+    if p["MaskHold"] == "lobe":
+        CheckLegRoom(parts["Mask"], levels, p)
     if "EarMagnet1" in parts:
         # combo pile: the next combo's mask rests on this combo's plate, one ring-face height up
         pitch = levels["RingFace"]
@@ -779,6 +915,8 @@ def Check(parts, levels, p):
     c.rotate(V(0, 0, 0), V(0, 0, 1), -p["TwistDeg"])
     c.translate(V(0, 0, -p["RampRise"] + 0.0))
     print("  %-24s %.4f (must be 0)" % ("control: entry, on floor", c.common(parts["Body"]).Volume))
+    CheckClampBand(p)
+    CheckPadBore(parts, levels, p)
     # roof notches: walls left around them and sleeve left under them
     # (walls measured at the notch corners, the outermost point of a straight-sided notch)
     nr0, nr1 = p["RoofNotchR"]
@@ -800,6 +938,68 @@ def Check(parts, levels, p):
                    if s.common(parts[n]).Volume > 1e-3)
     print("  %-24s %d" % ("stack overlaps", stackBad))
     print("  %-24s %.3f" % ("stacked CNT to lower", upper[-1].distToShape(lowerAll)[0]))
+
+
+def ClampBand(p, sleeveID, jaw):
+    """(nominal, worst corner) width of the filter band under a sleeve of bore sleeveID on a lower jaw of radius jaw. The
+    worst corner adds up, with no RSS: the smallest filter pushed to one side of the largest collar bore, and the sleeve
+    pushed to the other. The jaw is part of the collar (or bonded to it), so its bore never goes further out than the
+    sleeve's does there."""
+    r, t = p["FilterD"] / 2, p["PrintDiaTol"] / 2
+    nominal = min(r, p["SleeveOD"] / 2) - max(sleeveID / 2, jaw)
+    collar = p["CollarID"] / 2 + t
+    edge = p["FilterDMin"] / 2 - (collar - p["FilterDMin"] / 2)
+    bore = sleeveID / 2 + t + (collar - (p["SleeveOD"] / 2 - t))
+    return nominal, edge - bore
+
+
+def CheckClampBand(p):
+    """The band of filter the sleeve presses onto the lower jaw. It is a geometry check: no clamp or pull-out test is on
+    record, so it cannot say that the band holds the filter."""
+    jaw = (p["FlangeID"] if p["PrintedFlange"] else p["ShimID"]) / 2
+    nominal, worst = ClampBand(p, p["SleeveID"], jaw)
+    area = math.pi * ((p["FilterD"] / 2) ** 2 - max(p["SleeveID"] / 2, jaw) ** 2)
+    print("  %-24s r %.1f..%.1f, %.2f wide, %.0f mm^2" % ("clamp band", p["SleeveID"] / 2, p["FilterD"] / 2, nominal, area))
+    print("    worst corner %.2f: a %.0f mm filter and the sleeve pushed apart in the collar, printed diameters +-%.2f "
+          "(ASSUMED)" % (worst, p["FilterDMin"], p["PrintDiaTol"]))
+    print("    whether this band holds the filter: NOT PROVEN, no clamp test is on record")
+    if p["SleeveID"] / 2 - jaw < -1e-9:
+        raise ValueError("the lower jaw (r %.1f) ends outside the sleeve bore: part of the sleeve presses on nothing" % jaw)
+    if nominal < p["ClampBandMin"] - 1e-9 or worst <= 0:
+        raise ValueError("clamp band %.2f (worst corner %.2f) is under %.2f" % (nominal, worst, p["ClampBandMin"]))
+
+
+def BuildPadGauge(p, levels):
+    """The pad check's stand-in for the pad, in place on a cartridge: a plug of the pad's radius, whose bottom sits where
+    the pad's does with the ring seated, under a flange that rests on the steel plate as the head's ring does."""
+    z = levels["RingFace"]
+    g = Annulus(p["GaugeHoleR"], p["GaugeFlangeR"], z, z + p["GaugeFlangeT"])
+    return g.fuse(Annulus(p["GaugeHoleR"], p["PadR"], z - p["PadBelowRing"], z)).removeSplitter()
+
+
+def CheckPadBore(parts, levels, p):
+    """The planned pad goes into the body's bore and inside the stencil's thick rim."""
+    clear = p["SleeveID"] / 2 - p["PadR"]
+    gauge = BuildPadGauge(p, levels)
+    names = [n for n in ("Shim", "Collar", "Body", "Plate", "Filter") if n in parts]
+    ov = sum(gauge.common(parts[n]).Volume for n in names)
+    off = []
+    for d in (clear - 0.05, clear + 0.05):
+        g = gauge.copy()
+        g.translate(V(d, 0, 0))
+        off.append(g.common(parts["Body"]).Volume)
+    print("  %-24s r %.1f (planned, not cast) in the bore r %.1f: %.2f radial, %.2f with a bore printed %.2f small" % (
+        "pad", p["PadR"], p["SleeveID"] / 2, clear, clear - p["PrintDiaTol"] / 2, p["PrintDiaTol"]))
+    print("    in place: overlap %.4f, %.2f above the filter; moved %.2f aside: %.4f (must be 0), %.2f aside: %.4f (must "
+          "be > 0)" % (ov, gauge.distToShape(parts["Filter"])[0], clear - 0.05, off[0], clear + 0.05, off[1]))
+    pat, _ = StencilPattern(p)
+    if pat is not None:
+        # the pattern's thick rim starts where its thinned floor ends: the lowest flat face above the bottom
+        flat = [f for f in pat.Faces if f.BoundBox.ZLength < 1e-6 and f.BoundBox.ZMin > 1e-3]
+        foot = min(flat, key=lambda f: f.BoundBox.ZMin).BoundBox.XMax
+        print("    to the foot of the stencil's thick rim (r %.2f): %.2f radial" % (foot, foot - p["PadR"]))
+    if clear < p["PadBoreMin"] or ov > 1e-3 or off[0] > 1e-6 or off[1] <= 0:
+        raise ValueError("the pad (r %.1f) does not go into the body's bore (r %.1f)" % (p["PadR"], p["SleeveID"] / 2))
 
 
 def Save(parts, outDir, docName, stepNames=("Body", "Collar", "Shim", "Plate", "Mask")):
