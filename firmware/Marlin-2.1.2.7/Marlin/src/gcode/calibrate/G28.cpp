@@ -44,6 +44,14 @@
   #include "../../feature/spincoater.h"  // RMR (#362): chuck-stopped check before the lid moves
 #endif
 
+#if ENABLED(RMR_GUARDS)
+  #include "../../feature/rmr_guards.h"  // RMR (#567): no lid move into a low head, UV lamp off first
+#endif
+
+#if ENABLED(RMR_SYRINGE_GUARD)
+  #include "../../feature/syringe_guard.h"  // RMR (#568): no X home into the syringe
+#endif
+
 #if ENABLED(RMR_STORAGE_TOWERS)
   #include "../../feature/rmr_towers.h"  // RMR (#393): tower homes (clear run, then one approach)
 #endif
@@ -267,6 +275,19 @@ void GcodeSuite::G28() {
     return;
   }
 
+  // RMR (#569): no motor power, no home. Before the wait below, the lid and the lamp, so nothing
+  // moves and no lock clears. Checked again right after the wait: a loss that comes while a queued
+  // move ends must not leave a G28 that homes by itself once the E-stop is reset.
+  #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+    const uint16_t lossesAtStart = motor_power::loss_count();
+    auto noMotorPower = [&]{
+      if (motor_power::ok() && motor_power::loss_count() == lossesAtStart) return false;
+      SERIAL_ECHO_MSG("Home refused: " RMR_NO_POWER_WHY);
+      return true;
+    };
+    if (noMotorPower()) return;
+  #endif
+
   #if ENABLED(FULL_REPORT_TO_HOST_FEATURE)
     const M_StateEnum old_grblstate = M_State_grbl;
     set_and_report_grblstate(M_HOMING);
@@ -283,11 +304,24 @@ void GcodeSuite::G28() {
     bool zcrashRefused = false;
   #endif
 
+  // RMR (#568): set when the X home is refused. X then stays where it is, and the motor-power lock
+  // is not cleared at the end.
+  bool xHomeRefused = false;
+  // RMR (#545): Gripper-B with its X switch where it was for Gripper-A: no X home in this build.
+  #define G28_NO_X_HOME (RMR_HEAD == RMR_HEAD_GRIPPER_B && DISABLED(RMR_X_SWITCH_MOVED))
+
   planner.synchronize();          // Wait for planner moves to finish!
 
   // RMR (#447): after a Z crash trip, take the position the steppers reached before homing
   // (the axes this G28 does not home keep it).
   TERN_(Z_CRASH_SENSE, z_crash::resync());
+
+  #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+    if (noMotorPower()) {   // RMR (#569): lost during the wait
+      TERN_(FULL_REPORT_TO_HOST_FEATURE, set_and_report_grblstate(old_grblstate));
+      return;
+    }
+  #endif
 
   SET_SOFT_ENDSTOP_LOOSE(false);  // Reset a leftover 'loose' motion state
 
@@ -499,25 +533,30 @@ void GcodeSuite::G28() {
     // still turning at the bound, or a speed that cannot be read, leaves the lid where it is
     // with one "echo:SPIN WARN: G28_LID_HELD: ... lid left at <n> deg ..." line (n = servo 1's
     // last commanded angle), and the other axes still home.
+    // RMR (#567): the same line, with its own reason, when Z is not homed or the head is low, which
+    // only a G28 that does not home Z can meet. Checked first, so no chuck wait for a lid that
+    // stays. The UV lamp goes off before the lid opens.
     #if HAS_SERVOS && NUM_SERVOS > 1
       #if DISABLED(HOME_Z_FIRST)
         #error "RMR (#364): G28 opens the lid after Z only with HOME_Z_FIRST enabled."
       #endif
       #if ENABLED(SPINCOATER)
-        // The check calls idle(), so the motor-power watcher runs during it. A loss there has
+        // The checks below call idle(), so the motor-power watcher runs during them. A loss there has
         // already unhomed every axis (set_all_unhomed()); homing on would end in clear_rehome()
-        // with Z unhomed if the E-stop were reset within the check. Kill instead, as a loss
+        // with Z unhomed if the E-stop were reset within a check. Kill instead, as a loss
         // during a homing move does (#364, #362).
         TERN_(MOTOR_POWER_SENSE, const uint16_t lossesBefore = motor_power::loss_count());
-        const bool lidMayOpen = Spincoater::lidMayOpenForHoming(servo[1].read());
+      #endif
+      bool lidMayOpen = TERN1(RMR_GUARDS, rmr_guards::lidMayOpenForHoming());
+      #if ENABLED(SPINCOATER)
+        if (lidMayOpen) lidMayOpen = Spincoater::lidMayOpenForHoming(servo[1].read());
         #if ENABLED(MOTOR_POWER_SENSE)
           if (motor_power::loss_count() != lossesBefore) kill(GET_TEXT_F(MSG_KILL_HOMING_FAILED));
         #endif
-      #else
-        constexpr bool lidMayOpen = true;
       #endif
       if (lidMayOpen) {
         TERN_(Z_CRASH_SENSE, z_crash::killIfTrippedSince(zcrashTripsBefore));   // #447: servo moves bypass the stepper hold
+        TERN_(RMR_GUARDS, rmr_guards::lampOffForLid());
         servo[1].move(30);
         safe_delay(300);  // Wait for the lid to open before any other axis moves
       }
@@ -567,9 +606,26 @@ void GcodeSuite::G28() {
       if (doJ) homeaxis(J_AXIS);
     #endif
 
-    // RMR: Close gripper (servo 0 → 90°) before X homing to prevent collision
-    #if HAS_SERVOS
+    // RMR (#568): the X home runs X down to its switch and never passes the G0/G1 syringe guard, so
+    // it needs Y at its rear stop and the syringe up. A bare G28 has just homed both. Checked before
+    // the gripper moves, so a refused X home moves nothing.
+    // RMR (#545): the X switch first, since homing again does not cure it. The head would reach the
+    // frame's left members before the switch (RMR_X_SWITCH_MOVED, Configuration_adv.h).
+    #if G28_NO_X_HOME
       if (doX) {
+        xHomeRefused = true;
+        SERIAL_ECHO_MSG("Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set RMR_X_SWITCH_MOVED)");
+      }
+    #else
+    TERN_(RMR_SYRINGE_GUARD, if (doX) xHomeRefused = syringe_guard::refusesXHome());
+    #endif
+
+    // RMR: Close gripper (servo 0 → 90°) before X homing to prevent collision
+    // RMR (#545): Gripper-A only. On Gripper-B servo 0 is planned for the pushers that release a mask
+    // or a cartridge, and a G28 must not push one off the head. Their retracted angle is not known
+    // yet; until it is, G28 leaves the servo alone.
+    #if HAS_SERVOS && RMR_HEAD == RMR_HEAD_GRIPPER_A
+      if (doX && !xHomeRefused) {
         TERN_(Z_CRASH_SENSE, z_crash::killIfTrippedSince(zcrashTripsBefore));   // #447: servo moves bypass the stepper hold
         servo[0].move(90);
         safe_delay(300);  // SERVO_DELAY — wait for gripper to close
@@ -577,7 +633,7 @@ void GcodeSuite::G28() {
     #endif
 
     // Home X
-    if (doX || (doY && ENABLED(CODEPENDENT_XY_HOMING) && DISABLED(HOME_Y_BEFORE_X))) {
+    if (!xHomeRefused && (doX || (doY && ENABLED(CODEPENDENT_XY_HOMING) && DISABLED(HOME_Y_BEFORE_X)))) {
 
       #if ENABLED(DUAL_X_CARRIAGE)
 
@@ -762,9 +818,18 @@ void GcodeSuite::G28() {
     z_crash::killIfTrippedSince(zcrashTripsBefore);
   #endif
 
+  // RMR (#569): a motor-power loss during this G28 that idle() has not handled yet, or that no homing
+  // move ran into. Handle it, then kill, as after the lid check (gotcha 2): the lock below must not clear.
+  #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
+    motor_power::task();
+    if (motor_power::loss_count() != lossesAtStart) kill(GET_TEXT_F(MSG_KILL_HOMING_FAILED));
+  #endif
+
   // RMR (#447): a G28 refused for an open crash input homed nothing but Z, so it clears no lock.
-  if (TERN1(Z_CRASH_SENSE, !zcrashRefused)) {
-    TERN_(MOTOR_POWER_SENSE, motor_power::clear_rehome());  // homing restored position after a motor-power fault
+  // RMR (#568): one whose X home was refused keeps the motor-power lock.
+  // RMR (#545): one that asked for X in a build with no X home keeps the Z crash lock too.
+  if (TERN1(Z_CRASH_SENSE, !zcrashRefused) && !(G28_NO_X_HOME && xHomeRefused)) {
+    TERN_(MOTOR_POWER_SENSE, if (!xHomeRefused) motor_power::clear_rehome());  // homing restored position after a motor-power fault
     TERN_(Z_CRASH_SENSE, z_crash::homed());                // clears the Z crash lock if Z is homed and the switch is closed (#447)
   }
 

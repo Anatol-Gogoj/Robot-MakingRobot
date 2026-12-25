@@ -6,10 +6,15 @@
 #   "as scanned": every part the scan shows, placed and sized from the scan. The control box, the storage towers, the
 #     prep towers, the tip cap, the lid diffuser and the enclosure are not built yet, so they are not drawn; their
 #     keep-ins (storage, the box and its lift-out, the enclosure's free volume) are checked against the scanned parts.
-#   "planned": the scanned machine with the owner's approved moves applied (Planned below), plus every part the repo has
-#     CAD for, placed as tools/build_machine_assembly.py (18-00) places it: the control box at its drawn place, the
-#     storage towers and prep towers, the 11-01 catch basin, the 11-10 lid diffuser in the C2 lid, the tip cap on the
-#     moved syringe, and the enclosure.
+#   "planned" (issue 582): the machine as it is meant to stand, drawn with recognizable shapes instead of scan boxes, and
+#     every moving part in its own motion group. It holds the owner's approved moves (Planned below), the control box, the
+#     11-01 basin, the syringe and the spin coater at the place of issue 583 (tip and chuck at X 116, Y 221), the
+#     owner's lid on the pivot of issues 540 and 583 closed and parked, Gripper-B from CAD/R210_redesign 30 forward and
+#     10 left (issue 542) with a mask on its ring and the head camera with its light (issue 346), the X1 storage concept
+#     (CAD/19_x1_tower), the tip cap and the enclosure. The control box is 13-00 as it is in the repo (BoxNotes). The
+#     basin's right-rear bay is not designed and not drawn. tools/machine_parts.py builds the parts that have no CAD and
+#     holds the motion table; tools/machine_checks.py checks the pose drawn and the motions. It is a model to look at and
+#     to find clashes with: the placement hold of 2026-12-05 still stands, and nothing may be cut or printed from it.
 #
 # Sources and rules:
 #   - Scan values come from the scan report and its registered cloud, both in the main checkout's git-excluded
@@ -25,7 +30,8 @@
 #     "Scan.Env.<part>" (ASSUMED), so a clash of such a box reads OWED, never FAIL.
 #   - Every other number is read from the interfaces and generators that own it (tools/enclosure_interface.py,
 #     tools/stowage_interface.py, tools/build_head_interface.py and 18-00's builders), never retyped. This generator
-#     changes no interface number: the scan's values go into the interfaces later, through the leads' PRs.
+#     changes no interface file: the scan's values go into the interfaces later, through the leads' PRs. One value is
+#     replaced at run time, in both states: the storage strip's left edge, 256 for the interface's 350 (StripLeftPlanned).
 #   - Tags, OWED and FAIL follow 18-00: a clash rests on the values that place one part and not the other; it reads OWED
 #     when one of them is PROVISIONAL, PHOTO or ASSUMED, FAIL otherwise. A missing input file is a FAIL. The script
 #     exits non-zero only on a FAIL.
@@ -34,7 +40,7 @@
 #     "Scan.Zs" (ASSUMED 0 until the owner's tape H: the pad bottom above the bench at Z0), and reads OWED.
 #   - Clutter in the scan is not modelled: the dismantled filter-feed pole in the box space and the tripod light
 #     (owner, 2026-12-05), and the loose bench items, hanging cables and the room.
-#   - Gripper-B is drawn only as the envelope the head interface publishes; never from the designer's CAD.
+#   - Gripper-B is drawn in the planned state from the CAD in CAD/R210_redesign (v33 with the lobe hold ring proposal).
 #
 # Run (headless: model, STEP files and checks, no colors or views):
 #   "C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe" tools/build_asbuilt_assembly.py
@@ -42,9 +48,15 @@
 #   "C:\Program Files\FreeCAD 1.1\bin\freecad.exe" <macro>.FCMacro
 #
 # Outputs, in CAD/18_machine_assembly/: 18-01_Asbuilt_assembly_v01.FCStd (both states), _assembly.step (as scanned),
-# _planned_assembly.step, _checks.txt and, in the GUI, _asscanned_view_{iso,front,top,right}.png and
-# _planned_view_{iso,front,top,right}.png.
+# _planned_assembly.step, _planned_motions.json (the motion table), _planned_clashes.json, _checks.txt and, in the GUI,
+# _asscanned_view_{iso,front,top,right}.png and _planned_view_{iso,front,top,right}.png.
+# The planned pictures are drawn without the GUI from the list _planned_shots.json, which is written by hand:
+#   RMR_STATES=planned RMR_CHECKS=0 RMR_SCENE=<folder outside the repo> freecadcmd tools/build_asbuilt_assembly.py
+#   python tools/render_meshes.py shots <that folder>/scene.json \
+#       CAD/18_machine_assembly/18-01_Asbuilt_assembly_v01_planned_shots.json \
+#       --out CAD/18_machine_assembly/18-01_Asbuilt_assembly_v01_planned
 
+import json
 import math
 import os
 import sys
@@ -57,11 +69,43 @@ V = FreeCAD.Vector
 Here = os.path.dirname(os.path.abspath(__file__))
 Root = os.path.dirname(Here)
 OutDir = os.path.join(Root, "CAD", "18_machine_assembly")
+# Run options, all environment variables (issue 582):
+#   RMR_ASSEMBLY_OUT   the folder for the outputs instead of CAD/18_machine_assembly
+#   RMR_ASSEMBLY_IN    a folder of input files that replace the repo's by key (Basin.step, ControlBox.step, ...)
+#   RMR_STATES         the states to build, comma separated (scanned,planned)
+#   RMR_ROUTES         1 draws the cable and hose routes of tools/machine_routes.py too; tools/check_machine_routes.py checks them
+#   RMR_SCENE          a folder for the planned state's meshes (tools/cad_mesh.py), for tools/render_meshes.py
+#   RMR_CHECKS         0 leaves out the clash checks and the model files (with RMR_SCENE: a quick look);
+#                      "model" writes the model files alone; a comma list of the
+#                      planned state's sections (Sections below) runs only those and writes <stem>_planned_<list>.json, so
+#                      several processes can share the work
+OutDir = os.environ.get("RMR_ASSEMBLY_OUT", OutDir)
+InputDir = os.environ.get("RMR_ASSEMBLY_IN", "")
+StateKeys = [k.strip() for k in os.environ.get("RMR_STATES", "scanned,planned").split(",") if k.strip()]
+SceneDir = os.environ.get("RMR_SCENE", "")
+RunChecks = os.environ.get("RMR_CHECKS", "1") not in ("0", "model")
+Sections = ("static", "lid", "syringe", "gantry", "head", "ways", "storage", "enclosure")
+if os.environ.get("RMR_CHECKS", "1") not in ("0", "1", "model"):
+    AllSections, Sections = Sections, tuple(k.strip() for k in os.environ["RMR_CHECKS"].split(",") if k.strip())
+    if not Sections or set(Sections) - set(AllSections):
+        raise SystemExit("RMR_CHECKS: 0, 1, model or a list of %s" % ", ".join(AllSections))
+if not StateKeys or set(StateKeys) - {"scanned", "planned"}:
+    raise SystemExit("RMR_STATES: scanned, planned or both")
+
+
 Stem = "18-01_Asbuilt_assembly_v01"
 DocName = "AsbuiltAssembly"
-Version = "v20261207-A"
+Version = "v20261224-A"
 if Here not in sys.path:
     sys.path.insert(0, Here)
+
+
+# The storage strip's left edge for this assembly: the box then stands against the right members (E.BoxAtRight). The value
+# belongs to the storage lead (tools/stowage_interface.py, 350 until revision D, issue 281) and is not changed there.
+import stowage_interface as StoSource  # noqa: E402
+
+StripLeftPlanned = 256.0
+StoSource.StripLeftMachineX = StoSource.Machine["MachineX0"] = StripLeftPlanned
 
 
 def LoadAssembly():
@@ -90,6 +134,24 @@ def CachedReadStep(path):
 
 
 M["ReadStep"] = CachedReadStep
+_Input = M["Input"]
+
+
+def InputWithOverride(key):
+    """18-00's Input(), or the file RMR_ASSEMBLY_IN holds under that key (a file still on another branch)."""
+    if InputDir:
+        for ext in (".step", ".STEP", ".stp"):
+            p = os.path.join(InputDir, key + ext)
+            if os.path.exists(p):
+                return p, "%s (RMR_ASSEMBLY_IN)" % (key + ext), CachedReadStep(p)
+    return _Input(key)
+
+
+M["Input"] = InputWithOverride
+import machine_checks as Checks  # noqa: E402
+import machine_parts as Parts  # noqa: E402
+
+Extra.update(Parts.Notes)
 
 # ------------------------------------------------------------------------------------------ scan values
 ScanReport = "scans (local)/analysis/scan_measurements_2026-12-05.md (local, git-excluded)"
@@ -155,6 +217,8 @@ GantryScan = [
                                                                         "confidence, cluttered)"),
     ("Yplate_right", (903.0, 915.0), (302.0, 487.0), (305.0, 507.0), "report, Measurements: right Y end plate"),
 ]
+for _n, _x, _y, _h, _src in GantryScan:
+    S("Gantry." + _n, (_x, _y, _h), _src)
 
 # The head as scanned: Gripper-A, from the head lead's band profile of the scanned cloud (2026-12-06): per 10 mm band
 # above the pad bottom, the plan extent about the pad axis (dX, and machine dY: + toward the front). Bands from 100 up
@@ -211,28 +275,27 @@ SpinScan = dict(
     BasinInD=S("BasinInD", 241.2, "report, Measurements: basin rim inner edge"),
     BasinOutD=S("BasinOutD", 245.5, "report, Measurements: basin outer wall (sigma 3.2)"),
     LidCentre=S("LidCentre", (297.7, 398.0), "report, Measurements: lid centre parked (X corrected, Y +-5)"),
-    LidH=S("LidH", (285.0, 334.2), "report, Measurements: storage strip row (the parked lid to h 285..334) and lid "
-                                   "heights (standoff tops to 334.2)"),
+    LidH=S("LidH", (287.0, 334.2), "report, Measurements: lid heights (standoff tops to 334.2); its underside from photos, "
+                                   "+-4 (spin coater lead, 2026-12-23)"),
 )
 
 # ------------------------------------------------------------------------------------------ the approved moves
 Planned = dict(
-    SyringeSlide=20.0,          # toward machine +Y (the front): frame Y -20
-    ShelfTrim=14.0,             # off the shelf's rear overhang, before the slide
+    SyringeSlide=50.0,          # toward machine +Y (the front): the tip from frame Y 271 to 221 (issue #583)
     ChuckX=116.0,
 )
-Extra["Plan.SyringeSlide"] = ("INTERFACE", "owner, 2026-12-06 (#406): everything of the syringe tower from h 700 up "
-                                           "and the syringe slide 20 toward machine +Y (frame Y -20)")
-Extra["Plan.ShelfTrim"] = ("INTERFACE", "owner, 2026-12-05 (#406): the shelf's rear overhang trimmed by 14")
+Extra["Plan.SyringeSlide"] = ("INTERFACE", "owner, 2026-12-23 (#583): the syringe, its plunger drive, clamps and tip cap 50 "
+                                           "toward machine +Y (frame Y -50) and 1.5 left, to X 116.0; the post and "
+                                           "the B axis stay")
+Extra["Plan.ShelfTrim"] = ("INTERFACE", "#583: the shelf rails' rear ends cut to 39.5 behind the syringe's center: about 50 off "
+                                        "by the model, 64 by the scan")
 Extra["Plan.ChuckX"] = ("INTERFACE", "owner and head lead, 2026-12-06 (#406): chuck axis at X 116.0, set by the "
                                      "closed lid's 20 to the library tower")
-Extra["Plan.ChuckUnderTip"] = ("INTERFACE", "owner, 2026-12-05 (#406): the chuck centred under the slid tip in Y "
-                                            "(machine Y 42.7), its top at the scanned hub, h 227.7")
+Extra["Plan.ChuckUnderTip"] = ("INTERFACE", "owner, 2026-12-23 (#583): the chuck centred under the slid tip, frame Y 221.0 "
+                                            "(Gripper-B's axis meets it at machine Y 42.7), its top at the scanned hub, h 227.7")
 Extra["Plan.FrontMiddleRaised"] = ("INTERFACE", "owner, 2026-12-06 (#406): the front middle member raised to h >= 335, "
                                                 "the ADR-0015 place tools/draw_wiring.py GantryMembers draws")
 Extra["Plan.Basin1101"] = ("INTERFACE", "owner, 2026-12-05 (#406): the 11-01 PET-CF basin replaces the scanned one")
-Extra["Plan.LidC2"] = ("INTERFACE", "owner, 2026-12-04 and #406: the lid on the C2 pivot (tools/enclosure_interface.py "
-                                    "LidC2), closed over the chuck")
 Extra["Plan.BoxDrawn"] = ("INTERFACE", "#406: the control box at its drawn place, as 18-00 places it (E.Box)")
 
 
@@ -269,13 +332,9 @@ def BuildFrame(st):
     for face, bands in fs["Bands"].items():
         for name, (h0, h1) in bands.items():
             deps = base + ["Scan.Bands"]
-            if face == "front" and name == "middle" and st.Key == "planned":
-                h0, h1 = E.MemberBands["front"]["middle"]
-                deps = base + ["Plan.FrontMiddleRaised", "MemberBands.front/back"]
             yy = (yo0, 0.0) if face == "front" else (d, yo1)
             Add("Frame_%s_%s" % (face, name), "Frame", Box3(x0, x1, yy[0], yy[1], h0, h1), "placeholder", "MEAS", deps,
-                "2020 member at its scanned height" if "Plan.FrontMiddleRaised" not in deps else
-                "2020 member, raised (planned)")
+                "2020 member at its scanned height")
     for side, (xa, xb) in (("left", (x0, xi0)), ("right", (xi1, x1))):
         f = fs["Bands"]["front"]
         for name, band, deps in (("lower", f["lower"], ["Scan.SideLikeFront"]),
@@ -322,110 +381,38 @@ def BuildHead(st):
         "checked (one head at a time)")
 
 
-def SyringeParts(planned):
-    """[(name, solid, deps, slides)] of the syringe tower, as scanned or with the approved slide and trim."""
-    out = []
-    for name, x, y, h, src, slides in SyringeScan:
-        deps = ["Scan.XScale", "Scan.Syringe." + name, "Scan.Env.Syringe_" + name]
-        Extra["Scan.Env.Syringe_" + name] = ("ASSUMED", "drawn as the box of its scan points (%s)" % src)
-        y0, y1 = y
-        if planned and name == "Shelf":
-            y1 -= Planned["ShelfTrim"]
-            deps.append("Plan.ShelfTrim")
-        if planned and slides:
-            y0, y1 = y0 - Planned["SyringeSlide"], y1 - Planned["SyringeSlide"]
-            deps.append("Plan.SyringeSlide")
-        out.append((name, BoxRaw(x, (y0, y1), h), deps, src))
-    return out
-
-
 def BuildSyringe(st):
-    planned = st.Key == "planned"
-    for name, s, deps, src in SyringeParts(planned):
-        Add("Syringe_%s_scan" % name, "Syringe", s, "placeholder", "MEAS", deps, src)
-    if not planned:
-        return None
-    # the tip cap on the slid tip, turned as 18-00 turns it
-    path, rel, solids = M["Input"]("TipCap")
-    if not solids:
-        return None
-    G = st.Hd["G"]
-    rot = -90.0 if (G["USign"] > 0) == bool(G["YZeroAtBack"]) else 90.0
-    tx, ty, th = SyringeTip[0], SyringeTip[1] - Planned["SyringeSlide"], SyringeTip[2]
-    for label, s in solids:
-        geo = {"Syringe_150mL": "MEAS", "ShelfRail_2020": "PHOTO"}.get(label, "CAD")
-        Add("Syringe_cap_" + label, "Syringe", Moved(s, tx, ty, th, rot), "part", geo,
-            ["Scan.SyringeTip", "Plan.SyringeSlide", "Head.USign"], rel)
-    return rel, rot, (tx, ty, th)
+    """The syringe tower as the boxes of its scan points."""
+    for name, x, y, h, src, _ in SyringeScan:
+        Extra["Scan.Env.Syringe_" + name] = ("ASSUMED", "drawn as the box of its scan points (%s)" % src)
+        Add("Syringe_%s_scan" % name, "Syringe", BoxRaw(x, y, h), "placeholder", "MEAS",
+            ["Scan.XScale", "Scan.Syringe." + name, "Scan.Env.Syringe_" + name], src)
 
 
 def BuildSpinCoater(st):
     sp = SpinScan
     out = {}
     mod = E.SpinModule
-    if st.Key == "scanned":
-        cx, cy = sp["Axis"]
-        xy = ["Scan.ChuckAxis"]
-        Add("Spin_module_scan", "SpinCoater", Part.makeCylinder(sp["ModuleD"] / 2.0, mod["H"], V(cx, cy, 0.0)),
-            "placeholder", "MEAS", xy + ["Scan.ModuleD", "SpinModule"], "the module as a drum of the scanned diameter "
-            "and the owner's taped height to the basin (SpinModule H)")
-        cup = Part.makeCylinder(sp["BasinOutD"] / 2.0, sp["BasinRim"] - mod["H"], V(cx, cy, mod["H"])).cut(
-            Part.makeCylinder(sp["BasinInD"] / 2.0, sp["BasinRim"], V(cx, cy, sp["BasinFloor"])))
-        Add("Spin_basin_scan", "SpinCoater", cup, "placeholder", "MEAS",
-            xy + ["Scan.BasinOutD", "Scan.BasinInD", "Scan.BasinFloor", "Scan.BasinRim", "SpinModule"],
-            "the basin as scanned (not the 11-01 part): a cup from the module top to the rim, floor at h %.1f"
-            % sp["BasinFloor"])
-        Add("Spin_hub_scan", "SpinCoater", Part.makeCylinder(sp["HubD"] / 2.0, sp["HubTop"] - sp["BasinFloor"],
-                                                              V(cx, cy, sp["BasinFloor"])),
-            "placeholder", "MEAS", xy + ["Scan.HubD", "Scan.HubTop", "Scan.BasinFloor"], "the chuck hub as scanned")
-        lx, ly = sp["LidCentre"]
-        h0, h1 = sp["LidH"]
-        Add("Spin_lid_parked_scan", "SpinCoater", Part.makeCylinder(E.LidD / 2.0, h1 - h0, V(lx, ly, h0)),
-            "placeholder", "MEAS", ["Scan.LidCentre", "Scan.LidH", "LidD"], "the lid as built, parked open (its "
-            "plates and standoffs as one envelope, LidD across)")
-        out.update(Axis=(cx, cy))
-        return out
-    cx, cy = PlanChuck()
-    xy = ["Plan.ChuckX", "Plan.ChuckUnderTip", "Scan.SyringeTip", "Plan.SyringeSlide"]
-    G = st.Hd["G"]
+    cx, cy = sp["Axis"]
+    xy = ["Scan.ChuckAxis"]
     Add("Spin_module_scan", "SpinCoater", Part.makeCylinder(sp["ModuleD"] / 2.0, mod["H"], V(cx, cy, 0.0)),
-        "placeholder", "MEAS", xy + ["Scan.ModuleD", "SpinModule"], "the module, moved under the slid tip")
-    Add("Spin_hub_scan", "SpinCoater",
-        Part.makeCylinder(sp["HubD"] / 2.0, sp["HubTop"] - mod["H"], V(cx, cy, mod["H"])), "placeholder", "MEAS",
-        xy + ["Scan.HubD", "Scan.HubTop", "SpinModule"], "the chuck hub, its top as scanned")
-    Add("Spin_chuck_top_plane_placeholder", "SpinCoater",
-        Part.makeCylinder(G["ChuckR"], 2.0, V(cx, cy, sp["HubTop"] - 2.0)),
-        "placeholder", "ASSUMED", xy + ["Scan.HubTop", "Head.ChuckR"], "the planned magnet chuck's top plane (r ChuckR "
-        "of the head interface) at the scanned hub top, 2 mm drawn below it")
-    path, rel, solids = M["Input"]("Basin")
-    if solids:
-        basin = Part.makeCompound([s for _, s in solids])
-        bb0 = basin.optimalBoundingBox()
-        dz = mod["H"] - bb0.ZMin
-        Add("Spin_catch_basin_11-01", "SpinCoater", Moved(basin, cx, cy, dz), "part", "CAD",
-            xy + ["SpinModule", "Plan.Basin1101"], "%s, standing on the module (SpinModule H)" % rel)
-        out.update(BasinRel=rel, Rim=bb0.ZMax + dz)
-    h0, h1 = E.LidSlabH
-    lidD = xy + ["LidD", "LidModel", "LidBottomH", "Plan.LidC2"]
-    Add("Spin_lid_closed_placeholder", "SpinCoater", Part.makeCylinder(E.LidD / 2.0, h1 - h0, V(cx, cy, h0)),
-        "placeholder", "ASSUMED", lidD, "the C2 lid closed over the chuck, its plates at h %.1f..%.1f" % (h0, h1))
-    path, rel, solids = M["Input"]("Diffuser")
-    for label, s in solids:
-        Add("Spin_diffuser_" + label, "SpinCoater", Moved(s, cx, cy, h0), "part", "CAD",
-            xy + ["LidBottomH", "Lid.PlateAtLidBottom", "Plan.LidC2"], "%s; its plate underside at LidBottomH" % rel)
-    # the C2 swing: from the arm pointing at the planned chuck to park, about the C2 pivot with its arm
-    c2 = E.LidC2
-    cure = math.degrees(math.atan2(cx - c2["X"], c2["Y"] - cy))
-    park = cure - c2["SwingDeg"]
-    lo, hi = sorted((cure, park))
-    slab = st.Enc["SweptSlab"](c2["X"], c2["Y"], c2["Arm"], E.LidD / 2.0, lo, hi, h0, h1)
-    swingName = "Lid C2 swing (pivot X %.1f, Y %.2f, arm %.1f, %+.1f..%+.1f deg)" % (c2["X"], c2["Y"], c2["Arm"],
-                                                                                      lo, hi)
-    st.Volumes[swingName] = (slab, lidD + ["LidC2"])
-    Add("Keep_Spin_lid_C2_swing", "SpinCoater", slab, "volume", "INTERFACE", lidD + ["LidC2"],
-        "the C2 lid swept from cure (arm toward the planned chuck) to park")
-    miss = math.hypot(cx - c2["X"], cy - c2["Y"]) - c2["Arm"]
-    out.update(Axis=(cx, cy), C2Miss=miss, Cure=cure, Park=park)
+        "placeholder", "MEAS", xy + ["Scan.ModuleD", "SpinModule"], "the module as a drum of the scanned diameter "
+        "and the owner's taped height to the basin (SpinModule H)")
+    cup = Part.makeCylinder(sp["BasinOutD"] / 2.0, sp["BasinRim"] - mod["H"], V(cx, cy, mod["H"])).cut(
+        Part.makeCylinder(sp["BasinInD"] / 2.0, sp["BasinRim"], V(cx, cy, sp["BasinFloor"])))
+    Add("Spin_basin_scan", "SpinCoater", cup, "placeholder", "MEAS",
+        xy + ["Scan.BasinOutD", "Scan.BasinInD", "Scan.BasinFloor", "Scan.BasinRim", "SpinModule"],
+        "the basin as scanned (not the 11-01 part): a cup from the module top to the rim, floor at h %.1f"
+        % sp["BasinFloor"])
+    Add("Spin_hub_scan", "SpinCoater", Part.makeCylinder(sp["HubD"] / 2.0, sp["HubTop"] - sp["BasinFloor"],
+                                                          V(cx, cy, sp["BasinFloor"])),
+        "placeholder", "MEAS", xy + ["Scan.HubD", "Scan.HubTop", "Scan.BasinFloor"], "the chuck hub as scanned")
+    lx, ly = sp["LidCentre"]
+    h0, h1 = sp["LidH"]
+    Add("Spin_lid_parked_scan", "SpinCoater", Part.makeCylinder(E.LidD / 2.0, h1 - h0, V(lx, ly, h0)),
+        "placeholder", "MEAS", ["Scan.LidCentre", "Scan.LidH", "LidD"], "the lid as built, parked open (its "
+        "plates and standoffs as one envelope, LidD across)")
+    out.update(Axis=(cx, cy))
     return out
 
 
@@ -459,27 +446,20 @@ def ScanSweeps(st, xrun=False):
     return out
 
 
-GripperBSweepD = ["Head.HeadTopAtZ0", "Head.BRBody", "Head.XMax", "ZToLeftOuter", "XZeroShift"]
+
 
 
 def SweptChecks(st):
-    """The scanned Gripper-A body and Z column sweeps (both states) and Gripper-B's interface sweep (18-00's; the
-    planned state only, since Gripper-B is not on the machine) against every other physical part. Hits on syringe, spin
+    """The scanned Gripper-A body and Z column sweeps against every other physical part. Hits on syringe, spin
     coater and control box parts are the keep-out gate's zones (to be regenerated from the measured machine, #349);
     storage parts count only above StorageCeiling, as in 18-00. The moving gantry is left out: it moves with the head in
     Y. Each sweep is classified on its own, so a firm hit is never hidden by a soft one on the same part."""
     rep = st.Rep
     rep("")
     rep("Swept volumes against every other subsystem: the scanned Gripper-A body and Z column (over X 0..XMax, Y_MIN "
-        "as scanned and YMax toward the front, Z from the scan's Z down by ZMaxA; owed on Scan.Zs)%s. The moving "
-        "gantry is not checked here: it moves with the head in Y"
-        % ((", and Gripper-B's tiers (the head interface's, over X 0..XMax, the reach band Y %.2f..%.2f and the Z "
-            "travel, as in 18-00)" % (E.ReachFront, E.ReachBack)) if st.Key == "planned" else ""))
-    sweeps = {}
-    if st.Key == "planned":
-        sweeps = {"Gripper-B tier %s" % n: (s, GripperBSweepD + (["Head.MastTop"] if n == "mast" else []))
-                  for n, (s, _) in st.Hd["HeadSweptByEnc"].items()}
-    sweeps.update(ScanSweeps(st))
+        "as scanned and YMax toward the front, Z from the scan's Z down by ZMaxA; owed on Scan.Zs). The moving "
+        "gantry is not checked here: it moves with the head in Y")
+    sweeps = ScanSweeps(st)
     for n, (s, deps) in sweeps.items():
         M["Add"]("Keep_Swept_" + n.replace(" ", "_").replace("(", "").replace(")", "").replace(",", ""), "Head", s,
                  "volume", "MEAS", deps, "swept volume: " + n)
@@ -502,7 +482,7 @@ def SweptChecks(st):
                 hits.append((v, n, c.BoundBox, Relative(deps, it.Deps)))
         if not hits:
             continue
-        if it.Name.startswith(("Spin_lid", "Spin_diffuser")):
+        if it.Name.startswith("Spin_lid"):
             v, n, cb, _ = max(hits, key=lambda h: h[0])
             rep.Rule("%s lies in a swept volume (%s; most: %s %.0f mm3 at %s): the head enters the bowl only with the "
                      "lid open (an operating rule until the lid becomes an obstacle, #302)"
@@ -535,8 +515,8 @@ def SweptChecks(st):
 
 def XRunChecks(st):
     """The head's X run at Y_MIN and the scan's Z (the first leg of the press path) against the syringe tower and the
-    spin coater: the gap the shelf trim and the syringe slide open (head lead, 2026-12-05: about 1.2 as scanned and
-    about 29 after them, from the cloud). The scan boxes are coarser than the cloud, so an overlap here is OWED on the
+    spin coater: the gap the shelf trim and the syringe slide open (head lead, 2026-12-05: about 1.2 as scanned,
+    from the cloud). The scan boxes are coarser than the cloud, so an overlap here is OWED on the
     boxes; the least gap is listed for each part."""
     rep = st.Rep
     rep("")
@@ -551,11 +531,6 @@ def XRunChecks(st):
         least = (1e9, "")
         for n, (s, deps) in runs.items():
             v, c = Common(s, it.Shape)
-            if v and it.Name.startswith(("Spin_lid_closed", "Spin_diffuser")):
-                least = (0.0, n)
-                rep.Rule("%s, closed over the chuck, meets the %s (%.0f mm3 at %s): the head runs in X only with the "
-                         "lid parked" % (it.Name, n, v, Fmt(c.BoundBox)))
-                continue
             if v:
                 least = (0.0, n)
                 rep.Check(False, "%s meets the %s: %.0f mm3 at %s (%.1f deep in Y)" % (
@@ -607,39 +582,6 @@ def KeepInChecks(st):
                 rep.Check(False, "%s meets the %s: %.0f mm3 at %s" % (it.Name, kn, v, Fmt(c.BoundBox)),
                           Relative(kdeps, it.Deps))
     rep.Info("%d keep-in overlap(s), each checked above" % bad)
-
-
-def LidSwingChecks(st):
-    if not st.Volumes:
-        return
-    rep = st.Rep
-    rep("")
-    rep("The C2 lid's swing against every physical part of another subsystem (the head is checked by its sweeps; the "
-        "moving gantry swept over its Y travel)")
-    ymax = st.Hd["G"]["YMax"]
-    for n, (s, deps) in st.Volumes.items():
-        hits = 0
-        for it in st.Items:
-            if not it.Physical or it.Sub in ("SpinCoater", "Head"):
-                continue
-            shape, idep, what = it.Shape, it.Deps, it.Name
-            if it.Name.startswith("Frame_gantry_"):
-                b = it.Bb
-                shape = Box3(b.XMin, b.XMax, b.YMin - ymax, b.YMax, b.ZMin, b.ZMax)
-                idep, what = it.Deps + ["Head.YMax"], it.Name + " swept over Y"
-            v, c = Common(s, shape)
-            if v:
-                hits += 1
-                rep.Check(False, "%s meets the %s: %.0f mm3 at %s" % (what, n, v, Fmt(c.BoundBox)),
-                          Relative(deps, idep))
-            else:
-                try:
-                    dist = s.distToShape(shape)[0]
-                except Exception:
-                    continue
-                if dist < 10.0:
-                    rep.Info("%s is %.1f from the %s" % (what, dist, n))
-        rep.Info("%d part(s) meet the %s" % (hits, n))
 
 
 def GantrySweepChecks(st, free):
@@ -723,7 +665,6 @@ def ColumnReach():
 def DiffTable(rep, Hd):
     """Every quantity the scan measures that an interface also states. A row whose values differ by more than 1 mm is
     a DIFF line; the rest are info lines. Interface values are read from their owners at run time."""
-    G = Hd["G"]
     fs, sp = FrameScan, SpinScan
     mb = E.MemberBands
     rows = [
@@ -802,7 +743,7 @@ def DiffTable(rep, Hd):
                                               "MemberBands.left/right (%s)" % TagOf("MemberBands.left/right")))
         table.append((label, "%.1f..%.1f" % scan, "none", "present", "MemberBands.left/right",
                       TagOf("MemberBands.left/right")))
-    rep.Info("the scanned basin is not the 11-01 part (the report: inner rim d %.1f, the 11-01 STEP is 262 x 100); the "
+    rep.Info("the scanned basin is not the 11-01 part (the report: inner rim d %.1f, the 11-01 STEP is 252 x 85); the "
              "planned state draws 11-01" % sp["BasinInD"])
     rep.Info("the X beam (top h %.1f) and the X chain (up to h %.1f) stay under GantryTallTop %.0f (ASSUMED)"
              % (GantryScan[0][3][1], GantryScan[2][3][1], E.GantryTallTop))
@@ -829,17 +770,134 @@ def Setup():
     return Enc, Hd, d
 
 
+def Put(name, sub, shape, kind, geo, deps, group="", look=0, note="", show=True, mesh=None):
+    """18-00's Add with what the planned state needs on top: the motion group, the transparency, whether the part is drawn,
+    and the name of the shared mesh of a repeated part."""
+    it = Add(name, sub, shape, kind, geo, deps, note)
+    it.Group, it.Look, it.Mesh = group, look, mesh
+    it.Show = show and kind != "volume"
+    return it
+
+
+def BuildTowerParts(st):
+    """The storage tower: the X1 concept."""
+    Parts.BuildTower(Put)
+    st.Notes = ["storage tower: %s, a concept, not built" % Parts.TowerFile]
+    st.HeadPlaces = Parts.TowerHeadPlaces()
+    return Parts.TowerMotions()
+
+
+def BoxNotes():
+    """Which control box this is, and what a later rebuild changes."""
+    return ["control box: %s without its zone volumes. A block of the old supply's size stands for the bare 24 V board and its "
+            "cover (issue 581). The air path and the fans of issue 571 (PR #578) and the mains inlet are not drawn; the box's "
+            "own model follows in issue 548" % M["InputFiles"]["ControlBox"][0],
+            "a rebuild follows after PR #578 is merged (it also narrows the enclosure's collar at the box's right side) and "
+            "after the readings of issue 583 are in"]
+
+
+def BuildPlannedBox(Enc):
+    """The control box against the right members, its zone volumes left out, the bare 24 V board as a block."""
+    before = len(M["Items"])
+    out = M["BuildControlBox"](Enc)
+    keep = []
+    for it in M["Items"][before:]:
+        name = it.Name[4:] if it.Name.startswith("Box_") else it.Name
+        it.Group, it.Mesh, it.Look = "", None, 0
+        if " zone" in name:
+            continue
+        if it.Kind != "volume":
+            it.Deps = list(dict.fromkeys(it.Deps + ["Parts.StripLeft"]))
+            if name.startswith(("Lower side", "Lower front", "Lower back", "Upper side", "Upper front", "Upper back", "Top")):
+                it.Look = 78
+            if name.startswith("24 V PSU"):
+                it.Name = "Box_24 V supply board under a printed cover (issue 581, size not known)"
+                it.Kind, it.Geo, it.Tag = "placeholder", "ASSUMED", "ASSUMED"
+                it.Deps.append("Parts.SupplyCover")
+                it.Note = "the supply stays a bare board; a plain block of its old case's size stands for board and cover"
+        keep.append(it)
+    M["Items"][before:] = keep
+    return out
+
+
+def BuildPlanned(st, Enc, Hd):
+    """The planned machine with recognizable parts (tools/machine_parts.py), each in its motion group."""
+    tip = (Planned["ChuckX"], SyringeTip[1] - Planned["SyringeSlide"], SyringeTip[2])
+    chuck = PlanChuck()
+    Parts.BuildFrame(Put, E, FrameScan)
+    Parts.BuildGantry(Put, E, Xc, FrameScan)
+    if not Parts.BuildHead(Put):
+        st.Missing.append(("Head", Parts.HeadFile))
+    Parts.BuildSyringe(Put, tip, SyringeTip[0], M)
+    path, rel, solids = M["Input"]("TipCap")
+    G = Hd["G"]
+    rot = -90.0 if (G["USign"] > 0) == bool(G["YZeroAtBack"]) else 90.0
+    Parts.BuildTipCap(Put, tip, solids, rel, rot)
+    _, brel, bsolids = M["Input"]("Basin")
+    _, drel, dsolids = M["Input"]("Diffuser")
+    arm, lean = Parts.BuildSpinCoater(Put, chuck, SpinScan, [(brel, s) for _, s in bsolids],
+                                      [(drel, n, s) for n, s in dsolids], E.MemberBands["back"], FrameScan["LeftInnerX"])
+    st.Spin = dict(Axis=chuck, Arm=arm, Lean=lean)
+    st.Cap = (rel, rot, tip)
+    st.Motions = Parts.MotionTable(chuck, tip, G)
+    st.Motions.update(BuildTowerParts(st))
+    st.Box = BuildPlannedBox(Enc)
+    st.Notes += BoxNotes()
+    before = len(M["Items"])
+    M["BuildEnclosure"](Enc)
+    for it in M["Items"][before:]:
+        it.Group, it.Mesh, it.Look = "", None, 88
+    if os.environ.get("RMR_ROUTES") == "1":
+        import machine_routes as Routes
+        Routes.AddTo(Put, M, st)
+
+
+def Overrides():
+    """What this run replaces, for the reports."""
+    out = ["the storage strip's left edge is taken at X %.0f in this assembly, not at the storage interface's value"
+           % StripLeftPlanned]
+    if InputDir:
+        names = sorted(n for n in os.listdir(InputDir) if n.split(".")[0] in M["InputFiles"])
+        out.append("input files replaced through RMR_ASSEMBLY_IN: %s" % (", ".join(names) or "none"))
+    return out
+
+
+def PlannedChecks(st):
+    """The planned state's checks (tools/machine_checks.py) and the list of its clashes as JSON."""
+    Use(st)
+    rep = st.Rep
+    rep("")
+    rep("=" * 100)
+    rep("State: %s" % st.Title)
+    rep("=" * 100)
+    for key, text, color, _ in M["Subsystems"]:
+        n = sum(1 for it in st.Items if it.Sub == key and it.Kind != "volume")
+        if n:
+            rep("  %-11s %s %3d parts" % (key, color, n))
+    for note in st.Notes + Overrides():
+        rep("  " + note)
+    for key, what in st.Missing:
+        rep.Check(False, "input %s missing: %s" % (key, what))
+    rows, teams = Checks.Run(st, M, E, st.Spin["Axis"], FreeVolumeOutside(), M["EnclosureD"] + ["TentWallClear", "TentTopClear"],
+                      Sections)
+    rep("")
+    rep("State %s: %d check(s) failed, %d owed, %d operating-rule conflict(s)" % (st.Key, rep.Bad, rep.Owed, rep.Rules))
+    path = os.path.join(OutDir, "%s_planned_%s.json" % (Stem, "clashes" if len(Sections) == 8 else "_".join(Sections)))
+    with open(path, "w", encoding="ascii", newline="\n") as f:
+        json.dump(dict(summary=teams, clashes=rows, lines=rep.Lines), f, indent=1)
+    return path
+
+
 def BuildState(st, Enc, Hd, d):
     st.Enc, st.Hd = Enc, Hd
     Use(st)
+    if st.Key == "planned":
+        BuildPlanned(st, Enc, Hd)
+        return
     BuildFrame(st)
     BuildHead(st)
-    st.Cap = BuildSyringe(st)
+    BuildSyringe(st)
     st.Spin = BuildSpinCoater(st)
-    if st.Key == "planned":
-        M["BuildStorage"](Hd, d)
-        st.Box = M["BuildControlBox"](Enc)
-        M["BuildEnclosure"](Enc)
 
 
 # What each subsystem holds here (18-00's own descriptions name the Gripper-B envelope and the tip cap, which the
@@ -847,8 +905,8 @@ def BuildState(st, Enc, Hd, d):
 SubText = dict(
     Frame="gantry frame and the moving gantry (X beam, its left end, X chain, Y end plates and steppers)",
     Head="Gripper-A and the Z column as scanned (Gripper-B's envelope: a hidden volume)",
-    Syringe="syringe tower (scan boxes); the tip cap in the planned state",
-    SpinCoater="spin coater module, hub, basin and lid; the 11-01 basin and the 11-10 diffuser in the planned state",
+    Syringe="syringe tower (scan boxes)",
+    SpinCoater="spin coater module, hub, basin and lid",
 )
 
 
@@ -867,41 +925,10 @@ def ReportState(st):
         rep.Check(False, "input %s missing: %s" % (key, what))
     rep("  head pose drawn: Gripper-A as scanned, pad axis X %.1f, Y %.2f (machine Y %.1f), pad bottom h %.1f at the "
         "scan's Z" % (PadAxisX, E.MachineYToFrameY(PadAxisMachineY), PadAxisMachineY, PadBottomH))
-    if st.Key == "planned":
-        cx, cy = st.Spin["Axis"]
-        rep("  approved moves: syringe from h 700 up and the syringe slid %.0f toward machine +Y (tip at X %.1f, "
-            "Y %.1f, h %.1f), shelf rear trimmed %.0f; chuck axis X %.1f, Y %.1f, top h %.1f; front middle member at h "
-            "%.0f..%.0f; basin 11-01; lid on the C2 pivot, closed over the chuck; control box at its drawn place (X "
-            "%.1f..%.1f)" % (Planned["SyringeSlide"], SyringeTip[0], SyringeTip[1] - Planned["SyringeSlide"],
-                             SyringeTip[2], Planned["ShelfTrim"], cx, cy, SpinScan["HubTop"],
-                             E.MemberBands["front"]["middle"][0], E.MemberBands["front"]["middle"][1], E.Box["X"][0],
-                             E.Box["X"][1]))
-        c2 = E.LidC2
-        if abs(st.Spin["C2Miss"]) > 1.0:
-            rep.Diff("lid C2: the pivot (X %.1f, Y %.2f) is %.1f from the planned chuck, its arm %.1f: C2 on main is "
-                     "drawn for the head interface's chuck (X %.1f, Y %.2f); the lid is drawn closed over the planned "
-                     "chuck and its swing about the C2 pivot, so the swing's closed end is %.1f off the drawn lid. The "
-                     "spin coater lead's rerun of C2 for the planned chuck is not on main"
-                     % (c2["X"], c2["Y"], c2["Arm"] + st.Spin["C2Miss"], c2["Arm"], E.Head["ChuckX"],
-                        E.Head["ChuckFrameY"], abs(st.Spin["C2Miss"])))
-        rep.Info("lid bottom h %.2f (LidBottomH: the owner's chuck top %.2f + LidAboveChuck %.1f) stands %.1f above "
-                 "the scanned hub top %.1f; whether the owner's chuck top and the scanned hub are the same surface is "
-                 "owed (report, Surprise 8). The lid and the diffuser are drawn at LidBottomH"
-                 % (E.LidSlabH[0], E.ChuckTopOwner, E.LidAboveChuck, E.LidSlabH[0] - SpinScan["HubTop"],
-                    SpinScan["HubTop"]))
-        if st.Unplaced:
-            rep.Info("%d operator panel solid(s) not placed and not drawn: %s" % (len(st.Unplaced), st.Unplaced[0][3]))
-        if st.Spin.get("Rim") is not None:
-            rep.Info("11-01 on the module: rim h %.1f, %.1f under the lid bottom (LidBottomH %.1f)"
-                     % (st.Spin["Rim"], E.LidSlabH[0] - st.Spin["Rim"], E.LidSlabH[0]))
-        if st.Cap:
-            rep.Info("tip cap 10-10 turned %.0f deg, its tip end at X %.1f, Y %.1f, h %.1f"
-                     % ((st.Cap[1],) + st.Cap[2]))
     M["PairChecks"](rep)
     SweptChecks(st)
     XRunChecks(st)
     KeepInChecks(st)
-    LidSwingChecks(st)
     free = FreeVolumeOutside()
     GantrySweepChecks(st, free)
     EnclosureChecks(st, free)
@@ -920,6 +947,46 @@ def ReportState(st):
 
 def Rgb(h):
     return tuple(int(h[k:k + 2], 16) / 255.0 for k in (1, 3, 5))
+
+
+def WriteScene(st):
+    """The planned state's meshes and manifest for tools/render_meshes.py; a repeated part's mesh is written once."""
+    import cad_mesh
+    color = {k: c for k, _, c, _ in M["Subsystems"]}
+    w = cad_mesh.MeshWriter(SceneDir)
+    for k, it in enumerate(st.Items):
+        if it.Kind == "volume":
+            continue
+        key = w.Mesh(it.Mesh or "p%04d" % k, it.Shape)
+        if key is None:
+            continue
+        w.Add(it.Name, key, color[it.Sub], it.Look, it.Show, it.Look < 80, matrix=cad_mesh.MatrixOf(it.Shape.Placement),
+              props=dict(Subsystem=it.Sub, Group=it.Group, Provenance=it.Tag, Kind=it.Kind, Note=it.Note))
+    return w.Save(dict(motions=st.Motions, pose=Parts.Pose))
+
+
+def WriteMotions(st):
+    """The motion table as JSON: the pose drawn, each group's axis or pivot, travel, home and members."""
+    groups = {}
+    for it in st.Items:
+        if getattr(it, "Group", ""):
+            groups.setdefault(it.Group, []).append(it.Name)
+    table = dict(frame="X = machine X, Y from the front lower member's inner face toward the back, h above the bench; mm and deg",
+                 pose=Parts.Pose, groups={})
+    for g, names in groups.items():
+        row = st.Motions.get(g) or (st.Motions.get("Mask_") if g.startswith("Mask_") else None)
+        if row is None:
+            st.Rep.Check(False, "motion group %s has no row in the motion table" % g)
+            row = {}
+        table["groups"][g] = dict(row, parts=names)
+    for g in st.Motions:
+        if g not in groups and not g.endswith("_"):
+            st.Rep.Check(False, "motion table row %s has no part" % g)
+    os.makedirs(OutDir, exist_ok=True)
+    path = os.path.join(OutDir, Stem + "_planned_motions.json")
+    with open(path, "w", encoding="ascii", newline="\n") as f:
+        json.dump(table, f, indent=1)
+    return path
 
 
 def WriteModel(states):
@@ -963,8 +1030,9 @@ def WriteModel(states):
                 vo.ShapeColor = Rgb(color[it.Sub])
                 vo.Transparency = M["VolTransp"] if it.Kind == "volume" else transp[it.Sub]
                 vo.Visibility = it.Show
-    Import.export(byState["scanned"][1], os.path.join(OutDir, Stem + "_assembly.step"))
-    Import.export(byState["planned"][1], os.path.join(OutDir, Stem + "_planned_assembly.step"))
+    for key, name in (("scanned", "_assembly.step"), ("planned", "_planned_assembly.step")):
+        if key in byState:
+            Import.export(byState[key][1], os.path.join(OutDir, Stem + name))
     if FreeCAD.GuiUp:
         SaveViews(doc, byState)
     doc.saveAs(os.path.join(OutDir, Stem + ".FCStd"))
@@ -977,6 +1045,8 @@ def SaveViews(doc, byState):
     view = Gui.getDocument(doc.Name).activeView()
     view.setCameraType("Orthographic")
     for key, tag in (("scanned", "asscanned"), ("planned", "planned")):
+        if key not in byState:
+            continue
         for k2, (objs, _, _) in byState.items():
             for it, o in objs:
                 o.ViewObject.Visibility = (k2 == key) and it.Show
@@ -1004,6 +1074,8 @@ def Main():
          "box of its scan points rests on Scan.Env.<part> (ASSUMED). DIFF: two sources disagree. RULE: a clash an "
          "operating rule avoids")
     head("")
+    for text in Overrides():
+        head("Note: " + text)
     head("Scan inputs (local, never in the repo): %s; %s" % (ScanReport, ScanCloud))
     head("Not modelled: the dismantled filter-feed pole in the box space and the tripod light (clutter, owner "
          "2026-12-05), loose bench items, hanging cables, the room. The Z carriage between the head's band 100 and the "
@@ -1012,41 +1084,72 @@ def Main():
     head("")
     M["Sources"](head, ["tools/enclosure_interface.py", "tools/build_enclosure_interface.py",
                         "tools/stowage_interface.py", "tools/build_head_interface.py", "tools/build_mask_stowage.py",
-                        "tools/draw_wiring.py", "tools/build_machine_assembly.py", "tools/build_asbuilt_assembly.py"] +
+                        "tools/draw_wiring.py", "tools/build_machine_assembly.py", "tools/build_asbuilt_assembly.py",
+                        "tools/machine_parts.py", "tools/machine_checks.py", Parts.HeadFile, Parts.CameraFile,
+                        Parts.TowerFile, Parts.ClampFile, Parts.WedgeFile] +
               [r for k in M["InputFiles"] for r in M["InputFiles"][k]
                if os.path.exists(os.path.join(Root, *r.split("/")))])
-    table = DiffTable(head, Hd)
+    DiffTable(head, Hd)
 
     states = [State("scanned", "as scanned on 2026-12-05 (scanned parts only; keep-ins of the parts not built yet)"),
-              State("planned", "the scanned machine with the owner's approved moves, and every part with CAD")]
+              State("planned", "the planned machine: approved moves, every part with CAD, plain shapes for the rest")]
+    states = [st for st in states if st.Key in StateKeys]
     for st in states:
         BuildState(st, Enc, Hd, d)
+        if st.Key == "planned":
+            print("wrote %s" % WriteMotions(st))
+            if SceneDir:
+                print("wrote %s" % WriteScene(st))
+    if not RunChecks:
+        for st in states:
+            print("%s: %d parts, %d failed" % (st.Key, len(st.Items), st.Rep.Bad))
+            print("\n".join(st.Rep.Lines))
+        failed = sum(st.Rep.Bad for st in states)
+        if os.environ.get("RMR_CHECKS") == "model":
+            WriteModel(states)
+            print("wrote %s" % OutDir)
+        if failed:
+            sys.exit(1)
+        return
+    if len(Sections) < 8:
+        for st in states:
+            if st.Key == "planned":
+                print("wrote %s" % PlannedChecks(st))
+        if any(st.Rep.Bad for st in states):
+            sys.exit(1)
+        return
     for st in states:
-        ReportState(st)
+        if st.Key == "planned":
+            PlannedChecks(st)
+        else:
+            ReportState(st)
 
     tail = M["Report"]()
     tail("")
     tail("Values this assembly rests on beyond tools/enclosure_interface.py's inputs")
     used = {dd for st in states for it in st.Items for dd in it.Deps if dd in Extra}
     for name in sorted(used):
-        tail("  %-34s %-10s %s" % (name, Extra[name][0], Extra[name][1][:160]))
+        tail("  %-34s %-10s %s" % (name, Extra[name][0], Extra[name][1]))
     tail("")
     tail("Owed measurements this assembly adds to the enclosure interface's list")
     tail("  - H: the Gripper-A pad bottom above the bench at Z0 (gives Scan.Zs; every scanned head sweep rests on it)")
     tail("  - the spin coater module's top h (SpinModule H %.1f by tape, the scan about %.0f) and how 11-01 seats on "
          "it" % (E.SpinModule["H"], SpinScan["ModuleWallTop"]))
-    tail("  - the lid C2 pivot for the planned chuck (spin coater lead's rerun, not on main)")
+    tail("  - the lid's hinge joint, servo linkage and weight (issue 540); what sticks out under its lower plate (issue 579)")
+    tail("  - the Z module by calipers: width, depth, its place against the head axis, its bottom end (issue 542)")
+    tail("  - the gantry's back stop, known to about 5 (the right-rear press leaves 0.5 of rear travel), and the depth and "
+         "overhang of the Z module's lower end plate (issue 583)")
+    tail("  - the right ends of the two bars under the spin coater (issue 583)")
     tail("  - the right Y stepper and the right side 2040's back end (occluded or cluttered in the scan)")
     tail("  - the inner depth by tape at both ends of the box (the scan cannot settle 1 mm: 461.6 raw, 457.4 if Y "
          "reads long as X does)")
     bad = sum(st.Rep.Bad for st in states) + head.Bad
     tail("")
-    tail("Total: %d check(s) failed, %d owed, %d difference(s) between sources, %d operating-rule conflict(s) (as "
-         "scanned: %d failed, %d owed; planned: %d failed, %d owed)"
+    tail("Total: %d check(s) failed, %d owed, %d difference(s) between sources, %d operating-rule conflict(s) (%s)"
          % (bad, sum(st.Rep.Owed for st in states) + head.Owed, sum(st.Rep.Diffs for st in states) + head.Diffs,
-            sum(st.Rep.Rules for st in states), states[0].Rep.Bad, states[0].Rep.Owed, states[1].Rep.Bad,
-            states[1].Rep.Owed))
-    lines = head.Lines + states[0].Rep.Lines + states[1].Rep.Lines + tail.Lines
+            sum(st.Rep.Rules for st in states),
+            "; ".join("%s: %d failed, %d owed" % (st.Key, st.Rep.Bad, st.Rep.Owed) for st in states)))
+    lines = head.Lines + [line for st in states for line in st.Rep.Lines] + tail.Lines
     os.makedirs(OutDir, exist_ok=True)
     text = "\n".join(lines) + "\n"
     open(os.path.join(OutDir, Stem + "_checks.txt"), "w", encoding="ascii", errors="replace", newline="\n").write(text)

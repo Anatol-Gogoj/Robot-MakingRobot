@@ -18,6 +18,8 @@
  *   - With no datum: settle skipped, ends OK: FRAME_REFERENCED (never adopts
  *     a datum, docs/adr/0026 D2)
  *   - Any failure ends ERR: INDEX_HOME_FAILED
+ *   - Refused before the boot, with ERR: SPIN_HEAD_LOW and no terminal marker,
+ *     while the head is low or Z is not homed (issue #567)
  *   - Never sets or clears the datum
  */
 
@@ -27,6 +29,9 @@
 
 #include "../gcode.h"
 #include "../../feature/spincoater.h"
+#if ENABLED(RMR_GUARDS)
+  #include "../../feature/rmr_guards.h"
+#endif
 
 void GcodeSuite::M751() {
   // Boot ODrive if not already initialized
@@ -45,6 +50,9 @@ void GcodeSuite::M751() {
 }
 
 void GcodeSuite::M752() {
+  // The search and the settle turn the chuck: not under a low head (issue #567)
+  TERN_(RMR_GUARDS, if (rmr_guards::refusesChuck()) return);
+
   // Boot ODrive if not already initialized
   if (!Spincoater::isReady()) {
     SERIAL_ECHOLNPGM("echo:SPIN STATE:BOOTING");

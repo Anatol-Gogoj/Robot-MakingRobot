@@ -1,0 +1,122 @@
+Foam pad and pusher foot (issue 580): checks. Written by tools/build_foam_pad.py; never edit by hand.
+Head frame, mm: z 0 at the ring face, up toward the servo. Calculated from CAD; nothing here is measured on parts.
+
+Input: foam thickness 25.40. Backing disc B (4.9 thick), second glue line 1.13.
+Glue: first line about 3.0 mL, second about 6.0 mL, holes included.
+
+1. The base keeps today's mounting
+PASS  ears z 37.02 to 45.02: nothing added to Pad_base_v04's outside the centering lips (0.000 mm3)
+PASS  control: the lips themselves count as added when they are not excluded (419.9 mm3)
+      removed from the ears: 282 of 5402 mm3 (tongue gap 0.10 a side, countersinks, nut pockets, slots)
+PASS  the base's seat and the tongue's underside are both at z 37.02
+
+2. Cross screws: 2 x M3 x 30 countersunk (ISO 10642), 2 x M3 nut (ISO 4032)
+      a plain M3 screw in today's holes lets the pad hang 0.65 below its seat; the foam is only 0.4 from the filter
+PASS  tight screws hold the base within 0.05 of its seat, with the tongue's holes as drawn and 0.15 low, however the screw tilts
+PASS  control: holes 0.40 low: the base can sag
+PASS  control: a nut pocket with 0.45 more room above the nut
+PASS  control: a countersink that is not set low
+PASS  screws and nuts reach r 36.18, the Body's wall at the ears is r 38.38
+PASS  control: a socket head screw with a washer on the ear reaches r 37.61
+PASS  the screw passes the whole nut (2.40 of 2.40)
+PASS  a 2 mm key reaches both screws from the side with the top plate lowered
+PASS  control: the same key 7 mm higher runs into the top plate
+
+3. No overlap in the head, at rest
+PASS  base, disc, foam, screws and nuts against the 74 other head parts: none
+PASS  among themselves: none
+PASS  each screw's cone only touches its countersink (0.000 mm3 shared)
+PASS  control: the base moved 3.0 in x hits the head
+
+4. No overlap while the ring lifts (any height), and on the way out
+PASS  the pad stays inside r 37.16; of the 40 parts that lift with the ring, none comes inside r 37.36: none
+PASS  control: a pad of r 40 meets the cartridge's r 39 lip
+PASS  ring and legs lowered together 1 to 30, pad and feet on, the 3 leg screws out: nothing in the way (the legs' fit in the Body, 0.73 mm3 at rest, left out)
+PASS  control: the ring alone, legs on: it hangs on their hooks
+PASS  a 3 mm key reaches the 3 leg screws from below with the ring on: clear
+PASS  control: the same key 14 mm further in
+PASS  then the top plate: ring off, feet on, nothing in the pad's column: none
+PASS  control: a pad that is r 39 up to its ears would touch the Body
+PASS  the top plate's outline swept down 160: none. The glued feet stay on
+PASS  the real top plate with the pad on it, lowered in 12 steps from 0.5 to 60: touches nothing
+PASS  control: the same 8 mm to one side
+PASS  control: the same outline 8 mm to one side hits
+
+5. Key access to the two M3 x 30 screws of the top plate, from below, ring off
+PASS  a 6 mm shaft at (46.5, -12.0): clear
+PASS  a 6 mm shaft at (-46.5, 12.0): clear
+PASS  control: the same shaft 9 mm further in runs into the pad
+
+6. The foam's edge, worst corner, all errors added
+      a foam disc over r 36.45 must be trimmed, not forced into the jig: forced in, it springs back out past the rim
+      jig bore 36.45, base on the jig's bar 0.18, bar in the posts 0.14, base on the head 0.18: edge within r 36.96
+PASS  stencil's thick rim at r 37.53: 0.07 left with the ring 0.50 off center
+PASS  control: a foam disc of r 37.0
+PASS  cartridge lip at r 39.00: 1.24 left for the head's own error at a pick, after the plate's 0.80
+PASS  control: today's r 40 pad
+PASS  smallest disc, fully to one side: still 1.24 past the stencil's corners at r 33.3
+PASS  control: a disc cut 1.0 smaller
+
+7. Face height over the foam's tolerance, and the crown
+PASS  foam 23.1: disc C leaves a second glue line of 1.83 (0.40 to 2.00) with the face at z -3.98
+PASS  foam 24.5: disc C leaves a second glue line of 0.43 (0.40 to 2.00) with the face at z -3.98
+PASS  foam 25.4: disc B leaves a second glue line of 1.13 (0.40 to 2.00) with the face at z -3.98
+PASS  foam 26.1: disc B leaves a second glue line of 0.43 (0.40 to 2.00) with the face at z -3.98
+PASS  foam 27.7: disc A leaves a second glue line of 0.43 (0.40 to 2.00) with the face at z -3.98
+PASS  control: foam 28.0: no disc fits
+PASS  control: foam 27.7 on disc B
+      the face's height itself is set by the jig: section 8
+      glue with disc A: first 1.9 mL; second 6.3 mL at a gap of 1.2, and 4.1 mL more or less for each 1.0 of gap
+      glue with disc B: first 3.0 mL; second 6.3 mL at a gap of 1.2, and 4.1 mL more or less for each 1.0 of gap
+      glue with disc C: first 4.1 mL; second 6.3 mL at a gap of 1.2, and 4.1 mL more or less for each 1.0 of gap
+      foam thickness each disc takes: A 26.13 to 27.73, B 24.53 to 26.13, C 22.93 to 24.53
+PASS  crown in the face at most 0.25: 0.10 to 0.25 (6 to 8 N while gluing, foam 23.1 to 27.7, Poisson 0.1 to 0.3)
+PASS  control: a disc crowned twice as much leaves 0.40
+PASS  the disc really gives a crown: at least 0.10
+PASS  control: a jig floor dished 0.20 with liquid glue leaves 0.09
+PASS  control: a flat disc
+      a finished pad is good with 0 to 0.25: a flat face presses the corners too; the crown is there to let air out
+PASS  the foam bears on the disc everywhere: least mean pressure in any 8 mm band 863 Pa
+PASS  control: 1 N is too little: -402 Pa in the slackest band (a gap)
+
+8. The jig
+PASS  pad, bar and cradle: no overlap (the foam as cut to the bore, the floor without its step)
+PASS  control: the cradle 0.5 higher
+PASS  base, disc and screws against the cradle as printed: no overlap
+PASS  the floor's 0.2 step from r 25.8 meets a face of crown 0.20 within 0.10 everywhere
+PASS  control: the step from r 10
+PASS  posts' tops 41.00 and 41.00 above the floor's center; the head needs 41.00
+PASS  control: posts 0.2 short
+PASS  the bar is the top plate's own boss and tongue, and its screw holes match (0.001 mm3 off)
+PASS  control: a screw hole 0.3 off
+PASS  every vent under the bar is open
+PASS  control: the head's own top plate covers them
+PASS  the 4 holes that the ears cover vent through the column's side
+PASS  control: today's base has no side vents
+
+9. Printing: no supports, 256 mm bed
+PASS  9-11_Foam_pad_base_v01_1pcs_N0.4_PETG: 72.6 x 72.6 x 17.4, 424 mm2 steeper than 45 deg (limit 452)
+PASS  9-14_Foam_pad_jig_cradle_v01_1pcs_N0.4_PETG: 120.0 x 94.0 x 52.0, 0 mm2 steeper than 45 deg (limit 1)
+PASS  9-15_Foam_pad_jig_bar_v01_1pcs_N0.4_PETG: 114.0 x 35.0 x 10.0, 7 mm2 steeper than 45 deg (limit 30)
+PASS  9-16_Foam_cutting_disc_v01_2pcs_N0.4_PETG: 72.4 x 72.4 x 5.0, 0 mm2 steeper than 45 deg (limit 1)
+PASS  9-12_Foam_pad_disc_A_3.3mm_v01_1pcs_N0.4_PETG: 72.2 x 72.2 x 3.3, 0 mm2 steeper than 45 deg (limit 1)
+PASS  9-12_Foam_pad_disc_B_4.9mm_v01_1pcs_N0.4_PETG: 72.2 x 72.2 x 4.9, 0 mm2 steeper than 45 deg (limit 1)
+PASS  9-12_Foam_pad_disc_C_6.5mm_v01_1pcs_N0.4_PETG: 72.2 x 72.2 x 6.5, 0 mm2 steeper than 45 deg (limit 1)
+PASS  control: the base printed ears down: 3628 mm2
+      base: 322 mm2 are the fillets under today's ears, kept as they are; 130 is for the tops of the vents, nut pockets and cross holes, all under 6 wide
+
+10. The pusher foot 2-11P, lower step r 56.2 instead of 55.0
+PASS  Foot_A: the new foot lies wholly inside the old one, so slot, rod socket and upper step are unchanged (138 mm3 removed)
+PASS  Foot_B: the new foot lies wholly inside the old one, so slot, rod socket and upper step are unchanged (138 mm3 removed)
+PASS  control: the old foot does not lie inside the new one
+PASS  print file and head model agree: 1506.77 and 1506.77 mm3
+PASS  control: today's print file
+PASS  in the ring's slots at lifts 0.0, 1.0, 2.1, 2.6, 3.4: clear
+PASS  control: a foot turned 2 deg
+PASS  clear of the steel plate (r 54.5) by 0.20 with it 0.80, the ring 0.50 and the foot 0.20 off, all one way
+PASS  control: today's step: -1.00
+PASS  lands on the mask's flange (top at z -1.93): 40.0 and 40.0 mm2 centered, 40.0 at worst with the ring 0.50 off
+PASS  control: a step at r 57.6
+      today's foot lands on 63.3 mm2. Mask as in the head model, without the leg recess of issue 573, which takes about 3 deg off one foot
+
+83 checks and controls, 0 failed

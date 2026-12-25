@@ -1,6 +1,6 @@
 # Run Log — DEA per-layer manufacturing log (design + decisions + what was built)
 
-Status: **built 2026-09-14 on branch `claude/dea-progress-tracker-e9a3c4`, unmerged.** Verified in a
+Status: **built 2026-09-14, merged the same day as PR #109.** Verified in a
 browser (Chrome, Controller and Touch pages) against a fake Marlin that acknowledges every command
 and prints the spin statistics; **never run against the machine** — see §9. Written against `main`
 at `ec98399`. Function names are the citations; line numbers drift.
@@ -151,8 +151,8 @@ Marlin (`ok` after every command; `echo:SPIN STATE/DATA/OK` lines before the `M7
 ## 8. Not built / deferred
 
 - **Pi-bridge persistence** (a shared log across screens with the bridge as the writer of record) —
-  designed, not built; the Pi is not in service. When it is: a JSON gate in `ws_handler` (today every
-  inbound message is written to serial), a `RunLogStore` on disk, `{"_rmr":"log", …}` messages both ways,
+  designed, not built; the Pi is not in service. When it is: a `log` message in the bridge's JSON
+  gate (`note_client_message()`, which already keeps `{` lines off the serial port), a `RunLogStore` on disk, `{"_rmr":"log", …}` messages both ways,
   the `BridgeStore` counterpart of the module's storage functions.
 - Wire markers (`M118 RMR:LOG …`) for serial-trace forensics — not needed for correctness.
 - Clock-skew warning — only meaningful with the bridge.
@@ -160,8 +160,7 @@ Marlin (`ok` after every command; `echo:SPIN STATE/DATA/OK` lines before the `M7
 ## 9. Before trusting it on the machine
 
 1. Run one real layer with logging armed and compare the dispense / spin / cure times with the console.
-2. Run `node ui/tests/run.mjs` on a machine with Node 18+ (expect the pre-existing `#47` / `#48` failures
-   plus the three new `run log` checks passing).
+2. Run `node ui/tests/run.mjs` on a machine with Node 18+ (every check must pass).
 3. Open an exported `.xlsx` in Excel (formulas recalculate on load) and paste it beside the reference
    sheet.
 4. On the bench laptop, pick a save folder on the Z: share and confirm the three files update after a

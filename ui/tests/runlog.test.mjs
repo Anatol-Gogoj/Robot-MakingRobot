@@ -209,6 +209,19 @@ ok('holdApplies: cured point with no UV block = any boundary', log.holdApplies('
   ok('refused: the journal says the row was removed', /layer row it opened is removed/.test(jtail()), jtail());
   log.event('block.fail', { block: 'spin', reason: REASON, aborted: false });
   ok('refused: the cured layer the open pointer went back to gets no fault flag', !faulted(open()), open().flags);
+  // The #567 refusals (head low, speed limit) are taken back the same way.
+  for (const [tok, line, why] of [
+    ['SPIN_HEAD_LOW', 'echo:SPIN ERR: SPIN_HEAD_LOW -- Z not homed, home first (G28)', /ERR: SPIN_HEAD_LOW: the head was low or Z was not homed/],
+    ['SPIN_RPM_MAX', 'echo:SPIN ERR: SPIN_RPM_MAX -- target 5000 RPM is above the limit of 1500 RPM', /ERR: SPIN_RPM_MAX: the target was above the speed limit/],
+  ]) {
+    const rows = log.device.rows.length, openWas = log.device.state.openLayer;
+    log.event('spin.start', { rpm: 1000, dur: 10, rise: 3, sink: 3, home: 1 });
+    feed(line);
+    log.event('spin.done', { aborted: false, fault: null });
+    log.event('block.fail', { block: 'spin', reason: 'the firmware refused the spin before it started (ERR: ' + tok + ')', aborted: false });
+    ok(tok + ': no row, no fault flag, and the journal says why',
+       log.device.rows.length === rows && log.device.state.openLayer === openWas && !faulted(open()) && why.test(jtail()), [log.device.rows.length, rows, open().flags, jtail()]);
+  }
   // A control: any other failure still flags the open layer.
   log.event('block.fail', { block: 'uv', reason: 'UV inhibited: lid open', aborted: false });
   ok('another failure still flags the layer', faulted(open()), open().flags);

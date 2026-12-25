@@ -14,6 +14,13 @@
 #       In a frame, "parts" lists every part to draw (its matrix, or null for its manifest placement); a part left out is
 #       hidden. camera is {"view": "iso"} (fitted to the first frame, then held) or {"back": [x, y, z],
 #       "center": [x, y, z], "height": mm, "up": [x, y, z] (default +Z)}; a frame may set its own.
+#   python tools/render_meshes.py shots <scene.json> <shots.json> --out <prefix> [--only name,name]
+#       a list of pictures of one scene, each with its own camera, parts and legend: [{"name": "iso", "size": [w, h],
+#       "camera": {...}, "hide": [regex, ...], "show": [regex, ...], "only": [regex, ...], "clip": [[nx, ny, nz, x, y, z]],
+#       "color_by": prop, "colors": {value: color}, "recolor": [[regex, color], ...],
+#       "title": "", "legend": [["#RRGGBB", "text"], ...], "note": ""}].
+#       hide and show match part names and add to the scene's own visibility; "only" draws the matching parts alone;
+#       "fit" (a list of regexes) fits a camera with a "back" but no "center" to the matching parts.
 #   python tools/render_meshes.py serve <mesh dir>
 #       JSON lines on stdin, one reply per line on stdout, for tools/cad_mesh.py's RenderClient.
 #
@@ -349,6 +356,92 @@ def ViewsCommand(args):
     r.Close()
 
 
+def Font(size):
+    from PIL import ImageFont
+    for name in ("arial.ttf", "DejaVuSans.ttf"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            pass
+    return ImageFont.load_default()
+
+
+def Annotate(im, title, legend, note):
+    """A title at the top left, a color legend under it and a note at the bottom, on a white band of their own height."""
+    from PIL import Image, ImageDraw
+    w, h = im.size
+    big, small, step = Font(max(18, w // 52)), Font(max(14, w // 75)), max(22, w // 48)
+    d = ImageDraw.Draw(im)
+    rows, x = [[]], 16
+    for color, text in legend:
+        need = step + 8 + d.textlength(text, font=small) + 28
+        if x + need > w - 16 and rows[-1]:
+            rows.append([])
+            x = 16
+        rows[-1].append((x, color, text))
+        x += need
+    head = (step + 18 if title else 8) + (len(rows) * (step + 4) + 8 if legend else 0)
+    foot = step + 6 if note else 0
+    out = Image.new("RGB", (w, h + head + foot), "white")
+    out.paste(im, (0, head))
+    d = ImageDraw.Draw(out)
+    y = 10
+    if title:
+        d.text((16, y), title, fill="#222222", font=big)
+        y += step + 10
+    for row in rows if legend else []:
+        for x, color, text in row:
+            d.rectangle((x, y + 3, x + step - 6, y + step - 5), fill=color, outline="#333333")
+            d.text((x + step + 2, y + 2), text, fill="#222222", font=small)
+        y += step + 4
+    if note:
+        d.text((16, h + head + 4), note, fill="#555555", font=small)
+    return out
+
+
+def ShotsCommand(args):
+    import re
+    r = MeshRenderer(os.path.dirname(os.path.abspath(args.scene)))
+    print("renderer: %s" % r.Renderer(), file=sys.stderr)
+    scene = LoadScene(r, args.scene)
+    props = {p["name"]: p["props"] for p in scene["parts"]}
+    base = {p["name"]: p["color"] for p in scene["parts"]}
+    with open(args.shots) as f:
+        shots = json.load(f)
+    wanted = args.only.split(",") if args.only else None
+
+    def Match(patterns, name):
+        return any(re.search(q, name) for q in patterns)
+
+    for s in shots:
+        if wanted and s["name"] not in wanted:
+            continue
+        for name, color in base.items():
+            if s.get("color_by"):
+                color = s.get("colors", {}).get(props[name].get(s["color_by"]), color)
+            for pattern, other in s.get("recolor", []):
+                color = other if re.search(pattern, name) else color
+            r.Recolor(name, color)
+        seen = {n for n, p in r.Parts.items() if p["visible"]}
+        seen |= {n for n in r.Parts if Match(s.get("show", []), n)}
+        seen -= {n for n in seen if Match(s.get("hide", []), n)}
+        if s.get("only"):
+            seen = {n for n in seen if Match(s["only"], n)}
+        camera = dict(s.get("camera", dict(view="iso")))
+        size = s.get("size", [1800, 1200])
+        if "back" in camera and "center" not in camera:
+            fit = {n: None for n in seen if Match(s["fit"], n)} if s.get("fit") else dict.fromkeys(seen)
+            r.Show(fit)
+            Views["_fit"] = (tuple(camera["back"]), tuple(camera.get("up", (0.0, 0.0, 1.0))))
+            r.Camera(size, dict(view="_fit"))
+            camera = dict(r.Fitted)
+        im = r.Render(None, size, camera, dict.fromkeys(seen), s.get("clip"))
+        path = "%s_%s.png" % (args.out, s["name"])
+        Annotate(im, s.get("title", ""), s.get("legend", []), s.get("note", "")).save(path)
+        print(path)
+    r.Close()
+
+
 def GifCommand(args):
     with open(args.frames) as f:
         spec = json.load(f)
@@ -417,10 +510,15 @@ def Main():
     g = sub.add_parser("gif")
     g.add_argument("frames")
     g.add_argument("--out", required=True)
+    t = sub.add_parser("shots")
+    t.add_argument("scene")
+    t.add_argument("shots")
+    t.add_argument("--out", required=True, help="prefix: <out>_<name>.png")
+    t.add_argument("--only", default="")
     s = sub.add_parser("serve")
     s.add_argument("dir")
     args = ap.parse_args()
-    dict(views=ViewsCommand, gif=GifCommand, serve=Serve)[args.command](args)
+    dict(views=ViewsCommand, gif=GifCommand, shots=ShotsCommand, serve=Serve)[args.command](args)
 
 
 if __name__ == "__main__":

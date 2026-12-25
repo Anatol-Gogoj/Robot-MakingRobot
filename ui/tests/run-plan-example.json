@@ -1,0 +1,47 @@
+{
+ "format": "rmr-device-preset",
+ "formatVersion": 1,
+ "name": "Example device",
+ "revision": 1,
+ "description": "An invented example. The designs, the spots and the filter recipe are made up; do not run it.",
+ "material": "Example elastomer",
+ "materialType": "Acrylic",
+ "thicknessUm": 70,
+ "thicknessTolUm": 10,
+ "targetLayers": 31,
+ "electrodeLayers": 30,
+ "rpm": 1000,
+ "holdS": 50,
+ "cureS": 480,
+ "dispenseMl": 5,
+ "firstElectrode": "P",
+ "maskOrder": [
+  { "design": "demo-P", "revision": 1, "polarity": "P" },
+  { "design": "demo-N", "revision": 1, "polarity": "N" }
+ ],
+ "devicesPerMask": 2,
+ "spots": [
+  { "x": 40, "y": 40 },
+  { "x": -40, "y": 40 },
+  { "x": -40, "y": -40 },
+  { "x": 40, "y": -40 }
+ ],
+ "filter": { "cntBlend": "Example blend", "concentration": "example, 1 part in 1000", "volumeMl": 10, "spares": 6 },
+ "purge": { "each": "layer", "primeMl": 1 },
+ "margin": { "elastomerPct": 10 },
+ "notes": "",
+ "sequencer": {
+  "calMm": 0.7958,
+  "calMl": 1,
+  "syrVol": 5,
+  "syrPull": 0.0227,
+  "syrStroke": 120,
+  "syrMaxDose": 4.18,
+  "syrPurgeVol": 2,
+  "syrPrimeVol": 0.5,
+  "syrIdleLimit": 300,
+  "seqSpinRPM": 1000,
+  "seqSpinDur": 50,
+  "uvTime": 480
+ }
+}

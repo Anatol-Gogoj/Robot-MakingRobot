@@ -54,7 +54,7 @@ Lines with `Status` ASSUMED or OPEN, or with process TBD:
 | ADR-0029 | The two GX16-5 motor pigtail connector pairs: the owner confirms GX16-5 before ordering. |
 | #387 bench | ASSUMED: two Adafruit 2168 pairs (5 mm LEDs) as a range fallback, needed only if the 3 mm pair is too weak behind its 0.5 mm slits; the slit tape, the saddles' epoxy and the lead splices. |
 | No issue yet | ASSUMED: the two shielded motor cables. |
-| Control box lead | OPEN, not ordered: D's optional fifth beam. Per PR #377 (open, not merged yet) its 3-pole block (10.5 mm) no longer fits the field rail, which has 4.3 mm left. A required D beam goes back to the control box lead as its own issue. |
+| Control box lead | OPEN, not ordered: D's optional fifth beam. Per PR #377 its 3-pole block (10.5 mm) no longer fits the field rail, which has 4.3 mm left. A required D beam goes back to the control box lead as its own issue. |
 
 ## Not in this BoM
 

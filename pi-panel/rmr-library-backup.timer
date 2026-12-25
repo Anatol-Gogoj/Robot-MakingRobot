@@ -1,0 +1,12 @@
+# systemd timer: starts rmr-library-backup.service every night (README.md).
+
+[Unit]
+Description=Back up the RMR mask library and device presets every night
+
+[Timer]
+OnCalendar=*-*-* 03:00
+# Run it after the next start if the Pi was off at 03:00.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

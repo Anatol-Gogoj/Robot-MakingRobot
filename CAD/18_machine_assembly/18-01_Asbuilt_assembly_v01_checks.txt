@@ -1,29 +1,37 @@
-As-built machine assembly (issue 406) v20261207-A: checks
+As-built machine assembly (issue 406) v20261224-A: checks
 Frame: X = machine X, Y from the front lower member's inner face toward the back (machine Y = 293.6875 - Y), h above the bench; the interfaces' shared frame, as 18-00
 Tags: MEAS measured (the scan's values are MEAS with their report section), CAD from another generator, INTERFACE chosen (the owner's approved moves are INTERFACE), DERIV derived, PROVISIONAL agreed with a lead, PHOTO photo estimate, ASSUMED not measured. A clash rests on the values that place one part and not the other; it reads OWED when one of those is PROVISIONAL, PHOTO or ASSUMED, FAIL otherwise. A part drawn as the box of its scan points rests on Scan.Env.<part> (ASSUMED). DIFF: two sources disagree. RULE: a clash an operating rule avoids
 
+Note: the storage strip's left edge is taken at X 256 in this assembly, not at the storage interface's value
 Scan inputs (local, never in the repo): scans (local)/analysis/scan_measurements_2026-12-05.md (local, git-excluded); scans (local)/analysis/RMR_scan_machine_frame_3mm_raw.ply (local, git-excluded)
 Not modelled: the dismantled filter-feed pole in the box space and the tripod light (clutter, owner 2026-12-05), loose bench items, hanging cables, the room. The Z carriage between the head's band 100 and the Z column's bottom (h 432..520) is not separated from the X beam in the scan and is not drawn
 
 Sources
-  repo HEAD 34723b8 2026-12-07 Merge pull request #403 from Anatol-Gogoj/claude/402-regen-13-18-3a5ea9
-  working tree: uncommitted changes, so a file's last commit below may not be what was read: ?? tools/build_asbuilt_assembly.py
-  tools/enclosure_interface.py                                           last commit d9cfc65 2026-12-05
-  tools/build_enclosure_interface.py                                     last commit ba6d956 2026-12-05
-  tools/stowage_interface.py                                             last commit 883bacc 2026-12-05
-  tools/build_head_interface.py                                          last commit 35bf3a4 2026-12-05
-  tools/build_mask_stowage.py                                            last commit 2fc8354 2026-11-29
-  tools/draw_wiring.py                                                   last commit ac7c821 2026-12-06
-  tools/build_machine_assembly.py                                        last commit 5a99d70 2026-12-05
-  tools/build_asbuilt_assembly.py                                        last commit none (untracked)
-  CAD/10_dispense/10-10_Tip_cap_v03_assembly.step                        last commit dc01e01 2026-11-29
-  CAD/11_spin_coater/11-01_Catch_basin_242mm_v01_1pcs_N0.6_PET-CF.STEP   last commit bbea2a0 2026-11-29
-  CAD/11_spin_coater/11-10_Lid_diffuser_v02_assembly.step                last commit 693f73b 2026-11-29
-  CAD/15_storage_towers/15-10_Belt_elevator_v04_assembly.step            last commit a1c04cd 2026-12-05
-  CAD/13_control_box/13-00_Control_box_blocks_v01.step                   last commit 3719f1b 2026-12-06
-  CAD/13_control_box/13-10_Operator_panel_v01.step                       last commit a1b358d 2026-12-03
-  interface versions: enclosure v20261205-C, storage v20261205-E, belt elevator generator v20261128-E
-  pending upstream, picked up on a rerun with no edit here: #349 (head readings: syringe tower X and top), #281 (storage revision D, cartridge bore), #350 (no feet in tools/draw_wiring.py)
+  repo HEAD 82ecbf92 2026-12-24 #582: close the gaps of the clash checks, and credit the head in the planned files
+  working tree: clean
+  tools/enclosure_interface.py                                           last commit ff26079f 2026-12-07
+  tools/build_enclosure_interface.py                                     last commit ff26079f 2026-12-07
+  tools/stowage_interface.py                                             last commit 984c8866 2026-12-11
+  tools/build_head_interface.py                                          last commit 984c8866 2026-12-11
+  tools/build_mask_stowage.py                                            last commit 984c8866 2026-12-11
+  tools/draw_wiring.py                                                   last commit bbdb4767 2026-12-17
+  tools/build_machine_assembly.py                                        last commit 3dbe834c 2026-12-22
+  tools/build_asbuilt_assembly.py                                        last commit 82ecbf92 2026-12-24
+  tools/machine_parts.py                                                 last commit 82ecbf92 2026-12-24
+  tools/machine_checks.py                                                last commit 82ecbf92 2026-12-24
+  CAD/R210_redesign/09_head_proposal/HeadProposal_LobeHold.FCStd         last commit d8f87c7f 2026-12-11
+  CAD/16_head_interface/16-10_Camera_holder_v01.FCStd                    last commit 35bf3a4c 2026-12-05
+  CAD/19_x1_tower/19-00_X1_tower_v01.FCStd                               last commit 26afaedb 2026-12-22
+  CAD/10_dispense/10-01_Barrel_clamp_v04_1pcs_N0.4_PLA.step              last commit dc01e015 2026-11-29
+  CAD/10_dispense/10-00_Syringe_adapter_150mL_v06.FCStd                  last commit dc01e015 2026-11-29
+  CAD/10_dispense/10-10_Tip_cap_v03_assembly.step                        last commit dc01e015 2026-11-29
+  CAD/11_spin_coater/11-01_Catch_basin_242mm_v02_1pcs_N0.6_PET-CF.STEP   last commit 3dbe834c 2026-12-22
+  CAD/11_spin_coater/11-10_Lid_diffuser_v02_assembly.step                last commit 693f73ba 2026-11-29
+  CAD/15_storage_towers/15-10_Belt_elevator_v04_assembly.step            last commit f44f647a 2026-12-10
+  CAD/13_control_box/13-00_Control_box_blocks_v01.step                   last commit 0743e648 2026-12-07
+  CAD/13_control_box/13-10_Operator_panel_v01.step                       last commit a1b358dc 2026-12-03
+  interface versions: enclosure v20261207-A, storage v20261211-T, belt elevator generator v20261210-W
+  pending upstream, picked up on a rerun with no edit here: #349 (head readings: syringe tower X and top), #281 (storage revision D, cartridge bore; its BoxTop, SlideBand and tower seat with the box's feet)
 
 Scan against the interfaces: every quantity both state, scan minus interface (mm). The scan's outer faces read about 1.5 proud (report, Mesh quality note), so a top face up to about +1.5 may be the mesh. DIFF: more than 1 mm apart
   quantity                                                    scan interface     diff  interface value (tag)
@@ -70,7 +78,7 @@ Scan against the interfaces: every quantity both state, scan minus interface (mm
   DIFF  head axis Y at Y_MIN                                       300.0     293.7     +6.3  ReachBack (tools/stowage_interface.py Machine) (not tagged)
   DIFF  left side middle member h                              250.8..270.9      none  present  MemberBands.left/right (ASSUMED)
   DIFF  right side middle member h                             252.0..272.2      none  present  MemberBands.left/right (ASSUMED)
-  info  the scanned basin is not the 11-01 part (the report: inner rim d 241.2, the 11-01 STEP is 262 x 100); the planned state draws 11-01
+  info  the scanned basin is not the 11-01 part (the report: inner rim d 241.2, the 11-01 STEP is 252 x 85); the planned state draws 11-01
   info  the X beam (top h 507.9) and the X chain (up to h 558.0) stay under GantryTallTop 600 (ASSUMED)
 
 ====================================================================================================
@@ -78,8 +86,8 @@ State: as scanned on 2026-12-05 (scanned parts only; keep-ins of the parts not b
 ====================================================================================================
   Frame       #BBBBBB  25 solids  gantry frame and the moving gantry (X beam, its left end, X chain, Y end plates and steppers)
   Head        #4477AA   2 solids  Gripper-A and the Z column as scanned (Gripper-B's envelope: a hidden volume)
-  Syringe     #66CCEE   8 solids  syringe tower (scan boxes); the tip cap in the planned state
-  SpinCoater  #CCBB44   4 solids  spin coater module, hub, basin and lid; the 11-01 basin and the 11-10 diffuser in the planned state
+  Syringe     #66CCEE   8 solids  syringe tower (scan boxes)
+  SpinCoater  #CCBB44   4 solids  spin coater module, hub, basin and lid
   head pose drawn: Gripper-A as scanned, pad axis X 500.4, Y 299.99 (machine Y -6.3), pad bottom h 332.2 at the scan's Z
 
 Every pair of subsystems: overlaps of physical solids (common volume over 1.0 mm3). Each rests on the values that place one solid and not the other
@@ -109,29 +117,39 @@ The head's X run at Y_MIN at the scan's Z (Gripper-A and the Z column as scanned
         rests on Scan.Zs (ASSUMED)
 
 Keep-ins against the scanned machine: the storage keep-ins (payload zones excluded), the control box at its drawn place and its lift-out sweep, against every physical part of another owner (the frame, the moving gantry, the syringe tower and the spin coater). The head against the storage keep-ins is the storage interface's check (CAD/15_storage_towers/15-01_*_checks.txt), on Gripper-B
-  OWED  Spin_lid_parked_scan meets the storage keep-in Storage_LibraryTower: 111312 mm3 at X 351.0..413.3, Y 289.8..363.6, h 285.0..334.2
+  OWED  Frame_back_lower meets the storage keep-in Storage_StorageMounts: 136 mm3 at X 278.0..430.0, Y 461.6..461.8, h 1.5..18.5
         rests on StripLeftX (ASSUMED)
-  OWED  Frame_back_lower meets the control box (panels, screw heads): 10428 mm3 at X 608.5..893.6, Y 461.6..463.4, h 0.0..20.9
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
-  OWED  Frame_right_lower meets the control box (panels, screw heads): 185563 mm3 at X 873.6..893.6, Y 0.0..461.6, h 0.0..20.1
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED), Scan.SideLikeFront (ASSUMED)
-  OWED  Frame_right_middle meets the control box (panels, screw heads): 186486 mm3 at X 873.6..893.6, Y 0.0..461.6, h 252.0..272.2
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
-  OWED  Frame_post_874_462 meets the control box (panels, screw heads): 10065 mm3 at X 873.6..893.6, Y 461.6..463.4, h 0.0..287.6
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
-  OWED  Frame_front_middle meets the control box lift-out sweep (ADR-0015): 122025 mm3 at X 608.5..893.6, Y -20.0..0.0, h 249.5..270.9
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
-  OWED  Frame_right_middle meets the control box lift-out sweep (ADR-0015): 186486 mm3 at X 873.6..893.6, Y 0.0..461.6, h 252.0..272.2
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
-  OWED  Frame_post_874_-20 meets the control box lift-out sweep (ADR-0015): 120820 mm3 at X 873.6..893.6, Y -20.0..0.0, h 33.0..335.0
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
-  OWED  Frame_post_874_462 meets the control box lift-out sweep (ADR-0015): 10572 mm3 at X 873.6..893.6, Y 461.6..463.4, h 33.0..335.0
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
-  OWED  Frame_gantry_Ystepper_right meets the control box lift-out sweep (ADR-0015): 133612 mm3 at X 907.3..967.8, Y 334.0..399.0, h 301.0..335.0
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED), Scan.Env.Gantry_Ystepper_right (ASSUMED)
-  OWED  Frame_gantry_Yplate_right meets the control box lift-out sweep (ADR-0015): 57551 mm3 at X 893.7..905.6, Y 302.0..463.4, h 305.0..335.0
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED), Scan.Env.Gantry_Yplate_right (ASSUMED)
-  info  11 keep-in overlap(s), each checked above
+  OWED  Spin_lid_parked_scan meets the storage keep-in Storage_LibraryTower: 414737 mm3 at X 257.0..392.5, Y 277.4..363.7, h 287.0..334.2
+        rests on StripLeftX (ASSUMED)
+  OWED  Frame_front_lower meets the control box (panels, screw heads): 8918 mm3 at X 514.5..873.8, Y -1.2..0.0, h 0.0..20.1
+        rests on StripLeftX (ASSUMED), Box (ASSUMED)
+  OWED  Frame_front_middle meets the control box (panels, screw heads): 9495 mm3 at X 514.5..873.8, Y -1.2..0.0, h 249.5..270.9
+        rests on StripLeftX (ASSUMED), Box (ASSUMED)
+  OWED  Frame_back_lower meets the control box (panels, screw heads): 3867 mm3 at X 514.5..873.8, Y 461.6..462.1, h 0.0..20.9
+        rests on StripLeftX (ASSUMED), Box (ASSUMED)
+  OWED  Frame_right_lower meets the control box (panels, screw heads): 1342 mm3 at X 873.6..873.8, Y 0.0..461.6, h 0.0..20.1
+        rests on StripLeftX (ASSUMED), Box (ASSUMED), Scan.SideLikeFront (ASSUMED)
+  OWED  Frame_right_middle meets the control box (panels, screw heads): 1349 mm3 at X 873.6..873.8, Y 0.0..461.6, h 252.0..272.2
+        rests on StripLeftX (ASSUMED), Box (ASSUMED)
+  OWED  Frame_post_874_-20 meets the control box (panels, screw heads): 54 mm3 at X 873.6..873.8, Y -1.2..0.0, h 0.0..300.5
+        rests on StripLeftX (ASSUMED), Box (ASSUMED)
+  OWED  Frame_post_874_462 meets the control box (panels, screw heads): 22 mm3 at X 873.6..873.8, Y 461.6..462.1, h 0.0..300.5
+        rests on StripLeftX (ASSUMED), Box (ASSUMED)
+  OWED  Frame_front_lower meets the control box lift-out sweep (ADR-0015): 719 mm3 at X 514.5..873.8, Y -20.0..0.0, h 20.0..20.1
+        rests on StripLeftX (ASSUMED), Box (ASSUMED)
+  OWED  Frame_front_middle meets the control box lift-out sweep (ADR-0015): 153759 mm3 at X 514.5..873.8, Y -20.0..0.0, h 249.5..270.9
+        rests on StripLeftX (ASSUMED), Box (ASSUMED)
+  OWED  Frame_back_lower meets the control box lift-out sweep (ADR-0015): 167 mm3 at X 514.5..873.8, Y 461.6..462.1, h 20.0..20.9
+        rests on StripLeftX (ASSUMED), Box (ASSUMED)
+  OWED  Frame_right_lower meets the control box lift-out sweep (ADR-0015): 7 mm3 at X 873.6..873.8, Y 0.0..461.6, h 20.0..20.1
+        rests on StripLeftX (ASSUMED), Box (ASSUMED), Scan.SideLikeFront (ASSUMED)
+  OWED  Frame_right_middle meets the control box lift-out sweep (ADR-0015): 1349 mm3 at X 873.6..873.8, Y 0.0..461.6, h 252.0..272.2
+        rests on StripLeftX (ASSUMED), Box (ASSUMED)
+  OWED  Frame_post_874_-20 meets the control box lift-out sweep (ADR-0015): 911 mm3 at X 873.6..873.8, Y -20.0..0.0, h 20.0..335.0
+        rests on StripLeftX (ASSUMED), Box (ASSUMED)
+  OWED  Frame_post_874_462 meets the control box lift-out sweep (ADR-0015): 23 mm3 at X 873.6..873.8, Y 461.6..462.1, h 20.0..335.0
+        rests on StripLeftX (ASSUMED), Box (ASSUMED)
+  info  16 keep-in overlap(s), each checked above
 
 The moving gantry as scanned at Y_MIN, swept 200 toward the front (Y_MAX), against the enclosure's free volume and the enclosure, storage and control box parts
   OWED  Frame_gantry_Xbeam_left_end swept over Y reaches outside the enclosure's free volume: 166534 mm3 at X -127.8..-1.9, Y 453.8..469.0, h 420.0..507.0
@@ -158,401 +176,647 @@ Every physical part inside the enclosure: the skin's inner faces below h 420, th
   info  4 part(s) reach outside the enclosure's free volume, each checked above
 
 Owed checks of this state by the soft value they rest on
-   11  StripLeftX (ASSUMED)
-   10  BoxY0 (ASSUMED)
-   10  Box (ASSUMED)
+   16  StripLeftX (ASSUMED)
+   14  Box (ASSUMED)
     9  InnerDepth (PROVISIONAL)
     9  GasketT (ASSUMED)
     2  Scan.Zs (ASSUMED)
-    2  Scan.Env.Gantry_Yplate_right (ASSUMED)
+    2  Scan.SideLikeFront (ASSUMED)
     1  Scan.Env.Column (ASSUMED)
     1  Scan.Env.Syringe_Shelf (ASSUMED)
-    1  Scan.SideLikeFront (ASSUMED)
-    1  Scan.Env.Gantry_Ystepper_right (ASSUMED)
     1  Scan.Env.Gantry_Xbeam_left_end (ASSUMED)
     1  Scan.Env.Gantry_Xchain (ASSUMED)
     1  Scan.Env.Gantry_Ystepper_left (ASSUMED)
     1  Scan.Env.Gantry_Yplate_left (ASSUMED)
+    1  Scan.Env.Gantry_Yplate_right (ASSUMED)
     1  Scan.RightRailBackEnd (ASSUMED)
     1  Scan.Env.Syringe_Base_inner (ASSUMED)
     1  Scan.Env.Syringe_Front_post (ASSUMED)
 
-State scanned: 0 check(s) failed, 22 owed, 0 difference(s) between sources, 0 operating-rule conflict(s)
+State scanned: 0 check(s) failed, 27 owed, 0 difference(s) between sources, 0 operating-rule conflict(s)
 
 ====================================================================================================
-State: the scanned machine with the owner's approved moves, and every part with CAD
+State: the planned machine: approved moves, every part with CAD, plain shapes for the rest
 ====================================================================================================
-  Frame       #BBBBBB  25 solids  gantry frame and the moving gantry (X beam, its left end, X chain, Y end plates and steppers)
-  Head        #4477AA   2 solids  Gripper-A and the Z column as scanned (Gripper-B's envelope: a hidden volume)
-  Syringe     #66CCEE  40 solids  syringe tower (scan boxes); the tip cap in the planned state
-  Storage     #228833 183 solids  storage towers and prep towers
-  SpinCoater  #CCBB44   9 solids  spin coater module, hub, basin and lid; the 11-01 basin and the 11-10 diffuser in the planned state
-  ControlBox  #AA3377 178 solids  control box and operator panel
-  Enclosure   #EE6677  26 solids  enclosure skin, collars, tent
-  head pose drawn: Gripper-A as scanned, pad axis X 500.4, Y 299.99 (machine Y -6.3), pad bottom h 332.2 at the scan's Z
-  approved moves: syringe from h 700 up and the syringe slid 20 toward machine +Y (tip at X 117.5, Y 251.0, h 568.3), shelf rear trimmed 14; chuck axis X 116.0, Y 251.0, top h 227.7; front middle member at h 335..355; basin 11-01; lid on the C2 pivot, closed over the chuck; control box at its drawn place (X 616.7..959.6)
-  DIFF  lid C2: the pivot (X 64.5, Y 440.49) is 196.4 from the planned chuck, its arm 180.7: C2 on main is drawn for the head interface's chuck (X 111.0, Y 270.69); the lid is drawn closed over the planned chuck and its swing about the C2 pivot, so the swing's closed end is 15.7 off the drawn lid. The spin coater lead's rerun of C2 for the planned chuck is not on main
-  info  lid bottom h 295.25 (LidBottomH: the owner's chuck top 234.95 + LidAboveChuck 60.3) stands 67.6 above the scanned hub top 227.7; whether the owner's chuck top and the scanned hub are the same surface is owed (report, Surprise 8). The lid and the diffuser are drawn at LidBottomH
-  info  36 operator panel solid(s) not placed and not drawn: CAD/13_control_box/13-10_Operator_panel_v01.step in its own frame (display front face centre at the origin): no source gives its machine position
-  info  11-01 on the module: rim h 276.2, 19.0 under the lid bottom (LidBottomH 295.2)
-  info  tip cap 10-10 turned -90 deg, its tip end at X 117.5, Y 251.0, h 568.3
+  Frame       #BBBBBB  43 parts
+  Head        #4477AA 129 parts
+  Syringe     #66CCEE  71 parts
+  Storage     #228833 179 parts
+  SpinCoater  #CCBB44  27 parts
+  ControlBox  #AA3377 177 parts
+  Enclosure   #EE6677  26 parts
+  storage tower: CAD/19_x1_tower/19-00_X1_tower_v01.FCStd, a concept, not built
+  control box: CAD/13_control_box/13-00_Control_box_blocks_v01.step without its zone volumes. A block of the old supply's size stands for the bare 24 V board and its cover (issue 581). The air path and the fans of issue 571 (PR #578) and the mains inlet are not drawn; the box's own model follows in issue 548
+  a rebuild follows after PR #578 is merged (it also narrows the enclosure's collar at the box's right side) and after the readings of issue 583 are in
+  the storage strip's left edge is taken at X 256 in this assembly, not at the storage interface's value
 
-Every pair of subsystems: overlaps of physical solids (common volume over 1.0 mm3). Each rests on the values that place one solid and not the other
-  OWED  Frame_front_lower meets Box_mount bracket, front, at the left post: 34 mm3 at X 618.2..635.2, Y -20.0..0.0, h 20.0..20.1
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_back_lower meets Box_Lower back: inlet and Q0: 941 mm3 at X 616.7..893.6, Y 461.6..461.8, h 0.0..20.9
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_back_lower meets Box_mount bracket, back, at the left post: 304 mm3 at X 618.2..635.2, Y 461.8..481.6, h 20.0..20.9
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_back_lower meets Enc_Collar_P-MAINS: 724 mm3 at X 799.4..893.6, Y 463.4..481.6, h 20.4..20.9
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), ChaseClear (PROVISIONAL)
-  OWED  Frame_back_top meets Enc_Tent_Film: 627 mm3 at X -101.6..893.6, Y 478.8..479.1, h 420.0..422.1
+Not checked here:
+  - the pinion, the pusher feet, the ring's float, the tip cap's arm and the chuck as motions
+  - the X cable chain in any motion: it re-forms as X moves
+  - a storage motion against the storage tower's own parts: that is the tower's own check (CAD/19_x1_tower)
+  - a cartridge held by the head: none is drawn. The storage visits are checked with a bare head, and the way up with a mask on its own
+  - cables, hoses, and every part named as not drawn
+
+The pose drawn: every pair of parts of two subsystems, and pairs of one subsystem drawn here
+  OWED  pose: Frame_corner_plate_left_back meets Enc_ChaseCap_Rear, 3.2 deep at X -102..-40, Y 482..486, h 417..420
+        rests on Parts.GantryDetail (PHOTO), InnerDepth (PROVISIONAL), GasketT (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  pose: Frame_corner_plate_left_back meets Enc_ChaseBaffle_Rear, 3.2 deep at X -102..-57, Y 482..486, h 359..362
+        rests on Parts.GantryDetail (PHOTO), InnerDepth (PROVISIONAL), GasketT (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  pose: Frame_corner_plate_right_back meets Enc_ChaseCap_Rear, 3.2 deep at X 832..894, Y 482..486, h 417..420
+        rests on Parts.GantryDetail (PHOTO), InnerDepth (PROVISIONAL), GasketT (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  pose: Frame_corner_plate_right_back meets Enc_ChaseBaffle_Rear, 3.2 deep at X 849..894, Y 482..486, h 359..362
+        rests on Parts.GantryDetail (PHOTO), InnerDepth (PROVISIONAL), GasketT (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  pose: Frame_back_top meets Enc_ChaseCap_Rear, 2.8 deep at X -82..874, Y 479..482, h 417..420
         rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_back_top meets Enc_ChaseCap_Rear: 8887 mm3 at X -101.6..893.6, Y 478.8..481.6, h 416.8..420.0
+  OWED  pose: Frame_post_left_back meets Enc_ChaseCap_Rear, 2.8 deep at X -102..-82, Y 479..482, h 417..420
         rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_left_rail2040 meets Enc_Tent_Film: 487 mm3 at X -101.6..-81.6, Y -20.3..479.1, h 421.1..461.7
+  OWED  pose: Frame_post_right_back meets Enc_ChaseCap_Rear, 2.8 deep at X 874..894, Y 479..482, h 417..420
         rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_right_lower meets Box_base plate, 1/16 in 5052: 14459 mm3 at X 873.6..893.6, Y 3.2..460.2, h 0.0..1.6
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_bottom ring, short, front: 3671 mm3 at X 873.6..893.6, Y 3.2..23.2, h 1.6..20.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_bottom ring, short, back: 3671 mm3 at X 873.6..893.6, Y 440.2..460.2, h 1.6..20.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_DIN rail, 24 V PSU rail: 31445 mm3 at X 873.6..891.1, Y 26.2..266.2, h 1.6..9.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_24 V PSU [PSU24]: 4860 mm3 at X 873.6..893.6, Y 26.2..266.2, h 19.1..20.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_printed clip under 24 V PSU [PSU24]: 41927 mm3 at X 873.6..891.1, Y 26.2..266.2, h 9.1..19.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_DIN rail, 110 V rail: 20243 mm3 at X 873.6..891.1, Y 282.7..437.2, h 1.6..9.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_PE x4 [PETerm]: 5462 mm3 at X 873.6..893.6, Y 287.7..312.5, h 9.1..20.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_X1 x3 [Term]: 4097 mm3 at X 873.6..893.6, Y 316.5..335.1, h 9.1..20.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_K1 [K1]: 7951 mm3 at X 873.6..893.6, Y 339.1..375.2, h 9.1..20.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_F0 [F0]: 3965 mm3 at X 873.6..893.6, Y 379.2..397.2, h 9.1..20.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_X0 x5 [Term]: 6828 mm3 at X 873.6..893.6, Y 401.2..432.2, h 9.1..20.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_duct 1/2 x 1 in: mains: 4702 mm3 at X 873.6..893.6, Y 268.1..280.8, h 1.6..20.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_110 VAC zone: MainsGap outside the mains parts to the ring: 156986 mm3 at X 873.6..893.6, Y 16.2..440.2, h 1.6..20.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_Lower front: 1276 mm3 at X 873.6..893.6, Y 0.0..3.2, h 0.0..20.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_lower meets Box_Lower back: inlet and Q0: 573 mm3 at X 873.6..893.6, Y 460.2..461.6, h 0.0..20.1
-        rests on Scan.SideLikeFront (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_middle meets Box_Upper front: 1283 mm3 at X 873.6..893.6, Y 0.0..3.2, h 252.0..272.2
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_middle meets Box_Upper back: 576 mm3 at X 873.6..893.6, Y 460.2..461.6, h 252.0..272.2
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_middle meets Box_lid ring, short, front: 2492 mm3 at X 873.6..893.6, Y 3.2..23.2, h 259.4..272.2
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_middle meets Box_lid ring, short, back: 2492 mm3 at X 873.6..893.6, Y 440.2..460.2, h 259.4..272.2
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_right_rail2040 meets Enc_Tent_Film: 245 mm3 at X 873.6..893.6, Y 478.8..479.1, h 421.1..461.9
+  OWED  pose: Frame_corner_plate_left_front meets Enc_Skin_FL_hand, 1.0 deep at X -102..-40, Y -24..-23, h 330..420
+        rests on Parts.GantryDetail (PHOTO), InnerDepth (PROVISIONAL), GasketT (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  pose: Frame_corner_plate_right_front meets Enc_Skin_FR_hand, 1.0 deep at X 832..894, Y -24..-23, h 330..420
+        rests on Parts.GantryDetail (PHOTO), InnerDepth (PROVISIONAL), GasketT (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  pose: Frame_corner_plate_right_front meets Enc_Tent_Film, 0.3 deep at X 866..874, Y -20..-20, h 420..458
+        rests on Parts.GantryDetail (PHOTO), InnerDepth (PROVISIONAL), GasketT (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  pose: Frame_left_rail2040 meets Enc_Tent_Film, 0.3 deep at X -102..-82, Y -20..479, h 420..460
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
+  OWED  pose: Frame_right_rail2040 meets Enc_Tent_Film, 0.3 deep at X 874..894, Y -20..479, h 420..460
         rests on Scan.RightRailBackEnd (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_post_-102_462 meets Enc_Tent_Film: 13 mm3 at X -101.6..-81.6, Y 478.8..479.1, h 420.0..422.1
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_post_-102_462 meets Enc_ChaseCap_Rear: 179 mm3 at X -101.6..-81.6, Y 478.8..481.6, h 416.8..420.0
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_post_874_462 meets Box_Lower back: inlet and Q0: 285 mm3 at X 873.6..893.6, Y 461.6..461.8, h 0.0..87.6
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_post_874_462 meets Box_Upper back: 6713 mm3 at X 873.6..893.6, Y 461.6..463.4, h 87.6..279.4
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED)
-  OWED  Frame_post_874_462 meets Enc_Collar_P-MAINS: 140 mm3 at X 873.6..893.6, Y 463.4..481.6, h 20.4..88.8
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), ChaseClear (PROVISIONAL)
-  OWED  Frame_post_874_462 meets Enc_Tent_Film: 13 mm3 at X 873.6..893.6, Y 478.8..479.1, h 420.0..422.1
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_post_874_462 meets Enc_ChaseCap_Rear: 179 mm3 at X 873.6..893.6, Y 478.8..481.6, h 416.8..420.0
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Xchain meets Enc_Tent_Film: 18859 mm3 at X 102.1..712.4, Y 478.8..479.1, h 455.0..558.0
-        rests on Scan.Env.Gantry_Xchain (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_left meets Enc_Tent_Film: 274 mm3 at X -111.7..-101.0, Y 478.8..479.1, h 420.0..505.4
-        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_left meets Enc_ChaseCap_Rear: 1060 mm3 at X -111.7..-101.0, Y 478.8..510.0, h 416.8..420.0
-        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_left meets Enc_ChaseBaffle_Rear: 953 mm3 at X -111.7..-101.0, Y 482.0..510.0, h 358.8..362.0
-        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_left meets Enc_ChaseBaffle_CornerLeft: 3508 mm3 at X -111.7..-101.6, Y 478.8..482.0, h 307.5..416.8
-        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_right meets Enc_Tent_Film: 310 mm3 at X 893.7..905.6, Y 478.8..479.1, h 420.0..507.0
-        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_right meets Enc_ChaseCap_Rear: 310 mm3 at X 893.7..905.6, Y 478.8..487.0, h 416.8..420.0
-        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_right meets Enc_ChaseBaffle_Rear: 190 mm3 at X 893.7..905.6, Y 482.0..487.0, h 358.8..362.0
-        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_right meets Enc_ChaseBaffle_CornerRight: 4214 mm3 at X 893.8..905.6, Y 478.8..482.0, h 305.0..416.8
-        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Head_GripperA_scan meets Storage_BeamHolderLibraryBTx: 378 mm3 at X 489.6..501.4, Y 253.7..263.7, h 336.2..341.6
-        rests on StripLeftX (ASSUMED)
-  OWED  Head_GripperA_scan meets Storage_BeamArmLibraryBTx: 184 mm3 at X 485.7..498.6, Y 252.7..261.2, h 333.2..336.2
-        rests on StripLeftX (ASSUMED)
-  OWED  Head_GripperA_scan meets Storage_CageRodB_000m: 8 mm3 at X 477.0..483.0, Y 272.9..278.9, h 332.2..332.5
-        rests on StripLeftX (ASSUMED)
-  OWED  Head_GripperA_scan meets Storage_CageRodB_000p: 8 mm3 at X 477.0..483.0, Y 288.4..294.4, h 332.2..332.5
-        rests on StripLeftX (ASSUMED)
-  OWED  Head_GripperA_scan meets Storage_CageRingB: 232 mm3 at X 459.8..468.1, Y 322.3..334.4, h 332.5..337.0
-        rests on StripLeftX (ASSUMED)
-  OWED  Head_GripperA_scan meets Storage_TubeC: 1084 mm3 at X 497.4..546.0, Y 245.4..271.7, h 332.2..344.2
-        rests on StripLeftX (ASSUMED)
-  OWED  Box_mount bracket, back, at the right post meets Enc_ChaseBaffle_CornerRight: 177 mm3 at X 941.1..958.1, Y 478.8..481.8, h 20.0..23.5
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  info  51 overlapping solid pair(s) between subsystems, each checked above
+  OWED  pose: Gantry_X_chain meets Enc_Tent_Film, 0.3 deep at X 765..773, Y 479..479, h 476..496
+        rests on Parts.GantryDetail (PHOTO), InnerDepth (PROVISIONAL), GasketT (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  pose: Gantry_X_chain_bracket meets Enc_Tent_Film, 0.3 deep at X 96..126, Y 479..479, h 472..476
+        rests on Parts.GantryDetail (PHOTO), InnerDepth (PROVISIONAL), GasketT (ASSUMED), Shape.PHOTO (PHOTO)
+  info  4 pair(s) overlap by design: the printed clamp hooks into the shelf rails' slots
+          Syringe_shelf_rail_0 / Syringe_barrel_clamp_0
+          Syringe_shelf_rail_0 / Syringe_barrel_clamp_1
+          Syringe_shelf_rail_1 / Syringe_barrel_clamp_0
+          Syringe_shelf_rail_1 / Syringe_barrel_clamp_1
+  info  2 pair(s) overlap by design: the printed clamp grips the barrel
+          Syringe_barrel_clamp_0 / Syringe_150mL_barrel
+          Syringe_barrel_clamp_1 / Syringe_150mL_barrel
+  info  1 pair(s) overlap by design: the fitting screws into the diffuser's cup
+          Spin_lid_diffuser_Cup / Spin_lid_diffuser_FittingPC4M10
+  info  14 clash(es) in the drawn pose
+  Pairs of two subsystems closer than 3 without a clash (0.00 is a touch)
+    0.00  Frame_back_center / Spin_lid_bracket
+    0.00  Frame_front_middle / Storage_X1_FarTie
+    0.00  Frame_front_middle / Storage_X1_LiftFTie
+    0.00  Frame_left_lower / Spin_base_bar_0
+    0.00  Frame_left_lower / Spin_base_bar_1
+    0.40  Gantry_X_z_nut_block / Head_Z_screw
+    0.50  Gantry_X_z_nut_block / Head_Z_column
+    1.90  Gantry_X_plate_front / Head_Z_plate_bottom
+    1.94  Frame_front_lower / Box_Lower side, left
+    1.94  Frame_front_lower / Box_Lower side, right
+    1.94  Frame_front_lower / Box_base plate, 1/16 in 5052
+    1.94  Frame_front_lower / Box_bottom ring, short, front
+    1.94  Frame_front_lower / Box_lower post, front left
+    1.94  Frame_front_lower / Box_lower post, front right
+    2.00  Frame_front_lower / Storage_X1_BaseCrossFront
+    2.00  Frame_front_lower / Storage_X1_BaseRailL
+    2.00  Frame_front_lower / Storage_X1_BaseRailR
+    2.00  Frame_front_lower / Storage_X1_LiftFPlate
+    2.00  Frame_front_lower / Storage_X1_LiftFPost
+    2.00  Frame_front_lower / Storage_X1_LiftFPostCb0
+    2.00  Frame_front_middle / Storage_X1_CassetteTieTop
+    2.00  Frame_front_middle / Storage_X1_CombBLobe
+    2.00  Frame_front_middle / Storage_X1_CombBPlain
+    2.00  Frame_front_middle / Storage_X1_LiftFPost
+    2.00  Frame_front_middle / Storage_X1_MaskB22
+    2.00  Frame_front_middle / Syringe_B_column
+    2.00  Frame_front_top / Syringe_B_column
+    2.00  Frame_front_top / Syringe_B_plate_top
+    2.66  Frame_back_lower / Box_Lower side, left
+    2.66  Frame_back_lower / Box_Lower side, right
+    2.66  Frame_back_lower / Box_base plate, 1/16 in 5052
+    2.66  Frame_back_lower / Box_bottom ring, short, back
+    2.66  Frame_back_lower / Box_lower post, back left
+    2.66  Frame_back_lower / Box_lower post, back right
 
-Least gap between each pair of subsystems (pairs farther than 25 mm apart everywhere are not listed)
-  ControlBox-Enclosure         0.00  Box_mount bracket, back, at the right post / Enc_ChaseBaffle_CornerRight (overlap)
-  ControlBox-Frame             0.00  Frame_post_874_462 / Box_Upper back (overlap)
-  ControlBox-Storage           0.00  Storage_PrepTower_T1Foot / Box_Top, on the lid ring
-  Enclosure-Frame              0.00  Frame_gantry_Yplate_right / Enc_ChaseBaffle_CornerRight (overlap)
-  Enclosure-Head              69.70  Head_GripperA_scan / Enc_Tent_Film
-  Enclosure-Syringe            3.20  Syringe_Front_post_scan / Enc_Skin_FL_hand
-  Frame-Head                   5.70  Frame_gantry_Xbeam / Head_GripperA_scan
-  Frame-Storage               17.60  Frame_back_lower / Storage_TieBase_U7
-  Frame-Syringe                0.00  Frame_front_top / Syringe_Front_post_scan
-  Head-Storage                 0.00  Head_GripperA_scan / Storage_TubeC (overlap)
+Lid swing: 30 position(s); closed over the chuck to parked at 72.5 deg, B at 0
+  info  Lid swing: 0 pair(s) meet
 
-Every solid pair of two subsystems closer than 5 mm without overlapping (0.00 is a touch: a part seated on another, such as a tent post on a corner post), with the values that place one and not the other
-    0.00  Frame_front_top / Syringe_Front_post_scan  (Scan.Env.Syringe_Front_post)
-    0.00  Frame_front_top / Enc_Tent_Film  (InnerDepth, GasketT)
-    0.00  Frame_front_top / Enc_ChaseCap_FrontLeft  (InnerDepth, GasketT)
-    0.00  Frame_back_lower / Enc_ChaseBaffle_CornerLeft  (InnerDepth, GasketT)
-    0.00  Frame_back_center / Enc_ChaseBaffle_CornerLeft  (InnerDepth, GasketT)
-    0.00  Frame_back_top / Enc_ChaseBaffle_CornerLeft  (InnerDepth, GasketT)
-    0.00  Frame_left_top / Enc_ChaseCap_FrontLeft  (Scan.SideLikeFront, InnerDepth, GasketT)
-    0.00  Frame_post_-102_-20 / Enc_Tent_Film  (InnerDepth, GasketT)
-    0.00  Frame_post_-102_-20 / Enc_ChaseCap_FrontLeft  (InnerDepth, GasketT)
-    0.00  Frame_post_-102_462 / Enc_ChaseBaffle_CornerLeft  (InnerDepth, GasketT)
-    0.00  Frame_post_874_-20 / Box_Upper front  (StripLeftX, BoxY0)
-    0.00  Storage_PrepTower_T1Foot / Box_Top, on the lid ring  (BoxY0)
-    0.00  Storage_PrepTower_T2Foot / Box_Top, on the lid ring  (BoxY0)
-    0.00  Box_Lower side, right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
-    0.00  Box_Upper side, right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
-    0.00  Box_Upper back / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
-    0.00  Frame_front_lower / Box_Lower front  (StripLeftX, BoxY0)
-    0.00  Frame_post_874_-20 / Box_Lower front  (StripLeftX, BoxY0)
-    0.13  Frame_front_top / Enc_ChaseCap_FrontRight  (InnerDepth, GasketT)
-    0.13  Frame_back_lower / Enc_ChaseBaffle_CornerRight  (InnerDepth, GasketT)
-    0.13  Frame_back_center / Enc_ChaseBaffle_CornerRight  (InnerDepth, GasketT)
-    0.13  Frame_back_top / Enc_ChaseBaffle_CornerRight  (InnerDepth, GasketT)
-    0.13  Frame_right_top / Enc_ChaseCap_FrontRight  (Scan.SideLikeFront, InnerDepth, GasketT)
-    0.13  Frame_post_874_-20 / Enc_ChaseCap_FrontRight  (InnerDepth, GasketT)
-    0.13  Frame_post_874_462 / Enc_ChaseBaffle_CornerRight  (InnerDepth, GasketT)
-    0.30  Box_mount bracket, back, at the right post / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
-    0.36  Frame_back_center / Enc_ChaseBaffle_Rear  (InnerDepth, GasketT)
-    0.36  Frame_post_-102_462 / Enc_ChaseBaffle_Rear  (InnerDepth, GasketT)
-    0.36  Frame_post_874_462 / Enc_ChaseBaffle_Rear  (InnerDepth, GasketT)
-    0.50  Frame_front_middle / Syringe_Bchain_loop_scan  (Scan.Env.Syringe_Bchain_loop)
-    0.50  Frame_front_top / Syringe_Base_inner_scan  (Scan.Env.Syringe_Base_inner)
-    1.10  Frame_left_rail2040 / Enc_Skin_FL_hand  (InnerDepth, GasketT)
-    1.10  Frame_left_rail2040 / Enc_ChaseCap_Rear  (InnerDepth, GasketT)
-    1.10  Frame_left_rail2040 / Enc_ChaseCap_FrontLeft  (InnerDepth, GasketT)
-    1.10  Frame_right_rail2040 / Enc_Skin_FR_hand  (Scan.RightRailBackEnd, InnerDepth, GasketT)
-    1.10  Frame_right_rail2040 / Enc_ChaseCap_Rear  (Scan.RightRailBackEnd, InnerDepth, GasketT)
-    1.11  Frame_right_rail2040 / Enc_ChaseCap_FrontRight  (Scan.RightRailBackEnd, InnerDepth, GasketT)
-    1.43  Frame_back_lower / Box_rubber foot, back left  (StripLeftX, BoxY0, DwFootH)
-    1.43  Frame_back_lower / Box_base plate, 1/16 in 5052  (StripLeftX, BoxY0)
-    1.43  Frame_back_lower / Box_lower post, back left  (StripLeftX, BoxY0)
-    1.43  Frame_back_lower / Box_bottom ring, short, back  (StripLeftX, BoxY0)
-    1.43  Frame_back_lower / Box_Lower side, left  (StripLeftX, BoxY0)
-    1.43  Frame_post_874_462 / Box_base plate, 1/16 in 5052  (StripLeftX, BoxY0)
-    1.43  Frame_post_874_462 / Box_bottom ring, short, back  (StripLeftX, BoxY0)
-    1.43  Frame_post_874_462 / Box_mid ring, short, back  (StripLeftX, BoxY0)
-    1.43  Frame_post_874_462 / Box_upper plate, 1/16 in 5052  (StripLeftX, BoxY0)
-    1.43  Frame_post_874_462 / Box_lid ring, short, back  (StripLeftX, BoxY0)
-    1.43  Frame_post_874_462 / Box_Top, on the lid ring  (StripLeftX, BoxY0)
-    1.59  Box_Lower back: inlet and Q0 / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
-    1.77  Frame_right_lower / Enc_Collar_P-MAINS  (Scan.SideLikeFront, InnerDepth, GasketT, StripLeftX, BoxY0, ChaseClear)
-    2.21  Frame_back_lower / Box_grommet ring, Lower back: inlet and Q0 at 80  (StripLeftX, BoxY0)
-    3.00  Frame_front_lower / Enc_Skin_FL_hand  (InnerDepth, GasketT)
-    3.00  Frame_front_lower / Enc_Skin_FC_fixed  (InnerDepth, GasketT)
-    3.00  Frame_front_lower / Enc_Skin_FR_hand  (InnerDepth, GasketT)
-    3.00  Frame_front_middle / Enc_Skin_FL_hand  (InnerDepth, GasketT)
-    3.00  Frame_front_middle / Enc_Skin_FC_fixed  (InnerDepth, GasketT)
-    3.00  Frame_front_middle / Enc_Skin_FR_hand  (InnerDepth, GasketT)
-    3.00  Frame_front_top / Enc_Skin_FL_hand  (InnerDepth, GasketT)
-    3.00  Frame_front_top / Enc_Skin_FC_fixed  (InnerDepth, GasketT)
-    3.00  Frame_front_top / Enc_Skin_FR_hand  (InnerDepth, GasketT)
-    3.00  Frame_post_-102_-20 / Enc_Skin_FL_hand  (InnerDepth, GasketT)
-    3.00  Frame_post_874_-20 / Enc_Skin_FR_hand  (InnerDepth, GasketT)
-    3.00  Box_mount bracket, front, at the left post / Enc_Skin_FR_hand  (StripLeftX, BoxY0, InnerDepth, GasketT)
-    3.00  Box_mount bracket, front, at the right post / Enc_Skin_FR_hand  (StripLeftX, BoxY0, InnerDepth, GasketT)
-    3.00  Frame_back_lower / Box_bottom ring to lower post, back left, short rail  (StripLeftX, BoxY0)
-    3.17  Frame_post_874_-20 / Box_Top, on the lid ring  (StripLeftX, BoxY0)
-    3.17  Box_bottom ring, long, right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
-    3.17  Box_mid ring, long, right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
-    3.17  Frame_front_lower / Box_base plate, 1/16 in 5052  (StripLeftX, BoxY0)
-    3.17  Frame_front_lower / Box_lower post, front left  (StripLeftX, BoxY0)
-    3.17  Frame_front_lower / Box_bottom ring, short, front  (StripLeftX, BoxY0)
-    3.17  Frame_front_lower / Box_Lower side, left  (StripLeftX, BoxY0)
-    3.17  Frame_post_874_-20 / Box_base plate, 1/16 in 5052  (StripLeftX, BoxY0)
-    3.17  Frame_post_874_-20 / Box_bottom ring, short, front  (StripLeftX, BoxY0)
-    3.17  Frame_post_874_-20 / Box_mid ring, short, front  (StripLeftX, BoxY0)
-    3.17  Frame_post_874_-20 / Box_upper plate, 1/16 in 5052  (StripLeftX, BoxY0)
-    3.17  Frame_post_874_-20 / Box_lid ring, short, front  (StripLeftX, BoxY0)
-    3.18  Frame_front_lower / Box_rubber foot, front left  (StripLeftX, BoxY0, DwFootH)
-    3.18  Box_lower post, back right / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
-    3.18  Box_bottom ring, short, back / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
-    3.18  Box_mid ring, long, right / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
-    3.18  Box_mid ring, short, back / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
-    3.20  Syringe_Front_post_scan / Enc_Skin_FL_hand  (Scan.Env.Syringe_Front_post, InnerDepth, GasketT)
-    3.65  Box_lower post, front right / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
-    3.72  Frame_back_lower / Box_grommet, Lower back: inlet and Q0 at 80: ODrive 24 V feed, J11, sensor hub cables, SDP810 tubes  (StripLeftX, BoxY0)
-    4.03  Frame_front_lower / Box_grommet ring, Lower front at 130  (StripLeftX, BoxY0)
-    4.28  Frame_left_rail2040 / Enc_ChaseBaffle_CornerLeft  (InnerDepth, GasketT)
-    4.28  Frame_right_rail2040 / Enc_ChaseBaffle_CornerRight  (Scan.RightRailBackEnd, InnerDepth, GasketT)
-    4.52  Frame_front_lower / Box_grommet, Lower front at 130: Pi 5 V feed, screen 12 V, E-stop loop, sensor hub USB  (StripLeftX, BoxY0)
-    4.58  Storage_PrepTower_T1Foot / Box_lid ring, long, left  (BoxY0)
-    4.58  Storage_PrepTower_T2Foot / Box_lid ring, long, left  (BoxY0)
-    4.67  Box_bottom ring to lower post, front right, long rail / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
-    4.67  Box_lower post to mid ring, front right, long rail / Enc_Collar_P-PSU  (InnerDepth, GasketT, ChaseClear)
-    4.68  Box_bottom ring to lower post, back right, short rail / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
-    4.68  Box_lower post to mid ring, back right, short rail / Enc_Collar_P-MAINS  (InnerDepth, GasketT, ChaseClear)
-    4.91  Frame_front_lower / Box_bottom ring to lower post, front left, short rail  (StripLeftX, BoxY0)
+Gantry over the parked lid: 10 position(s)
+  info  Gantry over the parked lid: 0 pair(s) meet
 
-Swept volumes against every other subsystem: the scanned Gripper-A body and Z column (over X 0..XMax, Y_MIN as scanned and YMax toward the front, Z from the scan's Z down by ZMaxA; owed on Scan.Zs), and Gripper-B's tiers (the head interface's, over X 0..XMax, the reach band Y 93.69..293.69 and the Z travel, as in 18-00). The moving gantry is not checked here: it moves with the head in Y
-  OWED  Frame_left_top lies in a swept volume (Gripper-B tier sensor, Gripper-B tier body; most: Gripper-B tier sensor 32038 mm3 at X -87.7..-81.6, Y 61.6..325.8, h 399.5..421.1)
-        rests on Scan.SideLikeFront (ASSUMED)
-  info  Gripper-B (BRBody r 87.7) at X 0 reaches X -87.7; the scanned left inner face is at X -81.6. Open question: whether X_MIN moves, and whether the gate keeps Gripper-B off X 0
-  FAIL  Frame_left_middle lies in a swept volume (Gripper-B tier sensor, Gripper-B tier body; most: Gripper-B tier sensor 29813 mm3 at X -87.7..-81.6, Y 61.6..325.8, h 250.8..270.9)
-  info  Gripper-B (BRBody r 87.7) at X 0 reaches X -87.7; the scanned left inner face is at X -81.6. Open question: whether X_MIN moves, and whether the gate keeps Gripper-B off X 0
-  FAIL  Frame_left_rail2040 lies in a swept volume (Gripper-B tier sensor, Gripper-B tier body; most: Gripper-B tier sensor 60220 mm3 at X -87.7..-81.6, Y 61.6..325.8, h 421.1..461.7)
-  info  Gripper-B (BRBody r 87.7) at X 0 reaches X -87.7; the scanned left inner face is at X -81.6. Open question: whether X_MIN moves, and whether the gate keeps Gripper-B off X 0
-  RULE  Spin_lid_closed_placeholder lies in a swept volume (Gripper-B tier mast, Gripper-B tier sensor, Gripper-B tier body, Gripper-B tier legs, Gripper-B tier balls, Gripper-B tier pad, Gripper-A body (scan), Z column (scan); most: Gripper-B tier sensor 1960117 mm3 at X -4.6..236.6, Y 130.4..371.6, h 295.2..338.1): the head enters the bowl only with the lid open (an operating rule until the lid becomes an obstacle, #302)
-  RULE  Spin_diffuser_Cup lies in a swept volume (Gripper-B tier mast, Gripper-B tier sensor, Gripper-B tier body, Gripper-B tier legs, Gripper-B tier balls, Gripper-B tier pad, Gripper-A body (scan); most: Gripper-B tier mast 9157 mm3 at X 101.5..130.5, Y 236.5..265.5, h 296.5..317.2): the head enters the bowl only with the lid open (an operating rule until the lid becomes an obstacle, #302)
-  RULE  Spin_diffuser_FacePart lies in a swept volume (Gripper-B tier mast, Gripper-B tier sensor, Gripper-B tier body, Gripper-B tier legs, Gripper-B tier balls, Gripper-B tier pad, Gripper-A body (scan); most: Gripper-B tier mast 2200 mm3 at X 102.0..130.0, Y 237.0..265.0, h 293.8..306.2): the head enters the bowl only with the lid open (an operating rule until the lid becomes an obstacle, #302)
-  RULE  Spin_diffuser_LedPlate lies in a swept volume (Gripper-B tier mast, Gripper-B tier sensor, Gripper-B tier body, Gripper-B tier legs, Gripper-B tier balls, Gripper-B tier pad, Gripper-A body (scan); most: Gripper-B tier mast 7025 mm3 at X 71.0..161.0, Y 206.0..296.0, h 295.2..296.8): the head enters the bowl only with the lid open (an operating rule until the lid becomes an obstacle, #302)
-  RULE  Spin_diffuser_FittingPC4M10 lies in a swept volume (Gripper-B tier mast, Gripper-B tier sensor, Gripper-B tier body, Gripper-B tier legs, Gripper-B tier balls, Gripper-B tier pad, Gripper-A body (scan); most: Gripper-B tier mast 816 mm3 at X 109.9..122.1, Y 244.0..258.0, h 311.7..321.2): the head enters the bowl only with the lid open (an operating rule until the lid becomes an obstacle, #302)
-  info  49 ControlBox part(s) meet a swept volume: the keep-out gate's zones, regenerated from the measured machine in #349 (gate off until then): upper post, front left, end clamp [Stop]002, X2 x7 [Term], end cover [Cover], P-UL [PlugTerm], PE-UL x2 [PETerm], end cover [Cover]001, X4 x10 [Term], end cover [Cover]002, X5 x6 [Term], end cover [Cover]003, X6 x6 [Term], end cover [Cover]004, X7 x5 [Term], end cover [Cover]005, X8 x4 [Term], end clamp [Stop]003, Mega 2560 [Mega], end clamp [Stop]004, 0V-S x10 [Term], end cover [Cover]006, 0V-S2 x4 [Term], end clamp [Stop]005, SSR-UV [SSR], SSR-valve [SSR], tower R [SSR], tower A [SSR], tower G [SSR], buzzer [SSR], X [TB6600], Y1 [TB6600], Y2 [TB6600], Z [TB6600], A [TB6600], B [TB6600], C [TB6600], U [TB6600], 12 V DC-DC [DDR12], Upper side, left, grommet, Upper side, left at 182: the strip's beam cables (P-UL), grommet ring, Upper side, left at 182, grommet, Upper side, left at 390: the strip motors U and A, grommet ring, Upper side, left at 390, grommet, Upper front at 110: Mega USB, Pi GPIO, camera USB, grommet ring, Upper front at 110, lid ring, long, left, lid ring, short, front, lid ring corner, front left, Top, on the lid ring
-  info  4 SpinCoater part(s) meet a swept volume: the keep-out gate's zones, regenerated from the measured machine in #349 (gate off until then): module_scan, hub_scan, chuck_top_plane_placeholder, catch_basin_11-01
-  info  39 Syringe part(s) meet a swept volume: the keep-out gate's zones, regenerated from the measured machine in #349 (gate off until then): Bchain_loop_scan, Base_inner_scan, Front_post_scan, Bpost_lower_scan, Upper_column_scan, Shelf_scan, Barrel_scan, cap_CapArm, cap_StopperCup, cap_Stopper_size00, cap_CupScrews_M3x18, cap_CupScrews_M3x001, cap_CrankPin_4x16, cap_StrutEye, cap_GuideRod_4x30, cap_Spring_0p7x7x25, cap_CapYoke, cap_StrutBody, cap_AnchorPin_4x16_and_grub, cap_AnchorPin_4x16_and_grub001, cap_Dowel_4x16, cap_GrubScrew_M3x6, cap_Servo_MG90S, cap_Horn_and_M2x5, cap_HornTube, cap_HornPin_3x8, cap_Post_2020, cap_CornerBrackets_2020, cap_CornerBrackets_2021, cap_YokeBolts_M5x12, cap_YokeBolts_M5x001, cap_YokeWashers_M5, cap_YokeWashers_M001, cap_YokeWashers_M002, cap_YokeWashers_M003, cap_TNuts_M5, cap_TNuts_M001, cap_Syringe_150mL, cap_ShelfRail_2020
-  info  271 part(s) checked against the swept volumes; 3 meet them and are checked above
+Head at Z 0 over the parked lid: 72 position(s)
+  info  Head at Z 0 over the parked lid: 0 pair(s) meet
 
-The head's X run at Y_MIN at the scan's Z (Gripper-A and the Z column as scanned, over X 0..XMax) against the syringe tower and the spin coater
-  info  Syringe_Shelf_scan clears the X run by 26.5 (Z column (scan, X run at Y_MIN))
-  info  Syringe_Barrel_scan clears the X run by 27.6 (Z column (scan, X run at Y_MIN))
-  info  Syringe_cap_Syringe_150mL clears the X run by 43.5 (Z column (scan, X run at Y_MIN))
-  info  Syringe_cap_ShelfRail_2020 clears the X run by 4.5 (Z column (scan, X run at Y_MIN))
-  RULE  Spin_lid_closed_placeholder, closed over the chuck, meets the Gripper-A body (scan, X run at Y_MIN) (124264 mm3 at X -4.6..236.6, Y 252.7..354.5, h 332.2..338.1): the head runs in X only with the lid parked
-  info  Spin_diffuser_Cup clears the X run by 15.0 (Gripper-A body (scan, X run at Y_MIN))
-  info  Spin_diffuser_FacePart clears the X run by 26.0 (Gripper-A body (scan, X run at Y_MIN))
-  info  Spin_diffuser_LedPlate clears the X run by 35.4 (Gripper-A body (scan, X run at Y_MIN))
-  info  Spin_diffuser_FittingPC4M10 clears the X run by 11.0 (Gripper-A body (scan, X run at Y_MIN))
+Gantry over the closed lid: 10 position(s)
+  info  Gantry over the closed lid: 0 pair(s) meet
 
-Keep-ins against the scanned machine: the storage keep-ins (payload zones excluded), the control box at its drawn place and its lift-out sweep, against every physical part of another owner (the frame, the moving gantry, the syringe tower and the spin coater). The head against the storage keep-ins is the storage interface's check (CAD/15_storage_towers/15-01_*_checks.txt), on Gripper-B
-  OWED  Frame_back_lower meets the control box (panels, screw heads): 10428 mm3 at X 608.5..893.6, Y 461.6..463.4, h 0.0..20.9
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
-  OWED  Frame_right_lower meets the control box (panels, screw heads): 185563 mm3 at X 873.6..893.6, Y 0.0..461.6, h 0.0..20.1
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED), Scan.SideLikeFront (ASSUMED)
-  OWED  Frame_right_middle meets the control box (panels, screw heads): 186486 mm3 at X 873.6..893.6, Y 0.0..461.6, h 252.0..272.2
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
-  OWED  Frame_post_874_462 meets the control box (panels, screw heads): 10065 mm3 at X 873.6..893.6, Y 461.6..463.4, h 0.0..287.6
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
-  OWED  Frame_right_middle meets the control box lift-out sweep (ADR-0015): 186486 mm3 at X 873.6..893.6, Y 0.0..461.6, h 252.0..272.2
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
-  OWED  Frame_post_874_-20 meets the control box lift-out sweep (ADR-0015): 120820 mm3 at X 873.6..893.6, Y -20.0..0.0, h 33.0..335.0
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
-  OWED  Frame_post_874_462 meets the control box lift-out sweep (ADR-0015): 10572 mm3 at X 873.6..893.6, Y 461.6..463.4, h 33.0..335.0
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED)
-  OWED  Frame_gantry_Ystepper_right meets the control box lift-out sweep (ADR-0015): 133612 mm3 at X 907.3..967.8, Y 334.0..399.0, h 301.0..335.0
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED), Scan.Env.Gantry_Ystepper_right (ASSUMED)
-  OWED  Frame_gantry_Yplate_right meets the control box lift-out sweep (ADR-0015): 57551 mm3 at X 893.7..905.6, Y 302.0..463.4, h 305.0..335.0
-        rests on StripLeftX (ASSUMED), BoxY0 (ASSUMED), Box (ASSUMED), Scan.Env.Gantry_Yplate_right (ASSUMED)
-  info  9 keep-in overlap(s), each checked above
+Head at Z 0 over the closed lid: 72 position(s)
+  info  Head at Z 0 over the closed lid: 0 pair(s) meet
 
-The C2 lid's swing against every physical part of another subsystem (the head is checked by its sweeps; the moving gantry swept over its Y travel)
-  OWED  Frame_gantry_Ystepper_left swept over Y meets the Lid C2 swing (pivot X 64.5, Y 440.49, arm 180.7, -49.8..+15.2 deg): 361836 mm3 at X -156.7..-111.1, Y 195.6..438.5, h 300.8..338.1
-        rests on LidModel (ASSUMED), LidC2 (ASSUMED), Scan.Env.Gantry_Ystepper_left (ASSUMED)
-  OWED  Frame_gantry_Yplate_left swept over Y meets the Lid C2 swing (pivot X 64.5, Y 440.49, arm 180.7, -49.8..+15.2 deg): 81098 mm3 at X -111.7..-101.0, Y 188.7..441.3, h 307.5..338.1
-        rests on LidModel (ASSUMED), LidC2 (ASSUMED), Scan.Env.Gantry_Yplate_left (ASSUMED)
-  info  2 part(s) meet the Lid C2 swing (pivot X 64.5, Y 440.49, arm 180.7, -49.8..+15.2 deg)
+Syringe down (B): 21 position(s)
+  RULE  Syringe down (B): Syringe_cap_StopperCup meets Spin_lid_diffuser_Cup, 16.2 deep at X 107..125, Y 206..230, h 292..309 (worst at B 251; from B 236 to B 266): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_Stopper_size00 meets Spin_lid_diffuser_FacePart, 12.5 deep at X 109..123, Y 214..228, h 286..299 (worst at B 266; from B 251 to B 280): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_150mL_barrel meets Spin_lid_diffuser_Cup, 10.0 deep at X 102..130, Y 207..235, h 300..310 (worst at B 295; from B 280 to B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_Stopper_size00 meets Spin_lid_diffuser_Cup, 10.0 deep at X 109..123, Y 214..228, h 300..310 (worst at B 251; from B 251 to B 266): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_Servo_MG90S meets Spin_lid_led_heatsinks, 9.7 deep at X 142..156, Y 187..197, h 290..300 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_Stopper_size00 meets Spin_lid_diffuser_FittingPC4M10, 9.5 deep at X 109..123, Y 214..228, h 304..314 (worst at B 251; from B 236 to B 251): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_150mL_barrel meets Spin_lid_diffuser_FittingPC4M10, 9.3 deep at X 111..121, Y 216..226, h 304..314 (worst at B 280; from B 266 to B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_150mL_barrel meets Spin_lid_diffuser_FacePart, 9.3 deep at X 111..121, Y 216..226, h 286..299 (worst at B 295; from B 280 to B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_StopperCup meets Spin_lid_diffuser_FacePart, 8.1 deep at X 107..125, Y 207..230, h 286..295 (worst at B 266; from B 251 to B 266): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CapArm meets Spin_lid_led_heatsinks, 6.9 deep at X 112..119, Y 183..198, h 290..300 (worst at B 295; from B 266 to B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_StopperCup meets Spin_lid_diffuser_FittingPC4M10, 6.2 deep at X 110..122, Y 214..228, h 308..314 (at B 236): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CapYoke meets Spin_lid_diffuser_Cup, 5.8 deep at X 104..119, Y 207..213, h 292..303 (worst at B 280; from B 266 to B 280): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CapArm meets Spin_lid_diffuser_Cup, 5.3 deep at X 112..120, Y 206..212, h 294..310 (worst at B 251; from B 251 to B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_StrutEye meets Spin_lid_plate_upper, 4.9 deep at X 119..127, Y 179..187, h 327..332 (at B 266): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_StrutBody meets Spin_lid_plate_upper, 4.9 deep at X 120..127, Y 175..183, h 327..332 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_Spring_0p7x7x25 meets Spin_lid_plate_upper, 4.8 deep at X 120..127, Y 177..185, h 327..332 (at B 280): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CapArm meets Spin_lid_diffuser_FacePart, 4.8 deep at X 112..120, Y 207..212, h 286..296 (worst at B 266; from B 251 to B 280): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CupScrews_M3x18 meets Spin_lid_diffuser_Cup, 4.2 deep at X 107..125, Y 206..211, h 295..302 (at B 251): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CupScrews_M3x001 meets Spin_lid_diffuser_Cup, 4.2 deep at X 107..125, Y 206..211, h 302..308 (worst at B 251; from B 251 to B 266): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_GuideRod_4x30 meets Spin_lid_plate_upper, 4.0 deep at X 122..126, Y 179..183, h 327..331 (worst at B 280; from B 266 to B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_Dowel_4x16 meets Spin_lid_led_heatsinks, 4.0 deep at X 113..118, Y 189..193, h 291..295 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_StrutEye meets Spin_lid_led_heatsinks, 3.4 deep at X 119..127, Y 184..187, h 291..300 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_150mL_barrel meets Spin_lid_plate_upper, 3.2 deep at X 94..138, Y 199..243, h 328..331 (worst at B 280; from B 280 to B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_resin meets Spin_lid_plate_upper, 3.2 deep at X 96..136, Y 201..241, h 328..331 (worst at B 295; from B 280 to B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CapArm meets Spin_lid_plate_upper, 3.2 deep at X 113..119, Y 198..212, h 328..331 (worst at B 221; from B 221 to B 266): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_StopperCup meets Spin_lid_plate_upper, 3.2 deep at X 107..125, Y 203..230, h 328..331 (at B 221): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CupScrews_M3x18 meets Spin_lid_plate_upper, 3.2 deep at X 105..125, Y 204..211, h 328..331 (at B 221): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CapYoke meets Spin_lid_plate_upper, 3.2 deep at X 102..137, Y 150..213, h 328..331 (worst at B 251; from B 251 to B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_Servo_MG90S meets Spin_lid_plate_upper, 3.2 deep at X 132..156, Y 185..197, h 328..331 (worst at B 266; from B 251 to B 280): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_Horn_and_M2x5 meets Spin_lid_plate_upper, 3.2 deep at X 125..131, Y 195..207, h 328..331 (at B 266): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_HornTube meets Spin_lid_plate_upper, 3.2 deep at X 120..128, Y 201..207, h 328..331 (at B 266): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_Post_2020 meets Spin_lid_plate_upper, 3.2 deep at X 139..159, Y 152..172, h 328..331 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_HornPin_3x8 meets Spin_lid_plate_upper, 2.9 deep at X 115..123, Y 203..206, h 328..331 (at B 266): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_TNuts_M5 meets Spin_lid_plate_upper, 2.6 deep at X 141..145, Y 160..166, h 328..331 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_YokeWashers_M001 meets Spin_lid_plate_upper, 2.0 deep at X 137..139, Y 158..167, h 328..331 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CrankPin_4x16 meets Spin_lid_led_heatsinks, 1.9 deep at X 114..126, Y 183..185, h 293..297 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_YokeBolts_M5x12 meets Spin_lid_plate_upper, 1.8 deep at X 127..144, Y 159..166, h 329..331 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CapArm meets Spin_lid_plate_lower, 1.6 deep at X 113..119, Y 196..210, h 288..290 (worst at B 266; from B 266 to B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_StopperCup meets Spin_lid_plate_lower, 1.6 deep at X 109..123, Y 203..212, h 288..290 (at B 266): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CupScrews_M3x001 meets Spin_lid_plate_lower, 1.6 deep at X 105..125, Y 204..211, h 288..290 (at B 266): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CapYoke meets Spin_lid_plate_lower, 1.6 deep at X 102..137, Y 150..208, h 288..290 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_GrubScrew_M3x6 meets Spin_lid_plate_lower, 1.6 deep at X 105..107, Y 190..192, h 288..290 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_Servo_MG90S meets Spin_lid_plate_lower, 1.6 deep at X 132..156, Y 185..197, h 288..290 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_GrubScrew_M3x6 meets Spin_lid_plate_upper, 1.3 deep at X 105..107, Y 190..192, h 330..331 (at B 251): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_CapYoke meets Spin_lid_diffuser_FacePart, 1.2 deep at X 112..119, Y 210..211, h 293..296 (worst at B 280; from B 280 to B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_YokeWashers_M002 meets Spin_lid_plate_upper, 1.0 deep at X 132..133, Y 158..167, h 328..331 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  RULE  Syringe down (B): Syringe_cap_Horn_and_M2x5 meets Spin_lid_led_heatsinks, 0.4 deep at X 127..127, Y 189..192, h 291..294 (at B 295): B goes down only with the lid parked (the pages' lid guard, #191)
+  info  Syringe down (B): 47 pair(s) meet
+  sum   the tip cap meets the lid: 42 pair(s), worst 16.2 deep (Syringe_cap_StopperCup / Spin_lid_diffuser_Cup, B 251)
+  sum   the syringe meets the lid: 5 pair(s), worst 10.0 deep (Syringe_150mL_barrel / Spin_lid_diffuser_Cup, B 295)
 
-The moving gantry as scanned at Y_MIN, swept 200 toward the front (Y_MAX), against the enclosure's free volume and the enclosure, storage and control box parts
-  OWED  Frame_gantry_Xbeam_left_end swept over Y reaches outside the enclosure's free volume: 166534 mm3 at X -127.8..-1.9, Y 453.8..469.0, h 420.0..507.0
-        rests on Scan.Env.Gantry_Xbeam_left_end (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Xchain swept over Y reaches outside the enclosure's free volume: 6676876 mm3 at X 102.1..712.4, Y 453.8..560.0, h 455.0..558.0
-        rests on Scan.Env.Gantry_Xchain (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Xchain swept over Y meets Enc_Tent_Film: 18859 mm3 at X 102.1..712.4, Y 478.8..479.1, h 455.0..558.0
-        rests on Scan.Env.Gantry_Xchain (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Ystepper_left swept over Y reaches outside the enclosure's free volume: 732 mm3 at X -156.7..-111.1, Y 453.8..454.0, h 420.0..495.6
-        rests on Scan.Env.Gantry_Ystepper_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_left swept over Y reaches outside the enclosure's free volume: 51368 mm3 at X -111.7..-101.0, Y 453.8..510.0, h 420.0..505.4
-        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_left swept over Y meets Enc_Tent_Film: 274 mm3 at X -111.7..-101.0, Y 478.8..479.1, h 420.0..505.4
-        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_left swept over Y meets Enc_ChaseCap_Rear: 1060 mm3 at X -111.7..-101.0, Y 478.8..510.0, h 416.8..420.0
-        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_left swept over Y meets Enc_ChaseBaffle_Rear: 953 mm3 at X -111.7..-101.0, Y 482.0..510.0, h 358.8..362.0
-        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_left swept over Y meets Enc_ChaseBaffle_CornerLeft: 3508 mm3 at X -111.7..-101.6, Y 478.8..482.0, h 307.5..416.8
-        rests on Scan.Env.Gantry_Yplate_left (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_right swept over Y reaches outside the enclosure's free volume: 34354 mm3 at X 893.7..905.6, Y 453.8..487.0, h 420.0..507.0
-        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_right swept over Y meets Enc_Tent_Film: 310 mm3 at X 893.7..905.6, Y 478.8..479.1, h 420.0..507.0
-        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_right swept over Y meets Enc_ChaseCap_Rear: 310 mm3 at X 893.7..905.6, Y 478.8..487.0, h 416.8..420.0
-        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_right swept over Y meets Enc_ChaseBaffle_Rear: 190 mm3 at X 893.7..905.6, Y 482.0..487.0, h 358.8..362.0
-        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_gantry_Yplate_right swept over Y meets Enc_ChaseBaffle_CornerRight: 4214 mm3 at X 893.8..905.6, Y 478.8..482.0, h 305.0..416.8
-        rests on Scan.Env.Gantry_Yplate_right (ASSUMED), InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  info  14 gantry sweep hit(s), each checked above
+Plunger (C): 11 position(s)
+  OWED  Plunger (C): Syringe_clamp_slider meets Syringe_plate_lower, 9.0 deep at X 84..148, Y 179..193, h 769..778 (worst at C 125; from C 112 to C 125)
+        rests on Shape.PHOTO (PHOTO)
+  info  Plunger (C): 1 pair(s) meet
+  sum   the syringe meets the plunger drive: 1 pair(s), worst 9.0 deep (Syringe_clamp_slider / Syringe_plate_lower, C 125)
 
-Every physical part inside the enclosure: the skin's inner faces below h 420, the tent film less 25 (TentWallClear) and the roof less 50 (TentTopClear) above it; the frame's members and posts and the moving gantry are left out (see above)
-  OWED  Frame_left_rail2040 reaches outside the enclosure's free volume: 55389 mm3 at X -101.6..-81.6, Y -24.9..492.1, h 421.1..461.7
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED)
-  OWED  Frame_right_rail2040 reaches outside the enclosure's free volume: 55090 mm3 at X 873.6..893.6, Y -24.2..492.1, h 421.1..461.9
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Scan.RightRailBackEnd (ASSUMED)
-  OWED  Syringe_Base_inner_scan reaches outside the enclosure's free volume: 814 mm3 at X 28.5..193.0, Y 0.5..5.0, h 420.0..421.1
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Scan.Env.Syringe_Base_inner (ASSUMED)
-  OWED  Syringe_Front_post_scan reaches outside the enclosure's free volume: 198539 mm3 at X 41.7..186.3, Y -20.0..5.0, h 421.1..476.0
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Scan.Env.Syringe_Front_post (ASSUMED)
-  OWED  Box_rubber foot, front left reaches outside the enclosure's free volume: 4070 mm3 at X 616.7..636.7, Y 3.2..23.2, h -13.0..0.0
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), DwFootH (PROVISIONAL)
-  OWED  Box_rubber foot, front right reaches outside the enclosure's free volume: 4070 mm3 at X 939.6..959.6, Y 3.2..23.2, h -13.0..0.0
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), DwFootH (PROVISIONAL)
-  OWED  Box_rubber foot, back left reaches outside the enclosure's free volume: 4070 mm3 at X 616.7..636.7, Y 440.2..460.2, h -13.0..0.0
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), DwFootH (PROVISIONAL)
-  OWED  Box_rubber foot, back right reaches outside the enclosure's free volume: 4070 mm3 at X 939.6..959.6, Y 440.2..460.2, h -13.0..0.0
-        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), StripLeftX (ASSUMED), BoxY0 (ASSUMED), DwFootH (PROVISIONAL)
-  info  8 part(s) reach outside the enclosure's free volume, each checked above
+Beam against the lowered syringe (boxes only; the firmware guard is issue #568)
+  info  they meet from machine Y 150 on: Y 150 with B 221 to 295; Y 160 with B 221 to 295; Y 170 with B 74 to 295
 
-Owed checks of this state by the soft value they rest on
-   47  StripLeftX (ASSUMED)
-   42  InnerDepth (PROVISIONAL)
-   42  GasketT (ASSUMED)
-   41  BoxY0 (ASSUMED)
-   18  Scan.SideLikeFront (ASSUMED)
-   10  Scan.Env.Gantry_Yplate_left (ASSUMED)
-   10  Scan.Env.Gantry_Yplate_right (ASSUMED)
-    9  Box (ASSUMED)
-    4  DwFootH (PROVISIONAL)
-    3  Scan.Env.Gantry_Xchain (ASSUMED)
-    2  ChaseClear (PROVISIONAL)
-    2  Scan.RightRailBackEnd (ASSUMED)
-    2  LidModel (ASSUMED)
-    2  LidC2 (ASSUMED)
-    2  Scan.Env.Gantry_Ystepper_left (ASSUMED)
-    1  Scan.Env.Gantry_Ystepper_right (ASSUMED)
-    1  Scan.Env.Gantry_Xbeam_left_end (ASSUMED)
-    1  Scan.Env.Syringe_Base_inner (ASSUMED)
-    1  Scan.Env.Syringe_Front_post (ASSUMED)
+Gantry along Y: 10 position(s); beam, end plates and motors; the syringe at B 0
+  info  Gantry along Y: 0 pair(s) meet
 
-State planned: 2 check(s) failed, 85 owed, 1 difference(s) between sources, 6 operating-rule conflict(s)
+Head at Z 0 over the machine: 140 position(s); X is machine X, the head axis 10 left of it; carriage Y to 170 from X 350 on (issue #542), to 150 below it; X 0 is today's limit, 26 the one planned for Gripper-B (issues #542 and #545)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_150mL_barrel, 41.9 deep at X 96..138, Y 199..241, h 568..755 (worst at X 126 Y 120; from X 80 Y 100 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_resin, 22.0 deep at X 108..136, Y 204..226, h 610..705 (worst at X 126 Y 120; from X 80 Y 100 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO), Shape.ASSUMED (ASSUMED)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_barrel_clamp_1, 20.1 deep at X 108..150, Y 224..246, h 735..755 (worst at X 126 Y 100; from X 80 Y 80 to X 126 Y 120)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_shelf_rail_1, 20.0 deep at X 73..93, Y 224..246, h 719..739 (worst at X 80 Y 100; from X 80 Y 80 to X 80 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Parts.SyringeShelfH (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Bridge meets Syringe_post_2040, 20.0 deep at X 94..129, Y 64..84, h 460..498 (worst at X 80 Y 120; from X 80 Y 100 to X 126 Y 120)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_barrel_clamp_0, 18.5 deep at X 76..104, Y 187..206, h 735..755 (worst at X 80 Y 140; from X 80 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Holder meets Syringe_post_2040, 18.2 deep at X 94..121, Y 64..82, h 449..533 (worst at X 80 Y 140; from X 80 Y 120 to X 126 Y 120)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_screw meets Syringe_150mL_barrel, 17.6 deep at X 120..137, Y 211..236, h 602..729 (worst at X 126 Y 140; from X 126 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_motor meets Syringe_plunger_rod, 17.2 deep at X 108..125, Y 212..230, h 761..805 (worst at X 126 Y 140; from X 126 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_coupler meets Syringe_barrel_clamp_1, 16.0 deep at X 76..93, Y 232..248, h 735..753 (worst at X 80 Y 120; from X 80 Y 120 to X 126 Y 120)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_StopperCup, 15.5 deep at X 108..125, Y 204..226, h 544..559 (worst at X 126 Y 120; from X 126 Y 100 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_screw meets Syringe_resin, 14.9 deep at X 121..136, Y 215..231, h 610..705 (worst at X 126 Y 140; from X 126 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO), Shape.ASSUMED (ASSUMED)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_plunger_head, 14.0 deep at X 108..136, Y 224..241, h 705..719 (worst at X 126 Y 100; from X 80 Y 100 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_screw meets Syringe_plunger_head, 14.0 deep at X 121..136, Y 215..231, h 705..719 (worst at X 126 Y 140; from X 126 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_Stopper_size00, 13.6 deep at X 108..124, Y 213..227, h 547..568 (worst at X 126 Y 120; from X 126 Y 100 to X 126 Y 120)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_plunger_rod, 13.5 deep at X 108..125, Y 212..226, h 719..755 (worst at X 126 Y 120; from X 126 Y 100 to X 126 Y 120)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Lens meets Syringe_post_2040, 13.3 deep at X 99..118, Y 71..84, h 430..448 (worst at X 80 Y 120; from X 80 Y 120 to X 80 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_Servo_MG90S, 12.2 deep at X 132..150, Y 185..197, h 578..610 (at X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_bearing meets Syringe_150mL_barrel, 12.0 deep at X 125..138, Y 206..239, h 716..728 (worst at X 126 Y 140; from X 80 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_CapYoke, 11.5 deep at X 108..137, Y 184..206, h 574..645 (worst at X 126 Y 140; from X 80 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_shelf_rail_0, 11.3 deep at X 139..150, Y 244..260, h 719..739 (worst at X 126 Y 80; from X 126 Y 80 to X 176 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Parts.SyringeShelfH (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_Body meets Syringe_post_2040, 11.2 deep at X 118..134, Y 64..84, h 430..458 (worst at X 176 Y 140; from X 126 Y 140 to X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_coupler meets Syringe_shelf_rail_1, 10.3 deep at X 73..93, Y 232..254, h 729..739 (worst at X 80 Y 120; from X 80 Y 100 to X 80 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Parts.SyringeShelfH (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_coupler meets Syringe_150mL_barrel, 10.3 deep at X 118..134, Y 233..243, h 729..753 (worst at X 126 Y 120; from X 126 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_screw meets Syringe_shelf_rail_1, 9.7 deep at X 75..91, Y 235..251, h 719..729 (worst at X 80 Y 120; from X 80 Y 100 to X 80 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Parts.SyringeShelfH (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_plate_foot, 9.5 deep at X 69..104, Y 184..193, h 739..749 (worst at X 80 Y 140; from X 80 Y 140 to X 176 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Connector meets Syringe_post_2040, 9.4 deep at X 125..134, Y 65..74, h 477..497 (at X 126 Y 120)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_Body meets Frame_left_rail2040, 9.3 deep at X -91..-82, Y 232..252, h 446..458 (worst at X 0 Y 0; from X 0 Y 0 to X 0 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_CapArm, 8.9 deep at X 110..119, Y 184..206, h 546..601 (worst at X 126 Y 140; from X 126 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_bearing meets Syringe_shelf_rail_1, 8.7 deep at X 73..93, Y 246..261, h 719..728 (worst at X 80 Y 100; from X 80 Y 100 to X 80 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Parts.SyringeShelfH (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_bearing meets Syringe_shelf_rail_0, 8.7 deep at X 139..150, Y 246..260, h 719..728 (worst at X 126 Y 100; from X 126 Y 100 to X 176 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Parts.SyringeShelfH (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_bearing meets Syringe_plunger_rod, 8.7 deep at X 108..121, Y 212..230, h 719..728 (worst at X 126 Y 140; from X 126 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_motor meets Syringe_barrel_clamp_1, 8.7 deep at X 83..94, Y 232..254, h 754..763 (worst at X 80 Y 120; from X 80 Y 100 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_Leg_0 meets Syringe_post_2040, 8.1 deep at X 121..134, Y 64..72, h 430..448 (worst at X 176 Y 140; from X 176 Y 120 to X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_Horn_and_M2x5, 8.0 deep at X 125..133, Y 188..206, h 585..598 (worst at X 126 Y 140; from X 126 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_plate_top meets Syringe_plunger_rod, 8.0 deep at X 107..125, Y 212..230, h 755..763 (worst at X 126 Y 120; from X 80 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_plate_top meets Syringe_barrel_clamp_1, 7.7 deep at X 83..113, Y 231..255, h 755..763 (worst at X 80 Y 100; from X 80 Y 80 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_plate_top meets Syringe_barrel_clamp_0, 7.7 deep at X 83..97, Y 211..221, h 755..763 (worst at X 80 Y 120; from X 80 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_HeatPlate meets Syringe_B_plate_top, 6.7 deep at X 120..143, Y 37..57, h 423..430 (worst at X 126 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Holder meets Syringe_B_steel_plate, 6.5 deep at X 125..139, Y 57..64, h 426..475 (worst at X 126 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Lens meets Syringe_B_plate_top, 6.3 deep at X 102..116, Y 51..57, h 423..430 (at X 80 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_HeatPlate meets Syringe_B_steel_plate, 6.1 deep at X 125..139, Y 58..64, h 423..442 (worst at X 126 Y 120; from X 80 Y 120 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Holder meets Syringe_B_plate_top, 6.1 deep at X 119..136, Y 39..57, h 425..431 (worst at X 126 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_Leg_0 meets Syringe_B_steel_plate, 6.1 deep at X 123..139, Y 58..64, h 396..448 (worst at X 176 Y 140; from X 126 Y 140 to X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_Body meets Syringe_B_steel_plate, 6.0 deep at X 121..139, Y 58..64, h 446..458 (worst at X 176 Y 140; from X 126 Y 140 to X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Lens meets Syringe_B_steel_plate, 6.0 deep at X 99..118, Y 58..64, h 423..448 (at X 80 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Bridge meets Syringe_B_steel_plate, 6.0 deep at X 89..129, Y 58..64, h 460..475 (worst at X 80 Y 140; from X 80 Y 120 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_CupScrews_M3x18, 5.7 deep at X 108..125, Y 204..211, h 546..552 (worst at X 126 Y 120; from X 126 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_CupScrews_M3x001, 5.7 deep at X 108..125, Y 204..211, h 552..559 (worst at X 126 Y 120; from X 126 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Cap meets Syringe_B_plate_top, 5.6 deep at X 88..98, Y 49..57, h 420..426 (worst at X 80 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Pigtail meets Syringe_post_2040, 5.3 deep at X 118..131, Y 65..73, h 430..478 (at X 126 Y 120)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_plate_top meets Syringe_150mL_barrel, 5.3 deep at X 96..113, Y 231..243, h 755..760 (worst at X 80 Y 100; from X 80 Y 100 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Star meets Syringe_B_plate_top, 4.9 deep at X 85..101, Y 45..57, h 423..428 (worst at X 80 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_screw meets Syringe_cap_StopperCup, 4.7 deep at X 120..125, Y 217..227, h 544..559 (at X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_StrutEye, 4.5 deep at X 119..127, Y 183..187, h 586..599 (at X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_LedCable meets Syringe_post_2040, 4.2 deep at X 128..132, Y 69..73, h 495..549 (at X 126 Y 120)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_HeatPlate meets Syringe_post_2040, 4.2 deep at X 128..134, Y 78..82, h 430..441 (worst at X 126 Y 100; from X 80 Y 100 to X 126 Y 100)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_Spring_0p7x7x25, 4.1 deep at X 120..127, Y 182..186, h 599..616 (at X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_HornTube, 4.1 deep at X 120..128, Y 201..206, h 592..598 (worst at X 126 Y 140; from X 126 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_Rack_A meets Frame_left_rail2040, 4.0 deep at X -88..-82, Y 234..238, h 420..456 (worst at X 0 Y 0; from X 0 Y 0 to X 0 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_Dowel_4x16, 4.0 deep at X 108..118, Y 189..193, h 586..590 (worst at X 126 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_BoardBackParts meets Syringe_post_2040, 4.0 deep at X 97..119, Y 70..84, h 449..453 (worst at X 80 Y 120; from X 80 Y 120 to X 80 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_BoardBackParts meets Syringe_B_steel_plate, 4.0 deep at X 97..119, Y 58..64, h 449..453 (at X 80 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Pigtail meets Syringe_B_screw, 3.8 deep at X 118..123, Y 44..48, h 421..428 (at X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Mask_on_ring meets Syringe_B_nut_block, 3.5 deep at X 109..123, Y 51..58, h 389..393 (at X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Mask_on_ring meets Syringe_B_steel_plate, 3.5 deep at X 109..123, Y 58..64, h 389..393 (at X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Star meets Syringe_B_steel_plate, 3.4 deep at X 89..99, Y 58..61, h 425..428 (worst at X 80 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Pigtail meets Syringe_B_plate_top, 3.4 deep at X 121..134, Y 45..53, h 420..424 (worst at X 126 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_screw meets Syringe_cap_Stopper_size00, 3.4 deep at X 120..124, Y 218..226, h 547..568 (at X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_Ring_proposal meets Syringe_B_steel_plate, 3.4 deep at X 95..103, Y 61..64, h 390..404 (worst at X 80 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Tape meets Syringe_B_plate_top, 3.4 deep at X 85..100, Y 46..57, h 425..428 (worst at X 80 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_bearing meets Syringe_plunger_head, 3.3 deep at X 97..104, Y 226..237, h 716..719 (worst at X 80 Y 120; from X 80 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_M3x30_leg_0 meets Syringe_B_steel_plate, 3.2 deep at X 129..134, Y 61..64, h 421..454 (at X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_CornerBrackets_2020, 3.0 deep at X 140..150, Y 184..192, h 716..719 (worst at X 126 Y 140; from X 126 Y 140 to X 176 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_screw meets Syringe_plunger_rod, 3.0 deep at X 121..125, Y 220..222, h 719..729 (at X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_coupler meets Syringe_plunger_rod, 3.0 deep at X 118..125, Y 220..222, h 729..753 (at X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_Leg_0 meets Syringe_B_nut_block, 3.0 deep at X 133..139, Y 55..58, h 396..414 (at X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_ScrewHeads meets Syringe_B_plate_top, 2.8 deep at X 123..133, Y 42..57, h 422..425 (worst at X 126 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_HornPin_3x8, 2.6 deep at X 115..123, Y 203..206, h 593..596 (worst at X 126 Y 140; from X 126 Y 120 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_GuideRod_4x30, 2.4 deep at X 122..125, Y 182..185, h 595..606 (at X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_M3_nut_leg_0 meets Syringe_post_2040, 2.4 deep at X 128..134, Y 81..84, h 449..452 (worst at X 176 Y 120; from X 176 Y 120 to X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_M3_nut_leg_0 meets Syringe_B_steel_plate, 2.4 deep at X 128..135, Y 61..64, h 449..452 (at X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_ScrewHeads meets Syringe_B_steel_plate, 2.1 deep at X 127..133, Y 62..64, h 422..425 (at X 126 Y 120)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_LedChip meets Syringe_B_plate_top, 2.1 deep at X 91..95, Y 51..56, h 423..425 (worst at X 80 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_Leg_0 meets Syringe_B_plate_top, 2.0 deep at X 85..89, Y 55..57, h 418..430 (worst at X 126 Y 140; from X 126 Y 140 to X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Tape meets Syringe_B_steel_plate, 1.9 deep at X 89..98, Y 58..61, h 426..428 (worst at X 80 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_Tube_A meets Syringe_post_2040, 1.9 deep at X 127..129, Y 83..85, h 463..502 (at X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_CrankPin_4x16, 1.8 deep at X 110..126, Y 183..185, h 588..592 (at X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_motor meets Syringe_barrel_clamp_0, 1.7 deep at X 83..94, Y 212..221, h 761..763 (worst at X 80 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_M3x30_leg_0 meets Syringe_post_2040, 1.7 deep at X 130..133, Y 82..84, h 430..454 (worst at X 176 Y 120; from X 176 Y 120 to X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Board meets Syringe_post_2040, 1.6 deep at X 94..125, Y 66..84, h 448..449 (worst at X 80 Y 120; from X 80 Y 120 to X 80 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Camera_Board meets Syringe_B_steel_plate, 1.6 deep at X 91..124, Y 58..64, h 448..449 (worst at X 80 Y 140; from X 80 Y 140 to X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.Camera (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_column meets Syringe_cap_StrutBody, 1.4 deep at X 121..126, Y 183..184, h 616..622 (at X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Head.USign (ASSUMED), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_Carriage_A meets Syringe_post_2040, 1.2 deep at X 128..129, Y 83..84, h 430..469 (at X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_Cap_A meets Syringe_post_2040, 1.2 deep at X 128..129, Y 83..84, h 496..503 (at X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Z_coupler meets Syringe_shelf_rail_0, 1.0 deep at X 139..140, Y 238..248, h 732..739 (worst at X 126 Y 120; from X 126 Y 100 to X 126 Y 140)
+        rests on Parts.ZColumn (PROVISIONAL), Parts.HeadAxisY (PROVISIONAL), Parts.SyringeDetail (PHOTO), Parts.SyringeShelfH (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_ChordPin_A_0 meets Syringe_post_2040, 0.9 deep at X 128..129, Y 83..84, h 465..467 (at X 176 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_Mask_on_ring meets Syringe_B_screw, 0.8 deep at X 111..118, Y 51..52, h 389..393 (at X 126 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.SyringeDetail (PHOTO), Shape.PHOTO (PHOTO)
+  OWED  Head at Z 0 over the machine: Head_GripperB_Rack_A meets Frame_left_top, 0.4 deep at X -87..-83, Y 234..238, h 420..420 (worst at X 0 Y 0; from X 0 Y 0 to X 0 Y 140)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Scan.SideLikeFront (ASSUMED)
+  info  Head at Z 0 over the machine: 99 pair(s) meet
+  sum   the Z module meets the syringe: 16 pair(s), worst 41.9 deep (Head_Z_column / Syringe_150mL_barrel, X 126 Y 120)
+  sum   the Z module meets the syringe's shelf: 14 pair(s), worst 20.1 deep (Head_Z_column / Syringe_barrel_clamp_1, X 126 Y 100)
+  sum   the head camera or its light meets the syringe tower's post: 28 pair(s), worst 20.0 deep (Head_Camera_Bridge / Syringe_post_2040, X 80 Y 120)
+  sum   the Z module meets the tip cap: 19 pair(s), worst 15.5 deep (Head_Z_column / Syringe_cap_StopperCup, X 126 Y 120)
+  sum   Gripper-B meets the syringe tower's post: 15 pair(s), worst 11.2 deep (Head_GripperB_Body / Syringe_post_2040, X 176 Y 140)
+  sum   the Z module meets the plunger drive: 1 pair(s), worst 9.5 deep (Head_Z_column / Syringe_plate_foot, X 80 Y 140)
+  sum   Gripper-B meets the frame: 3 pair(s), worst 9.3 deep (Head_GripperB_Body / Frame_left_rail2040, X 0 Y 0)
+  sum   the mask on the ring meets the syringe tower's post: 3 pair(s), worst 3.5 deep (Head_Mask_on_ring / Syringe_B_nut_block, X 126 Y 140)
+
+Head at Z 0 over the machine, racks out: 140 position(s)
+  info  Head at Z 0 over the machine, racks out: 0 pair(s) meet
+
+Head at Z 0 near the syringe tower: machine Y down the side, machine X across (. is clear, letters are what is hit)
+     Y \ X     0    26    40    60    80   126   145   176   190   210   230   250
+         0     A     .     .     .     .     .     .     .     .     .     .     .
+        15     A     .     .     .     .     .     .     .     .     .     .     .
+        30     A     .     .     .     .     .     .     .     .     .     .     .
+        45     A     .     .     .     .     .     .     .     .     .     .     .
+        60     A     .     .     .     .     .     .     .     .     .     .     .
+        75     A     .     .     B     B     B     B     B     .     .     .     .
+        90     A     .     .     B    BC    BC    BC     B     .     .     .     .
+       105     A     .     .     B   BCD  BCDE    BC     B     .     .     .     .
+       120     A     .     .    BD  BCDE  BCDE  BCDE    BD     .     .     .     .
+       135     A     .     .   BDF BCDEF BCDEF BCDEF   BDE     D     .     .     .
+       150     A     .     .   BDF BCDEF BCDEF BCDEF  BDEF     D     D     .     .
+  A = the frame
+  B = the syringe's shelf
+  C = the syringe
+  D = the syringe tower's post
+  E = the tip cap
+  F = the plunger drive
+  info  lowest point of the head with a mask at Z 0: h 389.1 (ring face 394.6)
+  info  front limit: carriage Y 170 (issue #542, whose firmware will call it 200). Beyond it, with Z between 0 and 120, a front member is first met by the head camera at carriage Y 178; the bare head at carriage Y 195; the mask on the ring at carriage Y 192
+
+Head down, press at the chuck's centre: 28 position(s); axis X 116.0, Y 221.0 (machine Y 42.7), ring face down to h 234.5
+  info  Head down, press at the chuck's centre: 0 pair(s) meet
+
+Head down, press at the chuck's centre, the mask it holds: 28 position(s); down to its landing on a 3 mm substrate, ring face h 236.2
+  info  Head down, press at the chuck's centre, the mask it holds: 0 pair(s) meet
+
+Head down, press at the chuck's centre, racks out: 28 position(s)
+  info  Head down, press at the chuck's centre, racks out: 0 pair(s) meet
+
+Head down, press at the right rear: 28 position(s); axis X 166.1, Y 263.2 (machine Y 0.5), ring face down to h 234.5; the basin is drawn round: this press needs the right-rear bay, which is not designed (issue #583)
+  OWED  Head down, press at the right rear: Head_GripperB_Foot_B meets Spin_catch_basin_11-01, 14.7 deep at X 201..216, Y 292..308, h 253..270 (worst at ring face h 252; from ring face h 270 to ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  OWED  Head down, press at the right rear: Head_GripperB_Ring_proposal meets Spin_catch_basin_11-01, 13.4 deep at X 189..231, Y 260..323, h 254..268 (worst at ring face h 258; from ring face h 270 to ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  OWED  Head down, press at the right rear: Head_GripperB_Leg_1 meets Spin_catch_basin_11-01, 12.7 deep at X 225..238, Y 253..273, h 254..271 (worst at ring face h 252; from ring face h 264 to ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  OWED  Head down, press at the right rear: Head_GripperB_Body meets Spin_catch_basin_11-01, 7.9 deep at X 203..225, Y 281..307, h 262..271 (worst at ring face h 240; from ring face h 246 to ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  OWED  Head down, press at the right rear: Head_GripperB_Carriage_B meets Spin_catch_basin_11-01, 7.8 deep at X 204..215, Y 290..304, h 264..271 (worst at ring face h 234; from ring face h 240 to ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  OWED  Head down, press at the right rear: Head_GripperB_Ball5 meets Spin_catch_basin_11-01, 4.0 deep at X 196..200, Y 310..314, h 263..267 (worst at ring face h 264; from ring face h 270 to ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  OWED  Head down, press at the right rear: Head_GripperB_Ball6 meets Spin_catch_basin_11-01, 4.0 deep at X 191..195, Y 313..317, h 263..267 (worst at ring face h 264; from ring face h 270 to ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  OWED  Head down, press at the right rear: Head_GripperB_M3x30_leg_1 meets Spin_catch_basin_11-01, 2.9 deep at X 233..236, Y 260..265, h 267..271 (worst at ring face h 240; from ring face h 240 to ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  OWED  Head down, press at the right rear: Head_GripperB_Rod_B meets Spin_catch_basin_11-01, 2.6 deep at X 207..209, Y 298..301, h 263..271 (worst at ring face h 252; from ring face h 252 to ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  OWED  Head down, press at the right rear: Head_GripperB_Magnet_kc1_leg_1 meets Spin_catch_basin_11-01, 1.8 deep at X 226..230, Y 266..272, h 266..268 (worst at ring face h 264; from ring face h 264 to ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  OWED  Head down, press at the right rear: Head_GripperB_Magnet_kc1_ring_1 meets Spin_catch_basin_11-01, 1.8 deep at X 226..230, Y 266..272, h 264..266 (worst at ring face h 258; from ring face h 264 to ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  OWED  Head down, press at the right rear: Head_GripperB_LobeMagnet3 meets Spin_catch_basin_11-01, 1.4 deep at X 196..198, Y 317..318, h 264..266 (worst at ring face h 264; from ring face h 270 to ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  OWED  Head down, press at the right rear: Head_GripperB_Rack_B meets Spin_catch_basin_11-01, 1.1 deep at X 221..222, Y 289..291, h 270..271 (at ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  info  Head down, press at the right rear: 13 pair(s) meet
+  sum   Gripper-B meets the spin coater: 13 pair(s), worst 14.7 deep (Head_GripperB_Foot_B / Spin_catch_basin_11-01, ring face h 252)
+
+Head down, press at the right rear, the mask it holds: 28 position(s); down to its landing on a 3 mm substrate, ring face h 236.2
+  OWED  Head down, press at the right rear, the mask it holds: Head_Mask_on_ring meets Spin_catch_basin_11-01, 5.1 deep at X 189..229, Y 269..320, h 266..271 (worst at ring face h 271; from ring face h 271 to ring face h 236)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  info  Head down, press at the right rear, the mask it holds: 1 pair(s) meet
+  sum   the mask on the ring meets the spin coater: 1 pair(s), worst 5.1 deep (Head_Mask_on_ring / Spin_catch_basin_11-01, ring face h 271)
+
+Head down, press at the right rear, racks out: 28 position(s)
+  OWED  Head down, press at the right rear, racks out: Head_GripperB_Rack_B meets Spin_catch_basin_11-01, 4.0 deep at X 213..222, Y 289..293, h 265..271 (worst at ring face h 240; from ring face h 240 to ring face h 234)
+        rests on Parts.HeadAxisY (PROVISIONAL), Parts.Adapter (PROVISIONAL), Parts.BasinSeat (PROVISIONAL)
+  info  Head down, press at the right rear, racks out: 1 pair(s) meet
+  sum   Gripper-B meets the spin coater: 1 pair(s), worst 4.0 deep (Head_GripperB_Rack_B / Spin_catch_basin_11-01, ring face h 240)
+
+Head down, take the mask at the presentation: 9 position(s); axis X 330.8, Y 208.6 (machine Y 55.1), ring face down to h 348.8
+  info  Head down, take the mask at the presentation: 0 pair(s) meet
+
+Head down, take the mask at the presentation: closest parts at the lowest point, closer than 3 without a clash (0.00 is a touch)
+    0.17  Head_GripperB_Ball6 / Storage_X1_CarriedMask
+    0.17  Head_GripperB_Ball3 / Storage_X1_CarriedMask
+    0.17  Head_GripperB_Ball5 / Storage_X1_CarriedMask
+    0.17  Head_GripperB_Ball2 / Storage_X1_CarriedMask
+    0.17  Head_GripperB_Ball1 / Storage_X1_CarriedMask
+    0.17  Head_GripperB_Ball4 / Storage_X1_CarriedMask
+    0.41  Head_GripperB_Ring_proposal / Storage_X1_CarriedMask
+    0.56  Head_GripperB_Ring_proposal / Storage_X1_BladeLobe
+    0.57  Head_GripperB_LobeMagnet3 / Storage_X1_CarriedMask
+    0.57  Head_GripperB_LobeMagnet1 / Storage_X1_CarriedMask
+    0.57  Head_GripperB_LobeMagnet2 / Storage_X1_CarriedMask
+    1.82  Head_GripperB_Pad_Ecoflex / Storage_X1_CarriedMask
+    2.67  Head_GripperB_Foot_A / Storage_X1_CarriedMask
+    2.67  Head_GripperB_Foot_B / Storage_X1_CarriedMask
+    2.77  Head_GripperB_Spacer_hold_0 / Storage_X1_CarriedMask
+    2.77  Head_GripperB_Spacer_hold_1 / Storage_X1_CarriedMask
+    2.77  Head_GripperB_Spacer_hold_2 / Storage_X1_CarriedMask
+    2.77  Head_GripperB_Spacer_hold_3 / Storage_X1_CarriedMask
+    2.77  Head_GripperB_Spacer_hold_4 / Storage_X1_CarriedMask
+    2.77  Head_GripperB_Spacer_hold_5 / Storage_X1_CarriedMask
+
+Head up from the presentation, the mask it took: 9 position(s); from ring face h 348.5
+  info  Head up from the presentation, the mask it took: 0 pair(s) meet
+
+Head down, take the mask at the presentation, racks out: 9 position(s)
+  info  Head down, take the mask at the presentation, racks out: 0 pair(s) meet
+
+Head down, fresh cartridge: 10 position(s); axis X 451.0, Y 96.0 (machine Y 167.7), ring face down to h 342.5
+  info  Head down, fresh cartridge: 0 pair(s) meet
+  by design, not counted: Head_GripperB_Pad_Ecoflex / Storage_X1_StackF, up to 3.3 deep: the pad goes into a cartridge's bore; the concept draws its stacks as plain cylinders
+
+Head down, fresh cartridge: closest parts at the lowest point, closer than 3 without a clash (0.00 is a touch)
+    0.50  Head_GripperB_Ring_proposal / Storage_X1_StackF
+    1.10  Head_GripperB_Spacer_hold_0 / Storage_X1_StackF
+    1.10  Head_GripperB_Spacer_hold_1 / Storage_X1_StackF
+    1.10  Head_GripperB_Spacer_hold_2 / Storage_X1_StackF
+    1.10  Head_GripperB_Spacer_hold_3 / Storage_X1_StackF
+    1.10  Head_GripperB_Spacer_hold_4 / Storage_X1_StackF
+    1.10  Head_GripperB_Spacer_hold_5 / Storage_X1_StackF
+    1.12  Head_GripperB_Foot_A / Storage_X1_StackF
+    1.12  Head_GripperB_Foot_B / Storage_X1_StackF
+    1.90  Head_GripperB_Magnet_hold_0_1 / Storage_X1_StackF
+    1.90  Head_GripperB_Magnet_hold_1_1 / Storage_X1_StackF
+    1.90  Head_GripperB_Magnet_hold_2_1 / Storage_X1_StackF
+    1.90  Head_GripperB_Magnet_hold_3_1 / Storage_X1_StackF
+    1.90  Head_GripperB_Magnet_hold_4_1 / Storage_X1_StackF
+    1.90  Head_GripperB_Magnet_hold_5_1 / Storage_X1_StackF
+    2.19  Head_GripperB_Ball6 / Storage_X1_StackF
+    2.19  Head_GripperB_Ball5 / Storage_X1_StackF
+    2.19  Head_GripperB_Ball1 / Storage_X1_StackF
+    2.19  Head_GripperB_Ball2 / Storage_X1_StackF
+    2.19  Head_GripperB_Ball4 / Storage_X1_StackF
+    2.19  Head_GripperB_Ball3 / Storage_X1_StackF
+    2.60  Head_GripperB_Ring_proposal / Storage_X1_MaskB22
+
+Head down, fresh cartridge, racks out: 10 position(s)
+  info  Head down, fresh cartridge, racks out: 0 pair(s) meet
+
+Head down, spent cartridge: 10 position(s); axis X 453.0, Y 216.0 (machine Y 47.7), ring face down to h 346.0
+  info  Head down, spent cartridge: 0 pair(s) meet
+
+Head down, spent cartridge: closest parts at the lowest point, closer than 3 without a clash (0.00 is a touch)
+    2.84  Head_GripperB_Ring_proposal / Storage_X1_LiftBeamFE
+
+Head down, spent cartridge, racks out: 10 position(s)
+  info  Head down, spent cartridge, racks out: 0 pair(s) meet
+
+Head at the right-rear press's machine X 176.1: Z down the side, machine Y across (. is clear, letters are what is hit)
+     Z \ Y     0    10    20    30    40    50    60    70    80
+         0     .     .     .     .     .     .     .     A     A
+        30     .     .     .     .     .     .     .     A     A
+        60     .     .     .     .     .     .     .     .     .
+        90     .     .     .     .     .     .     .     .     .
+       100     .     .     .     .     .     .     .     .     .
+       105     .     .     .     .     .     .     .     .     .
+       110     .     .     .     .     .     .     .     .     .
+       115     .     .     .     .     .     .     .     .     .
+       120     B     B     B     .     .     .     B     B     B
+       130     B     B     B     B     B     B     B     B     B
+       160     B     B     B     B     B     B     B     B     B
+  A = the syringe's shelf
+  B = the spin coater
+
+Head at the right-rear press's machine Y 0.5: Z down the side, machine X across (. is clear, letters are what is hit)
+     Z \ X   176   180   185   190   200   220   250   280   310   340
+         0     .     .     .     .     .     .     .     .     .     .
+        30     .     .     .     .     .     .     .     .     .     .
+        60     .     .     .     .     A     A     A     A     A     A
+        90     .     .     .     .     A     A     A     A     A     A
+       100     .     .     .     .     A     A     A     A     A     A
+       105     .     .     .     .     A     A     A     A     A     A
+       110     .     .     .     .     A     A     A     A     A     A
+       115     .     .     .     .     A     A     A     A     A     A
+       120     B     B     B     B    AB    AB    AB    AB    AB     A
+       130     B     B     B     B    AB    AB    AB    AB    AB     A
+       160     B     B     B     B     B    AB    AB    AB    AB     A
+  A = the storage tower
+  B = the spin coater
+
+Storage Deck: 19 position(s)
+  info  Storage Deck: 0 pair(s) meet
+
+Storage Fork: 17 position(s)
+  info  Storage Fork: 0 pair(s) meet
+
+Fixed parts: against the enclosure's free volume
+  OWED  Fixed parts: Syringe_B_plate_top reaches 3.0 outside the enclosure's free volume at X 85..143, Y 2..5, h 420..430 (drawn)
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Parts.SyringeDetail (PHOTO)
+  info  Fixed parts: 1 part(s) reach outside
+  info  the syringe tower is drawn upright at the scanned heights; setting the post upright lifts it by about 7 (issue #583), so its top comes to about h 1087 against the tent's limit of 1080.4 (1130.4 less 50.0 of air)
+
+Gantry over its Y travel: against the enclosure's free volume
+  OWED  Gantry over its Y travel: Gantry_Y_plate_left reaches 4.2 outside the enclosure's free volume at X -114..-108, Y 454..458, h 420..496 (Y 0)
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Parts.GantryDetail (PHOTO)
+  OWED  Gantry over its Y travel: Gantry_Y_plate_right reaches 4.2 outside the enclosure's free volume at X 900..906, Y 454..458, h 420..496 (Y 0)
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Parts.GantryDetail (PHOTO)
+  OWED  Gantry over its Y travel: Gantry_X_chain_bracket reaches 4.0 outside the enclosure's free volume at X 96..126, Y 454..558, h 472..476 (Y 0)
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Parts.GantryDetail (PHOTO)
+  info  Gantry over its Y travel: 3 part(s) reach outside
+
+Head at the ends of its travel: against the enclosure's free volume
+  OWED  Head at the ends of its travel: Gantry_X_motor reaches 20.2 outside the enclosure's free volume at X -21..21, Y 454..474, h 424..466 (X 0 Y 0)
+        rests on InnerDepth (PROVISIONAL), GasketT (ASSUMED), Parts.GantryDetail (PHOTO), Parts.HeadAxisY (PROVISIONAL)
+  info  Head at the ends of its travel: 1 part(s) reach outside
+
+Lid swing: against the enclosure's free volume
+  info  Lid swing: 0 part(s) reach outside
+
+State planned: 0 check(s) failed, 134 owed, 47 operating-rule conflict(s)
 
 Values this assembly rests on beyond tools/enclosure_interface.py's inputs
-  Head.BPadDepth                     CAD        tools/build_head_interface.py G['BPadDepth'] (CAD): Ecoflex pad bottom below the head top: 113.4 + 3.8 (assembly) = 111.3 + 5.9 (preview); the same in both, so 
+  Head.BPadDepth                     CAD        tools/build_head_interface.py G['BPadDepth'] (CAD): Ecoflex pad bottom below the head top: 113.4 + 3.8 (assembly) = 111.3 + 5.9 (preview); the same in both, so it is the number the Z limit uses
   Head.ZMaxA                         MEAS       tools/build_head_interface.py G['ZMaxA'] (MEAS): Configuration.h Z_MAX_POS: Gripper-A's fingers bottom out in the spin coater
-  Lid.PlateAtLidBottom               ASSUMED    the 11-10 diffuser's plate (the LED plate) taken as the lid's lowest face, at LidBottomH: nothing of the lid is known to hang below the LED plate
+  Parts.Adapter                      PROVISIONAL issues #542 and #583: the head stands 30 forward and 10 left of today's place. The adapter that carries it is not designed and not drawn
+  Parts.BasinSeat                    PROVISIONAL spin coater lead, 2026-12-22 (issue #579): the basin's floor at the scanned h 191.4, so its rim at h 271.4
+  Parts.Camera                       PROVISIONAL the head camera, its holder and its light as CAD/16_head_interface/16-10 draws them (issue #346): designed, not built. Its place on the head and the holder's upper end will change
+  Parts.ChuckDisc                    PROVISIONAL the 220 magnet chuck on the scanned hub; its thickness is not measured
+  Parts.EndPlate                     ASSUMED    head lead, 2026-12-23: the lower end plate 75 deep, from 55.4 to 130.4 behind the head axis; not measured (issue #583)
+  Parts.GantryDetail                 PHOTO      plates, wheels, motors and the cable chain: from the photos, inside the scanned boxes
+  Parts.HeadAxisY                    PROVISIONAL head lead, 2026-12-23: the head axis at the back stop, ReachBack 293.69 less the 30 of issue #542; the back stop itself is known to about 5
+  Parts.LidDetail                    PHOTO      standoffs, LED board and arm: from the photos
+  Parts.LidHeight                    PROVISIONAL spin coater lead, 2026-12-22: the LED plate's underside 60.3 above the chuck, h 288.0; the lowest point with its wires is not taped
+  Parts.LidPivot                     PROVISIONAL issues #540 and #583: pivot X 92.0, Y 399.5, arm 180.1, 72.5 deg toward -X; no bracket is designed
+  Parts.ModuleBars                   PHOTO      the module stands on two 2020 bars along X, 155 apart in the scan; the front bar's left end is on the left member (photo), the rear one is drawn alike; the right ends, X 230 and 250, are not seen in any photo (issue #583 allows 240 and 250)
+  Parts.StripLeft                    PROVISIONAL the storage strip's left edge at X 256.0, so the control box stands against the right members (E.BoxAtRight); storage revision D, issue #281
+  Parts.SupplyCover                  ASSUMED    issue #581: the 24 V supply is a bare board under a printed cover, drawn at the size of the case it came from; the cover is not designed
+  Parts.SyringeDetail                PHOTO      the syringe tower's posts, plates, rods and motors: from the photos, inside the scanned boxes; the post is drawn upright, but at the scanned heights: setting it upright lifts the syringe by about 7 (issue #583)
+  Parts.SyringeShelfH                PHOTO      the shelf rails 151 above the tip (CAD/10_dispense/10-10_Tip_cap_v03)
+  Parts.XBeam                        PHOTO      a 2040 beam standing in the scanned box of the X beam (437.9 to 507.9 with its hardware)
+  Parts.ZColumn                      PROVISIONAL head lead, 2026-12-23: the scanned Z module 15 higher, its place at Z 0 (+-4): lower end plate h 437 to 451, extrusion to h 755, motor to h 805. The calipers of issue #542 settle it
   Plan.Basin1101                     INTERFACE  owner, 2026-12-05 (#406): the 11-01 PET-CF basin replaces the scanned one
-  Plan.ChuckUnderTip                 INTERFACE  owner, 2026-12-05 (#406): the chuck centred under the slid tip in Y (machine Y 42.7), its top at the scanned hub, h 227.7
+  Plan.ChuckUnderTip                 INTERFACE  owner, 2026-12-23 (#583): the chuck centred under the slid tip, frame Y 221.0 (Gripper-B's axis meets it at machine Y 42.7), its top at the scanned hub, h 227.7
   Plan.ChuckX                        INTERFACE  owner and head lead, 2026-12-06 (#406): chuck axis at X 116.0, set by the closed lid's 20 to the library tower
   Plan.FrontMiddleRaised             INTERFACE  owner, 2026-12-06 (#406): the front middle member raised to h >= 335, the ADR-0015 place tools/draw_wiring.py GantryMembers draws
-  Plan.LidC2                         INTERFACE  owner, 2026-12-04 and #406: the lid on the C2 pivot (tools/enclosure_interface.py LidC2), closed over the chuck
-  Plan.ShelfTrim                     INTERFACE  owner, 2026-12-05 (#406): the shelf's rear overhang trimmed by 14
-  Plan.SyringeSlide                  INTERFACE  owner, 2026-12-06 (#406): everything of the syringe tower from h 700 up and the syringe slide 20 toward machine +Y (frame Y -20)
+  Plan.ShelfTrim                     INTERFACE  #583: the shelf rails' rear ends cut to 39.5 behind the syringe's center: about 50 off by the model, 64 by the scan
+  Plan.SyringeSlide                  INTERFACE  owner, 2026-12-23 (#583): the syringe, its plunger drive, clamps and tip cap 50 toward machine +Y (frame Y -50) and 1.5 left, to X 116.0; the post and the B axis stay
   Scan.Bands                         MEAS       scan 2026-12-05, report, Measurements: front lower, middle, top; back lower, centre, top members
   Scan.BasinFloor                    MEAS       scan 2026-12-05, report, Measurements: basin floor
   Scan.BasinInD                      MEAS       scan 2026-12-05, report, Measurements: basin rim inner edge
@@ -588,8 +852,9 @@ Values this assembly rests on beyond tools/enclosure_interface.py's inputs
   Scan.HubTop                        MEAS       scan 2026-12-05, report, Measurements: chuck top, the hub plateau (d 69.8)
   Scan.InnerDepth                    MEAS       scan 2026-12-05, report, Measurements: lower member inner-face gap, box left end: two sessions agree (461.5); 457.4 if the scan were 0.93 % long in Y too
   Scan.LidCentre                     MEAS       scan 2026-12-05, report, Measurements: lid centre parked (X corrected, Y +-5)
-  Scan.LidH                          MEAS       scan 2026-12-05, report, Measurements: storage strip row (the parked lid to h 285..334) and lid heights (standoff tops to 334.2)
+  Scan.LidH                          MEAS       scan 2026-12-05, report, Measurements: lid heights (standoff tops to 334.2); its underside from photos, +-4 (spin coater lead, 2026-12-23)
   Scan.ModuleD                       MEAS       scan 2026-12-05, report, Measurements: spin coater module diameter
+  Scan.ModuleWallTop                 MEAS       scan 2026-12-05, report, Measurements: spin coater module, wall visible up to about 185 (medium)
   Scan.PadAxisMachineY               MEAS       scan 2026-12-05, head lead's analysis of the cloud, 2026-12-05: the pad axis at Y_MIN, 37.6 behind the chuck axis (machine Y 31.3)
   Scan.PadAxisX                      MEAS       scan 2026-12-05, report, Measurements: head position (X corrected; raw about 505)
   Scan.PadBottomH                    MEAS       scan 2026-12-05, head lead's analysis of the cloud, 2026-12-06: Gripper-A pad bottom at the scan's Z (the report's lowest head point 331.1)
@@ -606,15 +871,19 @@ Values this assembly rests on beyond tools/enclosure_interface.py's inputs
   Scan.Syringe.Top_block             MEAS       scan 2026-12-05, cloud, crop h 1020..1080; top h 1079.9 from the report (syringe tower top)
   Scan.Syringe.Upper_column          MEAS       scan 2026-12-05, cloud, crop X 30..200, Y 60..241, h 700..1020
   Scan.SyringeTip                    MEAS       scan 2026-12-05, report, Measurements: syringe tip (raw X 119.5)
+  Scan.TowerTop                      MEAS       scan 2026-12-05, report, Measurements: syringe tower top (B block, Motor 2)
   Scan.XOrigin                       MEAS       scan 2026-12-05, report, Registration 3: X origin: the left outer face at X -101.6 (ZToLeftOuter)
   Scan.XScale                        MEAS       scan 2026-12-05, report, Scale check: X reads 0.93 % long against the owner's width tape
-  Scan.Zs                            ASSUMED    the scan's Z position Zs, taken as 0 here: the head was not at Z0 (owner, 2026-12-07); owed by the owner's tape H, the Gripper-A pad bottom above the bench at Z
+  Scan.Zs                            ASSUMED    the scan's Z position Zs, taken as 0 here: the head was not at Z0 (owner, 2026-12-07); owed by the owner's tape H, the Gripper-A pad bottom above the bench at Z0 (Zs = H - pad bottom as scanned)
 
 Owed measurements this assembly adds to the enclosure interface's list
   - H: the Gripper-A pad bottom above the bench at Z0 (gives Scan.Zs; every scanned head sweep rests on it)
   - the spin coater module's top h (SpinModule H 176.2 by tape, the scan about 185) and how 11-01 seats on it
-  - the lid C2 pivot for the planned chuck (spin coater lead's rerun, not on main)
+  - the lid's hinge joint, servo linkage and weight (issue 540); what sticks out under its lower plate (issue 579)
+  - the Z module by calipers: width, depth, its place against the head axis, its bottom end (issue 542)
+  - the gantry's back stop, known to about 5 (the right-rear press leaves 0.5 of rear travel), and the depth and overhang of the Z module's lower end plate (issue 583)
+  - the right ends of the two bars under the spin coater (issue 583)
   - the right Y stepper and the right side 2040's back end (occluded or cluttered in the scan)
   - the inner depth by tape at both ends of the box (the scan cannot settle 1 mm: 461.6 raw, 457.4 if Y reads long as X does)
 
-Total: 2 check(s) failed, 107 owed, 37 difference(s) between sources, 6 operating-rule conflict(s) (as scanned: 0 failed, 22 owed; planned: 2 failed, 85 owed)
+Total: 0 check(s) failed, 161 owed, 36 difference(s) between sources, 47 operating-rule conflict(s) (scanned: 0 failed, 27 owed; planned: 0 failed, 134 owed)
