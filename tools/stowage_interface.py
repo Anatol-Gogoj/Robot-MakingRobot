@@ -1038,6 +1038,7 @@ PadConflicts = [
               "ring face, compressing 3.04 seated, 5.14 raised) and, raised, reaches the filter",
          Fixes="closes with #281: bore r 41 (SleeveID 82 in tools/build_filter_cartridge.py), 1 mm radial clearance "
                "to the pad, which stays at r 40 (owner, 2026-11-28). The minimum is r 40.5 (PadBore). It leaves the "
+               # that file is CAD/90_superseded/90_filter_sandwich/90-00_Filter_sandwich_v02.FCStd now
                "proven FilterSandwich_v20260909 bore of 78. #281 must also move the body's roof notches "
                "(RoofNotchR 40.0..44.2, which the r 41 bore cuts; build_filter_cartridge.py requires 0.8 of wall to "
                "the bore and 1.0 to the plate ID r 46, so they fit only from r 41.8 to about r 44.46). The 1 mm "

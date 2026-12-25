@@ -13,8 +13,9 @@
 #
 # Run with FreeCAD's console, from the repo root:
 #   freecadcmd -c "exec(open('tools/build_plate_jig.py').read())"
-# Writes CAD/Filter Cartridge/Plate jig/: PlateBondJig-Base.step, -Weight.step and -Stencil.step in print
-# orientation, PlateBondJig-Ring.dxf (one ring), -Ring-20pcs-24x18in.dxf and -Ring-5pcs-24x6in.dxf (nests), PlateBondJig.FCStd (one whole stack) and PlateBondJig_checks.txt.
+# Writes to CAD/06_filter_cartridge/plate_jig/: the base (6-11), the weight (6-12) and the glue stencil (6-13) as STEP
+# files in print orientation, the acrylic ring (6-14) as three DXF files (one ring, and nests of 20 and 5),
+# 6-10_Plate_jig_v01.FCStd (one whole stack) and 6-10_Plate_jig_v01_checks.txt.
 #
 # The cartridge geometry comes from tools/build_filter_cartridge.py (its P dict and Build()), printed-flange variant
 # (the body of the print set), loaded without running its Main(), as tools/build_cartridge_jig.py does. No cartridge
@@ -41,6 +42,8 @@ Gen = {"__file__": os.path.join(Here, "build_filter_cartridge.py")}
 exec(compile(Src[:Src.rindex("\nMain()")], "build_filter_cartridge.py", "exec"), Gen)
 P, Build, Annulus, Sector, Rotated, GeometryErrors = (
     Gen[n] for n in ("P", "Build", "Annulus", "Sector", "Rotated", "GeometryErrors"))
+
+JigName, RingName = "6-10_Plate_jig_v01", "6-14_Plate_jig_ring_acrylic_0.125in_v01"
 
 # ---- jig parameters (design proposals unless a comment names a source)
 J = dict(
@@ -147,8 +150,8 @@ M = dict(
     AcrylicDensity=1.19,   # g/cm^3, ASSUMED handbook value
     AcrylicE=3300.0,       # MPa, ASSUMED handbook value, high end
     RingSaddle=0.05,       # the README rejects a ring that lets a 0.05 feeler under it on glass
-    Sheets=((609.6, 457.2, 20, "PlateBondJig-Ring-20pcs-24x18in.dxf"),   # one 24 x 24 in sheet, trimmed for the 18 in
-            (609.6, 152.4, 5, "PlateBondJig-Ring-5pcs-24x6in.dxf")),     # laser bed, and its offcut
+    Sheets=((609.6, 457.2, 20, RingName + "_nest_20pcs_24x18in.dxf"),   # one 24 x 24 in sheet, trimmed for the 18 in
+            (609.6, 152.4, 5, RingName + "_nest_5pcs_24x6in.dxf")),     # laser bed, and its offcut
     PlateTTol=0.076,       # ASSUMED: +-0.003 in on 0.030 in G90 sheet
     StorageInsideRule=2.0, # the storage lead's rule: a beam chord stays 2 inside the body's guaranteed edge
     # the head's pusher (the worst case the head lead set until the Gripper-B designer confirms the upper step):
@@ -156,7 +159,7 @@ M = dict(
     PushArcDeg=30.0,
 )
 
-Out = os.path.join(Root, "CAD", "Filter Cartridge", "Plate jig")
+Out = os.path.join(Root, "CAD", "06_filter_cartridge", "plate_jig")
 Report = []
 
 
@@ -725,7 +728,7 @@ def Export(name, shape, flip):
 
 
 def Main():
-    old = os.path.join(Out, "PlateBondJig_checks.txt")
+    old = os.path.join(Out, JigName + "_checks.txt")
     if os.path.exists(old):                          # a run that stops half way must not leave a passing report behind
         os.remove(old)
     cart, lv, p = Cartridge()
@@ -745,15 +748,15 @@ def Main():
                 cart, lv, L, p)
     os.makedirs(Out, exist_ok=True)
     for old in os.listdir(Out):                        # a renamed or retired export must not linger
-        if old.endswith((".step", ".dxf")):
+        if old.startswith(("6-11_", "6-12_", "6-13_", "6-14_")) and old.endswith((".step", ".dxf")):
             os.remove(os.path.join(Out, old))
     if not bad:
         Log("Exports (print orientation):")
-        Export("PlateBondJig-Base.step", base, False)
-        Export("PlateBondJig-Weight.step", weight, True)
-        Export("PlateBondJig-Stencil.step", stencil, False)
+        Export("6-11_Plate_jig_base_v04.step", base, False)
+        Export("6-12_Plate_jig_weight_v06.step", weight, True)
+        Export("6-13_Plate_jig_glue_stencil_v01.step", stencil, False)
         Log("Laser files (cast acrylic, 1/8 in):")
-        RingDxf(p, os.path.join(Out, "PlateBondJig-Ring.dxf"))
+        RingDxf(p, os.path.join(Out, RingName + "_laser.dxf"))
         for w, h, n, name in M["Sheets"]:
             RingDxf(p, os.path.join(Out, name), w, h, n)
         doc = FreeCAD.newDocument("PlateBondJig")
@@ -766,10 +769,10 @@ def Main():
             if i < J["Levels"] - 1:
                 doc.addObject("Part::Feature", "Ring%02d" % (i + 1)).Shape = Moved(ring, dz + L["BodyBottom"])
         doc.recompute()
-        doc.saveAs(os.path.join(Out, "PlateBondJig.FCStd"))
+        doc.saveAs(os.path.join(Out, JigName + ".FCStd"))
         FreeCAD.closeDocument(doc.Name)
-        Log("  saved PlateBondJig.FCStd (one whole stack)")
-    with open(os.path.join(Out, "PlateBondJig_checks.txt"), "w", encoding="ascii", errors="replace", newline="\n") as f:
+        Log("  saved %s.FCStd (one whole stack)" % JigName)
+    with open(os.path.join(Out, JigName + "_checks.txt"), "w", encoding="ascii", errors="replace", newline="\n") as f:
         f.write("\n".join(Report) + "\n")
     if bad:
         raise SystemExit("plate bond jig checks failed")
