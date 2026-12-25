@@ -250,15 +250,15 @@ cd firmware/Marlin-2.1.2.7 && pio run -e mega2560 -t clean && pio run -e mega256
 46 %. If your values are very different, stop and tell the owner. If the build fails, stop. Send the full
 output to the owner.
 
-**Step I.4** — Disconnect the UI from the machine. Install the firmware.
+**Step I.4** — Close every open page of the UI, the Touch page and the pages on other computers too. An open page
+can hold the serial port, and then the upload fails. Install the firmware.
 
 ```bash
 pio run -e mega2560 -t upload
 ```
 
-**Step I.5** — Close every open page of the UI, the Touch page and the pages on other computers too. Open
-`ui/RMR_Controller.html` from the same repository in Chrome. The page and the firmware must have the same
-version. An older page can think that a refused move is complete. Connect at 250000 baud.
+**Step I.5** — Open `ui/RMR_Controller.html` from the same repository in Chrome. The page and the firmware
+must have the same version. An older page can think that a refused move is complete. Connect at 250000 baud.
 
 **Step I.6** — Send `M753`. This command examines the serial link to the ODrive. It does not move anything.
 It must report the bus voltage, about 24 V. If it does not, the serial link is dead. Go back to Task 1. Do
@@ -267,16 +267,18 @@ not continue in this lane.
 **Step I.7** — Do Steps 1.8 to 1.10 of Task 1 again.
 
 > **NOTE — the serial port can stop after you install firmware**
-> The Mega gets a new device number when the new firmware starts. The browser keeps the old one.
-> The UI then cannot connect, and the name `/dev/rmr-mega` can be absent.
-> You do not have to remove the USB cable. Do this on the laptop instead:
+> The Mega can get a new device number when the new firmware starts. The UI then cannot connect, and the
+> name `/dev/rmr-mega` can be absent. Do these things in this order, and stop when **Connect** works:
+> 1. Reload the page. Push **Connect** and select the port again.
+> 2. Remove the USB cable of the Mega and connect it again. Reload the page and push **Connect**.
+> 3. If nobody is at the machine, do this on the laptop instead of step 2:
 > ```
 > DEV=$(basename $(dirname $(grep -l 2341 /sys/bus/usb/devices/*/idVendor)))
 > echo "$DEV" | sudo tee /sys/bus/usb/drivers/usb/unbind
 > sleep 2
 > echo "$DEV" | sudo tee /sys/bus/usb/drivers/usb/bind
 > ```
-> Then push **Connect** in the UI again and select the port again. Issues #64 and #65.
+> Then reload the page, push **Connect** and select the port again. Issues #64 and #65.
 
 ---
 

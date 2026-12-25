@@ -1672,20 +1672,97 @@ async function connect() {
   return connectSerial();
 }
 
-async function connectSerial() {
+// What to do, in the same words in the console and in the toast (#64).
+const PORT_HELP = 'The port did not open. Close other pages and programs that use the Mega. If that does not help, unplug its USB cable, plug it in and reload this page.';
+// Bytes that arrive damaged are a read error; everything else is taken as a lost link.
+function linkLostText(e) {
+  if (/^(Break|Framing|Parity|BufferOverrun)Error$/.test(e.name)) return 'Reading from the USB port failed. Press Connect and choose the port again.';
+  return 'The USB link dropped, or the board was flashed or reset. Press Connect and choose the port again. A reset during a move usually means a power dip: check the cable and the power.';
+}
+
+// The USB port is opened and closed only here (#64), one job after the other, so a Connect never meets a close or a
+// retry that is still at work.
+let serialPipe = null;                  // settles once the pipe has let go of port.readable
+let serialQueue = Promise.resolve();
+function serialStep(job) {
+  const run = serialQueue.then(job);
+  serialQueue = run.catch(() => {});
+  return run;
+}
+// False when p is still pending after ms.
+async function settlesIn(p, ms) {
+  let timer;
+  try { return await Promise.race([Promise.resolve(p).then(() => true), new Promise(r => { timer = setTimeout(r, ms, false); })]); }
+  finally { clearTimeout(timer); }
+}
+// Never throws, and never calls setConnected(): a second call for one lost link would fail a run twice.
+async function closeSerial() {
+  const r = reader, w = writer, p = port, pipe = serialPipe;
+  reader = writer = port = serialPipe = null;
+  try { if (r) await settlesIn(r.cancel(), 1000); } catch (e) {}
+  try { if (r) r.releaseLock(); } catch (e) {}
+  try { if (w) w.releaseLock(); } catch (e) {}
+  // The port refuses to close while the pipe holds its stream, and after a lost board the pipe may never end.
+  if (pipe && !await settlesIn(pipe, 1000)) {
+    logErr('The USB port is not closed yet. It closes as soon as the browser lets it go.');
+    pipe.then(() => p.close()).catch(() => {});
+    return;
+  }
+  if (!p) return;
   try {
-    useWS = false;
-    port = await navigator.serial.requestPort();
-    const baud = parseInt(document.getElementById('baudRate').value);
-    await port.open({ baudRate: baud });
-    writer = port.writable.getWriter();
-    setConnected(true);
+    if (!await settlesIn(p.close(), 3000)) logErr('The USB port is still closing.');
+  } catch (e) {
+    if (e.name !== 'InvalidStateError') logErr('The USB port did not close: ' + e.message);   // InvalidStateError: it was not open
+  }
+}
+// Leaves the page connected, or throws with the port closed.
+async function openSerial(p) {
+  port = p;
+  try {
+    const opening = p.open({ baudRate: parseInt(document.getElementById('baudRate').value) });
+    if (!await settlesIn(opening, 10000)) {   // a wrong port, Bluetooth for one, can hang here and would hold up every later Connect
+      opening.then(() => p.close()).catch(() => {});
+      throw Object.assign(new Error('no answer from the port after 10 s'), { name: 'NetworkError' });
+    }
+    if (useWS) throw new Error('the page was switched to the Pi bridge');   // while the port was opening
+    const decoder = new TextDecoderStream();
+    serialPipe = p.readable.pipeTo(decoder.writable).catch(() => {});   // a lost device rejects it; readLoop() reports that
+    reader = decoder.readable.getReader();
+    writer = p.writable.getWriter();
+  } catch (e) { await closeSerial(); throw e; }
+  readBuffer = '';   // half a line of the last connection would spoil this one's 'start'
+  setConnected(true);
+  readLoop();
+}
+
+async function connectSerial() {
+  useWS = false;
+  wsShouldReconnect = false;   // a bridge retry still waiting would take this connection down
+  let picked;
+  try {
+    picked = await navigator.serial.requestPort();   // first: the browser allows it only right after the click
+  } catch (e) {   // nothing was touched yet: an open connection stays as it is
+    if (e.name === 'NotFoundError') { logInfo('No port was chosen.'); showToast('No port was chosen.', 'info'); }
+    else { logErr('Connection failed: ' + e.message); showToast('Connection failed: ' + e.message, 'error', 5000); }
+    return;
+  }
+  logInfo('Opening the USB port...');
+  try {
+    await serialStep(async () => {
+      await closeSerial();
+      if (useWS) throw new Error('the page was switched to the Pi bridge');   // while this waited: that link stays
+      if (isConnected) setConnected(false);   // connected meanwhile: that link is closed now, and its run is over
+      await openSerial(picked);
+    });
+    const baud = document.getElementById('baudRate').value;
     logInfo(`Connected at ${baud} baud (Web Serial)`);
     showToast(`Connected at ${baud} baud`, 'success');
-    readLoop();
   } catch (e) {
-    logErr('Connection failed: ' + e.message);
-    showToast('Connection failed: ' + e.message, 'error', 5000);
+    const held = e.name === 'NetworkError' || e.name === 'InvalidStateError';
+    const text = held ? PORT_HELP : 'Connection failed: ' + e.message;
+    logErr(text);
+    if (held) logInfo('Reason: ' + e.message);
+    showToast(text, 'error', held ? 12000 : 5000);
   }
 }
 
@@ -1702,12 +1779,25 @@ function connectWS() {
     ws.onclose = () => {
       const was = isConnected;
       setConnected(false);
-      ws = null;
+      ws = null; bridgeWarned = false;
       if (was) logInfo('Bridge disconnected');
       if (wsShouldReconnect) setTimeout(() => { if (wsShouldReconnect && !ws) connectWS(); }, 2000);
     };
   } catch (e) {
     logErr('WS connect failed: ' + e.message);
+  }
+}
+
+// The page stays "Connected" while the bridge has no board, so say so, once per change: the bridge repeats "closed" at
+// every retry (#64).
+let bridgeNoBoard = false, bridgeWarned = false;   // a new link to the bridge warns again
+function bridgeSerialTrack(serial) {
+  if (serial === 'closed') {
+    if (!bridgeWarned) showToast('The bridge has no link to the board. It keeps trying. Check the USB cable and the power.', 'warn', 8000);
+    bridgeNoBoard = bridgeWarned = true;
+  } else if (serial === 'open') {
+    if (bridgeNoBoard) showToast('The bridge has its link to the board again. The board was reset: look at the head, then home before you move.', 'success', 8000);
+    bridgeNoBoard = bridgeWarned = false;
   }
 }
 
@@ -1730,6 +1820,7 @@ function handleWSMessage(data) {
         bridgeCaps = Array.isArray(m.caps) ? m.caps : [];   // what this bridge reads from a page (#218)
         panelStateSync(true);
         logInfo('Bridge: serial ' + m.serial + (m.port ? ' (' + m.port + ')' : '') + (m.error ? ' — ' + m.error : ''));
+        bridgeSerialTrack(m.serial);
         // The port (re)opened or closed: the Mega resets on open, so nothing outstanding is answered.
         // A close also fails a running sequence (#182); an open follows a close, or greets a new connection.
         okLedgerLost('bridge: serial ' + m.serial, m.serial !== 'open',
@@ -1761,11 +1852,10 @@ async function disconnect() {
     if (autoReportInterval) { clearInterval(autoReportInterval); autoReportInterval = null; }
     if (useWS) {
       wsShouldReconnect = false;
+      bridgeNoBoard = bridgeWarned = false;
       if (ws) { ws.onclose = null; ws.close(); ws = null; }
     } else {
-      if (reader) { await reader.cancel(); reader.releaseLock(); reader = null; }
-      if (writer) { writer.releaseLock(); writer = null; }
-      if (port) { await port.close(); port = null; }
+      await serialStep(closeSerial);
     }
   } catch (e) { /* ignore */ }
   setConnected(false);
@@ -1802,13 +1892,10 @@ function setConnected(state) {
 }
 
 async function readLoop() {
-  const decoder = new TextDecoderStream();
-  const readableStreamClosed = port.readable.pipeTo(decoder.writable);
-  readableStreamClosed.catch(() => {});   // a lost device rejects this too; swallow to avoid an uncaught NetworkError
-  reader = decoder.readable.getReader();
+  const r = reader;
   try {
     while (true) {
-      const { value, done } = await reader.read();
+      const { value, done } = await r.read();
       if (done) break;
       if (value) {
         readBuffer += value;
@@ -1828,13 +1915,16 @@ async function readLoop() {
       }
     }
   } catch (e) {
+    if (r !== reader) return;   // closeSerial() has let this reader go: not this connection's error
     // The port died (USB dropped / board reset). Recover instead of hanging: fail
     // any in-flight sequencer wait and drop to a disconnected state with a clear
     // reason — a reset mid-move almost always means a power dip / brown-out.
     if (isConnected) {
-      logErr('Serial device lost: ' + e.message + '. The USB link dropped or the board reset — reconnect, and check cable/power (a reset during a move usually means a brown-out).');
-      showToast('Serial device lost — reconnect (check cable/power)', 'error', 6000);
+      logErr(linkLostText(e));
+      logInfo('Reason: ' + e.message);
+      showToast(linkLostText(e), 'error', 12000);
       setConnected(false);
+      serialStep(closeSerial);   // after a mere read error the port is still open, and would block a flash
     }
     if (seqWaiter) { const w = seqWaiter; seqWaiter = null; w.reject(new Error('serial device lost')); }
   }
