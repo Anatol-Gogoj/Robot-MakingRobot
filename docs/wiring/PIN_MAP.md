@@ -199,7 +199,7 @@ Pins below are free in the current build (`pins_RAMPS.h` + custom `pins_RAMPS_14
 | 45  | PL4      | OC5B (Timer5) | AUX4_05        | Free for a servo or digital use | — |
 | 67–69 | PK5–PK7 (A13–A15) | none | thermistor inputs | Free while every `TEMP_SENSOR_x` is 0; analog | A temperature sensor is enabled |
 
-Used since this table was first written: 37, 41 and 49 (U axis), 47, 57 and 58 (storage beams), 39 (UV lid interlock switch, `UV_LID_INTERLOCK` disabled 2026-09-17 until the switch is wired), 42 (valve relay), 43 (motor-power sense), 63 and 64 (K endstops), 66 (A12, Z crash switch, #447); reserved: 44, 59, 65 (table above). Pins 25, 27, 29, 33 and 35 (AUX-4) are not assigned; stock RAMPS uses them only for LCD options, all off; not verified.
+Used since this table was first written: 37, 41 and 49 (U axis), 47, 57 and 58 (storage beams), 39 (UV lid interlock switch, `UV_LID_INTERLOCK` disabled 2026-09-17 until the switch is wired), 42 (valve relay), 43 (motor-power sense: contact 11-14 of KS, the relay across the motor bus FB2, to 0V-S, closed = bus live; #570, ADR-0045), 63 and 64 (K endstops), 66 (A12, Z crash switch, #447); reserved: 44, 59, 65 (table above). Pins 25, 27, 29, 33 and 35 (AUX-4) are not assigned; stock RAMPS uses them only for LCD options, all off; not verified.
 
 **Recommendation for new relay / output channels:** Prefer pins with no timer compare unit at all (the "Timer? = none" rows above). Avoid any pin labeled `OCxY` in the Mega2560 datasheet (Timer compare outputs) unless you've verified the M42.cpp patch is present *and* that specific timer is not used by Marlin (Timer0 = `millis()` and the temperature ISR (compare A), Timer1 = stepper ISR, Timer4 = servo ISR, Timer3 too above 12 servos).
 

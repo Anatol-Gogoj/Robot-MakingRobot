@@ -169,26 +169,46 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="ac" d="M57 62.5 L63 62.5 L63 56"/>
 <circle class="dot" cx="63" cy="56" r="0.6" fill="#CC3311"/>
 <rect x="8" y="72.6" width="5.14" height="2.8" fill="#fff" stroke="#0077BB" stroke-width=".25"/>
-<path class="va" d="M13.14 74 L17 74"/>
-<path class="sym" d="M17 72.4 L17 75.6"/>
-<path class="sym" d="M18.8 72.4 L18.8 75.6"/>
-<path class="sym" d="M17 72.8 L18.8 72.8"/>
-<path class="ve" d="M18.8 74 L36 74"/>
-<circle class="dot" cx="27" cy="74" r="0.6" fill="#EE3377"/>
+<path class="va" d="M13.14 74 L16.5 74"/>
+<path class="sym" d="M16.5 72.4 L16.5 75.6"/>
+<path class="sym" d="M18.3 72.4 L18.3 75.6"/>
+<path class="sym" d="M16.5 72.8 L18.3 72.8"/>
+<path class="ve" d="M18.3 74 L27 74"/>
+<circle class="dot" cx="22.5" cy="74" r="0.6" fill="#EE3377"/>
+<path class="sym" d="M27 72.4 L27 75.6"/>
+<path class="sym" d="M28.8 72.4 L28.8 75.6"/>
+<path class="sym" d="M27.9 71.6 L27.9 72.4"/>
+<path class="sym" d="M26.5 71.6 L29.3 71.6"/>
+<path class="ve" d="M28.8 74 L36 74"/>
 <path class="sym" d="M36 72.4 L36 75.6"/>
 <path class="sym" d="M37.8 72.4 L37.8 75.6"/>
-<path class="sym" d="M36.9 71.6 L36.9 72.4"/>
-<path class="sym" d="M35.5 71.6 L38.3 71.6"/>
-<path class="ve" d="M37.8 74 L52.6 74"/>
-<circle class="dot" cx="46" cy="74" r="0.6" fill="#EE3377"/>
-<circle class="symf" cx="55" cy="74" r="2.4"/>
-<path class="zp" d="M57.4 74 L64 74 L64 76.6"/>
-<path class="zp" d="M62.4 76.6 L65.6 76.6"/>
-<path class="zp" d="M63 77.3 L65 77.3"/>
-<path class="ve" d="M27 74 L27 78.5 L36 78.5"/>
-<path class="sym" d="M36 76.9 L36 80.1"/>
-<path class="sym" d="M37.8 76.9 L37.8 80.1"/>
-<path class="ve" d="M37.8 78.5 L46 78.5 L46 74"/>
+<path class="sym" d="M36 72.8 L37.8 72.8"/>
+<path class="ve" d="M37.8 74 L45 74"/>
+<path class="sym" d="M45 72.4 L45 75.6"/>
+<path class="sym" d="M46.8 72.4 L46.8 75.6"/>
+<path class="sym" d="M45 72.8 L46.8 72.8"/>
+<path class="ve" d="M46.8 74 L56.9 74"/>
+<circle class="dot" cx="52" cy="74" r="0.6" fill="#EE3377"/>
+<path class="ve" d="M22.5 74 L22.5 79 L36 79"/>
+<path class="sym" d="M36 77.4 L36 80.6"/>
+<path class="sym" d="M37.8 77.4 L37.8 80.6"/>
+<path class="ve" d="M37.8 79 L45 79"/>
+<path class="sym" d="M45 77.4 L45 80.6"/>
+<path class="sym" d="M46.8 77.4 L46.8 80.6"/>
+<path class="ve" d="M46.8 79 L56.9 79"/>
+<path class="ve" d="M52 79 L52 74"/>
+<circle class="dot" cx="52" cy="79" r="0.6" fill="#EE3377"/>
+<circle class="symf" cx="59" cy="74" r="2.1"/>
+<circle class="symf" cx="59" cy="79" r="2.1"/>
+<path class="zp" d="M61.1 74 L70 74"/>
+<path class="zp" d="M61.1 79 L65 79 L65 74"/>
+<circle class="dot" cx="65" cy="74" r="0.6" fill="#000"/>
+<path class="sym" d="M70 72.4 L70 75.6"/>
+<path class="sym" d="M71.8 72.4 L71.8 75.6"/>
+<path class="sym" d="M70 72.8 L71.8 72.8"/>
+<path class="zp" d="M71.8 74 L76 74 L76 76.6"/>
+<path class="zp" d="M74.4 76.6 L77.6 76.6"/>
+<path class="zp" d="M75 77.3 L77 77.3"/>
 <path class="ve" d="M10 84 L346 84"/>
 <circle class="dot" cx="96" cy="84" r="0.6" fill="#EE3377"/>
 <path class="zp" d="M10 92 L246 92"/>
@@ -418,6 +438,12 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="zp" d="M292 120.5 L292 123"/>
 <path class="zp" d="M290.4 123 L293.6 123"/>
 <path class="zp" d="M291 123.7 L293 123.7"/>
+<circle class="dot" cx="292" cy="91.6" r="0.6" fill="#EE3377"/>
+<path class="ve" d="M292 91.6 L304.5 91.6 L304.5 94.4"/>
+<circle class="symf" cx="304.5" cy="96.5" r="2.1"/>
+<path class="zp" d="M304.5 98.6 L304.5 101"/>
+<path class="zp" d="M302.9 101 L306.1 101"/>
+<path class="zp" d="M303.5 101.7 L305.5 101.7"/>
 <circle class="dot" cx="322" cy="84" r="0.6" fill="#EE3377"/>
 <path class="ve" d="M322 84 L322 90"/>
 <rect class="symf" x="321" y="85" width="2" height="4"/>
@@ -594,15 +620,16 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="74.6" y="43.2" font-size="1.5" text-anchor="middle">V-</text>
 <text x="30.14" y="41.65" font-size="1.8" text-anchor="middle">PE</text>
 <text x="51.86" y="41.65" font-size="1.8" text-anchor="middle">PE</text>
-<text x="88.75" y="29.9" font-size="1.5" text-anchor="middle">F3-1 25 A</text>
+<text x="88.75" y="29.9" font-size="1.5" text-anchor="middle">F3-1 20 A</text>
 <text x="90.75" y="17.4" font-size="1.5" text-anchor="middle">F3-2 10 A</text>
 <text x="100" y="18" font-size="1.7" style="fill:#0077BB">+24 V always on (while K1 is in), 12 AWG to FB1</text>
 <text x="98.2" y="31" font-size="1.7">K2 1-2</text>
-<text x="98.2" y="36" font-size="1.7">K2 3-4</text>
-<text x="98.2" y="38.2" font-size="1.6">poles in series (DC)</text>
-<text x="98.2" y="40.2" font-size="1.6">BMC7-25U</text>
+<text x="98.2" y="36" font-size="1.7">K3 2-1</text>
+<text x="98.2" y="38.2" font-size="1.6">each cuts the bus;</text>
+<text x="98.2" y="40.2" font-size="1.6">Finder 22.64,</text>
+<text x="98.2" y="42.2" font-size="1.6">63 A, 24 V DC</text>
 <text x="95" y="70" font-size="1.6" text-anchor="end">12 AWG</text>
-<text x="80" y="46.2" font-size="1.6">V-  12 AWG</text>
+<text x="80" y="46.2" font-size="1.6">V-  10 AWG</text>
 <text x="104" y="23.3" font-size="2.4" style="fill:#0077BB" font-weight="bold">FB1</text>
 <text x="104" y="25.6" font-size="1.6">12-way</text>
 <text x="118" y="24.2" font-size="1.7" text-anchor="middle">F1-1 spare</text>
@@ -641,7 +668,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="170" y="49" font-size="1.7">Star S at PSU V-: every 0 V return lands here on its own wire</text>
 <text x="223.17" y="55.25" font-size="1.8" text-anchor="middle" font-weight="bold">S</text>
 <text x="226.5" y="55.4" font-size="1.6">servo PSU IN-</text>
-<text x="112" y="58.5" font-size="1.6">0V-P bus, 12 AWG</text>
+<text x="112" y="58.5" font-size="1.6">0V-P bus, 10 AWG</text>
 <text x="151.2" y="58.5" font-size="1.6">0 V to PE bond:</text>
 <text x="151.2" y="60.6" font-size="1.6">the only one</text>
 <text x="126" y="74.5" font-size="1.6" text-anchor="middle">inlet earth</text>
@@ -668,22 +695,30 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="59" y="66.4" font-size="1.6" text-anchor="middle">H1 knob lamp, lit while K1 is in</text>
 <text x="73.5" y="56.6" font-size="1.6">rung wire rated</text>
 <text x="73.5" y="58.6" font-size="1.6">&gt;= 300 V</text>
-<text x="8" y="69" font-size="1.8" font-weight="bold">B  24 V: motor contactor K2, E-stop latch</text>
+<text x="8" y="69" font-size="1.8" font-weight="bold">B  24 V: motor contactors K2 and K3, E-stop latch</text>
 <text x="10.57" y="74.65" font-size="1.8" text-anchor="middle">F1-5</text>
-<text x="17.9" y="71.7" font-size="1.5" text-anchor="middle">S2 E-stop NC1</text>
-<text x="27" y="73" font-size="1.7" text-anchor="middle" font-weight="bold">X</text>
-<text x="36.9" y="70.8" font-size="1.5" text-anchor="middle">S3 Reset (NO)</text>
-<text x="46" y="73" font-size="1.7" text-anchor="middle" font-weight="bold">Y</text>
-<text x="55" y="74.75" font-size="2" text-anchor="middle" font-weight="bold">K2</text>
-<text x="64" y="79.1" font-size="1.5" text-anchor="middle">0V-P</text>
-<text x="55" y="71" font-size="1.6" text-anchor="middle">K2 coil 24 V</text>
-<text x="38.6" y="77.9" font-size="1.4">K2 5-6</text>
-<text x="38.6" y="81" font-size="1.4">seal-in</text>
-<text x="68" y="72.6" font-size="1.5">Reset pulls K2 in; 5-6 holds it;</text>
-<text x="68" y="74.5" font-size="1.5">NC1 drops it. Releasing the</text>
-<text x="68" y="76.4" font-size="1.5">mushroom restarts nothing.</text>
-<text x="68" y="78.3" font-size="1.5">S1-S3 sit on the door plate.</text>
-<text x="114" y="82.8" font-size="2" style="fill:#AA3377" stroke="#fff" stroke-width="0.9" paint-order="stroke" font-weight="bold">FB2  12-way  +24 V cut by the E-stop (K2)</text>
+<text x="17.4" y="71.7" font-size="1.5" text-anchor="middle">S2 NC1</text>
+<text x="22.5" y="73" font-size="1.7" text-anchor="middle" font-weight="bold">X</text>
+<text x="27.9" y="71" font-size="1.5" text-anchor="middle">S3 Reset</text>
+<text x="32.4" y="73" font-size="1.7" text-anchor="middle" font-weight="bold">Z</text>
+<text x="36.9" y="71.7" font-size="1.5" text-anchor="middle">K2 11-12</text>
+<text x="45.9" y="71.7" font-size="1.5" text-anchor="middle">K3 12-11</text>
+<text x="52" y="73" font-size="1.7" text-anchor="middle" font-weight="bold">Y</text>
+<text x="36.9" y="82" font-size="1.4" text-anchor="middle">K2 7-8</text>
+<text x="45.9" y="82" font-size="1.4" text-anchor="middle">K3 8-7</text>
+<text x="24" y="82" font-size="1.4">seal-in</text>
+<text x="59" y="74.75" font-size="2" text-anchor="middle" font-weight="bold">K2</text>
+<text x="59" y="79.75" font-size="2" text-anchor="middle" font-weight="bold">K3</text>
+<text x="59" y="71" font-size="1.5" text-anchor="middle">coils 24 V, A1-A2</text>
+<text x="70.9" y="71.7" font-size="1.5" text-anchor="middle">S2 NC3</text>
+<text x="76" y="79.1" font-size="1.5" text-anchor="middle">0V-P</text>
+<text x="80" y="72.1" font-size="1.4">Reset needs K2 and</text>
+<text x="80" y="73.9" font-size="1.4">K3 both dropped</text>
+<text x="80" y="75.7" font-size="1.4">out: 11-12 closed</text>
+<text x="80" y="77.5" font-size="1.4">(mirror contacts).</text>
+<text x="80" y="79.3" font-size="1.4">Freeing S2 starts</text>
+<text x="80" y="81.1" font-size="1.4">nothing.</text>
+<text x="114" y="82.8" font-size="2" style="fill:#AA3377" stroke="#fff" stroke-width="0.9" paint-order="stroke" font-weight="bold">FB2  12-way  +24 V cut by the E-stop (K2 and K3)</text>
 <text x="246.5" y="92.6" font-size="1.7" font-weight="bold">0V-P</text>
 <text x="347.12" y="140.58" font-size="1.6" text-anchor="middle" font-weight="bold">S</text>
 <text x="281" y="139" font-size="1.8" style="fill:#4477AA" stroke="#fff" stroke-width="0.81" paint-order="stroke" text-anchor="end" font-weight="bold">0V-S signal bus</text>
@@ -813,6 +848,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="292" y="116.3" font-size="1.5" text-anchor="middle" font-weight="bold">UV LED array</text>
 <text x="292" y="118.9" font-size="1.3" text-anchor="middle">8 x (LED + 330 R)</text>
 <text x="292" y="125.4" font-size="1.4" text-anchor="middle">0V-P</text>
+<text x="304.5" y="97.25" font-size="2" text-anchor="middle" font-weight="bold">KS</text>
+<text x="304.5" y="103.4" font-size="1.4" text-anchor="middle">0V-P</text>
+<text x="298" y="90.6" font-size="1.4">KS senses the bus</text>
 <text x="323.5" y="87" font-size="1.6">F2-11</text>
 <text x="323.5" y="89" font-size="1.6">2 A</text>
 <text x="325" y="98" font-size="1.7" text-anchor="middle" font-weight="bold">SSR-valve</text>
@@ -856,9 +894,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="100" y="158.8" font-size="1.7" text-anchor="middle" font-weight="bold">43</text>
 <text x="110" y="158.8" font-size="1.7" text-anchor="middle" font-weight="bold">5V</text>
 <text x="105" y="164.2" font-size="1.4" text-anchor="middle">1 k</text>
-<text x="102" y="177.6" font-size="1.5" font-weight="bold">K2 7-8</text>
+<text x="102" y="177.6" font-size="1.5" font-weight="bold">KS 11-14</text>
 <text x="102" y="181.6" font-size="1.4">closed = motor</text>
-<text x="102" y="183.4" font-size="1.4">power on</text>
+<text x="102" y="183.4" font-size="1.4">bus live</text>
 <text x="122" y="158.8" font-size="1.7" text-anchor="middle" font-weight="bold">GND</text>
 <text x="123.2" y="189" font-size="1.4">the one wire</text>
 <text x="123.2" y="190.8" font-size="1.4">0V-S to Mega</text>
@@ -917,7 +955,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="185" y="199.6" font-size="1.1">start</text>
 <text x="191" y="199.6" font-size="1.1">stop</text>
 <text x="195" y="197.4" font-size="1.3">rmr_io.json: estop pin 20, nc true,</text>
-<text x="195" y="199.2" font-size="1.3">cmd null (annunciate only); start 16</text>
+<text x="195" y="199.2" font-size="1.3">cmd M112; start 16</text>
 <text x="195" y="201" font-size="1.3">(action start), stop 25 (cmd M410,</text>
 <text x="195" y="202.8" font-size="1.3">action stop); tower 5/6/13/26 active high</text>
 <text x="244" y="21" font-size="2.4" font-weight="bold">Legend</text>
@@ -942,8 +980,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="247" y="53.6" font-size="1.65">checked against pins_RAMPS_14_RMR.h and Configuration_adv.h on main ad6c755</text>
 <text x="247" y="55.9" font-size="1.65">(pin 43 MOTOR_POWER_SENSE on; pin 39 UV_LID_INTERLOCK off).</text>
 <text x="244" y="58.7" font-size="1.65" font-weight="bold">2</text>
-<text x="247" y="58.7" font-size="1.65">E-stop: NC1 drops K2, so FB2 loses every actuator (drivers, ODrive, servos,</text>
-<text x="247" y="61" font-size="1.65">UV, valve). FB1 keeps Mega, Pi, screen and tower alive to report it.</text>
+<text x="247" y="58.7" font-size="1.65">E-stop (ADR-0045): NC1 and NC3 drop K2 and K3, so FB2 loses every actuator (drivers, ODrive,</text>
+<text x="247" y="61" font-size="1.65">servos, UV, valve). FB1 stays live: NC2 makes the Pi send M112, then the Mega needs a reset.</text>
 <text x="244" y="63.8" font-size="1.65" font-weight="bold">3</text>
 <text x="247" y="63.8" font-size="1.65">Read off the parts first: tower common polarity, lid feed voltage, valve coil, servo torque at</text>
 <text x="247" y="66.1" font-size="1.65">5.4 V. The J11 link works today: compare its wires with this sheet before changing any.</text>
@@ -961,7 +999,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="258" y="165" font-size="1.5">one COM wire per driver to 0V-S. Driver top: +V, 0V, A+, A-, B+, B-.</text>
 <text x="258" y="167.1" font-size="1.5">F2-1 to F2-8 and F2-12 on 14 AWG copper. Motor shields to PE at the driver end only.</text>
 <text x="258" y="169.2" font-size="1.5">Mega pins are board labels (A0 = D54, A2 = D56, A8 = D62, A9 = D63).</text>
-<text x="258" y="171.3" font-size="1.5">1 k pull-ups on pin 43 and GPIO 20: they read power contacts.</text>
+<text x="258" y="171.3" font-size="1.5">1 k pull-ups on pin 43 (KS) and GPIO 20 (S2 NC2), closed to 0 V.</text>
 <text x="258" y="173.4" font-size="1.5">Servo, lid and UV wires cross the hinge: stranded, service loop,</text>
 <text x="258" y="175.5" font-size="1.5">strain relief at both ends.</text>
 <text x="258" y="177.6" font-size="1.5">Q0: the inlet's 2-pole 15 A breaker and switch (Schurter DF11, UL 1077, ADR-0041); no line fuse. It clears</text>
@@ -970,7 +1008,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="258" y="183.9" font-size="1.5">Before the first power-on: 24 V supply's selector to 110 V, if any; meter L, N, PE from the plug to X0 (2A).</text>
 <text x="258" y="190.6" font-size="3" font-weight="bold">RMR control panel: wiring schematic</text>
 <text x="258" y="194.4" font-size="2">Sheet 1. Legal 14 x 8.5 in, landscape. Print at 100 %.</text>
-<text x="258" y="197.15" font-size="2">Robot-MakingRobot, docs/wiring. Drawn 2026-10-14, revised 2026-12-23 (#571).</text>
+<text x="258" y="197.15" font-size="2">Robot-MakingRobot, docs/wiring. Drawn 2026-10-14, revised 2026-12-23 (#570).</text>
 <text x="258" y="199.9" font-size="2">Status: design, not yet wired or tested on the machine.</text>
 <text x="258" y="202.65" font-size="2">Sheets 2A and 2B show the same circuits on the two decks.</text>
 </svg>

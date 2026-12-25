@@ -54,7 +54,8 @@ Exits = {
 }
 
 # ---------------------------------------------------------------- nets: (a, b, conductors)
-# From sheet 1's circuits (2026-10-06 panel reference); a cable to an exit counts its conductors.
+# From sheet 1's circuits (2026-10-06 panel reference); a cable to an exit counts its conductors. The E-stop chain is the one
+# before issue #570, whose extra control wires through cable slot 3 are not counted.
 Nets = [
     ("INLET", "R110", 3), ("R110", "PSU", 3),                       # mains, K1, PE
     ("PSU", "R24", 4), ("R24", "RFB", 4),                            # V+ to F3, F3 and K2 out, 0V

@@ -441,7 +441,7 @@ def BuildSchematic():
               "The layered E-stop panel of the 2026-10-06 panel reference, with the supplies of 2026-10-15. "
               "Planned wiring, not the machine as it is wired today.")
 
-    # ------------------------------------------------ band 1: mains, PSU, K2 poles
+    # ------------------------------------------------ band 1: mains, PSU, K2 and K3 poles
     sh.Text(8, 21, "Mains and 24 V supply", size=2.4, weight="bold")
     # inlet
     sh.Rect(8, 24, 17, 20, "bx")
@@ -494,12 +494,12 @@ def BuildSchematic():
     sh.Wire([(psuX0, yPE), (53.5, yPE)], "pe")
     Tag(sh, 53.5, yPE, "PE", "pe", side="left")
 
-    # V+ node, the trunk fuses F3 (issue #205) and the K2 poles
+    # V+ node, the trunk fuses F3 (issue #205) and one pole each of K2 and K3 (issue #570, ADR-0045)
     vpx, f3x = 96.0, 81.5
     sh.Wire([(psuX1, yL), (f3x, yL)], "va")
     sh.Dot(f3x, yL, "va")
     FuseH(sh, f3x, vpx, yL, "va")
-    sh.Text((f3x + vpx) / 2, yL + 2.9, "F3-1 25 A", size=1.5, anchor="middle")
+    sh.Text((f3x + vpx) / 2, yL + 2.9, "F3-1 %s A" % F3Poles[0][1], size=1.5, anchor="middle")
     # FB1 bus, through F3-2
     fb1Y = 19.0
     sh.Wire([(f3x, yL), (f3x, fb1Y)], "va")
@@ -507,15 +507,17 @@ def BuildSchematic():
     sh.Wire([(vpx + 4.0, fb1Y), (238, fb1Y)], "va")
     sh.Text((f3x + vpx + 4.0) / 2, fb1Y - 1.6, "F3-2 10 A", size=1.5, anchor="middle")
     sh.Text(100, fb1Y - 1.0, "+24 V always on (while K1 is in), 12 AWG to FB1", size=1.7, fill=TolBlue)
-    # K2 power poles in series
+    # one pole of K2 and one of K3 in series
     sh.Wire([(vpx, yL), (vpx, 29.5)], "va")
-    ContactV(sh, vpx, 29.5, "NO")
+    (kindA, nameA), (kindB, nameB) = [StopContact(c) for c in StopPaths["bus"][1]]
+    ContactV(sh, vpx, 29.5, kindA)
     sh.Wire([(vpx, 31.3), (vpx, 34.5)], "va")
-    ContactV(sh, vpx, 34.5, "NO")
-    sh.Text(vpx + 2.2, 31.0, "K2 1-2", size=1.7)
-    sh.Text(vpx + 2.2, 36.0, "K2 3-4", size=1.7)
-    sh.Text(vpx + 2.2, 38.2, "poles in series (DC)", size=1.6)
-    sh.Text(vpx + 2.2, 40.2, "BMC7-25U", size=1.6)
+    ContactV(sh, vpx, 34.5, kindB)
+    sh.Text(vpx + 2.2, 31.0, nameA, size=1.7)
+    sh.Text(vpx + 2.2, 36.0, nameB, size=1.7)
+    sh.Text(vpx + 2.2, 38.2, "each cuts the bus;", size=1.6)
+    sh.Text(vpx + 2.2, 40.2, "Finder 22.64,", size=1.6)
+    sh.Text(vpx + 2.2, 42.2, "63 A, 24 V DC", size=1.6)
     fb2Y = 84.0
     sh.Wire([(vpx, 36.3), (vpx, fb2Y)], "ve")
     sh.Text(vpx - 1.0, 70, "12 AWG", size=1.6, anchor="end", rot=0)
@@ -523,7 +525,7 @@ def BuildSchematic():
     # V- to S bar
     sY = 50.0
     sh.Wire([(psuX1 - 3.4, 44), (psuX1 - 3.4, 47.0), (106.5, 47.0), (106.5, sY - 2.0)], "zp")
-    sh.Text(80, 46.2, "V-  12 AWG", size=1.6)
+    sh.Text(80, 46.2, "V-  10 AWG", size=1.6)
 
     # ------------------------------------------------ FB1 and its loads
     fb1Drops = [(118, "F1-1", ""), (142, "F1-2", "3 A"), (166, "F1-3", "3 A"),
@@ -587,7 +589,7 @@ def BuildSchematic():
     zpY = 92.0
     sh.Dot(110.5, sY)
     sh.Wire([(110.5, sY), (110.5, zpY)], "zp")
-    sh.Text(112.0, 58.5, "0V-P bus, 12 AWG", size=1.6)
+    sh.Text(112.0, 58.5, "0V-P bus, 10 AWG", size=1.6)
     # PE bond and PE bar
     peY = 70.0
     sh.Dot(150, sY)
@@ -645,41 +647,64 @@ def BuildSchematic():
     sh.Text(73.5, ra + 2.6, ">= 300 V", size=1.6)
 
     # rung B
+    # rung B (issue #570, ADR-0045): node X behind NC1; the reset path S3, Z, both mirror contacts; the
+    # seal-in through a contact of each contactor; node Y feeds both coils, whose 0 V side NC3 cuts
     rb = 74.0
-    sh.Text(8, rb - 5.0, "B  24 V: motor contactor K2, E-stop latch", size=1.8, weight="bold")
+    sh.Text(8, rb - 5.0, "B  24 V: motor contactors K2 and K3, E-stop latch", size=1.8, weight="bold")
     w = Tag(sh, 8, rb, "F1-5", "va")
-    sh.Wire([(8 + w, rb), (17, rb)], "va")
-    ContactH(sh, 17, rb, "NC")
-    sh.Text(17.9, rb - 2.3, "S2 E-stop NC1", size=1.5, anchor="middle")
-    sh.Wire([(18.8, rb), (36, rb)], "ve")
-    sh.Dot(27, rb, "ve")
-    sh.Text(27, rb - 1.0, "X", size=1.7, anchor="middle", weight="bold")
-    ContactH(sh, 36, rb, "NO")
-    sh.Wire([(36.9, rb - 2.4), (36.9, rb - 1.6)], "sym")
-    sh.Wire([(35.5, rb - 2.4), (38.3, rb - 2.4)], "sym")
-    sh.Text(36.9, rb - 3.2, "S3 Reset (NO)", size=1.5, anchor="middle")
-    sh.Wire([(37.8, rb), (52.6, rb)], "ve")
-    sh.Dot(46, rb, "ve")
-    sh.Text(46, rb - 1.0, "Y", size=1.7, anchor="middle", weight="bold")
-    Coil(sh, 55, rb, "K2")
-    sh.Wire([(57.4, rb), (64, rb), (64, rb + 2.6)], "zp")
-    RailTag(sh, 64, rb + 2.6, "0V-P", "zp", size=1.5)
-    sh.Text(55, rb - 3.0, "K2 coil 24 V", size=1.6, anchor="middle")
+    sh.Wire([(8 + w, rb), (16.5, rb)], "va")
+    door = {dev: "NO" if no else "NC" for dev, no, _, _ in StopContacts}     # S2's and S3's contacts, by name
+    ContactH(sh, 16.5, rb, door["S2 NC1"])
+    sh.Text(17.4, rb - 2.3, "S2 NC1", size=1.5, anchor="middle")
+    sh.Wire([(18.3, rb), (27, rb)], "ve")
+    xX, xY, rs, rc = 22.5, 52.0, rb + 5.0, 2.1
+    sh.Dot(xX, rb, "ve")
+    sh.Text(xX, rb - 1.0, "X", size=1.7, anchor="middle", weight="bold")
+    ContactH(sh, 27, rb, door["S3"])
+    sh.Wire([(27.9, rb - 2.4), (27.9, rb - 1.6)], "sym")
+    sh.Wire([(26.5, rb - 2.4), (29.3, rb - 2.4)], "sym")
+    sh.Text(27.9, rb - 3.0, "S3 Reset", size=1.5, anchor="middle")
+    sh.Wire([(28.8, rb), (36, rb)], "ve")
+    sh.Text(32.4, rb - 1.0, "Z", size=1.7, anchor="middle", weight="bold")
+    (kindA, nameA), (kindB, nameB) = [StopContact(c) for c in StopPaths["reset"][1]]
+    ContactH(sh, 36, rb, kindA)
+    sh.Text(36.9, rb - 2.3, nameA, size=1.5, anchor="middle")
+    sh.Wire([(37.8, rb), (45, rb)], "ve")
+    ContactH(sh, 45, rb, kindB)
+    sh.Text(45.9, rb - 2.3, nameB, size=1.5, anchor="middle")
+    sh.Wire([(46.8, rb), (59 - rc, rb)], "ve")
+    sh.Dot(xY, rb, "ve")
+    sh.Text(xY, rb - 1.0, "Y", size=1.7, anchor="middle", weight="bold")
     # seal-in
-    sh.Wire([(27, rb), (27, rb + 4.5), (36, rb + 4.5)], "ve")
-    ContactH(sh, 36, rb + 4.5, "NO")
-    sh.Wire([(37.8, rb + 4.5), (46, rb + 4.5), (46, rb)], "ve")
-    sh.Text(38.6, rb + 3.9, "K2 5-6", size=1.4)
-    sh.Text(38.6, rb + 7.0, "seal-in", size=1.4)
-    sh.Text(68.0, rb - 1.4, "Reset pulls K2 in; 5-6 holds it;", size=1.5)
-    sh.Text(68.0, rb + 0.5, "NC1 drops it. Releasing the", size=1.5)
-    sh.Text(68.0, rb + 2.4, "mushroom restarts nothing.", size=1.5)
-    sh.Text(68.0, rb + 4.3, "S1-S3 sit on the door plate.", size=1.5)
+    sh.Wire([(xX, rb), (xX, rs), (36, rs)], "ve")
+    (kindA, nameA), (kindB, nameB) = [StopContact(c) for c in StopPaths["hold"][1]]
+    ContactH(sh, 36, rs, kindA)
+    sh.Text(36.9, rs + 3.0, nameA, size=1.4, anchor="middle")
+    sh.Wire([(37.8, rs), (45, rs)], "ve")
+    ContactH(sh, 45, rs, kindB)
+    sh.Text(45.9, rs + 3.0, nameB, size=1.4, anchor="middle")
+    sh.Wire([(46.8, rs), (59 - rc, rs)], "ve")
+    sh.Wire([(xY, rs), (xY, rb)], "ve")
+    sh.Dot(xY, rs, "ve")
+    sh.Text(24.0, rs + 3.0, "seal-in", size=1.4)
+    # the coils, their 0 V side through NC3
+    Coil(sh, 59, rb, "K2", r=rc)
+    Coil(sh, 59, rs, "K3", r=rc)
+    sh.Text(59, rb - 3.0, "coils 24 V, A1-A2", size=1.5, anchor="middle")
+    sh.Wire([(59 + rc, rb), (70, rb)], "zp")
+    sh.Wire([(59 + rc, rs), (65, rs), (65, rb)], "zp")
+    sh.Dot(65, rb)
+    ContactH(sh, 70, rb, door["S2 NC3"])
+    sh.Text(70.9, rb - 2.3, "S2 NC3", size=1.5, anchor="middle")
+    sh.Wire([(71.8, rb), (76, rb), (76, rb + 2.6)], "zp")
+    RailTag(sh, 76, rb + 2.6, "0V-P", "zp", size=1.5)
+    for i, s in enumerate(("Reset needs K2 and", "K3 both dropped", "out: 11-12 closed", "(mirror contacts).", "Freeing S2 starts", "nothing.")):
+        sh.Text(80.0, rb - 1.9 + i * 1.8, s, size=1.4)
 
     # ------------------------------------------------ band 2: FB2, drives
     sh.Wire([(10, fb2Y), (346, fb2Y)], "ve")
     sh.Dot(vpx, fb2Y, "ve")
-    sh.Text(114, fb2Y - 1.2, "FB2  12-way  +24 V cut by the E-stop (K2)", size=2.0, weight="bold",
+    sh.Text(114, fb2Y - 1.2, "FB2  12-way  +24 V cut by the E-stop (K2 and K3)", size=2.0, weight="bold",
             fill=TolBrightPurple, halo=True)
     sh.Wire([(10, zpY), (246, zpY)], "zp")
     sh.Dot(110.5, zpY)
@@ -851,6 +876,15 @@ def BuildSchematic():
     sh.Wire([(ux, 120.5), (ux, 123.0)], "zp")
     RailTag(sh, ux, 123.0, "0V-P", "zp", size=1.4)
 
+    # KS across the motor bus, behind F2-10 (issue #570, ADR-0045): its contact 11-14 feeds Mega pin 43
+    kx = 304.5
+    sh.Dot(ux, 91.6, "ve")
+    sh.Wire([(ux, 91.6), (kx, 91.6), (kx, 94.4)], "ve")
+    Coil(sh, kx, 96.5, "KS", r=2.1)
+    sh.Wire([(kx, 98.6), (kx, 101.0)], "zp")
+    RailTag(sh, kx, 101.0, "0V-P", "zp", size=1.4)
+    sh.Text(298.0, 90.6, "KS senses the bus", size=1.4)
+
     # SSR-valve: OUT- -> argon valve -> 0V-P, D1 across the coil
     vx = 322.0
     SsrBlock(vx, "F2-11", 311.5, 157.8, "SSR-valve")
@@ -914,9 +948,9 @@ def BuildSchematic():
     ContactV(sh, x, 178.0, "NO")
     sh.Wire([(x, 179.8), (x, zs2)], "zs")
     sh.Dot(x, zs2, "zs")
-    sh.Text(x + 2.0, 177.6, "K2 7-8", size=1.5, weight="bold")
+    sh.Text(x + 2.0, 177.6, "KS 11-14", size=1.5, weight="bold")
     sh.Text(x + 2.0, 181.6, "closed = motor", size=1.4)
-    sh.Text(x + 2.0, 183.4, "power on", size=1.4)
+    sh.Text(x + 2.0, 183.4, "bus live", size=1.4)
     # GND one wire
     x = 122
     sh.Text(x, megaY1 - 1.2, "GND", size=1.7, anchor="middle", weight="bold")
@@ -1017,7 +1051,7 @@ def BuildSchematic():
     sh.Text(185.0, 199.6, "start", size=1.1)
     sh.Text(191.0, 199.6, "stop", size=1.1)
     sh.Text(195.0, 197.4, "rmr_io.json: estop pin %s, nc true," % Gpio("E-stop sense"), size=1.3)
-    sh.Text(195.0, 199.2, "cmd null (annunciate only); start %s" % Gpio("S6"), size=1.3)
+    sh.Text(195.0, 199.2, "cmd M112; start %s" % Gpio("S6"), size=1.3)
     sh.Text(195.0, 201.0, "(action start), stop %s (cmd M410," % Gpio("S7"), size=1.3)
     sh.Text(195.0, 202.8, "action stop); tower %s active high" % "/".join(PiTowerGpio), size=1.3)
 
@@ -1028,8 +1062,8 @@ def BuildSchematic():
         ("1", ["Source: control panel wiring reference of 2026-10-06 (stages 0 to 9). Mega pins",
                "checked against pins_RAMPS_14_RMR.h and Configuration_adv.h on main ad6c755",
                "(pin 43 MOTOR_POWER_SENSE on; pin 39 UV_LID_INTERLOCK off)."]),
-        ("2", ["E-stop: NC1 drops K2, so FB2 loses every actuator (drivers, ODrive, servos,",
-               "UV, valve). FB1 keeps Mega, Pi, screen and tower alive to report it."]),
+        ("2", ["E-stop (ADR-0045): NC1 and NC3 drop K2 and K3, so FB2 loses every actuator (drivers, ODrive,",
+               "servos, UV, valve). FB1 stays live: NC2 makes the Pi send M112, then the Mega needs a reset."]),
         ("3", ["Read off the parts first: tower common polarity, lid feed voltage, valve coil, servo torque at",
                "5.4 V. The J11 link works today: compare its wires with this sheet before changing any."]),
         ("4", ["Isolated DDR-30G-5 (ADR-0021): the Pi's set so the Pi 5 reads 5.1 V at 5 A, -Vo untied; the",
@@ -1053,7 +1087,7 @@ def BuildSchematic():
           "one COM wire per driver to 0V-S. Driver top: +V, 0V, A+, A-, B+, B-.",
           "F2-1 to F2-8 and F2-12 on 14 AWG copper. Motor shields to PE at the driver end only.",
           "Mega pins are board labels (A0 = D54, A2 = D56, A8 = D62, A9 = D63).",
-          "1 k pull-ups on pin 43 and GPIO %s: they read power contacts." % Gpio("E-stop sense"),
+          "1 k pull-ups on pin 43 (KS) and GPIO %s (S2 NC2), closed to 0 V." % Gpio("E-stop sense"),
           "Servo, lid and UV wires cross the hinge: stranded, service loop,",
           "strain relief at both ends.",
           "Q0: the inlet's 2-pole %d A breaker and switch (Schurter DF11, UL 1077, ADR-0041); no line fuse. It clears" % InletAmps[0],
@@ -1067,7 +1101,7 @@ def BuildSchematic():
     TitleBlock(sh, 256, 186, 92, 21.5, [
         "RMR control panel: wiring schematic",
         "Sheet 1. Legal 14 x 8.5 in, landscape. Print at 100 %.",
-        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-14, revised 2026-12-23 (#571).",
+        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-14, revised 2026-12-23 (#570).",
         "Status: design, not yet wired or tested on the machine.",
         "Sheets 2A and 2B show the same circuits on the two decks.",
     ])
@@ -1255,7 +1289,8 @@ class DeckWiring:
                 sh.Text(xc + size * 0.36, ym, lab, size=size, anchor="middle", weight="bold", rot=-90)
             else:
                 sh.Text(xc, ym + size * 0.35, lab, size=size, anchor="middle", weight="bold")
-            sh.Text(xc, y0 + 2.1, str(i + 1), size=0.8, anchor="middle", fill="#555")
+            if key != "X2":                        # X2 goes by its labels alone (X2Labels)
+                sh.Text(xc, y0 + 2.1, str(i + 1), size=0.8, anchor="middle", fill="#555")
         for i, j in bridges:
             xa, xb = x0 + w * (i + 0.5), x0 + w * (j + 0.5)
             yb = y1 - 2.2
@@ -1269,16 +1304,17 @@ class DeckWiring:
             sh.Text((x0 + x1) / 2, (y0 + y1) / 2 - (y1 - y0) * 0.27, note, size=0.95, anchor="middle", halo=True)
 
     # ---- wires
-    def W(self, cls, a, b, via=None, weight=1, dash=False):
-        self.Wires.append(dict(cls=cls, a=a, b=b, via=via, weight=weight, dash=dash))
+    def W(self, cls, a, b, via=None, weight=1, dash=False, slot=None):
+        """slot: the SlotWires() row of a wire that changes deck."""
+        self.Wires.append(dict(cls=cls, a=a, b=b, via=via, weight=weight, dash=dash, slot=slot))
 
     def Exit(self, name, lane, wall, u0, u1):
         """A grommet, gland or inlet in a wall, reached from lane: its ends spread over u0 to u1 (deck
         mm along the wall). wall is 'left', 'right', 'front' or 'back'."""
         self.Exits[name] = dict(lane=lane, wall=wall, u=(u0, u1), wires=[])
 
-    def Out(self, cls, a, exitName, weight=1, dash=False):
-        w = dict(cls=cls, a=a, b=None, via=None, weight=weight, dash=dash)
+    def Out(self, cls, a, exitName, weight=1, dash=False, slot=None):
+        w = dict(cls=cls, a=a, b=None, via=None, weight=weight, dash=dash, slot=slot)
         self.Exits[exitName]["wires"].append(w)
         self.Wires.append(w)
 
@@ -1488,9 +1524,13 @@ TowerSsr = ["tower R", "tower A", "tower G", "buzzer"]
 PiTowerGpio = [Gpio(u) for u in ("status tower red", "status tower amber", "status tower green", "buzzer")]
 
 
+X2Labels = ["1", "2", "3", "Y", "Yb", "4", "5"]    # X2's clamps are named by these everywhere, never by their position
+DoorCable = "door cable, 5 cores: X2 1, 2 to S2 NC1; 2, 3 to S3; 4, 5 to S2 NC3 (via LF)"
+
+
 def SlotWires():
-    """[(slot, class, lower end, upper end, what)] for every conductor that changes deck, each once.
-    An end in a slot or a grommet is named by it: the door cable passes slot 3 to the lower front grommet LF,
+    """[(slot, class, lower end, upper end, what)] for every conductor that changes deck, each once; wires
+    that share a "what" are one line of the slot table. An end in a slot or a grommet is named by it: the door cable passes slot 3 to the lower front grommet LF,
     the screen's 12 V slot 2 to LF, and J11 slot 2 to the lower back grommet LB (issue #277)."""
     out = []
     for ax in DriveAxes:
@@ -1499,7 +1539,7 @@ def SlotWires():
     for ax in DriveAxes:
         bar, name = ("0V-P 2", "0V-P 2") if ax in ZpTwoAxes else ("0V-P", "0V-P 1")
         out.append((1, "zp", "%s.%s" % (bar, ax), "%s.0V" % ax, "%s to driver %s 0V" % (name, ax)))
-    out += [(2, "ve", "FB2.10", "SSR-UV.OUT+", "F2-10 to SSR-UV +"),
+    out += [(2, "ve", "KS.A1", "SSR-UV.OUT+", "F2-10, looped through KS A1, to SSR-UV +"),
             (2, "ve", "FB2.11", "SSR-valve.OUT+", "F2-11 to SSR-valve +"),
             (2, "va", "FB1.4", "tower R.OUT+", "F1-4 to the tower SSRs + (jumpered)"),
             (2, "zp", "0V-P 2.UV", "X6.2b", "0V-P 2 to X6 UV-"),
@@ -1520,16 +1560,54 @@ def SlotWires():
             (2, "zs", "LB", "0V-S.9b", "J11: 0V-S to the ODrive's ISO GND, pin 10"),
             (2, "lv", "LB", "MEGA.5V", "J11: Mega 5 V to the ODrive's ISO VDD, pin 9"),
             (3, "va", "FB1.5", "X2.1b", "F1-5 to X2 1 (E-stop latch)"),
-            (3, "ve", "K2.5", "X2.3b", "K2 5 to X2 2b (seal-in, node X)"),
-            (3, "ve", "K2.6", "X2.4b", "K2 6 to X2 3 (node Y)"),
-            (3, "ve", "K2.A1", "X2.5b", "K2 A1 to X2 3b (coil, node Y)"),
-            (3, "sg", "K2.7", "MEGA.43", "K2 7 to Mega 43 (motor power sense)"),
-            (3, "zs", "K2.8", "0V-S.1a", "K2 8 to 0V-S"),
+            (3, "ve", "K2.7", "X2.2b", "K2 7 to X2 2 (seal-in, node X)"),
+            (3, "ve", "K2.11", "X2.3b", "K2 11 to X2 3 (reset path, node Z)"),
+            (3, "ve", "K3.11", "X2.4a", "K3 11 to X2 Y (reset path)"),
+            (3, "ve", "K3.7", "X2.4b", "K3 7 to X2 Y (seal-in)"),
+            (3, "ve", "K2.A1", "X2.5a", "K2 A1 and K3 A1 to X2 Yb (coils)"),
+            (3, "ve", "K3.A1", "X2.5b", "K2 A1 and K3 A1 to X2 Yb (coils)"),
+            (3, "zp", "K2.A2", "X2.6b", "K2 A2 and K3 A2 to X2 4, in one twin ferrule"),
+            (3, "zp", "K3.A2", "X2.6b", "K2 A2 and K3 A2 to X2 4, in one twin ferrule"),
+            (3, "zp", "0V-P.K2", "X2.7b", "0V-P 1 to X2 5 (the coils' return)"),
+            (3, "sg", "KS.14", "MEGA.43", "KS 14 to Mega 43 (motor bus sense)"),
+            (3, "zs", "KS.11", "0V-S.1a", "KS 11 to 0V-S"),
             (3, "zs", "Star S.0VS", "0V-S.4a", "star S to 0V-S: the Mega's 0 V reference (ADR-0021)"),
-            (3, "va", "LF", "X2.1a", "door cable: X2 1 to S2 NC1, via the lower front grommet"),
-            (3, "ve", "LF", "X2.2a", "door cable: NC1 and S3 (node X) to X2 2"),
-            (3, "ve", "LF", "X2.4a", "door cable: S3 (node Y) to X2 3")]
+            (3, "va", "LF", "X2.1a", DoorCable), (3, "ve", "LF", "X2.2a", DoorCable), (3, "ve", "LF", "X2.3a", DoorCable),
+            (3, "zp", "LF", "X2.6a", DoorCable), (3, "zp", "LF", "X2.7a", DoorCable)]
     return out
+
+
+# The E-stop chain's gauges (issue #570, ADR-0045), where they are not those of the wire class: the contactors' power
+# contacts 1-2 on the 12 AWG trunk, their other contacts 16 AWG and coils 18 AWG (the terminals take 16 AWG or thicker and
+# 18 to 14 AWG, S22EN, XII-2026, p. 9), the 0 V trunk 10 AWG (ADR-0019's 60 C column: 30 A for F3-1's 20 A and F3-2's 10 A),
+# and 20 AWG for every other wire through slot 3. The drivers' 24 V and 0 V through slot 1 are 14 AWG (sheet 2A's note).
+ContactorAwg = {"1": 12, "2": 12, "5": 16, "6": 16, "7": 16, "8": 16, "11": 16, "12": 16, "A1": 18, "A2": 18}
+ZpTrunk = [("PSU.V-a", "Star S.IN"), ("Star S.0VP", "0V-P.IN"), ("0V-P.LK", "0V-P 2.IN")]
+AwgOD = {10: 4.2, 12: 3.3, 14: 2.8, 16: 2.4, 18: 2.1, 20: 1.9}    # outside: 10 to 14 THHN, the rest UL 1007: ASSUMED
+
+
+def ChainAwg(a, b, slot=None):
+    """The gauge of a wire from a to b where it is set above, or None: its class decides then (WireOD)."""
+    for e in (a, b):
+        key, _, term = (e or "").partition(".")
+        if key in ("K2", "K3"):
+            return ContactorAwg[term]
+        if key == "KS":
+            return 20
+    if (a, b) in ZpTrunk or (b, a) in ZpTrunk:
+        return 10
+    return {1: 14, 3: 20}.get(slot)
+
+
+def WireDia(cls, a, b, slot=None):
+    """A wire's outside diameter, mm."""
+    awg = ChainAwg(a, b, slot)
+    return AwgOD[awg] if awg else WireOD[cls]
+
+
+def DrawnDia(w):
+    """WireDia() of a wire as a deck draws it, its slot followed to the far end."""
+    return WireDia(w["cls"], w["slot"][2], w["slot"][3], w["slot"][0]) if w["slot"] else WireDia(w["cls"], w["a"], w["b"])
 
 
 def LowerWiring(d):
@@ -1594,15 +1672,19 @@ def LowerWiring(d):
 
     # parts and terminals
     out12 = [str(i + 1) for i in range(12)]
-    d.Part("FB2", B["FB2"], ["FB2  12-way", "+24 V cut by the E-stop (K2)"], size=1.7, at=(0.5, 0.42))
+    d.Part("FB2", B["FB2"], ["FB2  12-way", "+24 V cut by the E-stop (K2, K3)"], size=1.7, at=(0.5, 0.42))
     d.Face("FB2", "y1", "duct", out12 + ["IN"], [""] * 12 + ["IN"])
     d.Part("FB1", B["FB1"], ["FB1  12-way", "+24 V always on"], size=1.7, at=(0.5, 0.42))
     d.Face("FB1", "y1", "duct", ["IN"] + out12, ["IN"] + [""] * 12)
-    d.Part("K2", k2, ["K2", "BMC7-25U today,", "coil 24 V;", "place 53.5 wide", "(#570), clip", "to the back"], size=1.4)
-    d.Part("KS", B["KS"], ["KS"], size=1.0, dashed=True)
-    d.Part("K3", B["K3"], ["K3", "place kept for", "the second", "contactor (#570)"], size=1.4, dashed=True)
-    d.Face("K2", "y0", "duct", ["2", "4", "6", "8", "A2"])
-    d.Face("K2", "y1", "top", ["1", "3", "5", "7", "A1"])
+    # K2 and K3 stand with the edge of their rail clip toward the supply's cover (issue #570, ADR-0045; S22EN, p. 5)
+    for key in ("K2", "K3"):
+        d.Part(key, B[key], [key, "Finder 22.64", "24 V coil;", "clip edge to", "the supply"], size=1.4)
+        d.Face(key, "y0", "duct", ["1", "11", "A1", "5", "7"])
+        d.Face(key, "y1", "top", ["2", "12", "A2", "6", "8"])
+    d.Part("KS", B["KS"], ["KS"], size=1.0, rot=-90)
+    # its contact terminals are at one end and its coil's at the other (S38EN, p. 1): the contact's end faces the duct
+    d.Face("KS", "y0", "duct", ["11", "14"], size=0.8, pad=0.0)
+    d.Face("KS", "y1", "top", ["A1", "A2"], size=0.8, pad=0.0)
     d.Part("F3", B["F3"], ["F3", "RT18-32", "3-pole"], size=1.4, dashed=True)
     d.Face("F3", "y0", "duct", ["out1", "out2", "out3"], ["1", "2", "3"])
     d.Face("F3", "y1", "top", ["in1", "in2", "in3"], ["1", "2", "3"])
@@ -1615,7 +1697,7 @@ def LowerWiring(d):
     d.Face("0V-P", "y1", "top", zp1, [""] * len(zp1))
     d.Part("0V-P 2", B["0V-P 2"], ["0V-P 2"], size=1.35, rot=-90)
     d.Face("0V-P 2", "y0", "duct", ["IN", "OD", "FL"], ["in", "", ""])     # FL by the duct: the top lane is full (SupplyLane())
-    zp2 = ["UV", "V", "T", "FN"] + [ax for ax in DriveAxes if ax in ZpTwoAxes]
+    zp2 = ["KS", "UV", "V", "T", "FN"] + [ax for ax in DriveAxes if ax in ZpTwoAxes]
     d.Face("0V-P 2", "y1", "top", zp2, [""] * len(zp2))
     d.Part("servo PSU", sp, ["Servo PSU", "DDR-30G-5", "5.4 V"], size=1.3)
     d.Face("servo PSU", "y0", "duct", ["IN+", "IN-", "OUT+", "OUT-"], ["+24", "0V", "+5.4V", "0V"])
@@ -1669,17 +1751,20 @@ def LowerWiring(d):
     W("pe", "PE.4a", "GB2.%d" % BarTerm("GB2", "pebar"))
     W("pe", "Star S.PE", "GB2.%d" % BarTerm("GB2", "star"))
     W("pe", "GB1.%d" % BarTerm("GB1", "bars"), "GB2.%d" % BarTerm("GB2", "bars"))
-    # 24 V, the E-stop contactor, the star and the 0 V buses
+    # 24 V, the two E-stop contactors (issue #570, ADR-0045: one pole of each cuts the bus, their mirror contacts 11-12 and
+    # their holding contacts 7-8 in series), the bus sense relay KS, the star and the 0 V buses
     W("va", "PSU.V+a", "F3.in2")
     W("va", "F3.out2", "FB1.IN")
     W("va", "PSU.V+b", "F3.in1")
     W("va", "F3.out1", "K2.1")
-    W("va", "K2.2", "K2.3")
-    W("ve", "K2.4", "FB2.IN")
-    W("zp", "PSU.V-a", "Star S.IN")
-    W("zp", "Star S.0VP", "0V-P.IN")
-    W("zp", "0V-P.LK", "0V-P 2.IN")
-    W("zp", "K2.A2", "0V-P.K2")
+    W("va", "K2.2", "K3.2")
+    W("ve", "K3.1", "FB2.IN")
+    W("ve", "K2.12", "K3.12")
+    W("ve", "K2.8", "K3.8")
+    W("ve", "FB2.10", "KS.A1")
+    W("zp", "KS.A2", "0V-P 2.KS")
+    for a, b in ZpTrunk:
+        W("zp", a, b)
     W("va", "FB1.2", "5 V PSU.IN+")
     W("zp", "5 V PSU.IN-", "Star S.P5")
     W("ve", "FB2.9", "servo PSU.IN+")
@@ -1698,11 +1783,12 @@ def LowerWiring(d):
     for dr in drains:
         d.Out("pe", "PE-H." + dr, "LB-h")
     d.Out("sgc", "hub.USB", "LF")
-    for slot, cls, a, b, _ in SlotWires():
+    for row in SlotWires():
+        slot, cls, a = row[:3]
         if a in LowerExits:
-            d.Out(cls, "S%d" % slot, a)
+            d.Out(cls, "S%d" % slot, a, slot=row)
         else:
-            W(cls, a, "S%d" % slot)
+            W(cls, a, "S%d" % slot, slot=row)
     return d
 
 
@@ -1759,7 +1845,7 @@ def UpperWiring(d):
 
     # field rail
     ng = len(GantryEndstops)
-    blocks = [("X2", ["1", "2", "2b", "3", "3b", "4", "5"], [(1, 2), (3, 4)], "E-stop"),
+    blocks = [("X2", X2Labels, [(3, 4)], "E-stop"),
               ("X4", [p for _, p in GantryEndstops] + ["C"] * ng, [(ng, 2 * ng - 1)], "endstops"),
               ("X5", ["V+", "V+", "0V", "0V", "P0", "P1"], [(0, 1), (2, 3)], "servos"),
               ("X6", ["UV+", "UV-", "S5", "S5c", "V+", "V-"], [], "lid, valve"),
@@ -1866,11 +1952,12 @@ def UpperWiring(d):
     d.Out("pe", "GB3.%d" % BarTerm("GB3", "trunk"), "UR")
     W("pe", "GB3.%d" % BarTerm("GB3", "bars"), "GB4.%d" % BarTerm("GB4", "bars"))
     W("pe", "GB4.%d" % BarTerm("GB4", "bars"), "GB5.%d" % BarTerm("GB5", "bars"))
-    for slot, cls, a, b, _ in SlotWires():
+    for row in SlotWires():
+        slot, cls, _, b, _ = row
         if b == "fan":
-            d.Out(cls, "S%d" % slot, "fan")
+            d.Out(cls, "S%d" % slot, "fan", slot=row)
         else:
-            W(cls, "S%d" % slot, b)
+            W(cls, "S%d" % slot, b, slot=row)
     return d
 
 
@@ -2003,7 +2090,7 @@ def DeckExits(d, notes):
 
 def WireLegend(sh, x, y, w):
     sh.Text(x, y, "Legend", size=2.0, weight="bold")
-    items = [("ac", "110 VAC"), ("va", "+24 V always on (FB1)"), ("ve", "+24 V behind K2 (FB2)"),
+    items = [("ac", "110 VAC"), ("va", "+24 V always on (FB1)"), ("ve", "+24 V cut by the E-stop (FB2)"),
              ("zp", "0 V power (0V-P, star S)"), ("zs", "0V-S signal 0 V"), ("pe", "PE"),
              ("lv", "+5.4 V servo, +5 V Pi, +12 V screen"), ("zl", "their 0 V"), ("sg", "signal"),
              ("sgc", "multi-core signal cable"), ("cb", "motor cable")]
@@ -2034,15 +2121,21 @@ def WireLegend(sh, x, y, w):
 def SlotTable(sh, x, y):
     sh.Text(x, y, "Wires between the decks", size=2.0, weight="bold")
     y += 2.8
-    cur = None
-    for slot, cls, a, b, what in SlotWires():
+    cur, rows = None, []
+    for slot, cls, _, _, what in SlotWires():
+        if rows and rows[-1][0] == slot and rows[-1][2] == what:
+            rows[-1][1].append(cls)
+        else:
+            rows.append((slot, [cls], what))
+    for slot, classes, what in rows:
         if slot != cur:
             cur = slot
             x0, y0, x1, y1 = CableSlots[slot - 1]
             sh.Text(x, y, "Slot %d (x %s-%s, y %s-%s)" % (slot, Mm(x0), Mm(x1), Mm(y0), Mm(y1)), size=1.3,
                     weight="bold")
             y += 1.8
-        sh.Wire([(x + 0.4, y - 0.45), (x + 3.4, y - 0.45)], cls)
+        for i, cls in enumerate(classes):
+            sh.Wire([(x + 0.4 + 3.0 * i / len(classes), y - 0.45), (x + 0.4 + 3.0 * (i + 1) / len(classes), y - 0.45)], cls)
         sh.Text(x + 4.2, y, what, size=1.2)
         y += 1.55
     return y
@@ -2135,7 +2228,7 @@ def BackChannel(d):
             t = w["tracks"][k]
             spans += [(lo, hi, w) for i, u in enumerate(L.Used) for lo, hi, v in u if v is w and abs(L.At[i] - t) < 1e-6]
     at = [d.M.Y(y0 + (y1 - y0) * i / 40) for i in range(41)]
-    drawn = max(([w for lo, hi, w in spans if lo <= y <= hi] for y in at), key=lambda ws: sum(WireOD[w["cls"]] ** 2
+    drawn = max(([w for lo, hi, w in spans if lo <= y <= hi] for y in at), key=lambda ws: sum(DrawnDia(w) ** 2
                                                                                         for w in ws))
     bars = [b for b in BarsOn("base") if b not in MainsBars]      # GB2's wires keep to the strip in front of it
     here = sum(1 for w in d.Wires for e in (w["a"], w["b"]) if e.split(".")[0] in bars)
@@ -2143,7 +2236,7 @@ def BackChannel(d):
     n = len(drawn) + rest
     r24, x1 = LowerRails()["24 V"], BarBox("GB1")[0] - 1.5
     floor, over = x1 - r24["a1"], x1 - r24["need"][1]
-    area = (sum(WireOD[w["cls"]] ** 2 for w in drawn) + rest * WireOD["pe"] ** 2) / ChanFill
+    area = (sum(DrawnDia(w) ** 2 for w in drawn) + rest * WireOD["pe"] ** 2) / ChanFill
     low = floor * DinRailH
     h = area / floor if area <= low else DinRailH + (area - low) / over
     if h > MountedH("GndBar"):
@@ -2164,7 +2257,7 @@ def SupplyLane(d, moved=()):
         side = max(s["box"][3] for s in parts if s["box"][0] - 6.0 <= x <= s["box"][2] + 6.0)    # wires do not dip into a gap
         clip = ClipRoom if any(s["key"] == "Ctr" and s["box"][0] <= x <= s["box"][2] for s in parts) else 0.0
         ws = [w for u in L.Used for lo, hi, w in u if lo <= d.M.X(x) <= hi and (w["a"], w["b"]) not in moved]
-        need = side + max(clip, sum(WireOD[w["cls"]] ** 2 for w in ws) / ChanFill / SupplyStack)
+        need = side + max(clip, sum(DrawnDia(w) ** 2 for w in ws) / ChanFill / SupplyStack)
         if worst is None or need > worst[1]:
             worst = (len(ws), need, x)
         x += 1.0
@@ -2209,7 +2302,7 @@ def MainsWireChecks(d):
 FanFuse = 8                        # the outlet fan's slot on FB1: always on, so it goes on cooling after an E-stop
 LowFanFuse = 9                     # the supply fan's, on FB1 for the same reason, and never on the board's own fan output
 ExitNotes = {
-    "LF": ["LF, lower front", "to the operator panel: Pi 5 V, screen 12 V,", "the E-stop loop (door cable from X2),",
+    "LF": ["LF, lower front", "to the operator panel: Pi 5 V, screen 12 V,", "the E-stop loop (5-core door cable from X2),",
            "sensor hub USB"],
     "LB": ["LB, lower back", "spin coater base: ODrive 24 V (F2-8, 0V-P 2), J11;",
            "rear chase: sensor hub cables, SDP810 tubes"],
@@ -2223,42 +2316,41 @@ ExitNotes = {
     "supply fans": ["two 60 mm fans inside the wall, blow out", "F1-%d, 1 A, always on; - to 0V-P 2: one pair, joined at the fans" % LowFanFuse],
     "UB": ["UB, upper back", "X4 to X7: endstops, servos, lid", "and valve, tower; camera"],
 }
-FuseUse = {"FB2": ["X", "Y1", "Y2", "Z", "A", "B", "C", "ODrive", "servo", "UV", "valve", "U"],
+FuseUse = {"FB2": ["X", "Y1", "Y2", "Z", "A", "B", "C", "ODrive", "servo", "UV, KS", "valve", "U"],
            "FB1": ["spare", "5 V PSU", "12 V DC-DC", "tower", "latch", "spare", "spare", "fan", "supply fans", "spare", "spare",
                    "spare"]}
 FuseAmps = {"FB2": ["5", "5", "5", "5", "5", "5", "5", "10", "3", "2", "2", "5"],
             "FB1": ["", "3", "3", "3", "3", "", "", "1", "1", "", "", ""]}
 # Spare fuse slots granted to another subsystem, not drawn yet: {(module, slot): (use, lead, issue)}. Each
-# must be a "spare" in FuseUse (InterfaceChecks()). FB1 stays live through the E-stop (K2 drops only FB2).
+# must be a "spare" in FuseUse (InterfaceChecks()). FB1 stays live through the E-stop (K2 and K3 cut only FB2).
 ReservedFuses = {("FB1", 1): ("library beam supply, 24 V: NPN open-collector beams", "mask library", "#275"),
                  ("FB1", 6): ("head camera light, 24 V, 1 A", "head and dispense", "#373"),
                  ("FB1", 7): ("up camera light, 24 V, 1 A, PROVISIONAL: its plan is not approved yet", "head and dispense",
                               "#549")}
 # F3, the 3-pole trunk fuse holder (issue #205): (pole, amps, from, to), as sheet 1 and sheet 2C draw it.
-F3Poles = [("F3-1", "25", "PSU V+", "K2, then FB2 (cut by the E-stop)"), ("F3-2", "10", "PSU V+", "FB1 (always on)"),
+F3Poles = [("F3-1", "20", "PSU V+", "K2, K3, then FB2 (cut by the E-stop)"), ("F3-2", "10", "PSU V+", "FB1 (always on)"),
            ("F3-3", "", "", "spare")]
 
 
 def WireNotes(deck):
     common = [
-        "Seen from above, front at the left, so the left wall is at the top. Each part sits where sheet 3",
-        "puts it; ducts and channels are drawn wider than scale so that every wire shows: measure from sheet 3.",
-        "Terminals are drawn on the face their wires leave from; read the real order off each part. The Pi sits at the operator",
-        "panel on the 5 V PSU and the Mega runs on its USB: F1-1 and X2 4-5 are spare (NC2 and the home button are wired at",
-        "the panel), X8 is reserved: head light, crash switch. The ODrive sits in the spin coater's base; F1-3 feeds the screen.",
-        "Gauges (issue #205): mains, the PSU to F3 and S, F3 to K2 and FB1, K2's pole jumper, K2 to FB2, S to",
-        "0V-P and the 0V-P link: 12 AWG copper. F2-1 to F2-8 and F2-12 with their 0 V returns, the servo 5.4 V and Pi 5 V",
-        "pairs: 14 AWG copper. The F0 rung: 18 AWG UL 1015, 600 V. The screen's 12 V: the plug's 18 AWG",
+        "Seen from above, the front at the left, the left wall at the top. Parts sit where sheet 3 puts them; ducts and channels are",
+        "drawn wider than scale: measure from sheet 3. Terminals are drawn on the face their wires leave from; read the real order",
+        "off each part. The Pi sits at the operator panel on the 5 V PSU and the Mega runs on its USB: F1-1 is spare. NC2 and the",
+        "home button are wired at the panel, X8 is reserved: head light, crash switch. The ODrive sits in the spin coater's base;",
+        "F1-3 feeds the screen. The 5 V and servo supplies are DDR-30G-5 converters (ADR-0021): set their outputs on the bench.",
+        "Gauges (#205, #570), copper: PSU -V to S, S to 0V-P 1, 0V-P 1 to 2: 10 AWG. Mains, the PSU to F3, F3 to K2 and FB1, K2 to",
+        "K3, K3 to FB2: 12. F2-1 to F2-8, F2-12 and their 0 V returns, the servo 5.4 V and Pi 5 V pairs: 14. K2's and K3's other",
+        "contacts 16, coils 18. The F0 rung: 18 AWG UL 1015, 600 V. The screen's 12 V: the plug's 18 AWG",
         "pigtail. Everything else: the 20 AWG on hand, copper-clad aluminum (about 3 A), on fuses of 3 A or less.",
         "PE home runs of the frame, the DIN rails and the TB6600 cases go to ground bars GB1 to GB5: sheet 2C lists",
         "each terminal (most are not drawn here), sheet 4 the holes. 0 V meets PE only at star S, by its one wire to GB2.",
-        "Open: tower common polarity, lid feed, valve coil, servo torque at 5.4 V. The J11 link works today: compare its wires first (sheet 1).",
-        "The 5 V and servo supplies are DDR-30G-5 converters (ADR-0021); set each one's output on the bench."]
+        "Open: tower common polarity, lid feed, valve coil, servo torque at 5.4 V. The J11 link works today: compare its wires first (sheet 1)."]
     if deck == "lower":
         return common + [
-            "Mains duct: a separator between the 110 VAC wires and the PSU's DC and PE leads. Every 110 VAC",
-            "terminal finger-safe or covered (ADR-0013). Fuses: F3-1 25 A and F3-2 10 A (10 x 38 mm, DC),",
-            "F2-1 to F2-7 and F2-12 5 A, F2-8 10 A, F2-9 3 A, F2-10 and F2-11 2 A; F1-2 to F1-5 3 A, F1-%d and F1-%d 1 A; F0 1 A T." % (FanFuse, LowFanFuse),
+            "Mains duct: a separator between the 110 VAC wires and the PSU's DC and PE leads. Every 110 VAC terminal finger-safe or",
+            "covered (ADR-0013). Fuses: F3-1 %s A and F3-2 10 A (10 x 38 mm, DC), F0 1 A T; FB1's and FB2's stand on the modules above."
+            % F3Poles[0][1],
             "The PSU is a bare board, terminal order assumed: no mains before its printed cover (#581) is screwed on. Its FG and its",
             "heatsink have their own earth wires to PE. The two %s mm fans (F1-%d) blow out through the lower right panel; their leads go up" % (Mm(Psu.FanSize), LowFanFuse),
             "at the front, tied under the mid ring. Tie the wires beside K2 and K3 in a stack %s high at most: none may rest against" % Mm(SupplyStack),
@@ -2316,7 +2408,7 @@ def BuildDeckWiring(deck):
         "RMR control panel: %s deck wiring" % deck,
         "Sheet 2%s (2%s: %s deck). Legal 14 x 8.5 in, landscape, 100 %%." % (("A", "B", "upper") if lower else
                                                                             ("B", "A", "lower")),
-        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-19 (issue #164), revised 2026-12-23 (#571).",
+        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-19 (issue #164), revised 2026-12-23 (#570).",
         "Status: design, not yet built or tested.",
         "Circuits: sheet 1. Positions: sheet 3. Frame and PE: sheet 4.",
     ])
@@ -2340,14 +2432,14 @@ NameParts = [
         ("PE", "4 ground blocks: inlet PE, PSU FG and heatsink, door plate, GB2", "110 V rail"),
         ("PSU", "24 V supply, a bare board under its printed cover (#581)", "110 VAC area"),
         ("FB1", "12-way fuse module: +24 V always on", "fuse rail"),
-        ("FB2", "12-way fuse module: +24 V cut by the E-stop (behind K2)", "fuse rail"),
-        ("F3", "3-pole fuse holder RT18-32, 10 x 38 mm: F3-1 25 A from PSU V+ to K2 (FB2), F3-2 10 A "
-               "to FB1, F3-3 spare", "24 V rail"),
-        ("K2", "24 V contactor BMC7-25U: 1-2 and 3-4 in series feed FB2, 5-6 seal in, 7-8 tell Mega pin 43 "
-               "that motor power is on", "24 V rail"),
-        ("K3, KS", "places only: contactor, sense relay (#570)", "24 V rail"),
+        ("FB2", "12-way fuse module: +24 V cut by the E-stop (behind K2 and K3)", "fuse rail"),
+        ("F3", "3-pole fuse holder RT18-32, 10 x 38 mm: F3-1 %s A from PSU V+ to K2 (FB2), F3-2 10 A "
+               "to FB1, F3-3 spare" % F3Poles[0][1], "24 V rail"),
+        ("K2, K3", "contactors Finder 22.64.0.024.4717: 1-2 of each in series cut FB2, 11-12 (mirror) let Reset work, "
+                   "7-8 hold in", "24 V rail"),
+        ("KS", "relay Finder 38.51.7.024.5050 across FB2: 11-14 tell Mega pin 43 that the bus is live", "24 V rail"),
         ("star S", "the 0 V star at the PSU's -V; the only 0 V to PE bond", "24 V rail"),
-        ("0V-P 1, 2", "0 V power buses, linked: drivers, ODrive, K2 coil, loads", "24 V rail"),
+        ("0V-P 1, 2", "0 V power buses, linked: drivers, ODrive, K2 and K3 coils, loads", "24 V rail"),
         ("servo PSU", "Mean Well DDR-30G-5 at 5.4 V for the gripper and lid servos, -Vo tied to -Vin", "24 V row, back"),
         ("5 V PSU", "Mean Well DDR-30G-5, set for 5.1 V at the Pi: feeds the Pi at the operator panel", "24 V row, back"),
         ("GB1, GB2", "ground bars, Square D PK7GTA, on the base plate", "slot 2; by K1"),
@@ -2383,8 +2475,8 @@ NameParts = [
     ]),
     ("Outside the box (sheet 1)", [
         ("S1, H1", "panel knob that switches K1 on; H1 its lamp, lit while K1 is in", "operator panel"),
-        ("S2", "E-stop mushroom: NC1 drops K2, NC2 tells the Pi (GPIO %s)" % Gpio("E-stop sense"), "operator panel"),
-        ("S3", "Reset push button (NO): pulls K2 in after an E-stop", "operator panel"),
+        ("S2", "E-stop mushroom: NC1 and NC3 drop K2 and K3, NC2 tells the Pi (GPIO %s)" % Gpio("E-stop sense"), "operator panel"),
+        ("S3", "Reset push button (NO): pulls K2 and K3 in after an E-stop", "operator panel"),
         ("S4", "lid switch in series with the UV array: closed = lid shut", "lid"),
         ("S5", "lid switch to Mega pin 39 (UV_LID_INTERLOCK, off for now)", "lid"),
         ("S6", "Start / Resume push button (NO, green): Pi GPIO %s, Run All or resume a hold" % Gpio("S6"),
@@ -2395,7 +2487,7 @@ NameParts = [
         ("Pi", "Raspberry Pi 5 with the touch screen, runs rmr_bridge.py", "operator panel"),
         ("screen", "10.1 in touch screen: HDMI and USB from the Pi, 12 V from the DC-DC", "operator panel"),
         ("ODrive", "ODrive S1 spin coater drive; J11 is its UART", "spin coater base"),
-        ("X, Y (nodes)", "E-stop latch nodes: X after NC1, Y after S3 (sheet 1, rung B)", ""),
+        ("X, Y, Z (nodes)", "E-stop latch: X after NC1, Z after S3, Y at the coils (sheet 1, rung B)", ""),
     ]),
 ]
 
@@ -2411,7 +2503,7 @@ NameEntries = [
     ("gland", "M20 gland, back panel: door 110 V cable"),
     ("slot 1", "upper plate: driver +V and 0 V"),
     ("slot 2", "upper plate: SSR feeds, returns, servo 5.4 V, PE link, 12 V DC-DC, fan, J11"),
-    ("slot 3", "upper plate: E-stop latch, pin 43, door cable"),
+    ("slot 3", "upper plate: E-stop latch, pin 43, 0V-S, door cable"),
 ]
 
 NameAbbrev = [
@@ -2443,8 +2535,8 @@ FieldUse.update({
     # X8's poles are kept for the head, in this order: its light (issue #373) and the crash switch (issue #447)
     ("X8", 1): "head light LED+ (reserved)", ("X8", 2): "head light LED- (reserved)",
     ("X8", 3): "crash switch 0V-S (reserved)", ("X8", 4): "crash switch A12 (reserved)",
-    ("X2", 1): "+24 V to S2 NC1", ("X2", 2): "NC1 out, S3 in (node X)", ("X2", 4): "S3 out (node Y)",
-    ("X2", 6): "spare: NC2 is wired at the panel", ("X2", 7): "spare",
+    ("X2", 1): "+24 V to S2 NC1", ("X2", 2): "NC1 out, S3 in (node X)", ("X2", 3): "S3 out (node Z)",
+    ("X2", 6): "to S2 NC3", ("X2", 7): "from S2 NC3",
     ("X0", 1): "L from the inlet", ("X0", 3): "N from the inlet", ("X0", 5): "PE from the inlet",
     ("X1", 1): "to S1", ("X1", 2): "from S1: K1 coil, H1", ("X1", 3): "N to H1",
     ("PE", 3): "door plate PE", ("0V-S", 9): "ODrive J11-10, ISO GND", ("0V-P 2", "OD"): "ODrive DC-",
@@ -2479,6 +2571,8 @@ def NameEnd(name):
         return "%s %s" % (key, term)
     if key in SsrNames:
         return "%s %s" % (key, term.replace("OUT", "out ").replace("IN", "in ").replace("+", "+").strip())
+    if key == "X2":
+        return "X2 " + X2Labels[int(term.rstrip("ab")) - 1]
     if key[0] == "X" or key == "PE":
         return "%s %s" % (key, term.rstrip("ab"))
     return "%s %s" % (key, term)
@@ -2494,9 +2588,6 @@ TerminalBlocks = [("upper", "X2"), ("upper", "P-UL"), ("upper", "X4"), ("upper",
 def TerminalPlan(d):
     """{(part, terminal): [(where the other end goes, by)]} for one deck; by is the slot or the
     grommet a wire passes, or ''. A wire to a slot is followed to its end on the other deck."""
-    slotUp = dict(((s, b), a) for s, _, a, b, _ in SlotWires())
-    slotLo = dict(((s, a), b) for s, _, a, b, _ in SlotWires())
-    slotWhat = dict(((s, b), (a, what)) for s, _, a, b, what in SlotWires() if a in LowerExits)
     out = {}
     for w in d.Wires:
         for here, there in ((w["a"], w["b"]), (w["b"], w["a"])):
@@ -2504,10 +2595,10 @@ def TerminalPlan(d):
                 continue
             key, term = here.split(".", 1)
             if there in ("S1", "S2", "S3"):
-                s = int(there[1])
-                far = slotUp.get((s, here)) if d.Deck == "upper" else slotLo.get((s, here))
+                s, _, low, high, what = w["slot"]        # not looked up by the end: a clamp may hold two (X2 4)
+                far = low if d.Deck == "upper" else high
                 if far in LowerExits:
-                    text = slotWhat[(s, here)][1].split(":")[0] + ", " + far
+                    text = re.split("[:,]", what)[0] + ", " + far
                 else:
                     text = NameEnd(far)
                 by = "slot %d" % s
@@ -2517,6 +2608,180 @@ def TerminalPlan(d):
                 text, by = NameEnd(there), ""
             out.setdefault((key, term), []).append((text, by))
     return out
+
+
+# The E-stop chain's wires as ADR-0045 (issue #570) sets them: every wire that ends on K2, K3 or KS, (end, end, class,
+# AWG). StopChainChecks() compares the wire lists of sheets 2A and 2B with it, so a change there has to be made twice.
+StopWires = [
+    ("F3.out1", "K2.1", "va", 12), ("K2.2", "K3.2", "va", 12), ("K3.1", "FB2.IN", "ve", 12),
+    ("X2.2b", "K2.7", "ve", 16), ("X2.3b", "K2.11", "ve", 16), ("K2.12", "K3.12", "ve", 16), ("K2.8", "K3.8", "ve", 16),
+    ("K3.11", "X2.4a", "ve", 16), ("K3.7", "X2.4b", "ve", 16), ("K2.A1", "X2.5a", "ve", 18), ("K3.A1", "X2.5b", "ve", 18),
+    ("K2.A2", "X2.6b", "zp", 18), ("K3.A2", "X2.6b", "zp", 18), ("FB2.10", "KS.A1", "ve", 20),
+    ("KS.A1", "SSR-UV.OUT+", "ve", 20), ("KS.A2", "0V-P 2.KS", "zp", 20), ("KS.14", "MEGA.43", "sg", 20),
+    ("KS.11", "0V-S.1a", "zs", 20)]
+# Contacts by device, closed when it is not operated (NC) or operated (NO): the contactors' and KS's (S22EN, XII-2026,
+# p. 5; S38EN, I-2026, p. 1), and S2's and S3's on the cores of the door cable, which end on X2's field side.
+StopContacts = [(k, no, "%s.%s" % (k, a), "%s.%s" % (k, b)) for k in ("K2", "K3")
+                for a, b, no in (("1", "2", True), ("5", "6", True), ("7", "8", True), ("11", "12", False))]
+StopContacts += [("KS", True, "KS.11", "KS.14"), ("S2 NC1", False, "X2.1a", "X2.2a"), ("S3", True, "X2.2a", "X2.3a"),
+                 ("S2 NC3", False, "X2.6a", "X2.7a")]
+DoorCores = [("X2.1a", "va"), ("X2.2a", "ve"), ("X2.3a", "ve"), ("X2.6a", "zp"), ("X2.7a", "zp")]    # with their class
+# The three paths through the contactors: from, the contacts in order, to. Sheet 1 draws them from this table, and
+# StopChainChecks() finds the same contacts in the same order in the wire lists.
+StopPaths = {"reset": ("X2.3a", [("K2", "11", "12"), ("K3", "12", "11")], "X2.4a"),
+             "hold": ("X2.2a", [("K2", "7", "8"), ("K3", "8", "7")], "X2.4a"),
+             "bus": ("F3.out1", [("K2", "1", "2"), ("K3", "2", "1")], "FB2.IN")}
+# What may hang on each fuse module: the far end of every wire on it, its feed among them; FB2 has every driver's +V
+# besides (DriveAxes). All that moves, heats or doses is on FB2, which the E-stop cuts; FB1 stays live.
+BusEnds = {"FB2": ["K3.1", "LB", "servo PSU.IN+", "KS.A1", "SSR-valve.OUT+"],
+           "FB1": ["F3.out2", "5 V PSU.IN+", "12 V DC-DC.+Vin", "tower R.OUT+", "X2.1b", "fan", "supply fans"]}
+
+
+def StopContact(c):
+    """(NO or NC, name) of the contactor contact c, (device, terminal, terminal), as sheet 1 draws it."""
+    dev, a, b = c
+    for d, no, x, y in StopContacts:
+        if d == dev and {x, y} == {"%s.%s" % (dev, a), "%s.%s" % (dev, b)}:
+            return "NO" if no else "NC", "%s %s-%s" % c
+    raise ValueError("%s has no contact %s-%s" % c)
+
+
+def StopNets(wires, blocks, operated, short=(), contacts=True):
+    """Net(end) -> its net's name, with the devices in operated operated, the fuses whole and short joined; without
+    contacts, every contact counts as open."""
+    parent = {}
+
+    def Find(e):
+        while parent.get(e, e) != e:
+            e = parent[e]
+        return e
+
+    def Join(a, b):
+        parent[Find(a)] = Find(b)
+    for a, b, _, _ in wires:
+        for e in (a, b):                                  # a fuse module's and a 0 V bus's outputs are one net
+            key, _, term = e.partition(".")
+            if key in ("FB1", "FB2", "0V-P", "0V-P 2", "Star S"):
+                Join(e, key)
+        Join(a, b)
+    for n in "123":
+        Join("F3.in" + n, "F3.out" + n)
+    Join("PSU.V+a", "PSU.V+b")
+    Join("PSU.V-a", "PSU.V-b")
+    for key, (labels, bridges) in blocks.items():
+        for n in range(1, len(labels) + 1):
+            Join("%s.%da" % (key, n), "%s.%db" % (key, n))
+        for i, j in bridges:
+            for n in range(i + 1, j + 1):
+                Join("%s.%da" % (key, n), "%s.%da" % (key, n + 1))
+    for dev, no, a, b in StopContacts:
+        if contacts and (dev in operated) == no:
+            Join(a, b)
+    if short:
+        Join(*short)
+    return Find
+
+
+def StopChainWires(lo, up):
+    """[(end, end, class, AWG or None)] of both decks' wires, those that change deck once and by their two ends. The end of
+    a wire that leaves the box, or of a fan's, is its exit's name, which has no dot."""
+    exits = {id(w): name for d in (lo, up) for name, e in d.Exits.items() for w in e["wires"]}
+    out = [(w["a"], w["b"] or exits[id(w)], w["cls"], ChainAwg(w["a"], w["b"])) for d in (lo, up) for w in d.Wires if not w["slot"]]
+    return out + [(a, b, c, ChainAwg(a, b, s)) for s, c, a, b, _ in SlotWires()]
+
+
+def StopChainChecks():
+    """Raise unless the wire lists of sheets 2A and 2B close the E-stop chain of ADR-0045 (issue #570): (1) K2, K3 and KS
+    have exactly StopWires, the door cable's cores are on DoorCores, the two fuse modules carry exactly BusEnds, the 0 V
+    trunk is 10 AWG, and no terminal of K2, K3 or X2 has two wires but X2 4's twin ferrule; (2) the paths through the
+    contactors are StopPaths, which sheet 1 draws; (3) walked through the contacts from the supply, the reset path, the
+    seal-in and the bus do what the ADR says in every state, also with one contactor stuck or one short in the door
+    cable; (4) slot 3's lines of the slot table name their wires' ends, and it is at most SlotFillMax full. Returns
+    (states walked, wires in slot 3, its fill).
+
+    The walk is static: it cannot show that both contactors latch before the reset path opens (the ADR's test step 3). The
+    texts written by hand, FieldUse on sheet 2C, OpWiring on 2D and the notes, are not compared."""
+    lo, up = (DeckWiring(Sheet(""), deck, DeckMap()) for deck in ("lower", "upper"))
+    LowerWiring(lo)
+    UpperWiring(up)
+    every = StopChainWires(lo, up)
+    wires = [w for w in every if "." in w[0] and "." in w[1]]
+    blocks = dict(list(lo.Labels.items()) + list(up.Labels.items()))
+    parts = ("K2", "K3", "KS")
+
+    def Key(w):
+        return (tuple(sorted(w[:2])),) + tuple(w[2:])
+    mine = sorted(Key(w) for w in wires if w[0].split(".")[0] in parts or w[1].split(".")[0] in parts)
+    want = sorted(Key(w) for w in StopWires)
+    if mine != want:
+        raise ValueError("the wires on K2, K3 and KS are not those of ADR-0045: extra %s, missing %s"
+                         % ([w for w in mine if w not in want], [w for w in want if w not in mine]))
+    ends = [e for w in every for e in w[:2] if e.split(".")[0] in ("K2", "K3", "X2")]
+    twice = sorted(e for e in set(ends) if ends.count(e) > (2 if e == "X2.6b" else 1))
+    if twice:
+        raise ValueError("%s has two wires: one per terminal, but for X2 4's twin ferrule" % ", ".join(twice))
+    door = sorted((b, c) for a, b, c, _ in every if a == "LF" and b.startswith("X2."))
+    if door != sorted(DoorCores):
+        raise ValueError("the door cable's cores are on %s, %s wanted" % (door, sorted(DoorCores)))
+    for bus, cls in (("FB1", "va"), ("FB2", "ve")):
+        on = [(b if a.split(".")[0] == bus else a, c) for a, b, c, _ in every if bus in (a.split(".")[0], b.split(".")[0])]
+        may = BusEnds[bus] + (["%s.+V" % ax for ax in DriveAxes] if bus == "FB2" else [])
+        if sorted(on) != sorted((e, cls) for e in may):
+            raise ValueError("the wires on %s go to %s, %s wanted, all %s" % (bus, sorted(on), sorted(may), cls))
+    trunk = sorted(tuple(sorted(w[:2])) + w[2:] for w in every if w[3] == 10)
+    if trunk != sorted(tuple(sorted(t)) + ("zp", 10) for t in ZpTrunk):
+        raise ValueError("the 0 V trunk is %s, not %s in 10 AWG" % (trunk, ZpTrunk))
+    net = StopNets(wires, blocks, (), contacts=False)
+    for name, (at, path, end) in StopPaths.items():
+        for dev, a, b in path:
+            if net(at) != net("%s.%s" % (dev, a)):
+                raise ValueError("the %s path does not run from %s to %s.%s" % (name, at, dev, a))
+            at = "%s.%s" % (dev, b)
+        if net(at) != net(end):
+            raise ValueError("the %s path does not run from %s to %s" % (name, at, end))
+
+    def Walk(operated, short=()):
+        """(K2's coil on, K3's, FB2 live, pin 43 low), or None if the 24 V is shorted to 0 V."""
+        net = StopNets(wires, blocks, operated, short)
+        plus, zero = net("PSU.V+a"), net("PSU.V-a")
+        if plus == zero:
+            return None
+        coils = [net(k + ".A1") == plus and net(k + ".A2") == zero for k in ("K2", "K3")]
+        return coils[0], coils[1], net("FB2") == plus, net("MEGA.43") == net("MEGA.GND")
+    states = 0
+    pressed = {"S2 NC1", "S2 NC3"}
+    for k2 in (False, True):
+        for k3 in (False, True):
+            for reset in (False, True):
+                for open_ in ((), ("S2 NC1",), ("S2 NC3",), tuple(pressed)):
+                    for ks in (False, True):
+                        on = set(open_) | {k for k, v in (("K2", k2), ("K3", k3), ("S3", reset), ("KS", ks)) if v}
+                        # Reset pulls them in only with both out; they hold only with both in; either NC drops them
+                        coil = not open_ and ((k2 and k3) or (reset and not k2 and not k3))
+                        if Walk(on) != (coil, coil, k2 and k3, ks):
+                            raise ValueError("the E-stop chain with %s operated: (K2 coil, K3 coil, FB2, pin 43) is %s, "
+                                             "%s wanted" % (sorted(on) or "nothing", Walk(on), (coil, coil, k2 and k3, ks)))
+                        states += 1
+    cores = [x for x, _ in DoorCores]
+    for i, a in enumerate(cores):
+        for b in cores[i + 1:]:
+            got = Walk(pressed | {"K2", "K3", "KS"}, (a, b))
+            if got and (got[0] or got[1]):
+                raise ValueError("with the E-stop pressed, a short from %s to %s holds a contactor in" % (a, b))
+            states += 1
+    net = StopNets(wires, blocks, ())
+    if net("KS.A1") != net("FB2") or net("KS.A2") != net("0V-P"):
+        raise ValueError("KS is not across FB2 and 0V-P")
+    x0, y0, x1, y1 = CableSlots[2]
+    w, h = min(x1 - x0, y1 - y0), max(x1 - x0, y1 - y0)
+    for s, _, a, b, what in SlotWires():
+        if s == 3 and a != "LF" and (NameEnd(a) not in what or NameEnd(b) not in what):
+            raise ValueError("the slot table calls the wire from %s to %s %r" % (NameEnd(a), NameEnd(b), what))
+    dias = [WireDia(c, a, b, s) for s, c, a, b, _ in SlotWires() if s == 3]
+    fill = sum(math.pi * v * v / 4 for v in dias) / (w * (h - w) + math.pi * w * w / 4)
+    if fill > SlotFillMax:
+        raise ValueError("cable slot 3 is %.0f %% full with %d wires, %.0f %% allowed" % (100 * fill, len(dias), 100 * SlotFillMax))
+    return states, len(dias), fill
 
 
 def Wrap(s, width):
@@ -2529,7 +2794,7 @@ def BuildNomenclature():
     DrawFrame(sh, "RMR control panel: names and terminals",
               "Sheet 2C: what each name on sheets 1, 2A and 2B is and where it sits, and what lands on every "
               "terminal. The terminal plan is read from the wire lists that draw sheets 2A and 2B.")
-    lead, size = 2.4, 1.8
+    lead, size = 2.2, 1.8
     perChar = 0.53 * size              # average width of a character of Arial at this size, mm
     cols = [8.0, 95.0, 182.0, 268.0]       # four columns, each 84 mm wide
 
@@ -2579,7 +2844,7 @@ def BuildNomenclature():
     for deck, key in TerminalBlocks:
         d = lo if deck == "lower" else up
         labels, bridges = d.Labels[key]
-        Head("%s  (%s deck)" % (key, deck), keep=len(labels) + 2)
+        Head("%s  (%s deck)%s" % (key, deck, ", clamps named by label" if key == "X2" else ""), keep=len(labels) + 2)
         for n, lab in enumerate(labels, 1):
             first = [i + 1 for i, j in bridges if i + 1 < n <= j + 1]
             inside, field, by = [], FieldUse.get((key, n), ""), set()
@@ -2593,7 +2858,7 @@ def BuildNomenclature():
                 field = (field + " " if field else "") + "(%s)" % ", ".join(sorted(by))
             if not inside and first:
                 inside = ["bridged to %d" % first[0]]
-            Row([(0.0, str(n), 5.0), (5.0, lab, 7.0), (12.5, "; ".join(inside) or "-", 38.0),
+            Row([(0.0, "" if key == "X2" else str(n), 5.0), (5.0, lab, 7.0), (12.5, "; ".join(inside) or "-", 38.0),
                  (52.0, field or "-", 32.0)])
     Head("Buses on the lower deck")
     for key, title in (("Star S", "star S"), ("0V-P", "0V-P 1"), ("0V-P 2", "0V-P 2")):
@@ -2603,14 +2868,22 @@ def BuildNomenclature():
                 ends += [t + (" (%s)" % v if v else "") if t else "%s (%s)" % (FieldUse.get((k, term), "out"), v)
                          for t, v in lst]
         Row([(0.0, title, 11.0), (12.5, "; ".join(ends), 71.0)])
+    Head("E-stop contactors and bus sense relay", keep=4)
+    for key in ("K2", "K3", "KS"):
+        ends = dict((term, "; ".join(t + (" (%s)" % v if v else "") for t, v in lst))
+                    for (k, term), lst in plans["lower"].items() if k == key)
+        order = [t for t in ("1", "2", "11", "12", "14", "7", "8", "A1", "A2") if t in ends]
+        Row([(0.0, key, 6.0), (7.0, ", ".join("%s: %s" % (t, ends[t]) for t in order), 77.0)])
+    Row([(7.0, "K2, K3: one wire a terminal, strip 10 mm. Contacts take 16 AWG or thicker, 3.5 N.m; the coil 18 to 14 AWG, "
+               "0.6 N.m. 5-6 are free. KS: up to two wires of 16 AWG a terminal.", 77.0)], bold0=False)
     Head("Fuses")
     for fb in ("FB1", "FB2"):
         uses = ["%s-%d %s%s" % ("F" + fb[2], i + 1, FuseUse[fb][i], (" (%s A)" % FuseAmps[fb][i]) if FuseAmps[fb][i] else "")
                 for i in range(12)]
         Row([(0.0, fb, 6.0), (7.0, ", ".join(uses), 77.0)])
     Row([(0.0, "F0", 6.0), (7.0, "1 A T, 5 x 20 mm: the K1 rung (S1, K1 coil, H1)", 77.0)])
-    Row([(0.0, "F3", 6.0), (7.0, "10 x 38 mm, DC rated: F3-1 25 A, PSU V+ to K2 (FB2); F3-2 10 A, PSU V+ to "
-                               "FB1; F3-3 spare", 77.0)])
+    Row([(0.0, "F3", 6.0), (7.0, "10 x 38 mm, DC rated: F3-1 %s A, PSU V+ to K2 (FB2); F3-2 10 A, PSU V+ to "
+                               "FB1; F3-3 spare" % F3Poles[0][1], 77.0)])
     Break()
     Head("Cable entries and slots")
     for name, what in NameEntries:
@@ -2630,7 +2903,7 @@ def BuildNomenclature():
     TitleBlock(sh, 256, 186, 92, 21.5, [
         "RMR control panel: names and terminals",
         "Sheet 2C (2A, 2B: the decks; 2D: the panel). Legal 14 x 8.5 in, 100 %.",
-        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-20 (issue #171), revised 2026-12-23.",
+        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-20 (issue #171), revised 2026-12-23 (#570).",
         "Status: design, not yet built or tested.",
         "Circuits: sheet 1. Positions: sheet 3. Wiring: sheets 2A, 2B.",
     ])
@@ -2858,9 +3131,10 @@ OpWiring = [
     ("S1 power knob", "NO, 110 V", "X1 1 in, X1 2 out", "110 V door cable (M20 gland)"),
     ("H1 lamp, in S1", "110 V", "X1 2 and X1 3 (N)", "110 V door cable"),
     ("panel PE", "", "PE 3", "110 V door cable"),
-    ("S2 E-stop", "NC1", "X2 1 (+24 V), X2 2 (node X)", "E-stop loop (LF, slot 3)"),
+    ("S2 E-stop", "NC1", "X2 1 (+24 V), X2 2 (node X)", "E-stop loop, cores 1, 2 (LF)"),
     ("S2 E-stop", "NC2", "Pi GPIO %s and GND, 1 k to 3V3" % Gpio("E-stop sense"), "at the panel"),
-    ("S3 Reset", "NO", "X2 2 (node X) to X2 3 (node Y)", "E-stop loop (LF, slot 3)"),
+    ("S2 E-stop", "NC3", "X2 4 (coils' 0 V side), X2 5 (0V-P 1)", "E-stop loop, cores 4, 5 (LF)"),
+    ("S3 Reset", "NO", "X2 2 (node X) to X2 3 (node Z)", "E-stop loop, cores 2, 3 (LF)"),
     ("S6 Start", "NO", "Pi GPIO %s and GND" % Gpio("S6"), "at the panel"),
     ("S7 Stop", "NO", "Pi GPIO %s and GND" % Gpio("S7"), "at the panel"),
     ("touch screen", "HDMI, USB", "Pi 5", "at the panel"),
@@ -2969,7 +3243,7 @@ def BuildOperatorPanel():
     # the controls where OpControls puts them: the E-stop on its yellow plate and the power knob with its
     # lamp to the left of the screen; Reset, then the soft Start and Stop the Pi reads (issue #218), to its right
     text = {"S2": ["S2  E-STOP", "push to stop, twist to release"], "S1": ["S1  POWER, H1 lamp", "on: K1 in, lamp lit"],
-            "S3": ["S3  RESET", "starts the motors after an E-stop"], "S6": ["S6  START", "Run All, or resume a hold"],
+            "S3": ["S3  RESET", "motor power back after an E-stop"], "S6": ["S6  START", "Run All, or resume a hold"],
             "S7": ["S7  STOP", "soft stop (M410): the run ends"]}
     fills = {"blue": "url(#opBlue)", "green": "url(#opGreen)", "red": "url(#opRed)"}
     for name, kind, x, y in OpControls:
@@ -3050,7 +3324,7 @@ def BuildOperatorPanel():
     TitleBlock(sh, 256, 186, 92, 21.5, [
         "RMR control panel: operator panel",
         "Sheet 2D (2A, 2B: the decks; 2C: names). Legal 14 x 8.5 in, 100 %.",
-        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-20 (#171), rev. 2026-11-12 (#218 to #220).",
+        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-20 (#171), revised 2026-12-23 (#570).",
         "Status: plate and 2020 frame laid out (#219); the arm not chosen.",
         "Circuits: sheet 1. Terminals: sheet 2C.",
     ])
@@ -3077,7 +3351,7 @@ BlockUse = {"blue": "every 0 V terminal: 0V-P, 0V-S and the supplies' own (sheet
 BlockColorOf = {"ac": "black", "va": "red", "ve": "red", "lv": "yellow", "zp": "blue", "zs": "blue",
                 "zl": "blue", "sg": "grey", "pe": "green-yellow"}
 BlockRole = {"ac": "110 VAC line", "N": "110 VAC neutral", "va": "+24 V always on (FB1)",
-             "ve": "+24 V behind K2 (FB2)", "lv": "+5.4 V servo, +5 V Pi", "zp": "0 V power (0V-P)",
+             "ve": "+24 V cut by the E-stop (FB2)", "lv": "+5.4 V servo, +5 V Pi", "zp": "0 V power (0V-P)",
              "zs": "0V-S signal 0 V", "zl": "0 V of the servo and Pi supplies", "sg": "signal",
              "pe": "PE", "": "spare"}
 BlockFill = {"black": "#222222", "grey": TolGrey, "red": TolRed, "blue": TolBlue, "yellow": "#EECC66",
@@ -3197,7 +3471,8 @@ def RailStrip(sh, rail, d, deck, colors, x0, y, title):
             for i, lab in enumerate(labels):
                 BlockChip(sh, x + i * w, y, colors[(deck, label, i + 1)][0], w, H)
                 sh.Text(x + (i + 0.5) * w, y - 0.9, lab, size=1.35, anchor="middle")
-                sh.Text(x + (i + 0.5) * w, y + H + 2.3, str(i + 1), size=1.35, anchor="middle", fill="#444444")
+                if label != "X2":                  # X2 goes by its labels alone (X2Labels)
+                    sh.Text(x + (i + 0.5) * w, y + H + 2.3, str(i + 1), size=1.35, anchor="middle", fill="#444444")
             sh.Wire([(x + 0.3, y - 3.2), (x + 0.3, y - 3.7), (b1 - a0 + x0 - 0.3, y - 3.7),
                      (b1 - a0 + x0 - 0.3, y - 3.2)], "sym")
             sh.Text((x + x0 + b1 - a0) / 2, y - 4.6, label, size=2.0, anchor="middle", weight="bold")
@@ -3250,7 +3525,7 @@ def BuildTerminalColors():
     sh.Text(x, y, "A block takes the color of the wire that lands on it", size=2.2, weight="bold")
     rule = [("black", "110 VAC line"),
             ("grey", "110 VAC neutral (the kits have no white), signals and spares"),
-            ("red", "+24 V, always on and behind K2"),
+            ("red", "+24 V, always on and cut by the E-stop"),
             ("blue", "every 0 V: 0V-P, 0V-S and the supplies' own (blue wire, white bands)"),
             ("yellow", "+5.4 V servo supply: its wire is red, the block says it is not 24 V"),
             ("green-yellow", "PE: grounding blocks, which bond to their rail")]
@@ -3304,7 +3579,8 @@ def BuildTerminalColors():
                        % (Fmt(tx), Fmt(yy - 1.75), Fmt(tx + 122.0), Fmt(yy - 1.75)))
             if j == 0:
                 sh.Text(tx, yy, key, size=1.6, weight="bold")
-            sh.Text(tx + cols[1], yy, str(a) if a == b else "%d-%d" % (a, b), size=1.6)
+            no = ", ".join(X2Labels[a - 1:b]) if key == "X2" else str(a) if a == b else "%d-%d" % (a, b)
+            sh.Text(tx + cols[1], yy, no, size=1.6)
             BlockChip(sh, tx + cols[2], yy - 1.75, c, 2.6, 2.0)
             sh.Text(tx + cols[2] + 3.4, yy, c, size=1.6)
             sh.Text(tx + cols[3], yy, role, size=1.6)
@@ -3315,7 +3591,7 @@ def BuildTerminalColors():
     TitleBlock(sh, 256, 186, 92, 21.5, [
         "RMR control panel: terminal block colors",
         "Sheet 2E (2A, 2B: the decks; 2C: terminals). Legal 14 x 8.5 in, 100 %.",
-        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-22 (issue #207).",
+        "Robot-MakingRobot, docs/wiring. Drawn 2026-10-22 (issue #207), revised 2026-12-23 (#570).",
         "Status: design, not yet built.",
         "Colors from the wire lists of sheets 2A and 2B.",
     ])
@@ -3329,7 +3605,7 @@ def BuildTerminalColors():
 # The 18 in depth (457.2) was rounded down to whole millimetres for a cut-to-order rail; the rails are
 # now cut in the shop, and 457 also leaves the 18 in sheet edge for the plates. The width was 13 in
 # (330) until 2026-10-21: the measured 24 V PSU is 11 mm wider than the assumed one, and across the
-# lower deck at K2 the fuse rail, its duct channel, K2, the lane along K2's top face, MainsGap and the
+# lower deck at the old K2 the fuse rail, its duct channel, K2, the lane along K2's top face, MainsGap and the
 # PSU need 301 of the frame's inside width; 13.5 in gives 302.9 (ADR-0018, issue #202).
 BoxD, BoxW, BoxH = 457.0, 342.9, 279.4
 Frame = 20.0                       # 2020 extrusion on every edge
@@ -3381,13 +3657,11 @@ PartSize = {
     "SSR": (6.1, 88.1, 70.9, True, "rail"),      # LClCTC SSR-41FDD on its 41F-1Z socket, B0D95FQVL6
                                                  # drawing: 0.24 x 3.47 x 2.79 in
     "K1": (36.1, 82.0, 65.0, True, "rail"),      # BAOMAIN HC1-63, B01J1RFZSY: 1.42 x 3.23 x 2.56 in
-    "K2": (36.1, 85.1, 68.1, True, "rail"),      # BAOMAIN BMC7-25U, B0F9YJLLNB: 1.42 x 3.35 x 2.68 in
-    "Ctr": (53.5, 90.0, 68.1, True, "rail"),     # the place kept for each E-stop contactor of issue #570: a 40 or 63 A
-                                                 # Finder 22.44 or 22.64, 53.5 x 90 (95.8 with its clip out), 56.7 over
-                                                 # the rail (data sheet S22EN, XII-2026, p. 14). K2's BMC7-25U, on hand,
-                                                 # is smaller but taller: the place takes its 68.1
-    "KS": (6.2, 88.0, 76.0, False, "rail"),      # the place kept for #570's motor power sense relay, a Finder 38.51:
-                                                 # 6.2 wide (S38EN, I-2026, p. 5); the rest assumed, like the SSRs
+    "Ctr": (53.5, 90.0, 56.7, True, "rail"),     # K2 and K3, the E-stop contactors (issue #570, ADR-0045): Finder
+                                                 # 22.64.0.024.4717, 95.8 across with the clip out, 56.7 over the rail
+                                                 # (data sheet S22EN, XII-2026, p. 14)
+    "KS": (6.2, 87.8, 72.1, True, "rail"),       # the motor bus sense relay, Finder 38.51.7.024.5050 (S38EN, I-2026,
+                                                 # outline drawing, p. 13)
     "FB1": (153.0, 47.8, 43.2, True, "rail"),    # 12-way like FB2: the 2026-09-14 order brought two
                                                  # 12-position modules, not the 6-way (issue #158)
     "FB2": (153.0, 47.8, 43.2, True, "rail"),    # OONO 12-way, B08PT47SFD drawing
@@ -3491,7 +3765,7 @@ BundleGap = 42.0
 # of both rails, 66 tall, so a 106 bay, which rules here. ADR-0011 records the change
 # from ADR-0010's 78.6. The 24 V supply's cover is not in the list: BracketChecks() and tools/psu_board.py hold its
 # height to the mid ring's brackets over it.
-LowerKeys = ("K1", "K2", "Ctr", "KS", "FB1", "FB2", "Bar", "Term", "PETerm", "F0", "PSU6", "PSU5", "Hub")
+LowerKeys = ("K1", "Ctr", "KS", "FB1", "FB2", "Bar", "Term", "PETerm", "F0", "PSU6", "PSU5", "Hub")
 LowBayParts = max(MountedH(k) for k in LowerKeys) + PartClear
 LowTallest = max(LowerKeys, key=MountedH)
 LowBayEntry = (RingOD + 2 * EntryEdge + 2 * Frame
@@ -3871,6 +4145,8 @@ HubLaneMin = 5.0                   # free floor kept between the hub and the low
 LbHubSpan, LbOdriveSpan, HubLbGap = (-21.0, -9.0), (5.0, 21.0), 12.0
 HubCables = 5                      # shielded twisted-pair sensor cables, GX12 pigtails at LB (ADR-0027)
 HubDrainClamps = (2 * HubPeBlocks - 1) * 2   # drains PE-H takes, two to a clamp in twin ferrules
+R24Across = 85.1                   # the 24 V rail is centred for a part this deep: the contactor it was laid out for. The
+                                   # base plate's holes follow it, so it stays although K2 and K3 are 90 deep (issue #570)
 R24Rail0 = 32.0                    # front end of the 24 V rail: F3, K2, K3, Star S, 0V-P, KS. F3
                                    # (issue #205) clears cable slot 3 by 1 mm; the study had 87
 # The mains strip along the right wall, MainsStripW wide (the width the 110 V rail, the mains duct and GB2 were laid out
@@ -3908,6 +4184,7 @@ BackRunX = [u for _, u, _, k in CableEntries if k == "ULM"][0]   # the motor cab
 CableSlots = [(300.0, 156.0, 313.0, 178.0), (290.0, 136.0, 350.0, 149.0), (23.0, 90.0, 36.0, 106.0)]
 SlotUse = ["driver 24 V feeds, 0V-P returns", "SSR feeds and returns, servo 5.4 V",
            "X2, the E-stop latch, pin 43 sense"]
+SlotFillMax = 0.40                 # of a cable slot's area that its wires may take (checked for slot 3, StopChainChecks())
 # PE studs: an M5 through each plate with a ring lug on bare metal, whose 12 AWG wire lands on a ground bar of its
 # deck (BarLandings). Until issue #546 a ground bar's first screw stood there. The base plate's stands outside the
 # 110 VAC compartment, in front of the 5 V PSU; the upper plate's behind the motor cables' back run, clear of the
@@ -6593,7 +6870,7 @@ def LowerRails():
     fuses = DinRun(True, y0 + PartSize["FB2"][1] / 2,
                    RailRun(x0 + 5.0, [("FB2", "FB2"), 6.0, ("FB1", "FB1")]), "RFB", ZoneFill["24"])
     yK = y0 + PartSize["FB2"][1] + Chan
-    k2 = DinRun(True, yK + PartSize["K2"][1] / 2,
+    k2 = DinRun(True, yK + R24Across / 2,
                 RailRun(R24Rail0 + 5.0, [("F3", "F3"), 4.0, ("Ctr", "K2"), ("Ctr", "K3"), 6.0, ("Bar", "Star S"), 6.0,
                                          ("Bar", "0V-P"), 4.0,
                                          ("Bar", "0V-P"), 0.5, ("KS", "KS")]), "R24", ZoneFill["24"])
@@ -6719,7 +6996,7 @@ def Ducts():
     ssrX = (up["logic"]["a1"] + up["SSR"]["centre"] - PartSize["SSR"][1] / 2) / 2
     feedX = FeedX()
     back0, back1 = BackRunX - BackRunW / 2, BackRunX + BackRunW / 2
-    lowY = (lo["fuses"]["centre"] + PartSize["FB2"][1] / 2 + lo["24 V"]["centre"] - PartSize["K2"][1] / 2) / 2
+    lowY = (lo["fuses"]["centre"] + PartSize["FB2"][1] / 2 + lo["24 V"]["centre"] - R24Across / 2) / 2
     mainsX = lo["110 V"]["a0"] - MainsDuctGap - n        # the room in front of it is the supply's
     return [
         ("upper", (FieldRail0, fd[0], back0, fd[1]), DuctNarrow, "duct 1/2 x 1 in: field signals, SSR outputs",
@@ -6790,7 +7067,7 @@ def DeckSolids():
                 out.append(dict(deck=deck, kind="part", box=Box(a0, a1, PartSize[key][1] / 2), key=key,
                                 label=label, fill=KeyFill.get(key, r["fill"]), block=r["block"],
                                 mount=PartSize[key][4], top=MountedH(key),
-                                dashed=label == "K3" or not PartSize[key][3],   # K3 is a place, not fitted (#570)
+                                dashed=not PartSize[key][3],
                                 alongX=ax, mains=mains))
     cover = SupplyFits()
     out.append(dict(deck="lower", kind="part", box=tuple(cover["box"]), key="PSU", label="24 V supply", fill=ZoneFill["110"],
@@ -7351,7 +7628,7 @@ def BuildPacking():
     SectionFrame(fr, BoxW)
     Elevation(fr, "x")
     Tag(fr, lower["fuses"]["centre"], LoDeck + 31, ["FB1, FB2"])
-    Tag(fr, lower["24 V"]["centre"], LoDeck + 45, ["K2", "24 V rail"])
+    Tag(fr, lower["24 V"]["centre"], LoDeck + 45, ["K2, K3", "24 V rail"])
     cover = SupplyCover()
     Tag(fr, (cover["box"][1] + cover["box"][3]) / 2, LoDeck + 44, ["24 V supply's cover", "fans at its right"])
     Tag(fr, upper["field"]["centre"], UpDeck + 21, ["UK 2.5 B", "42 on rail"])
@@ -7481,7 +7758,7 @@ def BuildPacking():
         ("Sizes: along x across x high (mm)", [
             "TB6600 28 x 96 x 68, measured. The 24 V supply's",
             "board: %s. From the listings: K1 HC1-63" % SupplyText(),
-            "36 x 82 x 65; K2, K3: places 53.5 x 90 x 68; FB1",
+            "36 x 82 x 65; K2, K3: 53.5 x 90 x 56.7 (datasheet); FB1",
             "and FB2 153 x 48 x 43; uxcell bar 20 x 78 x",
             "53; SSR 6.1 x 88 x 71 (41F-1Z socket);",
             "UK 2.5 B 6.2 x 42.5 x 42; 5 V and servo DDR-30G-5",
@@ -7492,7 +7769,7 @@ def BuildPacking():
         ("Layout 3b (ADR-0010)", [
             "From the CP-SAT packing study: %s" % "{:,}".format(wireDrawn),
             "conductor-mm as drawn (%s at the study's" % "{:,}".format(wireStudy),
-            "%s bay), against %s for the hand layout." % (Mm(LowBayParts), "{:,}".format(HandWire)),
+            "%s bay; wires before #570), %s by hand." % (Mm(LowBayParts), "{:,}".format(HandWire)),
             "Each block centre is held to layout3b_build",
             ".json; no box overlaps another, and no plate",
             "slot lies over the mains (y %s and up)." % Mm(MainsZoneY)]),
@@ -7960,7 +8237,7 @@ def BuildFrame():
     sh.Text(ax, 126.0, "Assembly", size=1.7, weight="bold")
     steps = [
         ["Caliper a grommet before cutting:" if LowBayEntry > LowBayParts else
-         "Measure K2 before cutting:",
+         "Measure the tallest part before cutting:",
          "the %s sets the lower posts (%s). Measure"
          % ("lower grommet's ring" if LowBayEntry > LowBayParts else "tallest lower part", Mm(LowPostL)),
          "the first stick and a bracket leg, then rerun", "ScrewFits()."],
@@ -9362,11 +9639,11 @@ Buy, LabFirst, Optional, NotBought = "buy", "lab stock first", "optional", "not 
 RollM = 15.24                      # one 50 ft roll of wire
 # The 12 AWG power runs of sheet 2, copper THHN/THWN-2, one 25 ft roll per colour (issue #158): the
 # 12 AWG hookup wire of the 2026-09-14 order is copper-clad aluminum. Colours: US practice for the
-# mains (white is the neutral); red and blue keep the 24 V pair apart from the black line conductor.
+# mains (white is the neutral); red keeps +24 V apart from the black line conductor. The 0 V trunk, blue here until
+# issue #570, is 10 AWG now (BomRows()).
 Thhn12 = [("black", "B0G13JNC44", 18.99, "mains L from the inlet through K1 to the PSU"),
           ("white", "B0G13KR5LS", 16.99, "mains N, the same path"),
-          ("red", "B0G13QR6XF", 16.99, "+24 V: PSU V+ to F3, F3 to K2 and FB1, K2 to FB2"),
-          ("blue", "B0G13KQKBG", 18.99, "0 V power: PSU V- to Star S, Star S to the 0V-P bars, the 0V-P link")]
+          ("red", "B0G13QR6XF", 16.99, "+24 V: PSU V+ to F3, F3 to K2 and FB1, K2 to K3, K3 to FB2")]
 # Copper and aluminum resistivity at 20 C, ohm m: CCA conducts like a copper wire of area A x ratio.
 RhoCu, RhoAl = 1.68e-8, 2.65e-8
 # Cutting the 2020 sticks in house (issue #145): a 10 in miter saw whose maker lists aluminum, a blade
@@ -9739,6 +10016,18 @@ def BomRows():
          "Kimbluth THHN 14 AWG stranded copper, 600 V, nylon over PVC, 50 ft, blue",
          "the 14 AWG runs of sheet 2", "50 ft roll", 1, 23.99, "0 V returns of the same runs",
          "About 28 ft needed, 37 for the NFPA 79 version. " + wread),
+        ("Power wiring", "to choose", NotBought, "10 AWG stranded THHN, blue", "-",
+         "THHN/THWN-2 10 AWG stranded copper, 600 V", "the 0 V trunk of sheet 2", "roll", 1, None,
+         "0 V power: PSU V- to Star S, Star S to 0V-P 1, the link to 0V-P 2 (issue #570, ADR-0045)",
+         "To buy, no price read. 30 A of fuses return on it (F3-1 20 A, F3-2 10 A): 10 AWG in ADR-0019's 60 C column. Try one "
+         "in a uxcell block and in the 24 V board's terminal first: that they take 10 AWG is ASSUMED. If blue is not to be had: "
+         "another color with blue bands, never white, the mains neutral's (ADR-0019). It replaces the blue 12 AWG roll that was on this list"),
+        ("Power wiring", "to choose", NotBought, "16 AWG and 18 AWG stranded copper hookup wire, 300 V, red; 18 AWG also blue", "-",
+         "UL 1007 or better", "K2's and K3's control wires of sheet 2", "roll", 3, None,
+         "16 AWG on K2's and K3's contacts 7, 8, 11 and 12; 18 AWG on their coils, A1 and A2 (issue #570)",
+         "To buy, no price read. The contact terminals take 16 AWG or thicker and the coil's 18 to 14 AWG (Finder S22EN, XII-2026, "
+         "p. 9). No thicker insulation: 14 AWG THHN would fill cable slot 3 past %.0f %%. One twin ferrule for two 18 AWG "
+         "at X2 4: try one in the block" % (100 * SlotFillMax)),
         ("Power wiring", Amz, Buy, "18 AWG UL 1015 hookup wire, 600 V, black, 25 ft", "B0DWT4LT96",
          "MECCANIXITY UL 1015 18 AWG stranded tinned copper, PVC, 600 V, 105 C, 25 ft, black", 1, "25 ft roll",
          1, 9.99, "the F0 rung in the box, L side: X0 to F0, F0 to X1 1, X1 2 to K1 A1",
@@ -9749,14 +10038,29 @@ def BomRows():
         ("Power wiring", Amz, Buy, "DIN fuse holder 10 x 38 mm, 3-pole", "B08XNZ4DG3",
          "BAOMAIN RT18-32(X) 3-pole DIN rail fuse holder for 10 x 38 mm fuses, 600 V AC 30 A, UL Recognized "
          "(E495065), 18 to 8 AWG, copper wire only, blown-fuse LEDs", 1, "each", 1, 10.99,
-         "F3, the trunk fuses on the 24 V rail: F3-1 to K2 (FB2), F3-2 to FB1, F3-3 spare",
+         "F3, the trunk fuses on the 24 V rail: F3-1 to K2 and K3 (FB2), F3-2 to FB1, F3-3 spare",
          "The owner's pick, for its reviews (2026-10-22). The 1200 W PSU can drive more than the FB modules' 30 A "
-         "input and 12 AWG's 25 A, so each trunk has its own fuse (NFPA 79 7.2.1.1). AC ratings only: at 24 V "
+         "input and 12 AWG takes, so each trunk has its own fuse (NFPA 79 7.2.1.1). AC ratings only: at 24 V "
          "the DC-rated fuses interrupt, and the LEDs may not light. Not measured: F3 is dashed on sheet 3. "
          + wread),
-        ("Power wiring", Amz, Buy, "Fuse 10 x 38 mm, 25 A, 1000 V DC, 2-pack", "B0B9M66FCC",
-         "ZOOKOTO 10 x 38 mm 1000 V DC photovoltaic fuses, 25 A, 2 pcs", 1, "pack of 2", 1, 9.99,
-         "F3-1, the FB2 trunk; one spare", "25 A: 12 AWG at 75 C, under the FB module's 30 A input. " + wread),
+        ("Power wiring", "to choose", NotBought, "Fuse 10 x 38 mm, %s A, DC rated" % F3Poles[0][1], "-",
+         "10 x 38 mm fuse for 24 V DC or more, for example a gPV type", 1, "each", 2, None,
+         "F3-1, the FB2 trunk; one spare",
+         "To buy, no price read. 20 A: 12 AWG in ADR-0019's 60 C column (issue #570). It replaces the 25 A pack that was on this "
+         "list. The motors' real current is not measured: by calculation about 10.5 A with the drivers set to 1.5 A"),
+        ("E-stop", "to choose", NotBought, "Contactor, 63 A at 24 V DC, mirror contact, coil 24 V AC/DC", "22.64.0.024.4717",
+         "Finder 22.64.0.024.4717: 3 NO and 1 NC mirror contact (EN 60947-4-1), AgSnO2, 53.5 x 90 x 56.7 on TS35, coil 6 W "
+         "(data sheet S22EN, XII-2026)", 2, "each", 2, None,
+         "K2 and K3: one pole of each in series between F3-1 and FB2 (issue #570, ADR-0045)",
+         "To buy, no price read. Torque 3.5 N.m at the contacts, 0.6 at the coil, one wire a terminal. The BMC7-25U on hand "
+         "leaves the chain: no DC rating is on record for it"),
+        ("E-stop", "to choose", NotBought, "Relay module, 6.2 mm, coil 24 V, gold contact", "38.51.7.024.5050",
+         "Finder 38.51.7.024.5050: 1 changeover, AgNi + Au, 6.2 x 87.8 x 72.1 on TS35 (data sheet S38EN, I-2026)", 1, "each", 1, None,
+         "KS, across the motor bus behind F2-10: its contact feeds Mega pin 43 (issue #570)", "To buy, no price read"),
+        ("E-stop", "to choose", NotBought, "Third NC contact block for the E-stop button S2", "-",
+         "the button's own type", 1, "each", 1, None, "NC3, in the 0 V side of K2's and K3's coils (issue #570)",
+         "To buy, no price read. That the button takes three blocks, and the blocks' rating at 24 V DC for the coils' 0.5 A, are "
+         "ASSUMED: read them off the button. If it takes two: a new 22 mm mushroom with 3 NC"),
         ("Power wiring", Amz, Buy, "Fuse 10 x 38 mm, 10 A, 1000 V DC gPV, 10-pack", "B0B7MX355G",
          "Heschen HSPV-30 10 x 38 mm gPV fuses, 10 A, 1000 V DC, 33 kA, 10 pcs", 1, "pack of 10", 1, 13.49,
          "F3-2, the FB1 trunk; spares", "FB1's four loads are fused at 3 A each. " + wread),
@@ -9937,7 +10241,7 @@ def BomRows():
         ("Tools", "shop", NotBought, "4.2 mm, 7/32 in (5.56 mm) and #26 (3.7 mm) drills (the #26 not confirmed)", "-", "", "", "-", 0, None,
          "bond holes (4.2 through, then tap M5); the operator panel's frame holes (5.56); the ground bars' screws (3.7)", ""),
         ("Not in this BoM", "ordered 2026-09-14", NotBought, "Electrical parts", "-",
-         "K1 and K2, two 12-way fuse modules (FB1, FB2), two terminal kits with 8 USLKG 2.5 ground blocks, five "
+         "K1, a contactor BMC7-25U (no longer used, issue #570), two 12-way fuse modules (FB1, FB2), two terminal kits with 8 USLKG 2.5 ground blocks, five "
          "uxcell 1-in 9-out blocks (Star S and 0V-P use 3), SSRs, buttons, E-stop, tower with buzzer, 20 AWG "
          "copper-clad aluminum wire (below), ferrules and crimper", "", "-", 0, None, "", ""),
         ("Not in this BoM", "on hand", NotBought, "Aluminum DIN rails, %s, slotted"
@@ -10010,7 +10314,8 @@ def BomCsv():
     Total("Total, gantry PE", gantry, "Bought with the box; the survey sets how much of it the gantry takes")
     Total("New spend: control box and gantry PE, fasteners from lab stock, no cutting tools", box - lab + gantry,
           "New spend is what has to be bought new: the control box total less the lab-stock fasteners, "
-          "plus the gantry PE. The optional cutting tools are not in it")
+          "plus the gantry PE. The optional cutting tools are not in it, and neither are the lines without a price: "
+          "issue #570's contactors, relay, contact block, fuses and wire, and the fans")
     Total("Total, cutting tools", byPlan.get(Optional, 0.0),
           "Optional: the alternatives are the shop's saw (no cost) or Misumi cut to order, which ADR-0009 "
           "priced at $146 against $75 for the sticks (+$71)")
@@ -10040,8 +10345,8 @@ ConnectorOf = {
     "motor": MotorConnector + " inline pair, one per motor cable; pin 5 carries the shield drain to PE in the box",
     "field": "GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin "
              "carries the drain of a shielded cable",
-    "loop": "GX12 inline pair, keyed apart from the others; unplugged, it opens S2 NC1's loop and K2 drops, "
-            "as on an E-stop press",
+    "loop": "GX12 inline pair of 5 pins or more for the 5 cores, which mates with no other pair at this hole; unplugged, it "
+            "opens both channels, S2 NC1's and NC3's, and K2 and K3 drop, as on an E-stop press",
     "power": "inline pair, type open: rate its contacts for the fuse it hangs on",
     "usb": "none: the USB cable unplugs at its far end and is pushed back through the grommet",
     "tube": "none: the tube comes off its fitting in the box and is drawn out through the grommet",
@@ -10466,7 +10771,7 @@ def InterfaceMd():
     A("")
     A("## Fuse slots")
     A("")
-    A("FB2 is cut by the E-stop (K2); FB1 stays live through it. Both are 12-way modules.")
+    A("FB2 is cut by the E-stop (K2 and K3 in series, ADR-0045); FB1 stays live through it. Both are 12-way modules.")
     A("")
     for fb in ("FB1", "FB2"):
         A("| %s | Use | Fuse | Reserved |" % fb)
@@ -10602,6 +10907,8 @@ def InterfaceMd():
 def Main():
     outDir = sys.argv[1] if len(sys.argv) > 1 else os.path.join("docs", "wiring")
     os.makedirs(outDir, exist_ok=True)
+    print("E-stop chain (ADR-0045): %d states walked, %d wires in cable slot 3, %.0f %% full"
+          % ((lambda n, k, f: (n, k, 100 * f))(*StopChainChecks())))
     cutFront, cutBack = BuildCutList()
     sheets = [("wiring_schematic_legal.svg", BuildSchematic()),
               ("wiring_din_rails_lower_legal.svg", BuildDeckWiring("lower")),
