@@ -1,0 +1,1000 @@
+{
+ "frame": "X = machine X, Y from the front lower member's inner face toward the back, h above the bench; mm and deg",
+ "pose": {
+  "X": 560.0,
+  "Y": 0.0,
+  "Z": 0.0,
+  "B": 0.0,
+  "C": 30.0
+ },
+ "groups": {
+  "GantryY": {
+   "kind": "linear",
+   "axis": [
+    0,
+    -1,
+    0
+   ],
+   "range": [
+    0.0,
+    170.0
+   ],
+   "home": 0.0,
+   "drawn": 0.0,
+   "unit": "mm",
+   "parent": "",
+   "drive": "G-code Y (two motors)",
+   "what": "X beam, end plates, Y motors; +Y goes to the front",
+   "source": "carriage Y: 170 with Gripper-B (issue #542, whose firmware will call it 200), 150 left of X 350; today's firmware allows 200",
+   "tag": "PROVISIONAL",
+   "parts": [
+    "Gantry_X_beam",
+    "Gantry_Y_plate_left",
+    "Gantry_Y_wheel_left_0",
+    "Gantry_Y_wheel_left_1",
+    "Gantry_Y_motor_left",
+    "Gantry_Y_plate_right",
+    "Gantry_Y_wheel_right_0",
+    "Gantry_Y_wheel_right_1",
+    "Gantry_Y_motor_right",
+    "Gantry_X_chain_bracket"
+   ]
+  },
+  "GantryXChain": {
+   "kind": "follows",
+   "parent": "GantryY",
+   "what": "cable chain: re-form it for each X (fixed end at X 110, moving end 35 right of machine X)",
+   "drive": "with X",
+   "parts": [
+    "Gantry_X_chain"
+   ]
+  },
+  "GantryX": {
+   "kind": "linear",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "range": [
+    26.0,
+    770.0
+   ],
+   "home": 26.0,
+   "drawn": 560.0,
+   "unit": "mm",
+   "parent": "GantryY",
+   "drive": "G-code X",
+   "what": "X carriage at machine X; the head axis is 10 left of it",
+   "source": "firmware X_MAX_POS; the head axis from X 16 on with Gripper-B (issue #545); today's home is machine X 0",
+   "tag": "MEAS",
+   "parts": [
+    "Gantry_X_plate_front",
+    "Gantry_X_plate_back",
+    "Gantry_X_wheel_0",
+    "Gantry_X_wheel_1",
+    "Gantry_X_wheel_2",
+    "Gantry_X_wheel_3",
+    "Gantry_X_motor",
+    "Gantry_X_z_nut_block",
+    "Gantry_X_z_spacer_0",
+    "Gantry_X_z_spacer_1"
+   ]
+  },
+  "HeadZ": {
+   "kind": "linear",
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "range": [
+    0.0,
+    163.5
+   ],
+   "home": 0.0,
+   "drawn": 0.0,
+   "unit": "mm",
+   "parent": "GantryX",
+   "drive": "G-code Z",
+   "what": "Z module and Gripper-B; +Z goes down",
+   "source": "head lead, 2026-12-23: the pad at the chuck; the firmware's Z_MAX_POS 186 is Gripper-A's limit",
+   "tag": "PROVISIONAL",
+   "parts": [
+    "Head_Z_column",
+    "Head_Z_plate_bottom",
+    "Head_Z_plate_top",
+    "Head_Z_screw",
+    "Head_Z_bearing",
+    "Head_Z_coupler",
+    "Head_Z_motor",
+    "Head_GripperB_Body",
+    "Head_GripperB_Gripper_top_v32",
+    "Head_GripperB_Jig_MG995",
+    "Head_GripperB_Leg_0",
+    "Head_GripperB_Leg_1",
+    "Head_GripperB_Leg_2",
+    "Head_GripperB_M3_nut_ear_mg_0",
+    "Head_GripperB_M3_nut_ear_mg_1",
+    "Head_GripperB_M3_nut_ear_mg_2",
+    "Head_GripperB_M3_nut_ear_mg_3",
+    "Head_GripperB_M3_nut_gt_0",
+    "Head_GripperB_M3_nut_gt_1",
+    "Head_GripperB_M3_nut_jig_0",
+    "Head_GripperB_M3_nut_jig_1",
+    "Head_GripperB_M3_nut_leg_0",
+    "Head_GripperB_M3_nut_leg_1",
+    "Head_GripperB_M3_nut_leg_2",
+    "Head_GripperB_M3_washer_ear_mg_0",
+    "Head_GripperB_M3_washer_ear_mg_1",
+    "Head_GripperB_M3_washer_ear_mg_2",
+    "Head_GripperB_M3_washer_ear_mg_3",
+    "Head_GripperB_M3_washer_gt_0",
+    "Head_GripperB_M3_washer_gt_1",
+    "Head_GripperB_M3_washer_jig_0",
+    "Head_GripperB_M3_washer_jig_1",
+    "Head_GripperB_M3x10_ear_mg_0",
+    "Head_GripperB_M3x10_ear_mg_1",
+    "Head_GripperB_M3x10_ear_mg_2",
+    "Head_GripperB_M3x10_ear_mg_3",
+    "Head_GripperB_M3x20_jig_0",
+    "Head_GripperB_M3x20_jig_1",
+    "Head_GripperB_M3x30_gt_0",
+    "Head_GripperB_M3x30_gt_1",
+    "Head_GripperB_M3x30_leg_0",
+    "Head_GripperB_M3x30_leg_1",
+    "Head_GripperB_M3x30_leg_2",
+    "Head_GripperB_Magnet_kc1_leg_0",
+    "Head_GripperB_Magnet_kc1_leg_1",
+    "Head_GripperB_Magnet_kc1_leg_2",
+    "Head_GripperB_Pad_Ecoflex",
+    "Head_GripperB_Pad_base_v04",
+    "Head_GripperB_Servo_MG995_lab",
+    "Head_Camera_Holder",
+    "Head_Camera_Star",
+    "Head_Camera_LedChip",
+    "Head_Camera_Tape",
+    "Head_Camera_HeatPlate",
+    "Head_Camera_Cap",
+    "Head_Camera_ScrewHeads",
+    "Head_Camera_Lens",
+    "Head_Camera_Board",
+    "Head_Camera_BoardBackParts",
+    "Head_Camera_Bridge",
+    "Head_Camera_Pigtail",
+    "Head_Camera_Connector",
+    "Head_Camera_LedCable"
+   ]
+  },
+  "RingFloat": {
+   "kind": "linear",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "range": [
+    0.0,
+    12.2
+   ],
+   "home": 0.0,
+   "drawn": 0.0,
+   "unit": "mm",
+   "parent": "HeadZ",
+   "drive": "pushed up at a press",
+   "what": "magnet ring with its balls and magnets; rests on the legs and rises when it lands",
+   "source": "head lead (float 0 to 12.2)",
+   "tag": "CAD",
+   "parts": [
+    "Head_GripperB_Ring_proposal",
+    "Head_GripperB_Ball1",
+    "Head_GripperB_Ball2",
+    "Head_GripperB_Ball3",
+    "Head_GripperB_Ball4",
+    "Head_GripperB_Ball5",
+    "Head_GripperB_Ball6",
+    "Head_GripperB_LobeMagnet1",
+    "Head_GripperB_LobeMagnet2",
+    "Head_GripperB_LobeMagnet3",
+    "Head_GripperB_Magnet_hold_0_1",
+    "Head_GripperB_Magnet_hold_0_2",
+    "Head_GripperB_Magnet_hold_1_1",
+    "Head_GripperB_Magnet_hold_1_2",
+    "Head_GripperB_Magnet_hold_2_1",
+    "Head_GripperB_Magnet_hold_2_2",
+    "Head_GripperB_Magnet_hold_3_1",
+    "Head_GripperB_Magnet_hold_3_2",
+    "Head_GripperB_Magnet_hold_4_1",
+    "Head_GripperB_Magnet_hold_4_2",
+    "Head_GripperB_Magnet_hold_5_1",
+    "Head_GripperB_Magnet_hold_5_2",
+    "Head_GripperB_Magnet_kc1_ring_0",
+    "Head_GripperB_Magnet_kc1_ring_1",
+    "Head_GripperB_Magnet_kc1_ring_2",
+    "Head_GripperB_Spacer_hold_0",
+    "Head_GripperB_Spacer_hold_1",
+    "Head_GripperB_Spacer_hold_2",
+    "Head_GripperB_Spacer_hold_3",
+    "Head_GripperB_Spacer_hold_4",
+    "Head_GripperB_Spacer_hold_5"
+   ]
+  },
+  "PusherA": {
+   "kind": "linear",
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "range": [
+    0.0,
+    14.25
+   ],
+   "home": 0.0,
+   "drawn": 0.0,
+   "unit": "mm",
+   "parent": "HeadZ",
+   "drive": "with RackA",
+   "what": "pusher foot A; down 4.25, 7.5, 11.0, 14.25 at a rack slide of 5, 10, 15, 20",
+   "source": "head lead, from the CAD",
+   "tag": "CAD",
+   "parts": [
+    "Head_GripperB_Foot_A",
+    "Head_GripperB_ChordPin_A_0",
+    "Head_GripperB_ChordPin_A_1",
+    "Head_GripperB_Dowel_A",
+    "Head_GripperB_CapPin_A",
+    "Head_GripperB_Cap_A",
+    "Head_GripperB_Carriage_A",
+    "Head_GripperB_Piston_A",
+    "Head_GripperB_Rod_A",
+    "Head_GripperB_Spring2_A",
+    "Head_GripperB_Spring_A",
+    "Head_GripperB_Tube_A"
+   ]
+  },
+  "PusherB": {
+   "kind": "linear",
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "range": [
+    0.0,
+    14.25
+   ],
+   "home": 0.0,
+   "drawn": 0.0,
+   "unit": "mm",
+   "parent": "HeadZ",
+   "drive": "with RackB",
+   "what": "pusher foot B, as A",
+   "source": "head lead, from the CAD",
+   "tag": "CAD",
+   "parts": [
+    "Head_GripperB_Foot_B",
+    "Head_GripperB_ChordPin_B_0",
+    "Head_GripperB_ChordPin_B_1",
+    "Head_GripperB_Dowel_B",
+    "Head_GripperB_CapPin_B",
+    "Head_GripperB_Cap_B",
+    "Head_GripperB_Carriage_B",
+    "Head_GripperB_Piston_B",
+    "Head_GripperB_Rod_B",
+    "Head_GripperB_Spring2_B",
+    "Head_GripperB_Spring_B",
+    "Head_GripperB_Tube_B"
+   ]
+  },
+  "Pinion": {
+   "kind": "rotary",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "pivot": [
+    550.0,
+    263.7
+   ],
+   "range": [
+    0.0,
+    null
+   ],
+   "home": 0.0,
+   "drawn": 0.0,
+   "unit": "deg",
+   "parent": "HeadZ",
+   "drive": "servo 0 (M280 P0)",
+   "what": "pinion that slides the two racks apart; the servo angles are not measured",
+   "source": "CAD/R210_redesign",
+   "tag": "ASSUMED",
+   "parts": [
+    "Head_GripperB_Horn_adapter_lab",
+    "Head_GripperB_M3_washer_pinion",
+    "Head_GripperB_M3x10_pinion",
+    "Head_GripperB_M3x6_adapter_0",
+    "Head_GripperB_M3x6_adapter_1",
+    "Head_GripperB_M3x6_adapter_2",
+    "Head_GripperB_M3x6_adapter_3",
+    "Head_GripperB_Pinion_MG995"
+   ]
+  },
+  "RackA": {
+   "kind": "linear",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "range": [
+    0.0,
+    20.0
+   ],
+   "home": 0.0,
+   "drawn": 0.0,
+   "unit": "mm",
+   "parent": "HeadZ",
+   "drive": "with Pinion",
+   "what": "rack A",
+   "source": "head lead, from the CAD (slides 0 to 20)",
+   "tag": "CAD",
+   "parts": [
+    "Head_GripperB_Rack_A"
+   ]
+  },
+  "RackB": {
+   "kind": "linear",
+   "axis": [
+    -1,
+    0,
+    0
+   ],
+   "range": [
+    0.0,
+    20.0
+   ],
+   "home": 0.0,
+   "drawn": 0.0,
+   "unit": "mm",
+   "parent": "HeadZ",
+   "drive": "with Pinion",
+   "what": "rack B",
+   "source": "head lead, from the CAD (slides 0 to 20)",
+   "tag": "CAD",
+   "parts": [
+    "Head_GripperB_Rack_B"
+   ]
+  },
+  "RingMask": {
+   "kind": "carried",
+   "parent": "RingFloat",
+   "what": "a mask on the ring; hide it while the head holds none",
+   "parts": [
+    "Head_Mask_on_ring"
+   ]
+  },
+  "SyringeB": {
+   "kind": "linear",
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "range": [
+    0.0,
+    295.0
+   ],
+   "home": 0.0,
+   "drawn": 0.0,
+   "unit": "mm",
+   "parent": "",
+   "drive": "G-code B",
+   "what": "syringe, its shelf and the plunger drive; +B goes down",
+   "source": "firmware J_MAX_POS",
+   "tag": "MEAS",
+   "parts": [
+    "Syringe_B_nut_block",
+    "Syringe_B_steel_plate",
+    "Syringe_post_2040",
+    "Syringe_arm_0",
+    "Syringe_arm_1",
+    "Syringe_C_column",
+    "Syringe_plate_motor",
+    "Syringe_plate_upper",
+    "Syringe_plate_lower",
+    "Syringe_plate_foot",
+    "Syringe_standoff_0",
+    "Syringe_standoff_1",
+    "Syringe_standoff_2",
+    "Syringe_standoff_3",
+    "Syringe_C_motor",
+    "Syringe_C_screw",
+    "Syringe_C_rod_0",
+    "Syringe_C_rod_1",
+    "Syringe_C_switch",
+    "Syringe_shelf_rail_0",
+    "Syringe_shelf_rail_1",
+    "Syringe_shelf_spacer",
+    "Syringe_barrel_clamp_0",
+    "Syringe_barrel_clamp_1",
+    "Syringe_150mL_barrel",
+    "Syringe_resin",
+    "Syringe_cap_CapYoke",
+    "Syringe_cap_StrutBody",
+    "Syringe_cap_AnchorPin_4x16_and_grub",
+    "Syringe_cap_AnchorPin_4x16_and_grub001",
+    "Syringe_cap_Dowel_4x16",
+    "Syringe_cap_GrubScrew_M3x6",
+    "Syringe_cap_Servo_MG90S",
+    "Syringe_cap_Horn_and_M2x5",
+    "Syringe_cap_HornTube",
+    "Syringe_cap_HornPin_3x8",
+    "Syringe_cap_Post_2020",
+    "Syringe_cap_CornerBrackets_2020",
+    "Syringe_cap_CornerBrackets_2021",
+    "Syringe_cap_YokeBolts_M5x12",
+    "Syringe_cap_YokeBolts_M5x001",
+    "Syringe_cap_YokeWashers_M5",
+    "Syringe_cap_YokeWashers_M001",
+    "Syringe_cap_YokeWashers_M002",
+    "Syringe_cap_YokeWashers_M003",
+    "Syringe_cap_TNuts_M5",
+    "Syringe_cap_TNuts_M001"
+   ]
+  },
+  "PlungerC": {
+   "kind": "linear",
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "range": [
+    0.0,
+    125.0
+   ],
+   "home": 0.0,
+   "drawn": 30.0,
+   "unit": "mm",
+   "parent": "SyringeB",
+   "drive": "G-code C",
+   "what": "plunger carriage, rod and piston; +C dispenses. The part named Syringe_resin shrinks with it",
+   "source": "firmware K_MAX_POS",
+   "tag": "MEAS",
+   "parts": [
+    "Syringe_C_carriage",
+    "Syringe_C_bearing_0",
+    "Syringe_C_bearing_1",
+    "Syringe_C_nut",
+    "Syringe_clamp_frame",
+    "Syringe_clamp_slider",
+    "Syringe_plunger_head",
+    "Syringe_plunger_rod",
+    "Syringe_thumb_pad"
+   ]
+  },
+  "CapArm": {
+   "kind": "rotary",
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "pivot": null,
+   "range": [
+    0.0,
+    null
+   ],
+   "home": 0.0,
+   "drawn": 0.0,
+   "unit": "deg",
+   "parent": "SyringeB",
+   "drive": "tip cap servo (not in the firmware)",
+   "what": "tip cap arm, drawn closed; the open pose is CAD/10_dispense/10-10_Tip_cap_v03_assembly_open.step",
+   "source": "issue #243",
+   "tag": "CAD",
+   "parts": [
+    "Syringe_cap_CapArm",
+    "Syringe_cap_StopperCup",
+    "Syringe_cap_Stopper_size00",
+    "Syringe_cap_CupScrews_M3x18",
+    "Syringe_cap_CupScrews_M3x001",
+    "Syringe_cap_CrankPin_4x16",
+    "Syringe_cap_StrutEye",
+    "Syringe_cap_GuideRod_4x30",
+    "Syringe_cap_Spring_0p7x7x25"
+   ]
+  },
+  "Chuck": {
+   "kind": "rotary",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "pivot": [
+    116.0,
+    221.0
+   ],
+   "range": [
+    null,
+    null
+   ],
+   "home": 0.0,
+   "drawn": 0.0,
+   "unit": "deg",
+   "parent": "",
+   "drive": "M750 (ODrive)",
+   "what": "hub and magnet chuck; turns without a limit",
+   "source": "chuck axis planned, issue #583",
+   "tag": "INTERFACE",
+   "parts": [
+    "Spin_hub",
+    "Spin_chuck_220"
+   ]
+  },
+  "Lid": {
+   "kind": "rotary",
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "pivot": [
+    92.0,
+    399.5
+   ],
+   "range": [
+    0.0,
+    72.5
+   ],
+   "home": 72.5,
+   "drawn": 0.0,
+   "unit": "deg",
+   "parent": "",
+   "drive": "servo 1 (M280 P1): S115 closed, S30 parked",
+   "what": "lid, arm and shaft; 0 closed over the chuck, 72.5 parked toward -X",
+   "source": "issues #540 and #583",
+   "tag": "PROVISIONAL",
+   "parts": [
+    "Spin_lid_plate_lower",
+    "Spin_lid_plate_upper",
+    "Spin_lid_standoffs",
+    "Spin_lid_led_heatsinks",
+    "Spin_lid_led_drivers",
+    "Spin_lid_arm",
+    "Spin_lid_diffuser_Cup",
+    "Spin_lid_diffuser_FacePart",
+    "Spin_lid_diffuser_FittingPC4M10",
+    "Spin_lid_pivot_shaft",
+    "Spin_lid_collar"
+   ]
+  },
+  "LidParked": {
+   "kind": "copy",
+   "parent": "",
+   "what": "the lid drawn a second time, parked: hide it when Lid moves",
+   "parts": [
+    "Spin_lid_parked_plate_lower",
+    "Spin_lid_parked_plate_upper",
+    "Spin_lid_parked_standoffs",
+    "Spin_lid_parked_led_heatsinks",
+    "Spin_lid_parked_led_drivers",
+    "Spin_lid_parked_arm",
+    "Spin_lid_parked_diffuser_Cup",
+    "Spin_lid_parked_diffuser_FacePart",
+    "Spin_lid_parked_diffuser_FittingPC4M10"
+   ]
+  },
+  "Mask_B01": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB01"
+   ]
+  },
+  "Mask_B02": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB02"
+   ]
+  },
+  "Mask_B03": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB03"
+   ]
+  },
+  "Mask_B04": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB04"
+   ]
+  },
+  "Mask_B05": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB05"
+   ]
+  },
+  "Mask_B06": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB06"
+   ]
+  },
+  "Mask_B07": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB07"
+   ]
+  },
+  "Mask_B08": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB08"
+   ]
+  },
+  "Mask_B09": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB09"
+   ]
+  },
+  "Mask_B10": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB10"
+   ]
+  },
+  "Mask_B11": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB11"
+   ]
+  },
+  "Mask_B12": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB12"
+   ]
+  },
+  "Mask_B13": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB13"
+   ]
+  },
+  "Mask_B14": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB14"
+   ]
+  },
+  "Mask_B15": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB15"
+   ]
+  },
+  "Mask_B16": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB16"
+   ]
+  },
+  "Mask_B17": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB17"
+   ]
+  },
+  "Mask_B18": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB18"
+   ]
+  },
+  "Mask_B19": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB19"
+   ]
+  },
+  "Mask_B20": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB20"
+   ]
+  },
+  "Mask_B21": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB21"
+   ]
+  },
+  "Mask_B22": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskB22"
+   ]
+  },
+  "Mask_A01": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA01"
+   ]
+  },
+  "Mask_A02": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA02"
+   ]
+  },
+  "Mask_A03": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA03"
+   ]
+  },
+  "Mask_A04": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA04"
+   ]
+  },
+  "Mask_A05": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA05"
+   ]
+  },
+  "Mask_A06": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA06"
+   ]
+  },
+  "Mask_A07": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA07"
+   ]
+  },
+  "Mask_A08": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA08"
+   ]
+  },
+  "Mask_A09": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA09"
+   ]
+  },
+  "Mask_A10": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA10"
+   ]
+  },
+  "Mask_A11": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA11"
+   ]
+  },
+  "Mask_A12": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA12"
+   ]
+  },
+  "Mask_A13": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA13"
+   ]
+  },
+  "Mask_A14": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA14"
+   ]
+  },
+  "Mask_A15": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA15"
+   ]
+  },
+  "Mask_A16": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA16"
+   ]
+  },
+  "Mask_A17": {
+   "kind": "carried",
+   "parent": "",
+   "what": "a mask in its slot; it joins Fork while the fork carries it",
+   "parts": [
+    "Storage_X1_MaskA17"
+   ]
+  },
+  "Deck": {
+   "kind": "linear",
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "range": [
+    82.07,
+    339.92
+   ],
+   "home": 82.07,
+   "drawn": 339.92,
+   "unit": "mm",
+   "parent": "",
+   "drive": "U axis, not built",
+   "what": "elevator deck; drawn at the presentation",
+   "source": "tools/x1_tower_interface.py (concept, ADR-0040)",
+   "tag": "CAD",
+   "parts": [
+    "Storage_X1_DeckSidePlain",
+    "Storage_X1_DeckBedFrontPlain",
+    "Storage_X1_DeckBedRearPlain",
+    "Storage_X1_DeckPinionPlain1",
+    "Storage_X1_DeckShaftPlain1",
+    "Storage_X1_DeckPinionPlain2",
+    "Storage_X1_DeckShaftPlain2",
+    "Storage_X1_DeckPinionPlain3",
+    "Storage_X1_DeckShaftPlain3",
+    "Storage_X1_DeckShoePlain1",
+    "Storage_X1_DeckShoePlain2",
+    "Storage_X1_DeckShoePlain3",
+    "Storage_X1_DeckShoePlain4",
+    "Storage_X1_DeckSideLobe",
+    "Storage_X1_DeckBedFrontLobe",
+    "Storage_X1_DeckBedRearLobe",
+    "Storage_X1_DeckPinionLobe1",
+    "Storage_X1_DeckShaftLobe1",
+    "Storage_X1_DeckPinionLobe2",
+    "Storage_X1_DeckShaftLobe2",
+    "Storage_X1_DeckPinionLobe3",
+    "Storage_X1_DeckShaftLobe3",
+    "Storage_X1_DeckShoeLobe1",
+    "Storage_X1_DeckShoeLobe2",
+    "Storage_X1_DeckShoeLobe3",
+    "Storage_X1_DeckShoeLobe4",
+    "Storage_X1_DeckCrossShaft",
+    "Storage_X1_DeckPlate",
+    "Storage_X1_DeckRib1",
+    "Storage_X1_DeckRib2",
+    "Storage_X1_DeckForkMotor",
+    "Storage_X1_DeckRailBlock",
+    "Storage_X1_DeckBracket",
+    "Storage_X1_DeckNutYoke",
+    "Storage_X1_DeckScrewNut",
+    "Storage_X1_DeckFarBushing",
+    "Storage_X1_DeckFarHousing"
+   ]
+  },
+  "ForkBelt": {
+   "kind": "follows",
+   "parent": "Deck",
+   "what": "the fork's belt runs with Fork",
+   "drive": "with Fork",
+   "parts": [
+    "Storage_X1_DeckBeltUpperPlain",
+    "Storage_X1_DeckBeltLowerPlain",
+    "Storage_X1_DeckBeltUpperLobe",
+    "Storage_X1_DeckBeltLowerLobe"
+   ]
+  },
+  "Fork": {
+   "kind": "linear",
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "range": [
+    -134.1,
+    102.8
+   ],
+   "home": 0.0,
+   "drawn": 0.0,
+   "unit": "mm",
+   "parent": "Deck",
+   "drive": "fork motor, not built",
+   "what": "fork blades and the mask they carry; minus to cassette B at the front, plus to rack A at the back",
+   "source": "tools/x1_tower_interface.py (concept, ADR-0040)",
+   "tag": "CAD",
+   "parts": [
+    "Storage_X1_BladeLobe",
+    "Storage_X1_BladePlain",
+    "Storage_X1_CarriedMask"
+   ]
+  }
+ }
+}

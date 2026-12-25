@@ -28,7 +28,7 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `build_camera_holder.py` | head camera holder and light | `CAD/16_head_interface/` |
 | `build_enclosure_skin.py` | acrylic skin | `CAD/17_enclosure/` |
 | `build_enclosure_tent.py` | tent | `CAD/17_enclosure/` |
-| `build_asbuilt_assembly.py` | the machine as scanned and as planned (18-01) | `CAD/18_machine_assembly/` |
+| `build_asbuilt_assembly.py`, with `machine_parts.py` and `machine_checks.py` | the machine as scanned and as planned (18-01), with its clash checks and the table of its moving parts | `CAD/18_machine_assembly/` |
 | `build_machine_assembly.py` | every design in its planned place (18-00) | `CAD/18_machine_assembly/` |
 | `build_x1_tower.py`, with `x1_tower_model.py` and `x1_tower_views.py` | X1 storage tower | `CAD/19_x1_tower/` |
 | `x1_tower_animation.py` | the X1 tower's animations | `CAD/19_x1_tower/` |
@@ -57,7 +57,7 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `draw_lid_diffuser.py` | an early sketch of the lid diffuser | `docs/spincoater/` |
 | `build_purchase_bom.py` | the main purchase list. Reads `purchase_bom_lead_lines.csv` | `docs/BOM_PURCHASE_2026-12-08*` |
 | `build_bom_order.py` | order list of the tip cap and the argon purge | `docs/BOM_ORDER.md` |
-| `export_meshes.py`, `cad_mesh.py`, `render_meshes.py` | pictures and animations of CAD files, without a FreeCAD window | where you say |
+| `export_meshes.py`, `cad_mesh.py`, `render_meshes.py` | pictures and animations of CAD files, without a FreeCAD window. `render_meshes.py shots` draws a set of titled pictures with legends | where you say |
 
 ## 4. Checks
 
