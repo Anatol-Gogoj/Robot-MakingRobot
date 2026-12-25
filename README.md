@@ -18,7 +18,7 @@ Start there. It holds only the open tasks.
 | the head on the machine today (Gripper-A) | [`CAD/14_gripper_a/`](CAD/14_gripper_a/) |
 | the next head (Gripper-B), as one assembly | [`CAD/20_gripper_b/`](CAD/20_gripper_b/) |
 | Gripper-B's press pad, its base and its mold | [`CAD/20_gripper_b/`](CAD/20_gripper_b/) |
-| the stamping mask to print | [`CAD/07_mask/`](CAD/07_mask/) |
+| the stamping mask (do not print for devices yet) | [`CAD/07_mask/`](CAD/07_mask/) |
 | to make a mask from your own drawings (trial, not for printing yet) | [`tools/mask_generator/`](tools/mask_generator/README.md) |
 | the filter cartridge to print | [`CAD/06_filter_cartridge/`](CAD/06_filter_cartridge/) |
 | any other part | [`CAD/README.md`](CAD/README.md), one line per folder |
