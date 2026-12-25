@@ -132,7 +132,7 @@ Three lanes exist. Do them one after the other: they use the same machine.
 | Lane | Tasks | Start condition |
 |---|---|---|
 | **A — ODrive** | 1 | Start now. |
-| **B — Firmware** | 5, 18, 19, 22, 6 and 8, 7, 9, 10, 16, 17 | Start after Task 1 and "Install the firmware". |
+| **B — Firmware** | 5, 18, 19, 22, 6 and 8, 7, 9, 10, 16, 17, 23 | Start after Task 1 and "Install the firmware". |
 | **B, later** | 20, 21 | Only when the owner tells you to: Task 20 after pin 43 is wired, Task 21 for Gripper-B. |
 | **D — Shop** | 12, 13 | Start after Task 1 and "Install the firmware". |
 
@@ -915,6 +915,53 @@ waits. Record the lines. Make sure that the search still ends with `ERR: INDEX_H
 
 ---
 
+## Task 23 — Test that the chuck stops at the same angle each time (issue #616)
+
+Added 2026-12-25. Do this task after the firmware of issue #616 is installed. A person must be in the room with a hand on
+the E-stop. Do not touch the chuck while its motor is on. Send `G28` first.
+
+Attach the usual disk to the chuck in the same way as for a real device. Make sure that it cannot come loose. Put nothing
+else on the chuck. The disk stays on for the full task, also for `M752`: its mass is a part of this test, and the bare chuck
+is too small for the photographs.
+
+The motor now stays on until the chuck stands. Then the firmware turns it off and reads the angle again. `HomeSettleErr` is
+that angle at rest. Its older values are the angle at the moment when the motor went off.
+
+Make a thin mark on the rim of the disk and a thin mark on the frame next to it. Put the camera on a stand, so that it
+does not move between the photographs. Put a ruler in the picture, at the height of the marks.
+
+**Step 23.1** — Send `M752` and wait for the last line. Turn the disk by hand until the marks are in line. Let it go and wait until it
+stands by itself. Send `M751`. Make sure that it ends with `OK: HOME_SET`. In this way the zero is at an angle at which the
+chuck can rest. Take a photograph.
+
+**Step 23.2** — Do this ten times, and do not reset the board between them:
+1. Close the lid (`M280 P1 S115`). Send `M750 S1000 D10 A5 C3 H1`. If the motor power comes from a separate 24 V bench
+   supply, use `A10 C20` and not `A5 C3`.
+2. Make sure that the last line is `OK: CYCLE_COMPLETE`.
+3. Open the lid. Do not touch the disk. Take a photograph of the marks.
+4. Record `HomeSettleErr`, the `DEG` of the last `TELEM:` line, and each `WARN:` line with the word `Chuck` or `Angle`.
+
+Measure the distance between the marks in each photograph. Change it to degrees: distance x 57.3 / radius of the mark on
+the disk, both in mm. Give the angles to one side a plus and the angles to the other side a minus. The largest and the
+smallest of the ten angles must be at most 0.27 deg apart. That is 0.5 mm at a radius of 105 mm.
+
+Make sure that the photographs and `DEG` agree. `DEG` 0.90 is 0.90 deg to one side, and `DEG` 359.10 is 0.90 deg to the other
+side. `HomeSettleErr` and `<n>` in the warnings have no sign: they show 0.90 for both, and these two angles are 1.8 deg apart.
+Thus use the photographs and `DEG` to compare the ten angles, and not `<n>`.
+- `WARN: Chuck rests <n> deg from the zero angle (goal 0.18)` is not a failure. If the ten angles
+  are at most 0.27 deg apart, the layers still match. Record it and tell the owner.
+- `WARN: Chuck not at rest yet` or `WARN: Angle at rest not readable`: record how often it comes, and tell the owner.
+
+If you have time: after the tenth photograph, make sure that the last line has come and the disk does not move. Push the disk
+down gently by hand, about 60 mm from its center, as a stamp does. Stop if the disk tips. Remove your hand and take one more
+photograph. It shows if a press turns the chuck (issue #340). Do not count it with the ten.
+
+**Step 23.3** — Send `M752` five times, without a spin between them. Make sure that each one ends with
+`OK: INDEX_COMPLETE`. Record the time from `STATE:HOME_SETTLE` to the last line. The firmware needs less than 1 second more
+than before this change.
+
+---
+
 # LANE D — THE SHOP
 
 ## Task 12 — Test the relays (issue #18)
@@ -1007,6 +1054,7 @@ Send an answer to each of these. The numbers that are not in the table are answe
 | 16 | At which Y does the X beam touch the lowered syringe? | 19 |
 | 17 | Does the motor power input give a false loss while the axes move? | 20 |
 | 18 | How large is the gap between Gripper-B and the frame when the moved X switch clicks? | 21 |
+| 19 | Does the chuck come to rest at the same angle after each spin, and how far from the zero? | 23 |
 
 ---
 

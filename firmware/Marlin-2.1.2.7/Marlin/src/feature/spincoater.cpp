@@ -16,6 +16,7 @@
 #if ENABLED(SPINCOATER)
 
 #include "spincoater.h"
+#include "spincoater_core.h"
 #include "../MarlinCore.h"       // idle()
 
 #if ENABLED(EMERGENCY_PARSER)
@@ -355,7 +356,6 @@ bool Spincoater::feedbackStable(float &pos, float &vel) {
     idle();
     const millis_t t1 = millis();
     if (feedback(p1, v1)) {
-      const millis_t t2 = millis();
       if (feedback(p2, v2)) {
         const millis_t t3 = millis();
         // Generous span: both round trips, plus a floor for millis() coarseness.
@@ -711,7 +711,7 @@ Spincoater::IndexHomeResult Spincoater::doIndexHome() {
     // Measured on the bench 2026-08-13: two index searches, several hand
     // turns apart, both landed at fractional position 0.38 -- 0.38 and
     // 0.3757, agreeing within 1.8 deg against a measured settle error of
-    // 0.86 deg.
+    // 0.86 deg (read as the motor went off, not at rest: issue #616).
     //
     // So an ABSOLUTE multi-turn comparison against the datum is meaningless.
     // fullcode.gcode:36 spins ~833 turns, after which the datum is always
@@ -778,34 +778,30 @@ Spincoater::IndexHomeResult Spincoater::doIndexHome() {
     return IndexHomeResult::Failed;
   }
 
-  bool homed = true;   // gates OK: INDEX_COMPLETE and the return value
-
   while (ODRIVE_SERIAL.available()) ODRIVE_SERIAL.read();
   ODRIVE_SERIAL.print("t 0 ");
   ODRIVE_SERIAL.print(_homePos, 4);
   ODRIVE_NEWLINE();
   ODRIVE_SERIAL.flush();
 
-  const millis_t settleStart = millis();
-  bool settled = false;
-  while (millis() - settleStart < 8000) {
+  // The first reading within 0.003 turns and below 0.05 turns/s passes the home.
+  // On the braking ramp that reading can come 0.9 deg early with the chuck still
+  // turning, so the motor stays on until the chuck stands (issue #616). A chuck
+  // that hunts or sticks short leaves this wait after SPINCOATER_STILL_MAX_MS
+  // and has passed all the same.
+  float pos = 0, vel = 0;
+  SpincoaterCore::SettleRule<SPINCOATER_STILL_READS> settle(millis(), 8000, SPINCOATER_STILL_TURNS, SPINCOATER_STILL_MAX_MS);
+  while (settle.timeCheck(millis()) == SpincoaterCore::Settle::Wait) {
     idle();
-    float pos, vel;
-    if (feedback(pos, vel)) {
-      if (fabs(pos - _homePos) < 0.003f && fabs(vel) < 0.05f) {
-        settled = true;
-        SERIAL_ECHOPGM("echo:SPIN DATA: HomeSettleErr=");
-        SERIAL_ECHO(fabs(pos - _homePos) * 360.0f);
-        SERIAL_ECHOLNPGM(" deg");
-        break;
-      }
-    }
+    if (feedback(pos, vel)
+        && settle.reading(pos - _homePos, vel, SpincoaterCore::floatStep(pos), millis()) == SpincoaterCore::Settle::Done) break;
     safe_delay(50);
   }
 
-  if (!settled) {
-    SERIAL_ECHOLNPGM("echo:SPIN DATA: HomeSettle timeout (8s)");
-    homed = false;   // the axis did not reach the datum — say so
+  bool homed = settle.passed();   // gates OK: INDEX_COMPLETE and the return value
+
+  if (!homed) {
+    SERIAL_ECHOLNPGM("echo:SPIN DATA: HomeSettle timeout (8s)");   // the axis did not reach the datum: say so
 
     // The datum is never moved by a failed settle. The original VanVersion
     // fallback adopted the stop position unconditionally, which silently
@@ -834,9 +830,63 @@ Spincoater::IndexHomeResult Spincoater::doIndexHome() {
   // Return to IDLE, restore velocity mode
   idleAndRestoreVelocityMode();
 
-  // Report position
-  float pos, vel;
-  if (feedback(pos, vel)) {
+  // The motor is off (forceIdle() has printed an ERR: if it could not confirm that),
+  // and its magnets may still pull the chuck a little. Read the angle until the chuck
+  // rests: this is the angle that the next layer gets (#616).
+  SpincoaterCore::RestRule<SPINCOATER_STILL_READS> rest(SPINCOATER_STILL_TURNS);
+  bool posRead = false;
+  if (homed) {
+    const millis_t restStart = millis();
+    while (millis() - restStart < SPINCOATER_REST_MAX_MS) {
+      idle();
+      float p, v;
+      if (feedback(p, v)) {
+        pos = p; vel = v; posRead = true;
+        if (rest.reading(pos - _homePos, SpincoaterCore::floatStep(pos))) break;
+      }
+      safe_delay(50);
+    }
+  }
+  else
+    posRead = feedback(pos, vel);
+
+  // A motor-power loss during the arm, the settle or the readings above
+  // (invalidateFrame() has printed its WARN): whatever they saw was measured in
+  // a frame that no longer holds, so the datum was not reached in any sense that
+  // matters, and no angle at rest is reported. Issue #132. Nothing below calls idle().
+  if (!_frameValid) homed = false;
+
+  // Report the angle at rest, then the position. A chuck that rests off the zero
+  // is a warning and not a failure, until the bench shows what it can hold (#616).
+  if (homed) {
+    const float restDeg = fabs(pos - _homePos) * 360.0f;
+    const SpincoaterCore::Rest at = rest.result(SPINCOATER_STILL_TURNS);
+    if (at != SpincoaterCore::Rest::Unreadable) {
+      SERIAL_ECHOPGM("echo:SPIN DATA: HomeSettleErr=");
+      SERIAL_ECHO(restDeg);
+      SERIAL_ECHOLNPGM(" deg");
+    }
+    switch (at) {
+      case SpincoaterCore::Rest::OnTarget: break;
+      case SpincoaterCore::Rest::OffTarget:
+        SERIAL_ECHOPGM("echo:SPIN WARN: Chuck rests ");
+        SERIAL_ECHO(restDeg);
+        SERIAL_ECHOPGM(" deg from the zero angle (goal ");
+        SERIAL_ECHO((SPINCOATER_STILL_TURNS) * 360.0f);
+        SERIAL_ECHOLNPGM(")");
+        break;
+      case SpincoaterCore::Rest::Moving:
+        SERIAL_ECHOPGM("echo:SPIN WARN: Chuck not at rest yet, last read ");
+        SERIAL_ECHO(restDeg);
+        SERIAL_ECHOLNPGM(" deg from the zero angle");
+        break;
+      case SpincoaterCore::Rest::Unreadable:
+        SERIAL_ECHOLNPGM("echo:SPIN WARN: Angle at rest not readable");
+        break;
+    }
+  }
+
+  if (posRead) {
     float deg = fmod((pos - _homePos) * 360.0f, 360.0f);
     if (deg < 0) deg += 360.0f;
     SERIAL_ECHOPGM("echo:SPIN TELEM: RPM=");
@@ -846,12 +896,6 @@ Spincoater::IndexHomeResult Spincoater::doIndexHome() {
     SERIAL_ECHOPGM(" DEG=");
     SERIAL_ECHOLN(deg);
   }
-
-  // A motor-power loss during the arm or the settle (invalidateFrame() has
-  // printed its WARN): whatever the settle loop saw was measured in a frame
-  // that no longer holds, so the datum was not reached in any sense that
-  // matters. Issue #132.
-  if (!_frameValid) homed = false;
 
   if (homed) SERIAL_ECHOLNPGM("echo:SPIN OK: INDEX_COMPLETE");
   else       SERIAL_ECHOLNPGM("echo:SPIN ERR: INDEX_INCOMPLETE -- datum not reached");

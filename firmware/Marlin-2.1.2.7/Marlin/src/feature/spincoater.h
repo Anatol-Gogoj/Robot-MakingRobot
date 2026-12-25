@@ -180,7 +180,7 @@ namespace Spincoater {
 
   /** The three ways doIndexHome() can end (docs/adr/0026, issue #45). */
   enum class IndexHomeResult : uint8_t {
-    Settled,             // search completed, rotor settled on the datum
+    Settled,             // search completed, rotor reached the datum (within 1.08 deg; the angle at rest is in HomeSettleErr)
     ReferencedNoDatum,   // search completed, no datum, settle skipped
     Failed               // search failed, or the settle to the datum failed
   };
@@ -195,8 +195,9 @@ namespace Spincoater {
    * starts, and M750 H1's fallback doSetHome() is refused. Never sets or clears the datum
    * (docs/adr/0002 rule 1): with no datum it skips the settle and returns
    * ReferencedNoDatum. With a datum it drops whole turns from it before the
-   * settle (gotcha 20), which keeps its angle. Physically rotates the chuck.
-   * Calls idle() internally.
+   * settle (gotcha 20), which keeps its angle. The motor stays on until the
+   * chuck stands, and HomeSettleErr is the angle after it is off (issue #616).
+   * Physically rotates the chuck. Calls idle() internally.
    */
   IndexHomeResult doIndexHome();
 
