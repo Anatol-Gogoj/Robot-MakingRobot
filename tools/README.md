@@ -67,6 +67,7 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `check_wiring_pins.py` | the drawn pins against the firmware's pins |
 | `check_dxf.py` | laser files with one part. Pass the files as arguments, or it checks nothing |
 | `check_nest.py` | laser files with several parts on one sheet. Pass the files as arguments, or it checks nothing |
+| `box_heat.py` | the air temperature in both bays of the control box, calculated from stated loads (ADR-0044). Nothing is measured |
 | `check_tower_constants.py` | the firmware's storage tower numbers against `stowage_interface.py` |
 | `keepout_host_test.py` | the firmware's keep-out test, on a PC. Needs a C++ compiler |
 | `syringe_guard_host_test.py` | the firmware's syringe guard, on a PC. Needs a C++ compiler |

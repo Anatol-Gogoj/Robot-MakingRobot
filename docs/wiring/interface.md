@@ -41,7 +41,7 @@ Each grommet is a 50 mm hole halfway up its panel's window (flange 59.9 across).
 | LF | lower front | 130 | 43.59 | 0 | 130 | 54.59 | Ø 50 | Pi 5 V feed, screen 12 V, E-stop loop, sensor hub USB |
 | LB | lower back | 80 | 43.59 | 457 | 80 | 54.59 | Ø 50 | ODrive 24 V feed, J11, sensor hub cables, SDP810 tubes |
 | gland | lower back | 205 | 43.59 | 457 | 205 | 54.59 | Ø 20.5, M20 x 1.5 | the 110 VAC panel cable (ADR-0013) |
-| inlet | lower back | 274 | 58 | 457 | 274 | 69 | 73.5 x 29, R 2.95; flange 91.5 x 32.5 | mains L, N, PE: C14, Schurter DF11.1089.0010.01; its 2-pole 15 A breaker is Q0 (ADR-0041); 52.3 deep behind the panel |
+| inlet | lower back | 268 | 55 | 457 | 268 | 66 | 73.5 x 29, R 2.95; flange 91.5 x 32.5 | mains L, N, PE: C14, Schurter DF11.1089.0010.01; its 2-pole 15 A breaker is Q0 (ADR-0041); 52.3 deep behind the panel |
 
 Issue #277 (ADR-0031) set these entries: the left wall keeps only the storage strip's cables (UL, ULM), every gantry, syringe block and spin coater cable leaves by the right wall or the back, and the operator panel's by the front. UB, LB and LF keep their rings outside the back wall's mains span and the 110 VAC compartment's edge (y 183.9). Outside the box, a motor entry's hole stands at least 42 mm from a signal entry's, edge to edge (#275's near-length rule); the closest pair is ULM and UB at 61.6 mm.
 
@@ -77,7 +77,7 @@ Every cable that leaves the box ends in an inline connector on a pigtail of abou
 | LF | E-stop loop, from X2 | GX12 inline pair, keyed apart from the others; unplugged, it opens S2 NC1's loop and K2 drops, as on an E-stop press |
 | LF | sensor hub USB, to the host (#234, issue #336) | none: the USB cable unplugs at its far end and is pushed back through the grommet |
 | LB | ODrive 24 V feed, F2-8 and 0V-P 2 | inline pair, type open: rate its contacts for the fuse it hangs on |
-| LB | J11, the ODrive UART, to the spin coater base | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
+| LB | J11, the ODrive's isolated UART, to the spin coater base: 4 conductors and the shield's drain, so a pair with 5 pins | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
 | LB | the sensor hub's 5 shielded sensor cables, on the hub's side of the hole (#234, issue #336) | GX12 inline pairs, one per cable, keyed or of different pin counts (see the rule above); a spare pin carries the drain of a shielded cable |
 | LB | the SDP810's two tubes, to the FFU plenum and the work area (#333) | none: the tube comes off its fitting in the box and is drawn out through the grommet |
 | gland | 110 VAC panel cable: X1 1-3 and PE | unchanged, no pigtail |
@@ -87,7 +87,7 @@ ADR-0031 (amends ADR-0022): the strip motors' cables (A and U) take the back run
 
 ## Driver slots (ADR-0022)
 
-Eight TB6600 on the drivers' rail (x 23 to 299 at y 202.5), left edges at x = 28 + 34 i. Every slot is used; there is no ninth: cable slot 1 starts at x 300, past the rail's end.
+Eight TB6600 on the drivers' rail (x 23 to 299 at y 202.5), left edges at x = 28 + 34 i. Every slot is used; the rail takes no ninth: cable slot 1 starts at x 300, past the rail's end.
 
 | Slot | Axis | Marlin axis | Role | x | y | Fuse | PUL, DIR, ENA | Current | Leaves by |
 |---|---|---|---|---|---|---|---|---|---|
@@ -99,6 +99,13 @@ Eight TB6600 on the drivers' rail (x 23 to 299 at y 202.5), left edges at x = 28
 | 5 | B | J | syringe height | 198 to 226 | 154.5 to 250.5 | F2-6, 5 A | 21, 22, 31 | not set | UR |
 | 6 | C | K | syringe plunger | 232 to 260 | 154.5 to 250.5 | F2-7, 5 A | 13, 19, 20 | not set | UR |
 | 7 | U | U, firmware pending | mask library elevator | 266 to 294 | 154.5 to 250.5 | F2-12, 5 A | 37, 41, 49 | 0.5 A | ULM |
+
+Places kept for drivers 9 and 10 (issue #571, ADR-0044), not fitted: each hangs from the lid ring's back rail by a printed carrier, on edge. They have no Mega pins and no fuse way of their own: each would share one way of FB2 with a driver set to 0.5 A.
+
+| Place | x | y | z | Shares |
+|---|---|---|---|---|
+| driver 9 | 405 to 433 | 102 to 198 | 200 to 268 | F2-5 with A |
+| driver 10 | 405 to 433 | 202 to 298 | 200 to 268 | F2-12 with U |
 
 Driver current (`DriverAmps`): the TB6600's DIP setting, on each driver's label on sheet 2B. U and A drive the storage towers' worm stages at 0.5 A, the lowest setting of the common TB6600 table (owner, 2026-11-28, #300, ADR-0030); a bench step confirms it on the installed units' printed table. The others are not set on the sheets.
 
@@ -113,10 +120,10 @@ FB2 is cut by the E-stop (K2); FB1 stays live through it. Both are 12-way module
 | F1-3 | 12 V DC-DC | 3 A |  |
 | F1-4 | tower | 3 A |  |
 | F1-5 | latch | 3 A |  |
-| F1-6 | spare |  |  |
-| F1-7 | spare |  |  |
-| F1-8 | spare |  |  |
-| F1-9 | spare |  |  |
+| F1-6 | spare |  | head camera light, 24 V, 1 A (head and dispense, #373) |
+| F1-7 | spare |  | up camera light, 24 V, 1 A, PROVISIONAL: its plan is not approved yet (head and dispense, #549) |
+| F1-8 | fan | 1 A |  |
+| F1-9 | supply fans | 1 A |  |
 | F1-10 | spare |  |  |
 | F1-11 | spare |  |  |
 | F1-12 | spare |  |  |
@@ -256,6 +263,9 @@ Mega I2C is not available (20 is K ENABLE, 21 is J STEP), and neither is Serial1
 | 17 | software E-stop button (M112) | the example config only | `rmr_io.example.json` only |
 | 23 | UV off button | the example config only | `rmr_io.example.json` only |
 | 24 | valve shut button | the example config only | `rmr_io.example.json` only |
+| 12 | head camera light | SSR input +, issue #373 | reserved, not drawn |
+| 27 | frame lights | issue #372, parked | reserved, not drawn |
+| 21 | up camera light | issue #549, its plan not approved yet; the fallback is GPIO 19 | PROVISIONAL, not drawn |
 
 The camera (#240) is a USB device on the Pi, mounted on the gantry head; it uses no GPIO.
 

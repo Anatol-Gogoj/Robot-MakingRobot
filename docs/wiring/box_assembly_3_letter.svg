@@ -412,15 +412,14 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="90.93" y="193.8" width="3.7" height="3.7" fill="#BBBBBB" stroke="#000" stroke-width="0.15"/>
 <rect x="14.26" y="147.6" width="59.63" height="2.35" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
 <rect x="59.06" y="169.91" width="2.35" height="23.33" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
-<rect x="61.2" y="150.38" width="13.52" height="2.06" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
-<rect x="61.2" y="157.05" width="13.52" height="2.06" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
+<rect x="72.41" y="152.06" width="2.06" height="13.52" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
+<rect x="61.67" y="169.91" width="13.52" height="2.06" fill="none" stroke="#000" stroke-width="0.12" stroke-dasharray="1.2 .7"/>
 <circle cx="71.11" cy="161.78" r="1.02" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <rect x="14.26" y="139.44" width="59.63" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
 <rect x="74.07" y="138.95" width="16.3" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
-<rect x="15.93" y="155.08" width="42.22" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
+<rect x="15.93" y="155.08" width="47.78" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
 <rect x="74.91" y="155.54" width="7.69" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
 <rect x="82.69" y="155.54" width="7.69" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
-<rect x="14.26" y="178.33" width="44.44" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
 <rect x="61.76" y="178.33" width="28.61" height="6.48" fill="#77AADD" stroke="#000" stroke-width="0.25"/>
 <path class="zl" d="M101 126.5 L213 126.5"/>
 <path class="zl" d="M101 130.19 L213 130.19"/>
@@ -429,10 +428,9 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M101 141.28 L213 141.28"/>
 <path class="sg" d="M101 144.97 L213 144.97"/>
 <path class="sg" d="M101 148.67 L213 148.67"/>
-<path class="sg" d="M101 152.36 L213 152.36"/>
-<path class="zl" d="M101 156.06 L213 156.06"/>
+<path class="zl" d="M101 152.36 L213 152.36"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: lower module (steps 1 to 3)</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-17, issues #408, #350, #527 and #546, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-23, issues #408, #350, #527, #546 and #571, from tools/draw_box_assembly.py (numbers: draw_wiring.py, build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 3 of 6</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">1  Bottom ring and lower posts</text>
 <text x="10.7" y="73.95" font-size="2.6" text-anchor="middle" font-weight="bold">4</text>
@@ -471,16 +469,15 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="144" y="117.52" font-size="2.15">-</text>
 <text x="146" y="117.52" font-size="2.15">Studs (18): 12 into each lower post top with blue threadlocker, 38 standing above it.</text>
 <text x="8" y="130" font-size="2.9" font-weight="bold">3  Lower DIN rails on the base plate</text>
-<text x="67.96" y="152.01" font-size="1.6" text-anchor="middle">GB1</text>
-<text x="67.96" y="158.67" font-size="1.6" text-anchor="middle">GB2</text>
+<text x="74.04" y="158.81" font-size="1.6" text-anchor="middle" transform="rotate(-90 74.04 158.81)">GB1</text>
+<text x="68.43" y="171.54" font-size="1.6" text-anchor="middle">GB2</text>
 <text x="69.31" y="162.48" font-size="1.8" text-anchor="end">PE</text>
 <text x="44.07" y="143.44" font-size="2.1" text-anchor="middle" font-weight="bold">a  L2 fuses</text>
 <text x="82.22" y="142.94" font-size="2.1" text-anchor="middle" font-weight="bold">b</text>
-<text x="37.04" y="159.07" font-size="2.1" text-anchor="middle" font-weight="bold">c  S1 24 V</text>
+<text x="39.81" y="159.07" font-size="2.1" text-anchor="middle" font-weight="bold">c  S3 24 V</text>
 <text x="78.75" y="159.53" font-size="2.1" text-anchor="middle" font-weight="bold">d</text>
 <text x="86.53" y="159.53" font-size="2.1" text-anchor="middle" font-weight="bold">e</text>
-<text x="36.48" y="182.32" font-size="2.1" text-anchor="middle" font-weight="bold">f  L4 24 V PSU</text>
-<text x="76.06" y="182.32" font-size="2.1" text-anchor="middle" font-weight="bold">g  L3 110 V</text>
+<text x="76.06" y="182.32" font-size="2.1" text-anchor="middle" font-weight="bold">f  L3 110 V</text>
 <text x="10" y="200.5" font-size="2">front</text>
 <text x="94.63" y="200.5" font-size="2" text-anchor="end">back</text>
 <text x="52.31" y="200.5" font-size="2" text-anchor="middle">left wall at the top</text>
@@ -512,12 +509,12 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="199.2" y="136.33" font-size="2.15" text-anchor="end">44.2</text>
 <text x="212.2" y="136.33" font-size="2.15" text-anchor="end">2</text>
 <text x="101.8" y="140.03" font-size="2.15">c</text>
-<text x="110.8" y="140.03" font-size="2.15">S1</text>
+<text x="110.8" y="140.03" font-size="2.15">S3</text>
 <text x="121.8" y="140.03" font-size="2.15">24 V</text>
-<text x="150.2" y="140.03" font-size="2.15" text-anchor="end">228</text>
+<text x="150.2" y="140.03" font-size="2.15" text-anchor="end">258</text>
 <text x="151.8" y="140.03" font-size="2.15">x</text>
 <text x="173.2" y="140.03" font-size="2.15" text-anchor="end">32</text>
-<text x="185.2" y="140.03" font-size="2.15" text-anchor="end">260</text>
+<text x="185.2" y="140.03" font-size="2.15" text-anchor="end">290</text>
 <text x="199.2" y="140.03" font-size="2.15" text-anchor="end">131.3</text>
 <text x="212.2" y="140.03" font-size="2.15" text-anchor="end">3</text>
 <text x="101.8" y="143.72" font-size="2.15">d</text>
@@ -539,29 +536,53 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="199.2" y="147.42" font-size="2.15" text-anchor="end">133.8</text>
 <text x="212.2" y="147.42" font-size="2.15" text-anchor="end">2</text>
 <text x="101.8" y="151.11" font-size="2.15">f</text>
-<text x="110.8" y="151.11" font-size="2.15">L4</text>
-<text x="121.8" y="151.11" font-size="2.15">24 V PSU</text>
-<text x="150.2" y="151.11" font-size="2.15" text-anchor="end">240</text>
+<text x="110.8" y="151.11" font-size="2.15">L3</text>
+<text x="121.8" y="151.11" font-size="2.15">110 V</text>
+<text x="150.2" y="151.11" font-size="2.15" text-anchor="end">154.5</text>
 <text x="151.8" y="151.11" font-size="2.15">x</text>
-<text x="173.2" y="151.11" font-size="2.15" text-anchor="end">23</text>
-<text x="185.2" y="151.11" font-size="2.15" text-anchor="end">263</text>
+<text x="173.2" y="151.11" font-size="2.15" text-anchor="end">279.5</text>
+<text x="185.2" y="151.11" font-size="2.15" text-anchor="end">434</text>
 <text x="199.2" y="151.11" font-size="2.15" text-anchor="end">256.9</text>
 <text x="212.2" y="151.11" font-size="2.15" text-anchor="end">3</text>
-<text x="101.8" y="154.81" font-size="2.15">g</text>
-<text x="110.8" y="154.81" font-size="2.15">L3</text>
-<text x="121.8" y="154.81" font-size="2.15">110 V</text>
-<text x="150.2" y="154.81" font-size="2.15" text-anchor="end">154.5</text>
-<text x="151.8" y="154.81" font-size="2.15">x</text>
-<text x="173.2" y="154.81" font-size="2.15" text-anchor="end">279.5</text>
-<text x="185.2" y="154.81" font-size="2.15" text-anchor="end">434</text>
-<text x="199.2" y="154.81" font-size="2.15" text-anchor="end">256.9</text>
-<text x="212.2" y="154.81" font-size="2.15" text-anchor="end">3</text>
-<text x="101" y="159.46" font-size="2.15">Piece: the rail's mark on sheet 6, section R. From, To and Centre are deck mm: x from the frame's front face, y from</text>
-<text x="101" y="162.21" font-size="2.15">its left face (the plate's edges). Screws: M5 x 12 down through a Ø5.5 hole, a plain M5 nut under it, no washer, at</text>
-<text x="101" y="164.96" font-size="2.15">least 15 from a rail end (sheet 4); drill the plate at assembly, the holes are not in its DXF. Blue threadlocker on</text>
-<text x="101" y="167.72" font-size="2.15">the threads below the plate just before each nut; let it cure (time on its label) before the module is moved. OWED:</text>
-<text x="101" y="170.47" font-size="2.15">the rails' slot width (an M5 needs 5.2 or more). Dashed: the wire ducts (sheet 2), fitted with the wiring: the same</text>
-<text x="101" y="173.22" font-size="2.15">nuts, screws only snug, threadlocker kept off their plastic base. Under the base plate the nuts and tails stand clear</text>
-<text x="101" y="175.97" font-size="2.15">of the bench on the feet (NutFits, sheet 4). Wire the lower deck (sheet 2A) before step 9, every 110 VAC terminal</text>
-<text x="101" y="178.72" font-size="2.15">finger-safe or covered (ADR-0013); bond each part to PE and measure it (sheet 4).</text>
+<text x="101" y="155.76" font-size="2.15">Piece: the rail's mark on sheet 6, section R. From, To and Centre are deck mm: x from the frame's front face, y from</text>
+<text x="101" y="158.52" font-size="2.15">its left face (the plate's edges). Screws: M5 x 12 down through a Ø5.5 hole, a plain M5 nut under it, no washer, at</text>
+<text x="101" y="161.27" font-size="2.15">least 15 from a rail end (sheet 4); drill the plate at assembly, the holes are not in its DXF. Blue threadlocker on</text>
+<text x="101" y="164.02" font-size="2.15">the threads below the plate just before each nut; let it cure (time on its label) before the module is moved. OWED:</text>
+<text x="101" y="166.77" font-size="2.15">the rails' slot width (an M5 needs 5.2 or more). Dashed: the wire ducts (sheet 2), fitted with the wiring: the same</text>
+<text x="101" y="169.52" font-size="2.15">nuts, screws only snug, threadlocker kept off their plastic base. Under the base plate the nuts and tails stand clear</text>
+<text x="101" y="172.28" font-size="2.15">of the bench on the feet (NutFits, sheet 4). The plate is already drilled for older rail places: sheet 4 says which</text>
+<text x="101" y="175.03" font-size="2.15">old holes to reuse. The 24 V supply has no rail: its board stands on standoffs in front of the mains duct, under its</text>
+<text x="101" y="177.78" font-size="2.15">printed cover (at the right and step 9), to issue #581's drawing. Leave it unpowered: step 9 says until when. Wire the</text>
+<text x="101" y="180.53" font-size="2.15">lower deck (sheet 2A) before step 9, every 110 VAC terminal finger-safe or covered (ADR-0013); bond each part to PE</text>
+<text x="101" y="183.28" font-size="2.15">and measure it (sheet 4).</text>
+<text x="217" y="123" font-size="2.9" font-weight="bold">24 V supply's cover, mid ring on</text>
+<text x="217" y="127.2" font-size="2.15">1</text>
+<text x="219.6" y="127.2" font-size="2.15">Cord out, upper plate (7) off with all that</text>
+<text x="219.6" y="129.95" font-size="2.15">stands on it.</text>
+<text x="217" y="133.2" font-size="2.15">2</text>
+<text x="219.6" y="133.2" font-size="2.15">Mid ring's front right corner bracket (17)</text>
+<text x="219.6" y="135.96" font-size="2.15">out: two M5 screws, from above. The other</text>
+<text x="219.6" y="138.71" font-size="2.15">brackets hold the ring.</text>
+<text x="217" y="141.96" font-size="2.15">3</text>
+<text x="219.6" y="141.96" font-size="2.15">Film, board on its standoffs, its wires on.</text>
+<text x="219.6" y="144.71" font-size="2.15">Pull the fans' lead pair aside at the front</text>
+<text x="219.6" y="147.46" font-size="2.15">right corner.</text>
+<text x="217" y="150.72" font-size="2.15">4</text>
+<text x="219.6" y="150.72" font-size="2.15">Front piece of the cover (hood): down 5 to</text>
+<text x="219.6" y="153.47" font-size="2.15">the left of its place until its foot is 26</text>
+<text x="219.6" y="156.22" font-size="2.15">over the plate, 5 to the right, then down.</text>
+<text x="219.6" y="158.97" font-size="2.15">If it touches the ring, stop: loosen the</text>
+<text x="219.6" y="161.72" font-size="2.15">ring or take it off.</text>
+<text x="217" y="164.98" font-size="2.15">5</text>
+<text x="219.6" y="164.98" font-size="2.15">Rear piece (terminal cover) straight down.</text>
+<text x="219.6" y="167.73" font-size="2.15">Four M3 x 6 from under the base plate.</text>
+<text x="217" y="170.98" font-size="2.15">6</text>
+<text x="219.6" y="170.98" font-size="2.15">Bracket and upper plate back, hatch on,</text>
+<text x="219.6" y="173.73" font-size="2.15">then the panel with the fans.</text>
+<text x="217" y="177.58" font-size="2.15">Later, to take it off: cord out, 10 minutes,</text>
+<text x="217" y="180.34" font-size="2.15">panel and hatch off, each large capacitor</text>
+<text x="217" y="183.09" font-size="2.15">under 5 V. Unplug the wires between the</text>
+<text x="217" y="185.84" font-size="2.15">decks. Then steps 1 and 2, or lift the upper</text>
+<text x="217" y="188.59" font-size="2.15">module off, the 8 brackets under the mid ring</text>
+<text x="217" y="191.34" font-size="2.15">first.</text>
 </svg>
