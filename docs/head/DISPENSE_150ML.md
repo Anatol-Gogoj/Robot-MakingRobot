@@ -1,8 +1,8 @@
 # Dispense retune — 150 mL catheter-tip syringe
 
 Status: **implemented in the Process Sequencer's Syringe block on 2026-09-14** (both UIs), as a
-device preset the Run Log can push into the sequencer in a few clicks. **Not yet run on the
-machine.** The analysis below came from a separate discussion of drooling and dose precision with
+device preset the Run Log can push into the sequencer in a few clicks. **First bench
+results are from 2026-09-17** (section 4: the pullback limit and the Z snap). The analysis below came from a separate discussion of drooling and dose precision with
 the acrylic (CN9018 7.5 % HDDA); this file records the numbers, what they became in the UI, and
 how each item maps onto this machine, whose plunger is the **C axis** (a homed linear axis, 1 mm/rev
 lead screw, 1600 steps/mm, soft endstops 0–125 mm) and whose syringe height is the **B axis**.

@@ -720,15 +720,19 @@ SPDX-License-Identifier = "GPL-3.0-or-later"
 # (creativecommons.org compatible-licenses page). CERN-OHL-S-2.0 is not among them, so this folder stays
 # CC-BY-SA-4.0 (except the pad overmold, next block). Required attribution: "This design incorporates OpenBuilds, LLC design work(s) shared Open Source
 # under the CC BY-SA 4.0 License." It is repeated in CAD/14_gripper_a/README.md.
+# Its old versions moved to CAD/90_superseded/14_gripper_a/ (issue #590) and keep that license.
 [[annotations]]
-path = "CAD/14_gripper_a/**"
+path = [
+    "CAD/14_gripper_a/**",
+    "CAD/90_superseded/14_gripper_a/**",
+]
 SPDX-FileCopyrightText = [
     "OpenBuilds, LLC",
     "2026 Anatol Gogoj and contributors",
 ]
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
-# Gripper-A's rubber pad and its overmold (14-20 base, 14-21 pad) are new work, not from OpenBuilds (project
+# The press pad's base and mold (14-20, 14-21; their STEP files are 20-10 and 20-11 in CAD/20_gripper_b/pad/) are new work, not from OpenBuilds (project
 # lead, 2026-12-11): CERN-OHL-S-2.0 like the rest of the hardware. The rack-and-pinion gripper above stays BY-SA.
 [[annotations]]
 path = [
@@ -793,3 +797,26 @@ SPDX-License-Identifier = "CC-BY-SA-4.0"
 path = "CAD/R210_redesign/archive/*.xlsx"
 SPDX-FileCopyrightText = "2026 Wonjin Kim"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Gripper-B's head as one assembly (issue #590), exported by tools/export_gripper_b.py from the head proposal and the
+# resin ring: Wonjin Kim's v33 head with the project lead's ring, feet and press pad.
+[[annotations]]
+path = "CAD/20_gripper_b/20-00_*"
+SPDX-FileCopyrightText = [
+    "2026 Wonjin Kim",
+    "2026 Anatol Gogoj and contributors",
+]
+SPDX-License-Identifier = "CERN-OHL-S-2.0"
+
+# The planned machine (18-01, issue #582), made by tools/build_asbuilt_assembly.py: it holds a copy of Gripper-B's head from
+# CAD/R210_redesign/09_head_proposal/. The Markdown of the folder stays documentation.
+[[annotations]]
+path = [
+    "CAD/18_machine_assembly/18-01_Asbuilt_assembly_v01.FCStd",
+    "CAD/18_machine_assembly/18-01_Asbuilt_assembly_v01_planned_*",
+]
+SPDX-FileCopyrightText = [
+    "2026 Anatol Gogoj and contributors",
+    "2026 Wonjin Kim",
+]
+SPDX-License-Identifier = "CERN-OHL-S-2.0"
