@@ -128,10 +128,23 @@ Boots the ODrive if needed (`M751_M752.cpp:32-39`; the link only, no motion), th
 9. **Frame normalization:** `feedbackStable()` must succeed; whole turns are then dropped from `_homePos` so the settle is a sub-turn move (gotcha 20).
 10. `STATE:HOME_SETTLE`; switch to POSITION/TRAP_TRAJ, `vel_limit 0.25` rev/s (~15 RPM), accel/decel 0.5.
 11. Arm closed loop, poll ≤2000 ms.
-12. `t 0 <_homePos>` — trapezoidal move **to the saved datum**, poll ≤8000 ms for `|pos-_homePos| < 0.003` turns (1.08°) and `|vel| < 0.05`. Success → `DATA: HomeSettleErr=<deg> deg`.
-13. Unwind: `idleAndRestoreVelocityMode()`.
-14. Position report `TELEM: RPM= POS= DEG=`.
-15. `OK: INDEX_COMPLETE` or `ERR: INDEX_INCOMPLETE -- datum not reached`.
+12. `t 0 <_homePos>` — trapezoidal move **to the saved datum**, poll ≤8000 ms for `|pos-_homePos| < 0.003` turns (1.08°) and `|vel| < 0.05`. The first reading that meets both **passes** the home, and only a motor-power loss takes that back (exit 10).
+13. **Stand still, motor on** (#616). On the braking ramp the pass can come 0.9° early with the chuck still turning at up to 18°/s. So the motor stays on until the last 6 good readings (`SPINCOATER_STILL_READS`, about 0.33 s) all lie within 0.0005 turns (`SPINCOATER_STILL_TURNS`, 0.18°) of the datum and of each other. At most 2 s after the pass (`SPINCOATER_STILL_MAX_MS`) and never past the 8 s of step 12; then it goes on in any case, so a chuck that hunts or sticks short still passes. A lost reading neither counts nor clears the run. The drive's speed is not asked here, because its noise at standstill has never been measured. Above 4096 turns both limits are two float steps of the position (0.35° up to 8192 turns), until #80 ends the large turn counts.
+14. Unwind: `idleAndRestoreVelocityMode()`. From here nothing holds the chuck.
+15. **Angle at rest** (#616, only after a pass): a reading every 50 ms until 6 of them differ by at most the same 0.0005 turns, at most 1 s (`SPINCOATER_REST_MAX_MS`). The last good one is the angle at rest: `DATA: HomeSettleErr=<deg> deg`, then at most one `WARN:` (table below). After a failed settle one reading is taken for `TELEM:`, as before.
+16. Position report `TELEM: RPM= POS= DEG=`, from that same reading.
+17. `OK: INDEX_COMPLETE` or `ERR: INDEX_INCOMPLETE -- datum not reached`.
+
+The rules of steps 12, 13 and 15 are in `Marlin/src/feature/spincoater_core.h`, in plain C++. `tools/spincoater_host_test.py` runs them, and steps 12 to 17 cut out of `spincoater.cpp`, against a simulated chuck. Nothing of #616 has run on the machine yet.
+
+| Step 15 ended with | Line after `HomeSettleErr` |
+|---|---|
+| 6 still readings, 0.18° or less | none |
+| 6 still readings, more than 0.18° | `WARN: Chuck rests <n> deg from the zero angle (goal 0.18)` |
+| good readings, but not 6 still ones, at any angle | `WARN: Chuck not at rest yet, last read <n> deg from the zero angle` |
+| no good reading | `WARN: Angle at rest not readable`, and no `HomeSettleErr` |
+
+The home stays a success in all four. The motor's magnets may pull the chuck away once it is off, and nobody has measured yet how close it can rest.
 
 **Every failure exit of `doIndexHome()`:**
 
@@ -146,7 +159,7 @@ Boots the ODrive if needed (`M751_M752.cpp:32-39`; the link only, no motion), th
 | 7 | Arm refused in 2 s | `ERR: Could not enter closed loop -- return to datum skipped` + fault dump | `:748-752` | `idleAndRestoreVelocityMode()` | referenced |
 | 8 | Settle timeout 8 s | `DATA: HomeSettle timeout (8s)` + one of two `datum PRESERVED` lines + `TELEM:` + `ERR: INDEX_INCOMPLETE -- datum not reached` | `:780-805`, `:831` | `idleAndRestoreVelocityMode()` | referenced |
 | 9 | Motor-power loss while the search ran (the loss counter changed, #132) | nothing of its own: the firmware's `MOTOR POWER LOST` line came first, and the frame was already cleared at entry, so no frame `WARN:` | `:622` | **none** (the ODrive was seen IDLE) | unreferenced |
-| 10 | Motor-power loss after the search completed (#132): checked at the no-datum return, before the settle starts, and after the settle | `WARN: Frame invalidated by motor-power loss; run M752 before relying on DEG` (printed by the loss); after the settle also `TELEM:` + `ERR: INDEX_INCOMPLETE -- datum not reached`, even if the settle loop saw the datum | `:665`, `:723`, `:828` | **none** before the settle, `idleAndRestoreVelocityMode()` after it | unreferenced |
+| 10 | Motor-power loss after the search completed (#132): checked at the no-datum return, before the settle starts, and after the settle | `WARN: Frame invalidated by motor-power loss; run M752 before relying on DEG` (printed by the loss); after the settle also `TELEM:` + `ERR: INDEX_INCOMPLETE -- datum not reached`, even if the settle loop saw the datum, and with no `HomeSettleErr` and none of the #616 `WARN:` lines | `:665`, `:723`, `:828` | **none** before the settle, `idleAndRestoreVelocityMode()` after it | unreferenced |
 
 "Referenced with no datum" (step 8) is not a failure: it returns before exit 6 and ends `M752` with `OK: FRAME_REFERENCED` (`M751_M752.cpp:68`). Until #45 it was an exit, `ERR: No valid home datum -- refusing settle. Run M751 (Set Home).`, which failed every cold `M752`.
 
@@ -229,7 +242,7 @@ Every `STATE:` token M750 and the spincoater layer can emit, in rough order of a
 | `STOPPED` | `M750.cpp:457` | Ramp-down complete |
 | `HOMING` | `spincoater.cpp:520` | `doIndexHome()` entered |
 | `ENTERING_IDLE` | `spincoater.cpp:535` | Axis was not IDLE; `forceIdle(3000)` running |
-| `HOME_SETTLE` | `spincoater.cpp:726` | **The chuck is moving** — trap-traj back to `_homePos`, 8 s watchdog. Not printed when there is no datum (#45) |
+| `HOME_SETTLE` | `spincoater.cpp:726` | **The chuck is moving** — trap-traj back to `_homePos`, 8 s watchdog, motor on until it stands (#616). Not printed when there is no datum (#45) |
 
 Removed by this stack and no longer emitted anywhere: `STATE:INDEX_SETTLE` (renamed `HOME_SETTLE`) and `STATE:INDEX_FOUND_INSTANT` (deleted in `092baf8` — it used to report a refused index search as success). Both keys were dropped from both UIs' `stateMap` in #178 (2026-10-20). `STATE:INDEX_SEARCH_BOOT`, `STATE:INDEX_SETTLE_BOOT` and `DATA: InitialPos` went with the boot search in #45 (`docs/adr/0026`); #351 removed them from both UIs, which show a board on older firmware printing them as `State: <token>`.
 
@@ -246,7 +259,7 @@ Every line the Marlin spincoater layer emits is wrapped as `echo:SPIN <PREFIX>`.
 | `OK: READY` | `spincoater.cpp:209` | `boot()` completed: the Vbus probe passed and VELOCITY/VEL_RAMP mode was written. Since #45 it implies no index search, no settle and no datum |
 | `OK: Cycle — RPM=… DUR=…s RISE=…s SINK=…s HOME=ON/OFF` | `M750.cpp:206-210` | Parameter echo, not a result |
 | `OK: HOME_SET` | `spincoater.cpp:894` | **Terminal, M751 success** |
-| `OK: INDEX_COMPLETE` | `spincoater.cpp:830` | **Terminal, M752 success** — rotor reached the datum |
+| `OK: INDEX_COMPLETE` | `spincoater.cpp:830` | **Terminal, M752 success** — rotor reached the datum within 1.08°. Where it rests is in `HomeSettleErr` (#616) |
 | `OK: FRAME_REFERENCED` | `M751_M752.cpp:68` | **Terminal, M752 success with no datum** (#45, `docs/adr/0026` D2): the search completed, the frame is referenced, the settle was skipped. Run `M751` to set the zero. Both UIs handle it since #286 |
 | `OK: CYCLE_COMPLETE` | `M750.cpp:518` | **Terminal, M750 success** |
 
@@ -298,7 +311,7 @@ Every line the Marlin spincoater layer emits is wrapped as `echo:SPIN <PREFIX>`.
 | `ERR: Fallback home failed — manual intervention required` | `M750.cpp:487` |
 | `ERR: fault @ <context>` | `spincoater.cpp:397-398` |
 
-**`WARN:` lines: 13 in total since #576; both UIs show them in the spincoater panel's warning row (gotcha #17)**
+**`WARN:` lines: 16 in total since #616; both UIs show them in the spincoater panel's warning row (gotcha #17)**
 
 | Line | Emitted by | Meaning |
 |---|---|---|
@@ -306,6 +319,9 @@ Every line the Marlin spincoater layer emits is wrapped as `echo:SPIN <PREFIX>`.
 | `WARN: Frame referenced, no datum; settle skipped, run M751 to set the zero` | `spincoater.cpp:639` | The search completed and no datum exists (#45). Followed by `OK: FRAME_REFERENCED` in `M752`, or by the H1 block's lines in `M750` |
 | `WARN: Settle failed — datum PRESERVED at <n> turns; rotor stopped <n> deg away` | `spincoater.cpp:797-801` | Operator datum intact |
 | `WARN: Settle failed — datum PRESERVED (rotor position unreadable)` | `spincoater.cpp:804` | Operator datum intact |
+| `WARN: Chuck rests <n> deg from the zero angle (goal 0.18)` | `spincoater.cpp`, `doIndexHome()` | The home passed and the chuck stands, but more than 0.18° off (#616). It can come on every layer until the bench shows how close the chuck can rest. What counts is that the angle is the same each time |
+| `WARN: Chuck not at rest yet, last read <n> deg from the zero angle` | the same place | The home passed, but within 1 s after the motor went off there were not 6 still readings (#616) |
+| `WARN: Angle at rest not readable` | the same place | The home passed, but no reading came after the motor went off (#616). No `HomeSettleErr` for this home. If the link was already dead when the motor went off, `ERR: Could not confirm ODrive IDLE` comes first: the motor may still be on |
 | `WARN: Index search done, no datum; adopting a first datum at the rotor, run M751 to set your intended zero` | `M750.cpp:483` | H1 path: the search completed with no datum; precedes the fallback `doSetHome()` (#45) |
 | `WARN: Index homing failed — datum PRESERVED at <n> turns (not re-datuming)` | `M750.cpp:498-500` | H1 path, the home failed, datum intact |
 | `WARN: Fallback home set OK` | `M750.cpp:485` | H1 fallback succeeded |
@@ -329,7 +345,7 @@ Removed by #45 (`docs/adr/0026`, Removed lines): the four boot `WARN:` lines (`d
 | `MinRPM` / `MaxRPM` / `Range` | `M750.cpp:170-172` | RPM | Min / Max / Range |
 | `accel` / `decel` | `M750.cpp:211-212` | rev/s² — one line, two keys | — |
 | `HomePos` | `spincoater.cpp:884` | turns | Home position (angle within one turn) |
-| `HomeSettleErr` | `spincoater.cpp:771` | degrees | — |
+| `HomeSettleErr` | `spincoater.cpp`, `doIndexHome()` | degrees from the datum, no sign, **at rest with the motor off** (#616). Until #616 it was the angle at the moment the motor was turned off, with the chuck still moving. The side is in the `DEG` of the `TELEM:` that follows | — (Run Log column) |
 | `procedure_result` / `active_errors` / `disarm_reason` | `spincoater.cpp:404-411` | raw ODrive strings, or `<no reply>` | — |
 
 **Irregularities a UI author must know:**
@@ -351,13 +367,13 @@ Rate-limited to 200 ms during RAMP_UP / RAMP_DOWN / SETTLING (`M750.cpp:34,51`),
 
 Nothing in the subsystem can hang forever at the stack tip — that was the point of PR #57.
 
-`spincoater.cpp`: stale-flush dwell 50 ms (`:163`) · boot Vbus probe **15000 ms** (`:170`) · boot post-IDLE dwell 100 ms (`:204`) · `readRaw()` reply **500 ms** (`:251`) · `feedback()` reply **200 ms** (`:286`) · `feedbackStable()` **3 attempts** ≈1.35 s worst case (`:328-347`) · `clearErrors()` drain 50 ms (`:379`) · `forceIdle()` **3000 ms** default (`:415`, `spincoater.h:141`) · `ensureClosedLoop()` **50 attempts** (`:451`) and **90000 ms** wall clock (`:456`) · full-calibration cap **2 calibrations** (`:472`) · full-calibration completion **60000 ms** (`:490`) · `doIndexHome()` liveness **5000 ms** (`:526`) · enter IDLE **3000 ms** (`:536`) · index search enters state 6 **3000 ms + extraWindow** (`:549`) · index search completes **30000 ms** (`:589`) · encoder settle 300 ms (`:630`) · no-datum coast wait **`SPINCOATER_COAST_TIMEOUT_MS` 10000 ms, provisional** until #80 measures the coast-down (`:651`; `feedback()` every 50 ms until `|vel| < 0.05` turns/s) · closed-loop arm **2000 ms** (`:742`) · trap-traj settle **8000 ms** (`:765`), success window `<0.003` turns and `<0.05` rev/s (`:769`) · `G28` lid check (#362): one `feedbackStable()` (about 0.75 s on a dead link), then while the chuck turns above 6 RPM a poll every 250 ms for at most **`SPINCOATER_G28_STOP_WAIT_MS` 30000 ms, provisional** (`:970`), and the same wait in `M280 P1` before it opens the lid (#576). Since #45 `boot()` has no index search, arm or settle wait.
+`spincoater.cpp`: stale-flush dwell 50 ms (`:163`) · boot Vbus probe **15000 ms** (`:170`) · boot post-IDLE dwell 100 ms (`:204`) · `readRaw()` reply **500 ms** (`:251`) · `feedback()` reply **200 ms** (`:286`) · `feedbackStable()` **3 attempts** ≈1.35 s worst case (`:328-347`) · `clearErrors()` drain 50 ms (`:379`) · `forceIdle()` **3000 ms** default (`:415`, `spincoater.h:141`) · `ensureClosedLoop()` **50 attempts** (`:451`) and **90000 ms** wall clock (`:456`) · full-calibration cap **2 calibrations** (`:472`) · full-calibration completion **60000 ms** (`:490`) · `doIndexHome()` liveness **5000 ms** (`:526`) · enter IDLE **3000 ms** (`:536`) · index search enters state 6 **3000 ms + extraWindow** (`:549`) · index search completes **30000 ms** (`:589`) · encoder settle 300 ms (`:630`) · no-datum coast wait **`SPINCOATER_COAST_TIMEOUT_MS` 10000 ms, provisional** until #80 measures the coast-down (`:651`; `feedback()` every 50 ms until `|vel| < 0.05` turns/s) · closed-loop arm **2000 ms** (`:742`) · trap-traj settle **8000 ms** (`:765`), success window `<0.003` turns and `<0.05` rev/s (`:769`) · chuck stands still, motor on, **`SPINCOATER_STILL_MAX_MS` 2000 ms** inside those 8000 (#616) · angle at rest, motor off, **`SPINCOATER_REST_MAX_MS` 1000 ms** (#616) · `G28` lid check (#362): one `feedbackStable()` (about 0.75 s on a dead link), then while the chuck turns above 6 RPM a poll every 250 ms for at most **`SPINCOATER_G28_STOP_WAIT_MS` 30000 ms, provisional** (`:970`), and the same wait in `M280 P1` before it opens the lid (#576). Since #45 `boot()` has no index search, arm or settle wait.
 
 `M750.cpp`: telemetry rate limit 200 ms (`:34`) · measure sample interval 100 ms (`:84`) · **measure telemetry liveness 3000 ms** (`:105`) · CONNECTING **5000 ms** (`:224`) · ramp-up hard timeout `rise_s × 3000`, **floor 10000 ms** (`:271-272`) · ramp-up stall window **3000 ms** with <50 RPM gain, gated on `>100` RPM (`:298-299`) · ramp-down no-progress timeout `sink_s × 3000`, **floor 10000 ms** (`:350-351`) · ramp-down exit threshold `|RPM| <= 6.0` (`:358`) · stop re-issue every **1000 ms** (`:363`) · **ramp-down telemetry liveness 3000 ms** (`:369`) · progress increment 0.5 RPM (`:383`) · SETTLING dwell 1000 ms (`:407`).
 
 `M753.cpp`: diagnostic byte collection **2000 ms** (`:49`) — unchanged.
 
-**Worst-case blocking time for one M750** is roughly boot (15 s, the Vbus probe; until #45 it also held a 5 + 30 + 2 + 8 s index search and settle) + closed-loop 90 s + ramp-up `max(10 s, 3×rise)` + measure `D` s + ramp-down `max(10 s, 3×sink)` + settle 1 s + index home (5+3+3+30+2+8 s with a datum, or 5+3+3+30+10 s with the no-datum coast wait). All bounded.
+**Worst-case blocking time for one M750** is roughly boot (15 s, the Vbus probe; until #45 it also held a 5 + 30 + 2 + 8 s index search and settle) + closed-loop 90 s + ramp-up `max(10 s, 3×rise)` + measure `D` s + ramp-down `max(10 s, 3×sink)` + settle 1 s + index home (5+3+3+30+2+8+1 s with a datum, or 5+3+3+30+10 s with the no-datum coast wait). All bounded.
 
 #### Implementation Files
 - `Marlin/src/gcode/control/M750.cpp` — spin cycle handler

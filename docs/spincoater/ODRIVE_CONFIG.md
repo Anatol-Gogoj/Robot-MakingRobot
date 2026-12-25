@@ -204,7 +204,8 @@ Measured 2026-08-13 — two index searches, several hand turns apart:
 | first | `0.38` | **0.38** |
 | second | `10.375702` | **0.3757** |
 
-Agreeing within 1.8°, against a measured settle error of 0.86°.
+Agreeing within 1.8°, against a measured settle error of 0.86°. (That is the angle at the moment the motor was turned
+off, not where the chuck came to rest: issue #616.)
 
 This is why `index_offset_valid: True` and a `pos_estimate` that never returns to zero are **not** a
 contradiction, and why the old `>1 turn` guard rejected a perfectly healthy machine after every spin
