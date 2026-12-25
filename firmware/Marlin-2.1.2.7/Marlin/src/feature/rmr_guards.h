@@ -28,6 +28,8 @@ namespace rmr_guards {
                                //   An angle that opens it first waits, up to 30 s, for a turning
                                //   chuck to stop (#576)
   bool lidMayOpenForHoming();  // G28: false = keep the lid, after one "G28_LID_HELD" line
+  bool refusesXYHome();        // G28 that homes X or Y: true = leave both alone, after one
+                               //   "echo:Home refused: X and Y need the head up" line (#593)
 
   void lampOffForLid();        // UV lamp off before the lid opens; one line only if it was on
   void task();                 // idle(): the UV lamp's time limit

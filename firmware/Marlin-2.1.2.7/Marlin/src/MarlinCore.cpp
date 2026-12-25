@@ -294,7 +294,8 @@ bool wait_for_heatup = true;
     KEEPALIVE_STATE(PAUSED_FOR_USER);
     wait_for_user = true;
     if (ms) ms += millis(); // expire time
-    while (wait_for_user && !(ms && ELAPSED(millis(), ms)))
+    while (wait_for_user && !(ms && ELAPSED(millis(), ms))
+           && !TERN0(EMERGENCY_PARSER, emergency_parser.stops.pending()))   // RMR (#594): a Stop (M410) ends an M0 or M1, as it ends a G4
       idle(TERN_(ADVANCED_PAUSE_FEATURE, no_sleep));
     wait_for_user = false;
     while (ui.button_pressed()) safe_delay(50);

@@ -76,6 +76,9 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
     while (planner.is_full()) idle();
   #endif
 
+  // RMR (#594): a Stop (M410) came during that wait, so this line was sent before it.
+  if (skippedAfterStop()) return;
+
   #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
     // RMR (#569): no motor power. Ahead of the re-home refusal, so the operator reads the cause first.
     if (!motor_power::ok()) { SERIAL_ECHO_MSG("Move refused: " RMR_NO_POWER_WHY); return; }
@@ -83,7 +86,15 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
 
   #if ENABLED(MOTOR_POWER_SENSE)
     // Refuse moves after a motor-power loss until the machine is re-homed (position was lost).
-    if (motor_power::needs_rehome()) { SERIAL_ECHO_MSG("Move refused: re-home (G28) after motor power loss"); return; }
+    // RMR (#404): X, Y, Z and B must all home before this lock clears, and a bare G28 raises Z first. A head
+    // that stands under the syringe or beside its shelf must get out before that. So with the power back, a
+    // line without Z, A, C or U goes on to the way-out test below, once its destination is known. No power,
+    // no move: it would start by itself when the E-stop is reset.
+    #define REHOME_WHY "Move refused: re-home (G28) after motor power loss"
+    const bool rehomeLock = motor_power::needs_rehome();
+    if (rehomeLock && !(ENABLED(RMR_SYRINGE_GUARD) && motor_power::ok()
+        && !parser.seen_test('Z') && !parser.seen_test(AXIS4_NAME) && !parser.seen_test(AXIS6_NAME) && !parser.seen_test(AXIS7_NAME))
+    ) { SERIAL_ECHO_MSG(REHOME_WHY); return; }
   #endif
 
   #if ENABLED(Z_CRASH_SENSE)
@@ -148,6 +159,17 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
         SERIAL_ECHO_MSG("Move refused: Z crash input open (lift Z, check the float switch)");
         return;
       }
+    }
+  #endif
+
+  #if BOTH(MOTOR_POWER_SENSE, RMR_SYRINGE_GUARD)
+    // RMR (#404): the rest of the lock above: once G28 B has raised the syringe, only a move that raises X,
+    // lowers Y or lowers B.
+    if (rehomeLock && !syringe_guard::isWayOut(destination)) {
+      feedrate_mm_s = syringe_entry_feedrate;
+      SERIAL_ECHO_MSG(REHOME_WHY);
+      TERN_(FULL_REPORT_TO_HOST_FEATURE, report_current_grblstate_moving());
+      return;
     }
   #endif
 

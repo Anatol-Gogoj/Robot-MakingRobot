@@ -78,6 +78,19 @@ namespace syringe_guard {
     return true;
   }
 
+  bool isWayOut(const xyze_pos_t &dest) {
+    // The syringe goes up to its switch first (G28 B). That is also what tells an operator who looked from
+    // a line sent before the E-stop: the serial buffer keeps up to 127 bytes across a power loss.
+    if (!axis_was_homed(J_AXIS)) return false;
+    xyz_pos_t target = dest;
+    apply_motion_limits(target);
+    LOOP_NUM_AXES(i)
+      if (i != X_AXIS && i != Y_AXIS && i != J_AXIS && ABS(target[i] - startPos(AxisEnum(i))) > 0.001f) return false;
+    const float p0[3] = { startPos(X_AXIS), startPos(Y_AXIS), startPos(J_AXIS) },
+                p1[3] = { target.x, target.y, target.j };
+    return syringe_core::test(p0, p1, false) == syringe_core::ALLOWED;   // false: the rule before X, Y and B are homed
+  }
+
   bool refusesXHome() {
     const syringe_core::XHome r = syringe_core::xHome(
       startPos(Y_AXIS), base_home_pos(Y_AXIS), axis_was_homed(Y_AXIS),

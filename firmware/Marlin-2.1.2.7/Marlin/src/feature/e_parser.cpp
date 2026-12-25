@@ -37,6 +37,7 @@ bool EmergencyParser::killed_by_M112, // = false
        EmergencyParser::sd_abort_by_M524,
      #endif
      EmergencyParser::enabled;
+rmr_stop_core::Counter EmergencyParser::stops; // = 0, 0
 
 #if ENABLED(HOST_PROMPT_SUPPORT)
   uint8_t EmergencyParser::M876_reason; // = 0

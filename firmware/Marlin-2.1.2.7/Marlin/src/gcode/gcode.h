@@ -441,6 +441,9 @@ public:
   static void process_parsed_command(const bool no_ok=false);
   static void process_next_command();
 
+  // RMR (#594): while a Stop (M410) is pending, say that the parsed command is skipped and return true
+  static bool skippedAfterStop();
+
   // Execute G-code in-place, preserving current G-code parameters
   static void process_subcommands_now(FSTR_P fgcode);
   static void process_subcommands_now(char * gcode);

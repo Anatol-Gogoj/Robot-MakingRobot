@@ -31,6 +31,8 @@
   #include "host_actions.h"
 #endif
 
+#include "rmr_stop_core.h"  // RMR (#594)
+
 // External references
 extern bool wait_for_user, wait_for_heatup;
 
@@ -78,6 +80,7 @@ public:
 
   static bool killed_by_M112;
   static bool quickstop_by_M410;
+  static rmr_stop_core::Counter stops;  // RMR (#594): M410 lines seen here against those that left the queue
 
   #if HAS_MEDIA
     static bool sd_abort_by_M524;
@@ -214,7 +217,7 @@ public:
           if (enabled) switch (state) {
             case EP_M108: wait_for_user = wait_for_heatup = false; break;
             case EP_M112: killed_by_M112 = true; break;
-            case EP_M410: quickstop_by_M410 = true; break;
+            case EP_M410: quickstop_by_M410 = true; stops.received(); break;
             #if HAS_MEDIA
               case EP_M524: sd_abort_by_M524 = true; break;
             #endif
