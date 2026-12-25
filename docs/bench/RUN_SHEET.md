@@ -111,8 +111,8 @@ Read this section before you touch the machine.
     syringe or its shelf, the head hits it. If X is to the left of about 300, clear the head first:
     - If someone used the E-stop, reset the board first (rule 10). Without the reset, `G28 B` can open the lid
       into a low head.
-    - Send `G28 B`. Only the syringe moves, up to its switch. The lid stays where it is, and a `G28_LID_HELD`
-      line comes. With firmware from before issue #567, do not send `G28 B`: it opens the lid first. Use the
+    - Send `G28 B`. Only the syringe moves, up to its switch. The lid stays where it is, and the
+      line `G28: lid left at <n> deg` comes. With firmware from before issue #567, do not send `G28 B`: it opens the lid first. Use the
       jog button of B in small steps, and look at the syringe.
     - Then move Y to the back and X to the right, with the jog buttons or with relative moves in small steps:
       `G91`, then `G1 Y-5 F600` again and again, then `G1 X5 F600`, and `G90` at the end. Nothing stops these
@@ -132,11 +132,11 @@ Three lanes exist. Do them one after the other: they use the same machine.
 | Lane | Tasks | Start condition |
 |---|---|---|
 | **A — ODrive** | 1 | Start now. |
-| **B — Firmware** | 5, 18, 19, 6 and 8, 7, 9, 10, 16, 17 | Start after Task 1 and "Install the firmware". |
+| **B — Firmware** | 5, 18, 19, 22, 6 and 8, 7, 9, 10, 16, 17 | Start after Task 1 and "Install the firmware". |
 | **B, later** | 20, 21 | Only when the owner tells you to: Task 20 after pin 43 is wired, Task 21 for Gripper-B. |
 | **D — Shop** | 12, 13 | Start after Task 1 and "Install the firmware". |
 
-Inside Lane B, do the tasks in the sequence of this sheet, which is the sequence of the table. Do not do Tasks 20 and 21 now. Tasks 18 and 19
+Inside Lane B, do the tasks in the sequence of this sheet, which is the sequence of the table. Do not do Tasks 20 and 21 now. Tasks 18, 19 and 22
 come early, because they test the guards that protect the machine in the other tasks.
 
 Tasks 2, 3, 4, 11, 14 and 15 are closed: [`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md). The task numbers did not change.
@@ -403,7 +403,8 @@ quickly, push the E-stop and tell the owner.** If the chuck does not stop in 30 
 answer must be `Lid refused: stopped while waiting for the chuck (M410); lid left at 115 deg`. The lid must
 not move.
 
-**Step 18.13** — Wait until the chuck has stopped. Remove the power from the ODrive only. The gantry motors
+**Step 18.13** — Wait until the chuck has stopped. Send `M280 P1 S30`, then `M280 P1 S115`. The firmware must read the
+stopped chuck one time: since issue #598 it remembers the last speed. Remove the power from the ODrive only. The gantry motors
 must keep their power. If you cannot do this, do not do this step, and write that down. Send `G28`. The lid
 must stay closed, with a `G28_LID_HELD` line. Send `M280 P1 S30`. After about one second the lid must open,
 with `SPIN WARN: LID_CHUCK_UNKNOWN: chuck speed unreadable; the lid opens anyway. Look at the chuck`.
@@ -441,7 +442,8 @@ back to the rear stop. Then send `G28`. (The position on the page is not correct
 
 **Step 19.2** — Move the head to the middle of the machine. Reset the board (disconnect and connect the
 USB). Do not send `G28`. Send these commands one at a time. Each `G28` in this table also
-writes a `G28_LID_HELD` line, because Z is not homed. That is correct.
+writes `G28: lid left at 93 deg`, and the lid does not move. That is correct: since issue #404 the lid moves
+only when X, Y, Z and B are all homed.
 
 | Send | The answer must be |
 |---|---|
@@ -451,15 +453,16 @@ writes a `G28_LID_HELD` line, because Z is not homed. That is correct.
 | `G1 B5 F600` | the same line. Nothing moves. |
 | `G1 X5 F600` | X moves 5 mm to the right. |
 | `G90` | `ok` only |
-| `G28 X` | `Home refused: X needs Y at its rear stop and B up (Y not homed; look first, then G28 X Y B)`. X does not move. |
-| `G28 X Y` | Y moves to the back. Then the same line with `B not homed`. X does not move. |
+| `G28 X` | `Home refused: X and Y need the head up: Z not homed, home first (G28)`. X does not move. |
+| `G28 X Y` | the same line. X and Y do not move. |
+| `G28 X Y Z` | Z goes up, then Y moves to the back. Then `Home refused: X needs Y at its rear stop and B up (B not homed; look first, then G28 X Y B)`. X does not move. |
 
-**Step 19.3** — Press the `Home XYB` button on the page (`HOME` in the middle of the jog pad of the
-Controller). Y, B and X must home in this sequence, with no refusal. Send `G28`.
+**Step 19.3** — Press the home button on the page (`HOME` in the middle of the jog pad of the Controller, `HOME ALL`
+on the Touch page). Z, Y, B and X must home in this sequence, with no refusal. The lid opens after Z.
 
 **Step 19.4** — Test the regions with the raw G-code field of the page. The page refuses first (`not sent:`), which
 is a pass. Then send the same lines from a serial terminal, so that the firmware answers. Wait for the end of
-each move.
+each move. Keep the head at the top (`G1 Z0`): with a low head `G28 X` gives a different line (Step 22.3).
 
 | Send | The answer must be |
 |---|---|
@@ -488,6 +491,60 @@ refused: the lid was last commanded closed`, and nothing moves. Open the lid. Th
 
 **Step 19.7** — Only with a special build that has `RMR_SYRINGE_GUARD_TIMING` on: send ten moves with X, Y and
 B. Record the largest `syringe guard us:` value. The estimate is 500. Then install the normal build again.
+
+---
+
+## Task 22 — Test the Stop, the rules of `G28` and a lost link of the ODrive (issues #594, #593, #404 and #598)
+
+Added 2026-12-24. Do this task after the firmware of these issues is installed. A person must be in the room with a hand on
+the E-stop. Put nothing on the chuck. Disconnect the UV lamp from its relay.
+
+Some steps send more than one line at the same time. Use a serial terminal that can send a block of text. The field for one command on
+the page is not sufficient.
+
+**Step 22.1** — Send `G28`, then `M280 P1 S115`. Send `M750 S500 D20 A3 C3 H0`. When the chuck turns, send these two lines at the
+same time: `G1 X50 F3000` and `M750 S500 D20 A3 C3 H0`. Then send `M410`. The spin must end with `STATE:STOPPED` and `OK: ABORTED`. Then
+these two lines must come, each with its `ok`:
+- `Skipped after Stop: G1 X50 F3000`
+- `Skipped after Stop: M750 S500 D20 A3 C3 H0`
+
+The gantry must not move and the chuck must not start again. Then send `G1 X50 F3000`: it must operate.
+
+**Step 22.2** — Send `G4 S60` and `M42 P4 S0` at the same time. After five seconds send `M410`. Both commands must end at once, each with its
+`ok`, and no `Skipped` line comes.
+
+Then send `M280 P1 S115`, and `M750 S500 D20 A10 C3 H0`. When `STATE:MEASURING` comes, send `M410` and at once `G28`: the chuck
+still slows down then. After the `chuck turning` line, send `M410` again. If the chuck stops before you can do this, that is no fault: write it down. Z homes, then
+`Skipped after Stop: G28; lid left at 115 deg` must come. The lid, Y, the syringe and X must not move.
+
+**Step 22.3** — Wait until the chuck has stopped. Send `G28`. Move the head to a place where nothing is below it, then send `G1 Z20 F600`. Send
+`G28 X Y B`. These lines must come: `Home refused: X and Y need the head up: head low (Z 20.00, limit 0.50), raise it first (G1 Z0)`, then
+`G28_LID_HELD` with the same reason. Only the syringe can move. X and Y must not move. Then send `G28`. All four axes must home.
+
+**Step 22.4** — Do this step only if no filled syringe is installed, because `G28 C` pulls the plunger fully back. Send
+`M280 P1 S115`. Reset the board (disconnect and connect the USB). Send `G28 C`. The lid must not move, and
+`G28: lid left at 93 deg` must come. Send `G28`.
+
+**Step 22.5** — Do this step only if you can remove the power from the ODrive alone. Send `G28` and `M280 P1 S115`. Send
+`M750 S500 D30 A3 C3 H0`. When `STATE:MEASURING` comes, remove the power from the ODrive. Wait for `MEASURE_LINK_LOST`. Send `M280 P1 S30`
+at once. `Lid: chuck speed lost, last read <n> RPM; waiting up to 30 s for it to stop before the lid opens` must come. After 30 seconds the answer
+must be `Lid refused: chuck speed lost while it was turning; ...`. Look at the chuck. When it has stopped, send `M280 P1 S30` again: the lid must
+open, with the `LID_CHUCK_UNKNOWN` line. Give the ODrive power, wait 30 seconds, reset the board and send `G28`.
+
+**Step 22.6** — Do this step only if pin 43 is wired. Send `G28`. Send `G1 X400 F6000` and wait. Push the E-stop. `MOTOR POWER LOST` must come.
+Release the E-stop and wait 30 seconds. Then send these commands one at a time.
+
+| Send | The answer must be |
+|---|---|
+| `G91` | `ok` only |
+| `G1 X5 F600` | `Move refused: re-home (G28) after motor power loss`. Nothing moves. |
+| `G28 B` | `G28: lid left at <n> deg`. Only the syringe can move. |
+| `G1 X5 F600` | X moves 5 mm to the right. |
+| `G1 X-5 F600` | the `Move refused: re-home` line again. Nothing moves. |
+| `G1 Z1 F600` | the same line. Nothing moves. |
+| `G90` | `ok` only |
+| `G28` | all four axes home, and the lid opens |
+| `G1 X380 F6000` | the move operates |
 
 ---
 
@@ -711,8 +768,8 @@ Added 2026-12-02. Do this task after the firmware of issue #45 is installed. A p
 room: the index search turns the chuck. Put nothing on the chuck. The lid can stay open for the
 index searches (ADR-0017). Close the lid before each `M750` (`M280 P1 S115`).
 
-Send `G28` after each reset, each power-on and each time you close the E-stop, before the first `M752`,
-`M750` or `M280 P1` (rule 10 of section 5). The steps below do not repeat this. Send `G28` with the lid
+Send `G28` after each reset and each power-on, before the first `M752`, `M750` or `M280 P1`. If you used the
+E-stop, do the steps of rule 10 first (section 5). The steps below do not repeat this. Send `G28` with the lid
 clear, and close the lid after it.
 
 Make a mark on the chuck and a mark on the frame next to it before you start.

@@ -71,6 +71,8 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `keepout_host_test.py` | the firmware's keep-out test, on a PC. Needs a C++ compiler |
 | `syringe_guard_host_test.py` | the firmware's syringe guard, on a PC. Needs a C++ compiler |
 | `lid_chuck_host_test.py` | that the firmware opens the lid only over a stopped chuck, on a PC. Needs a C++ compiler |
+| `rmr_stop_host_test.py` | which commands a Stop (`M410`) skips and which still run, on a PC. Needs a C++ compiler |
+| `g28_rules_host_test.py` | when `G28` homes X and Y, moves the lid and clears the lock after a motor-power loss, for each head, on a PC. Needs a C++ compiler |
 | `check_x1_tower_motion.py` | gaps of the X1 tower along its movements (FreeCAD) |
 | `x1_tower_stiffness.py` | sag and tilt of the X1 tower's deck |
 | `x1_check/` | checker and parts list for the X1 tower's detailed design. See its [README](x1_check/README.md) |

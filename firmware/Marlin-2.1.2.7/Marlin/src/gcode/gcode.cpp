@@ -71,6 +71,13 @@ GcodeSuite gcode;
 
 #include "../MarlinCore.h" // for idle, kill
 
+#if ENABLED(EMERGENCY_PARSER)
+  #include "../feature/e_parser.h"  // RMR (#594)
+#endif
+#if HAS_SERVOS && NUM_SERVOS > 1
+  #include "../module/servo.h"      // RMR (#594): the lid's angle
+#endif
+
 // Inactivity shutdown
 millis_t GcodeSuite::previous_move_ms = 0,
          GcodeSuite::max_inactive_time = 0;
@@ -253,10 +260,11 @@ void GcodeSuite::get_destination_from_command() {
 
 /**
  * Dwell waits immediately. It does not synchronize. Use M400 instead of G4
+ * RMR (#594): a Stop (M410) ends it, so that a lamp-off waiting behind it runs at once.
  */
 void GcodeSuite::dwell(millis_t time) {
   time += millis();
-  while (PENDING(millis(), time)) idle();
+  while (PENDING(millis(), time) && !TERN0(EMERGENCY_PARSER, emergency_parser.stops.pending())) idle();
 }
 
 /**
@@ -1146,6 +1154,49 @@ void GcodeSuite::process_parsed_command(const bool no_ok/*=false*/) {
 #endif
 
 /**
+ * RMR (#594): a Stop (M410) is pending, and the parsed command was sent before it. Say that it is
+ * skipped. The caller returns without running it; its 'ok' still goes out, so the hosts' count of
+ * answers stays right. For a G28 and a lid command the line ends as the lid refusals do, so the pages
+ * put the lid angle back that they assumed when they sent it.
+ */
+bool GcodeSuite::skippedAfterStop() {
+  #if ENABLED(EMERGENCY_PARSER)
+    if (emergency_parser.stops.pending()) {
+      SERIAL_ECHO_START();
+      SERIAL_ECHOPGM("Skipped after Stop: ", parser.command_ptr);
+      #if HAS_SERVOS && NUM_SERVOS > 1
+        if (parser.is_command('G', 28) || (parser.is_command('M', 280) && parser.intval('P', -1) == 1))
+          SERIAL_ECHOPGM("; lid left at ", servo[1].read(), " deg");
+      #endif
+      SERIAL_EOL();
+      return true;
+    }
+  #endif
+  return false;
+}
+
+#if ENABLED(EMERGENCY_PARSER)
+
+  // RMR (#594): the parsed command starts something (rmr_stop_core.h has the rule).
+  static bool startsSomething() {
+    rmr_stop_core::Line l = { 0 };
+    l.letter = parser.command_letter;
+    l.code   = parser.codenum;
+    if ((l.hasS = parser.seenval('S'))) { l.angle = parser.value_int(); l.level = parser.value_byte(); }
+    if ((l.hasT = parser.seenval('T'))) l.mode = parser.value_byte();
+    const int pin = parser.intval('P', -1);
+    #if PIN_EXISTS(UV_LAMP)
+      if (pin == UV_LAMP_PIN) { l.relay = true; l.offLevel = UV_LAMP_OFF_LEVEL; }
+    #endif
+    #if PIN_EXISTS(SOLENOID_VALVE)
+      if (pin == SOLENOID_VALVE_PIN) { l.relay = true; l.offLevel = SOLENOID_VALVE_OFF_LEVEL; }
+    #endif
+    return rmr_stop_core::starts(l);
+  }
+
+#endif
+
+/**
  * Process a single command and dispatch it to its handler
  * This is called from the main loop()
  */
@@ -1167,6 +1218,19 @@ void GcodeSuite::process_next_command() {
 
   // Parse the next command in the queue
   parser.parse(command.buffer);
+
+  #if ENABLED(EMERGENCY_PARSER)
+    // RMR (#594): nothing that was sent before a Stop starts after it. Here only: injected commands and
+    // subcommands do not come through the queue, so their place says nothing about the Stop.
+    if (parser.is_command('M', 410))
+      emergency_parser.stops.dispatched();      // the Stop's own line: what follows was sent after it
+    else if (emergency_parser.stops.pending() && startsSomething() && skippedAfterStop()) {
+      queue.ok_to_send();
+      SERIAL_IMPL.msgDone();
+      return;
+    }
+  #endif
+
   process_parsed_command();
 }
 

@@ -62,8 +62,8 @@ namespace rmr_guards {
     // judge the head where it ends up. While moves run, idle() runs in here, so M112, M410, a
     // motor-power loss and a Z crash are handled before the state is read.
     // A Stop (M410) during the wait must also stop the command that waits. A request from before
-    // is dropped, as M750 always did. M410 does not clear the command queue, so a Stop ends only
-    // the command that waits here: one already queued behind it still runs.
+    // is dropped, as M750 always did. The commands queued behind this one are skipped by
+    // GcodeSuite::process_next_command() (#594).
     TERN_(RMR_GUARDS_STOP, Spincoater::abortRequested = false);
     planner.synchronize();
     #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
@@ -158,16 +158,18 @@ namespace rmr_guards {
         return true;
       }
       if (chuck == Spincoater::ChuckWait::Lost) {
-        // It may still coast (the coast-down has never been measured). Sent again, the command is
-        // judged by its own first read, so the lid can still be opened with the ODrive off.
+        // It may still coast (the coast-down has never been measured). The speed was lost during this
+        // check, or before it with the chuck last read as turning (#598). Refused once: sent again, the
+        // command is judged by its own first read, so the lid can still be opened with the ODrive off.
         SERIAL_ECHO_MSG("Lid refused: chuck speed lost while it was turning; look at the chuck, then send it again; lid left at ", servo[1].read(), " deg");
         return true;
       }
       // The speed check calls idle(), so a motor-power loss or a Z crash can have unhomed Z since the
       // first check(). This one also clears abortRequested, which is why the Stop is read above.
       if (refuseLidFor(check())) return true;
-      // A speed that was unreadable from the start does not refuse: with the ODrive off, G28 keeps the lid and sends the
-      // operator to this command, so a refusal here would leave no way to open it.
+      // A speed that was unreadable from the start, with the chuck not last read as turning, does not
+      // refuse: with the ODrive off, G28 keeps the lid and sends the operator to this command, so a
+      // refusal here would leave no way to open it.
       if (chuck == Spincoater::ChuckWait::Unreadable)
         SERIAL_ECHOLNPGM("echo:SPIN WARN: LID_CHUCK_UNKNOWN: chuck speed unreadable; the lid opens anyway. Look at the chuck");
     #endif
@@ -183,6 +185,16 @@ namespace rmr_guards {
     printWhy(why);
     SERIAL_ECHOLNPGM("; lid left at ", servo[1].read(), " deg");
     return false;
+  }
+
+  bool refusesXYHome() {
+    const Block why = check();
+    if (why == Block::None) return false;
+    SERIAL_ECHO_START();
+    SERIAL_ECHOPGM("Home refused: X and Y need the head up: ");   // the pages match "Home refused: X "
+    printWhy(why);
+    SERIAL_EOL();
+    return true;
   }
 
   // ---- UV lamp ----
