@@ -308,7 +308,7 @@
    "parent": "HeadZ",
    "drive": "servo 0 (M280 P0)",
    "what": "pinion that slides the two racks apart; the servo angles are not measured",
-   "source": "CAD/R210_redesign",
+   "source": "CAD/20_gripper_b/R210_redesign",
    "tag": "ASSUMED",
    "parts": [
     "Head_GripperB_Horn_adapter_lab",

@@ -9,7 +9,7 @@
 #   "planned" (issue 582): the machine as it is meant to stand, drawn with recognizable shapes instead of scan boxes, and
 #     every moving part in its own motion group. It holds the owner's approved moves (Planned below), the control box, the
 #     11-01 basin, the syringe and the spin coater at the place of issue 583 (tip and chuck at X 116, Y 221), the
-#     owner's lid on the pivot of issues 540 and 583 closed and parked, Gripper-B from CAD/R210_redesign 30 forward and
+#     owner's lid on the pivot of issues 540 and 583 closed and parked, Gripper-B from CAD/20_gripper_b/R210_redesign 30 forward and
 #     10 left (issue 542) with a mask on its ring and the head camera with its light (issue 346), the X1 storage concept
 #     (CAD/19_x1_tower), the tip cap and the enclosure. The control box is 13-00 as it is in the repo (BoxNotes). The
 #     basin's right-rear bay is not designed and not drawn. tools/machine_parts.py builds the parts that have no CAD and
@@ -40,7 +40,7 @@
 #     "Scan.Zs" (ASSUMED 0 until the owner's tape H: the pad bottom above the bench at Z0), and reads OWED.
 #   - Clutter in the scan is not modelled: the dismantled filter-feed pole in the box space and the tripod light
 #     (owner, 2026-12-05), and the loose bench items, hanging cables and the room.
-#   - Gripper-B is drawn in the planned state from the CAD in CAD/R210_redesign (v33 with the lobe hold ring proposal).
+#   - Gripper-B is drawn in the planned state from the CAD in CAD/20_gripper_b/R210_redesign (v33 with the lobe hold ring proposal).
 #
 # Run (headless: model, STEP files and checks, no colors or views):
 #   "C:\Program Files\FreeCAD 1.1\bin\freecadcmd.exe" tools/build_asbuilt_assembly.py

@@ -51,7 +51,7 @@ Each envelope is a stack of tiers. A tier is a cylinder about the head axis. Eac
 
 **Datum: the pad bottom.** Gripper-B's primary datum is the bottom of its Ecoflex pad. It is fixed to the head: 117.2 below the head top, so 390.8 above the table at Z0, and 390.8 - Z at position Z. The ring face is derived from it, per ring state (see below): 3.8 above the pad bottom when seated (394.6 at Z0) and 5.9 above it when raised (396.7 at Z0). Every Gripper-B pose and floor in this file is stated as a pad-bottom height, with the ring face alongside. The zone checks run every pose in both ring states.
 
-Source: Gripper-B envelope measured from the designer's assembly model (2026-11-16), published with the designer's OK (2026-11-28). The tiers use only these radii. The head's CAD is public in this repo since #519, with the designer's agreement: [`CAD/R210_redesign/`](../../CAD/R210_redesign/README.md) (CERN-OHL-S-2.0). For each solid, its largest radius about the head axis is applied over its whole height, so each step is conservative.
+Source: Gripper-B envelope measured from the designer's assembly model (2026-11-16), published with the designer's OK (2026-11-28). The tiers use only these radii. The head's CAD is public in this repo since #519, with the designer's agreement: [`CAD/20_gripper_b/R210_redesign/`](../../CAD/20_gripper_b/R210_redesign/README.md) (CERN-OHL-S-2.0). For each solid, its largest radius about the head axis is applied over its whole height, so each step is conservative.
 
 **Checked envelope** (the generator's tiers). P is the pad bottom, R the ring face: R = P + 3.8 seated, P + 5.9 raised. Some tiers are fixed to the head; the others ride on the ring and move with R.
 

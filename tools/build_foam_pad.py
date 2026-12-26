@@ -28,7 +28,7 @@
 # Run with FreeCAD's console, headless:   freecadcmd tools/build_foam_pad.py
 #   FOAM_T=<mm>     the foam's measured thickness: picks the disc and the thickness the model is drawn with
 #   FOAM_CHECK=1    build and check only, write nothing
-# Writes CAD/R210_redesign/09_head_proposal/foam_pad/ and .../foot_r56.2/. Never edit those files by hand.
+# Writes CAD/20_gripper_b/R210_redesign/09_head_proposal/foam_pad/ and .../foot_r56.2/. Never edit those files by hand.
 # Frame: the head model's. Head axis at the origin, z = 0 at the ring face, +z up toward the servo. Units mm.
 
 import math
@@ -50,7 +50,7 @@ FoamT = float(os.environ.get("FOAM_T", "25.4"))
 FoamRange = (23.1, 27.7)
 
 Here = os.path.dirname(os.path.abspath(__file__))
-Proposal = os.path.join(os.path.dirname(Here), "CAD", "R210_redesign", "09_head_proposal")
+Proposal = os.path.join(os.path.dirname(Here), "CAD", "20_gripper_b", "R210_redesign", "09_head_proposal")
 HeadModel = os.path.join(Proposal, "HeadProposal_LobeHold.FCStd")
 FootSource = os.path.join(Proposal, "2-11P_Foot_20deg_arc_on_rod_2-12_LM4.0_proposal_2pcs_SLA_ClearV5.step")
 PadDir = os.path.join(Proposal, "foam_pad")
