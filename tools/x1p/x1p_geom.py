@@ -1,4 +1,4 @@
-# Shared geometry of X1P, the printable forklift storage tower (issue 623, ADR-0045): the numbers and shapes of the fork
+# Shared geometry of X1P, the printable forklift storage tower (issue 623, ADR-0046): the numbers and shapes of the fork
 # rail, deck lane, pinion, hold-down wires and mask comb that the step 1 test pieces and the step 2 prototype share, plus
 # the laser file writer. It reads nothing, and writes only what its callers ask for. ASCII, mm.
 #

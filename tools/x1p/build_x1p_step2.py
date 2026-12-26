@@ -1,4 +1,4 @@
-# X1P step 2: checks the hand-moved prototype and writes its assembly (issue 623, ADR-0045). Run headless:
+# X1P step 2: checks the hand-moved prototype and writes its assembly (issue 623, ADR-0046). Run headless:
 #   freecadcmd tools/x1p/build_x1p_step2.py
 # It writes CAD/19_x1p_tower/19-61_X1P_step2_v04_checks.txt and 19-61_X1P_step2_v04_assembly.step. When a check fails it
 # writes nothing and ends with exit code 1. The geometry is in x1p_step2_model.py. ASCII, mm.

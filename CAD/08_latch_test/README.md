@@ -1,6 +1,6 @@
 # Latch test: combo piles (CAD group 8)
 
-**State:** parked. **Do not print this set.** It tests masks stored in piles and held by latch magnets. The current storage plan ([ADR-0045](../../docs/adr/0045-x1p-printable-forklift-tower-replaces-x1.md)) holds masks in racks and does not use latch magnets. The files stay as a record.
+**State:** parked. **Do not print this set.** It tests masks stored in piles and held by latch magnets. The current storage plan ([ADR-0046](../../docs/adr/0046-x1p-printable-forklift-tower-replaces-x1.md)) holds masks in racks and does not use latch magnets. The files stay as a record.
 
 These are test parts, not machine parts.
 

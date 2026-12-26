@@ -1,5 +1,5 @@
 # The X1 forklift storage tower: every number of the concept (issue 534, ADR-0040). EARLIER CONCEPT, replaced by
-# X1P (ADR-0045, tools/x1p/): nothing here is built, ordered or released for cutting.
+# X1P (ADR-0046, tools/x1p/): nothing here is built, ordered or released for cutting.
 #
 # Plain Python, no FreeCAD. tools/build_x1_tower.py builds the model and the checks from it, and
 # tools/check_x1_tower_motion.py and tools/x1_tower_stiffness.py read it. docs/storage/X1_TOWER.md is the concept in

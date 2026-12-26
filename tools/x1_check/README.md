@@ -1,6 +1,6 @@
 # X1 storage tower: the checker and the BoM
 
-**X1 is an earlier concept.** The plan for storage is X1P (`docs/storage/X1P_TOWER.md`, ADR-0045), and its checks are in
+**X1 is an earlier concept.** The plan for storage is X1P (`docs/storage/X1P_TOWER.md`, ADR-0046), and its checks are in
 `tools/x1p/`.
 
 These tools were made for the detailed design of the X1 forklift storage tower (`docs/storage/X1_TOWER.md`, ADR-0040):

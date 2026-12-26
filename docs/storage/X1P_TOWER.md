@@ -1,6 +1,6 @@
 # X1P: the printable forklift storage tower
 
-**X1P is the plan for storage since 2026-12-25 ([ADR-0045](../adr/0045-x1p-printable-forklift-tower-replaces-x1.md)).** It is a prototype in the making, not a working tower. The first test pieces were printed and set the fits. Most parts of the hand-moved prototype are printed, but not put together. No test of it has been run, no mask has been tested on it, and it has no motor.
+**X1P is the plan for storage since 2026-12-25 ([ADR-0046](../adr/0046-x1p-printable-forklift-tower-replaces-x1.md)).** It is a prototype in the making, not a working tower. The first test pieces were printed and set the fits. Most parts of the hand-moved prototype are printed, but not put together. No test of it has been run, no mask has been tested on it, and it has no motor.
 
 X1P will store 32 bare masks in two racks and hand them to the head one at a time. It works like a small forklift: a fork slides under a mask, the deck rises a few millimeters and lifts the mask off its rack, the fork draws it out, and the deck carries it up to the head. Fresh and spent cartridges will stand in two stacks beside the racks.
 

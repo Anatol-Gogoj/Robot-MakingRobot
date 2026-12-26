@@ -4,7 +4,7 @@ Turns the P and N stencil drawings of a device (DXF) into masks to print (STEP).
 they lie on the device, and compares them with every design made before (issue #565).
 
 **Today it builds on a trial frame.** The mask frame in this repo carries the storage features of the X1 tower, an earlier
-concept. The plan for storage, X1P (ADR-0045), also needs four holes for its fork, and no mask with them is released. Masks made with it are for trying the tool, and their files end in `_NOT_FOR_PRINT`. A PC can use
+concept. The plan for storage, X1P (ADR-0046), also needs four holes for its fork, and no mask with them is released. Masks made with it are for trying the tool, and their files end in `_NOT_FOR_PRINT`. A PC can use
 another frame, see [The frame file](#the-frame-file).
 
 ## Making masks

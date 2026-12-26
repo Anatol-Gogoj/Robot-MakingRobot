@@ -1,4 +1,4 @@
-# X1P step 2: the print and laser files (issue 623, ADR-0045). Run headless:
+# X1P step 2: the print and laser files (issue 623, ADR-0046). Run headless:
 #   freecadcmd tools/x1p/build_x1p_step2_files.py
 # It takes the shapes from x1p_step2_model.py, puts each printed part in its print pose, and writes to
 # CAD/19_x1p_tower/parts/ one STEP file per part (25) and one laser DXF for a 24 x 18 in sheet of 1/8 in acrylic. The

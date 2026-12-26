@@ -1,4 +1,4 @@
-# X1P: the graded groove gauge 19-90, the last test piece before step 2 (issue 623, ADR-0045). Run headless:
+# X1P: the graded groove gauge 19-90, the last test piece before step 2 (issue 623, ADR-0046). Run headless:
 #   freecadcmd tools/x1p/build_x1p_groove_gauge.py
 # It writes one STEP file to CAD/19_x1p_tower/parts/ and prints the sizes. ASCII, mm.
 #

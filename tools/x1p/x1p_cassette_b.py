@@ -1,4 +1,4 @@
-# Rack B of X1P, the lift-out cassette (issue 623, ADR-0045): the numbers and shapes that the step 2 prototype takes from
+# Rack B of X1P, the lift-out cassette (issue 623, ADR-0046): the numbers and shapes that the step 2 prototype takes from
 # it. The cassette is two acrylic combs on a printed foot. The foot stands on three pads, two 5 mm pins locate it (one in
 # a hole, one in a slot), and a draw latch pulls it down onto its pads. It writes nothing and reads nothing. ASCII, mm.
 #

@@ -1,5 +1,5 @@
 # Builds the concept model of the X1 forklift storage tower (issue 534, ADR-0040) and checks it. EARLIER CONCEPT,
-# replaced by X1P (ADR-0045, tools/x1p/): not built, not ordered, and not for cutting or printing. The model has no
+# replaced by X1P (ADR-0046, tools/x1p/): not built, not ordered, and not for cutting or printing. The model has no
 # fasteners, no bearings' mounts, no cables, and its parts carry no shop file names.
 #
 # What it shows: masks lie in two racks, cassette B in front and rack A behind. A fork of two thin blades slides from

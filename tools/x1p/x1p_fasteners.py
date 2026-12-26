@@ -1,4 +1,4 @@
-# X1P step 2: can every insert and every screw be reached and seated? (issue 623, ADR-0045). It works on the same solids
+# X1P step 2: can every insert and every screw be reached and seated? (issue 623, ADR-0046). It works on the same solids
 # the print files come from. build_x1p_step2.py runs Check() and prints its rows, build_x1p_step2_files.py takes the
 # hardware counts from Counts(). It writes nothing. ASCII, mm.
 #

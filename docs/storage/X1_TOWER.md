@@ -1,7 +1,7 @@
 # X1: the forklift storage tower (concept)
 
 > **Replaced:** the plan for storage is X1P, the printable forklift tower, since 2026-12-25 ([X1P_TOWER.md](X1P_TOWER.md),
-> [ADR-0045](../adr/0045-x1p-printable-forklift-tower-replaces-x1.md)). This file stays as the concept it came from.
+> [ADR-0046](../adr/0046-x1p-printable-forklift-tower-replaces-x1.md)). This file stays as the concept it came from.
 
 > **Concept only. Nothing here is built, ordered, printed or tested.** The owner approved the concept on 2026-12-11 and
 > made X1 the plan for storage ([ADR-0040](../adr/0040-x1-forklift-tower-replaces-the-belt-towers.md)). The belt towers

@@ -1,4 +1,4 @@
-# X1P step 2, the hand-moved prototype (issue 623, ADR-0045): its geometry. The full deck lane and fork, three slots per
+# X1P step 2, the hand-moved prototype (issue 623, ADR-0046): its geometry. The full deck lane and fork, three slots per
 # rack, on an acrylic base plate. The deck slides on four 5 mm rods and stands on printed height rings. Rack B is the
 # lift-out cassette of x1p_cassette_b.py, moved down so that its stubs stand on the base plate. It writes nothing.
 #

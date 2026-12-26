@@ -1,4 +1,4 @@
-# X1P step 2: the pictures of the prototype and of its printed parts (issue 623, ADR-0045). Run headless, after
+# X1P step 2: the pictures of the prototype and of its printed parts (issue 623, ADR-0046). Run headless, after
 # build_x1p_step2_files.py:
 #   freecadcmd tools/x1p/render_x1p_step2.py
 # It draws the model of x1p_step2_model.py and reads the STEP files 19-6x to 19-9x in CAD/19_x1p_tower/parts/. It writes
