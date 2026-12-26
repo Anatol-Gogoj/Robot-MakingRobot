@@ -1,0 +1,177 @@
+heights: slot 1 tooth top 69.07; fork underside going in 60.97, lifted 66.67; deck underside at its lowest 40.77
+rings on each rod: base 22.90, then 16.0 rings and a 5.7 ring
+deck lift: thread 14.0 major, 4.0 pitch, 45 deg flanks, nut 0.20 radial clearance, 59.6 long; nut 19.9 long
+deck lift: platform top 39.77 to 79.47 (travel 39.7); wheel 9.87 to 29.77; bench 35.0 under the plate
+belt around both 32 tooth pinions and the smooth idler: 279.9 long at X 333.3; the slot gives 271.5 to 288.8
+belt: a closed loop of 280 in the idler slot's range, to the nearer end                                8.53  (want 3.00)  ok
+
+1. Fork and carried mask against everything that stands still, least gap
+B, slot 1, fork going in: fork to comb B right                                                         1.54  (want 1.00)  ok
+B, slot 1, mask lifted: fork to comb B right                                                           1.54  (want 1.00)  ok
+B, slot 1, mask lifted: carried mask to mask B slot 2                                                  8.07  (want 2.00)  ok
+B, slot 1, mask lifted: carried mask over its own comb's pins (lift 2.8, pins 1.2)                     1.63  (want 1.50)  ok
+B, slot 1, mask lifted: carried mask on the fork, nubs in its holes                                    0.00  (want 0)     ok
+home, deck at slot 2 lifted, mask on the B seat: fork to mask A slot 2                                 2.40  (want 1.00)  ok
+home, deck at slot 2 lifted, mask on the B seat: carried mask to mask A slot 2                         3.90  (want 2.00)  ok
+home, deck at slot 2 lifted, mask on the B seat: carried mask on the fork, nubs in its holes           0.00  (want 0)     ok
+A, slot 3, fork going in: fork to comb A right                                                         1.54  (want 1.00)  ok
+A, slot 3, mask lifted: fork to comb A right                                                           1.54  (want 1.00)  ok
+A, slot 3, mask lifted: carried mask to mask A slot 2                                                 13.67  (want 2.00)  ok
+A, slot 3, mask lifted: carried mask over its own comb's pins (lift 2.8, pins 1.2)                     1.63  (want 1.50)  ok
+A, slot 3, mask lifted: carried mask on the fork, nubs in its holes                                    0.00  (want 0)     ok
+   a mask without the four holes would overlap the nubs by 21.2 mm3 and lie 1.0 too high
+   KNOWN, not solved: a carried mask passes 1.0 over the link bars; the rule for moving parts is 2.0
+
+2. Deck, wires, pinions and idler against the stands (combs, feet, cassette)
+deck lowest, B slot 1 going in: to comb B left                                                         3.82  (want 2.00)  ok
+deck lowest, B slot 1 going in: rods through the tabs (5.4 holes, rods 4.96)                           0.22  (want 0.15)  ok
+   deck lowest, B slot 1 going in: rings 22.90
+deck highest, slot 3 lifted: to comb B right                                                           2.00  (want 2.00)  ok
+deck highest, slot 3 lifted: rods through the tabs (5.4 holes, rods 4.96)                              0.22  (want 0.15)  ok
+   deck highest, slot 3 lifted: rings 22.90 + 16.00 + 16.00 + 5.70
+
+2b. Deck against the outline of the stored masks: the deck climbs past them
+deck v03: to the outline of rack B's masks                                                             2.50  (want 2.00)  ok
+deck v03: to the outline of rack A's masks                                                             2.50  (want 2.00)  ok
+
+2c. Hold-down wires
+wires 1 to 4 in the deck: overlap (mm3)                                                                0.00  (want 0)     ok
+least gap between two wires                                                                            4.00  (want 0.50)  ok
+
+3. Fork on the deck at home: overlaps (mm3)
+left rail on its lane, groove over the rib                                                             0.00  (want 0)     ok
+right rail on its lane                                                                                 0.00  (want 0)     ok
+pinion at y 156.5 in the rack                                                                          0.00  (want 0)     ok
+pinion at y 244.5 in the rack                                                                          0.00  (want 0)     ok
+
+3b. Mounts
+rear rail screw heads to the nearest part on the plate                                                 8.18  (want 0.50)  ok
+clamp bar L: overlap with the B foot (mm3)                                                             0.00  (want 0)     ok
+clamp bar L: overlap with its comb (mm3)                                                               0.00  (want 0)     ok
+clamp bar R: overlap with the B foot (mm3)                                                             0.00  (want 0)     ok
+clamp bar R: overlap with its comb (mm3)                                                               0.00  (want 0)     ok
+stubs and rear seat: overlap with the B foot (mm3)                                                     0.00  (want 0)     ok
+rear seat: overlap with the latch keeper (mm3)                                                         0.00  (want 0)     ok
+B foot: overlap with the latch (mm3)                                                                   0.00  (want 0)     ok
+bridge rear seat: one valid solid (count)                                                              1.00  (want 1.00)  ok
+bridge rear seat: overlap with the rails, plate and plate feet (mm3)                                   0.00  (want 0)     ok
+bridge rear seat: body to the rails' inner faces                                                       0.20  (want 0.15)  ok
+bridge rear seat: its tongue screws' heads (4.0) over the bench                                        5.00  (want 3.00)  ok
+bridge rear seat: to the other screws and nuts under the plate                                        56.50  (want 0.50)  ok
+bridge pedestal: one valid solid (count)                                                               1.00  (want 1.00)  ok
+bridge pedestal: overlap with the rails, plate and plate feet (mm3)                                    0.00  (want 0)     ok
+bridge pedestal: body to the rails' inner faces                                                        0.20  (want 0.15)  ok
+bridge pedestal: its tongue screws' heads (4.0) over the bench                                         5.00  (want 3.00)  ok
+bridge pedestal: to the other screws and nuts under the plate                                        160.90  (want 0.50)  ok
+bridge pedestal: the pedestal's three screw heads in its pockets                                       1.00  (want 0.40)  ok
+bridge pedestal: the lift screw at the lower stop in its 19 hole                                       2.50  (want 1.00)  ok
+bridge pedestal: the lift screw at the upper stop in its 19 hole                                       7.03  (want 1.00)  ok
+   bridge rear seat: gives 0.0009 mm per N at mid-span (calculated, PLA E 2500 MPa ASSUMED)
+   bridge pedestal: gives 0.0010 mm per N at mid-span (calculated, PLA E 2500 MPa ASSUMED)
+rails: nuts and heads under the plate to the rails' sides                                              2.02  (want 0.50)  ok
+rails: the lift screw's 19 hole to the rails' sides                                                   53.52  (want 2.00)  ok
+rails: the screws into the rails, off the slot's center line (limit 0.01)                              0.01  (want 0.00)  ok
+
+3c. Deck lift
+lower stop: platform to the stands                                                                    58.00  (want 2.00)  ok
+lower stop: platform in the deck (mm3)                                                                 0.00  (want 0)     ok
+lower stop: screw in the wheel (mm3)                                                                   0.00  (want 0)     ok
+lower stop: screw in the plate's 19 hole                                                               2.50  (want 0.50)  ok
+lower stop: the screw's collar over the bench                                                          2.17  (want 1.50)  ok
+lower stop: wheel to the stands and rod feet                                                          42.92  (want 2.00)  ok
+deck resting low: platform to the stands                                                              58.00  (want 2.00)  ok
+deck resting low: platform in the deck (mm3)                                                           0.00  (want 0)     ok
+deck resting low: screw in the wheel (mm3)                                                             0.00  (want 0)     ok
+deck resting low: screw in the plate's 19 hole                                                         2.50  (want 0.50)  ok
+deck resting low: the screw's collar over the bench                                                    3.17  (want 1.50)  ok
+deck resting low: wheel to the stands and rod feet                                                    42.92  (want 2.00)  ok
+upper stop: platform to the stands                                                                    59.19  (want 2.00)  ok
+upper stop: platform in the deck (mm3)                                                                 0.00  (want 0)     ok
+upper stop: screw in the wheel (mm3)                                                                   0.00  (want 0)     ok
+upper stop: screw in the plate's 19 hole                                                               4.27  (want 0.50)  ok
+upper stop: the screw's collar over the bench                                                         41.87  (want 1.50)  ok
+upper stop: wheel to the stands and rod feet                                                          42.92  (want 2.00)  ok
+lift screw: one valid solid (count)                                                                    1.00  (want 1.00)  ok
+platform: one valid solid (count)                                                                      1.00  (want 1.00)  ok
+thumb wheel: one valid solid (count)                                                                   1.00  (want 1.00)  ok
+pedestal: one valid solid (count)                                                                      1.00  (want 1.00)  ok
+lift screw: its volume (cm3), which shows that the thread is there                                     8.12  (want 7.00)  ok
+lower hard stop under the deck's rest on the base rings                                                2.00  (want 1.99)  ok
+the spigot and shoulder pass the nut's bore (margin)                                                   0.60  (want 0.50)  ok
+platform's window to the idler's screw head, idler at X 327.3                                          1.70  (want 0.50)  ok
+platform's window to the idler's screw head, idler at X 339.3                                          1.90  (want 0.50)  ok
+self-locking at friction 0.15: thread friction / lead (calculated)                                     2.07  (want 1.50)  ok
+self-locking at friction 0.20: thread friction / lead (calculated)                                     2.75  (want 1.50)  ok
+self-locking at friction 0.35: thread friction / lead (calculated)                                     4.82  (want 1.50)  ok
+   torque to raise 2.7 N at friction 0.35: 22 N mm, 0.44 N at the rim (calculated)
+   the rods let the deck tilt 55 mrad, the nut lets the screw tilt 20 mrad
+tilt: what the rods allow / what the nut allows                                                        2.74  (want 2.00)  ok
+the deck's center of mass (estimated) inside the platform's edge along y                              25.90  (want 10.00)  ok
+
+3d. Every insert and screw: can it be reached and seated? (x1p_fasteners.py)
+   plate foot 1, M4 x 10                                        ok     tip 5.00 past the rail's face, 3.20 under the lip
+   plate foot 2, M4 x 10                                        ok     tip 5.00 past the rail's face, 3.20 under the lip
+   plate foot 3, M4 x 10                                        ok     tip 5.00 past the rail's face, 3.20 under the lip
+   plate foot 4, M4 x 10                                        ok     tip 5.00 past the rail's face, 3.20 under the lip
+   bridge rear seat tongue L, M4 x 12 and washer                ok     tip 5.20 past the rail's face, 3.40 under the lip
+   bridge rear seat tongue R, M4 x 12 and washer                ok     tip 5.20 past the rail's face, 3.40 under the lip
+   bridge pedestal tongue L, M4 x 12 and washer                 ok     tip 5.20 past the rail's face, 3.40 under the lip
+   bridge pedestal tongue R, M4 x 12 and washer                 ok     tip 5.20 past the rail's face, 3.40 under the lip
+   insert in pedestal for pedestal 1                            ok     room, wall 100 %, open way in
+   pedestal 1, M4 x 8                                           ok     5.13 of thread in its insert, tip 0.87 short of its end
+   insert in pedestal for pedestal 2                            ok     room, wall 100 %, open way in
+   pedestal 2, M4 x 8                                           ok     5.13 of thread in its insert, tip 0.87 short of its end
+   insert in pedestal for pedestal 3                            ok     room, wall 100 %, open way in
+   pedestal 3, M4 x 8                                           ok     5.13 of thread in its insert, tip 0.87 short of its end
+   insert in comb foot A left for comb foot A left from below 1 ok     room, wall 100 %, open way in
+   comb foot A left from below 1, M4 x 10 and washer            ok     6.00 of thread in its insert, tip 0.33 past its end
+   insert in comb foot A left for comb foot A left from below 2 ok     room, wall 100 %, open way in
+   comb foot A left from below 2, M4 x 10 and washer            ok     6.00 of thread in its insert, tip 0.33 past its end
+   insert in comb foot A right for comb foot A right from below 1 ok     room, wall 100 %, open way in
+   comb foot A right from below 1, M4 x 10 and washer           ok     6.00 of thread in its insert, tip 0.33 past its end
+   insert in comb foot A right for comb foot A right from below 2 ok     room, wall 100 %, open way in
+   comb foot A right from below 2, M4 x 10 and washer           ok     6.00 of thread in its insert, tip 0.33 past its end
+   stub L with a nut, M4 x 16                                   ok     tip 4.13 past its nut
+   stub R with a nut, M4 x 16                                   ok     tip 4.13 past its nut
+   plate's back screw 1, M4 x 8 and washer                      ok     tip 4.33 past the rail's face, 2.53 under the lip
+   plate's back screw 2, M4 x 8 and washer                      ok     tip 4.33 past the rail's face, 2.53 under the lip
+   stub L into the rail, M4 x 12                                ok     tip 4.13 past the rail's face, 2.33 under the lip
+   stub R into the rail, M4 x 12                                ok     tip 4.13 past the rail's face, 2.33 under the lip
+   insert in bridge rear seat for rear seat 1                   ok     room, wall 100 %, open way in
+   rear seat 1, M4 x 12                                         ok     4.13 of thread in its insert, tip 1.87 short of its end
+   insert in bridge rear seat for rear seat 2                   ok     room, wall 100 %, open way in
+   rear seat 2, M4 x 12                                         ok     4.13 of thread in its insert, tip 1.87 short of its end
+   rod foot 1 screw 1, M4 x 16                                  ok     tip 4.13 past the rail's face, 2.33 under the lip
+   rod foot 1 screw 2, M4 x 16                                  ok     tip 4.13 past the rail's face, 2.33 under the lip
+   rod foot 2 screw 1, M4 x 16                                  ok     tip 4.13 past the rail's face, 2.33 under the lip
+   rod foot 2 screw 2, M4 x 16                                  ok     tip 4.13 past the rail's face, 2.33 under the lip
+   rod foot 3 screw 1, M4 x 16                                  ok     tip 4.13 past the rail's face, 2.33 under the lip
+   rod foot 3 screw 2, M4 x 16                                  ok     tip 4.13 past the rail's face, 2.33 under the lip
+   rod foot 4 screw 1, M4 x 16                                  ok     tip 4.13 past the rail's face, 2.33 under the lip
+   rod foot 4 screw 2, M4 x 16                                  ok     tip 4.13 past the rail's face, 2.33 under the lip
+   comb foot A clamp left, M4 x 20                              ok     tip 0.13 past its nut
+   comb foot A clamp right, M4 x 20                             ok     tip 0.13 past its nut
+   insert in B foot for clamp bar L, lower                      ok     room, wall 100 %, open way in
+   clamp bar L, lower, M4 x 10 and washer                       ok     5.20 of thread in its insert, tip 0.80 short of its end
+   insert in B foot for clamp bar L, comb                       ok     room, wall 100 %, open way in
+   clamp bar L, comb, M4 x 12 and washer                        ok     4.18 of thread in its insert, tip 1.82 short of its end
+   insert in B foot for clamp bar R, lower                      ok     room, wall 100 %, open way in
+   clamp bar R, lower, M4 x 10 and washer                       ok     5.20 of thread in its insert, tip 0.80 short of its end
+   insert in B foot for clamp bar R, comb                       ok     room, wall 100 %, open way in
+   clamp bar R, comb, M4 x 12 and washer                        ok     4.18 of thread in its insert, tip 1.82 short of its end
+   insert in deck for pinion 1                                  ok     room, wall 100 %, open way in
+   pinion 1, M4 x 16                                            ok     5.00 of thread in its insert, tip 1.00 short of its end
+   insert in deck for pinion 2                                  ok     room, wall 100 %, open way in
+   pinion 2, M4 x 16                                            ok     5.00 of thread in its insert, tip 1.00 short of its end
+   idler, M4 x 20                                               ok     tip 0.20 past its nut
+   controls, each must be found:
+   a deck with its insert pockets closed                        found  4 rows SHORT, first: insert in deck for pinion 1: no room: 68 mm3 of material where the insert goes; way in blocked (23 mm3)
+   the pedestal with M4 x 10                                    found  3 rows SHORT, first: pedestal 1, M4 x 10: shank or 0.5 past its tip in pedestal (6.3 mm3)
+   the bridge tongues with M4 x 10                              found  4 rows SHORT, first: bridge rear seat tongue L, M4 x 10 and washer: tip 3.20 past the rail's face, wanted 3.9 to 5.6
+   the rear seat with washers                                   found  2 rows SHORT, first: rear seat 1, M4 x 12 and washer: only 3.33 of thread
+
+4. Print sizes (bed 256 x 256)
+   deck 173 x 204 x 23, fork rails 160 long
+deck on the bed (margin)                                                                              52.00  (want 5.00)  ok
+
+ALL OK

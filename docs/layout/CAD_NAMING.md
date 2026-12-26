@@ -61,7 +61,8 @@ Groups:
 | 16 | head interface | `Head Interface/` | `16_head_interface/` |
 | 17 | enclosure | (new) | `17_enclosure/` |
 | 18 | machine assembly | (new) | `18_machine_assembly/` |
-| 19 | X1 forklift storage tower, the plan for storage (#534, ADR-0040): a concept, not built, so it holds no print or cut files yet. Planned blocks: 19-10 fork and deck, 19-30 racks, 19-40 elevator, 19-60 cartridge lifts (19-60 itself holds their reference solids) | (new) | `19_x1_tower/` |
+| 19 | X1 forklift storage tower (#534, ADR-0040), the earlier concept: 19-00 and 19-60. It holds no print or cut files | (new) | `19_x1_tower/` |
+| 19 | X1P printable forklift storage tower, the plan for storage (#623, ADR-0045): 19-10 to 19-59 and 19-61 to 19-99. One group, two folders. In this group 19-90 to 19-99 are live parts, not reference parts (rule 3) | (new) | `19_x1p_tower/` |
 | 90 | superseded | `Filter Sandwich Subassembly/` (90-00 to 90-02, #324; rule 3) | `90_superseded/` |
 
 ## 3. Mapping (current stem, then proposed stem)

@@ -1,0 +1,97 @@
+Printed parts (bed 256 x 256):
+19-91_X1P_s2_deck_v03_1pcs_N0.4_PLA.step                                   1 solid, 172.7 x 204.0 x 23.2, 183.3 cm3 ok
+19-92_X1P_s2_fork_left_rail_v01_1pcs_N0.4_PET-CF.step                      1 solid, 15.2 x 160.0 x 5.2, 8.7 cm3 ok
+19-93_X1P_s2_fork_right_rail_v01_1pcs_N0.4_PET-CF.step                     1 solid, 8.5 x 160.0 x 6.2, 5.4 cm3 ok
+19-94_X1P_s2_link_bar_v01_2pcs_N0.4_PET-CF.step                            1 solid, 118.9 x 18.0 x 1.6, 3.4 cm3 ok
+19-95_X1P_s2_pinion_v01_2pcs_N0.4_PLA.step                                 1 solid, 22.0 x 22.0 x 13.8, 2.5 cm3 ok
+19-96_X1P_s2_idler_v01_1pcs_N0.4_PLA.step                                  1 solid, 19.0 x 19.0 x 9.0, 0.7 cm3 ok
+19-97_X1P_s2_comb_foot_A_left_v01_1pcs_N0.4_PLA.step                       1 solid, 20.9 x 30.0 x 55.1, 32.9 cm3 ok
+19-98_X1P_s2_comb_foot_A_right_v01_1pcs_N0.4_PLA.step                      1 solid, 20.9 x 30.0 x 55.1, 32.9 cm3 ok
+19-99_X1P_s2_cassette_B_foot_v01_1pcs_N0.4_PLA.step                        1 solid, 144.9 x 98.0 x 20.3, 113.2 cm3 ok
+19-70_X1P_s2_clamp_bar_v01_2pcs_N0.4_PLA.step                              1 solid, 13.8 x 38.1 x 4.0, 2.0 cm3 ok
+19-71_X1P_s2_stub_left_v02_1pcs_N0.4_PLA.step                              1 solid, 45.6 x 20.0 x 40.0, 18.2 cm3 ok
+19-64_X1P_s2_stub_right_v01_1pcs_N0.4_PLA.step                             1 solid, 44.8 x 20.0 x 40.0, 18.1 cm3 ok
+19-72_X1P_s2_rear_seat_v01_1pcs_N0.4_PLA.step                              1 solid, 57.0 x 34.0 x 40.0, 34.0 cm3 ok
+19-73_X1P_s2_rod_foot_v02_4pcs_N0.4_PLA.step                               1 solid, 22.0 x 34.0 x 15.0, 10.1 cm3 ok
+19-74_X1P_s2_ring_base_22.90_v01_4pcs_N0.4_PLA.step                        1 solid, 14.0 x 14.0 x 22.9, 3.0 cm3 ok
+19-75_X1P_s2_ring_C_16.00_v01_8pcs_N0.4_PLA.step                           1 solid, 13.6 x 14.0 x 16.0, 1.8 cm3 ok
+19-76_X1P_s2_ring_C_5.70_v01_4pcs_N0.4_PLA.step                            1 solid, 13.6 x 14.0 x 5.7, 0.6 cm3 ok
+19-77_X1P_s2_plate_foot_v03_4pcs_N0.4_PLA.step                             1 solid, 20.0 x 20.0 x 15.0, 5.4 cm3 ok
+19-79_X1P_s2_test_two_bearing_bores_v01_1pcs_N0.4_PLA.step                 1 solid, 50.0 x 24.0 x 12.0, 11.3 cm3 ok
+19-68_X1P_s2_lift_platform_v01_1pcs_N0.4_PLA.step                          1 solid, 63.0 x 95.0 x 19.0, 51.7 cm3 ok
+19-67_X1P_s2_lift_screw_v01_1pcs_N0.4_PLA.step                             1 solid, 16.0 x 16.0 x 67.4, 8.1 cm3 ok
+19-66_X1P_s2_thumb_wheel_v01_1pcs_N0.4_PLA.step                            1 solid, 99.9 x 99.9 x 19.9, 64.7 cm3 ok
+19-65_X1P_s2_lift_pedestal_v01_1pcs_N0.4_PLA.step                          1 solid, 40.0 x 40.0 x 7.0, 6.6 cm3 ok
+19-62_X1P_s2_bridge_rear_seat_v01_1pcs_N0.4_PLA.step                       1 solid, 179.3 x 20.0 x 26.0, 79.0 cm3 ok
+19-63_X1P_s2_bridge_pedestal_v01_1pcs_N0.4_PLA.step                        1 solid, 179.3 x 36.0 x 26.0, 134.5 cm3 ok
+   PLA: 889 cm3 solid in all, at most 1102 g (infill makes it less)
+   PET-CF: 21 cm3 solid in all, at most 27 g (infill makes it less)
+
+Print poses:
+   19-91_X1P_s2_deck_v03                          as modeled; both pinion insert pockets open from below
+   19-92_X1P_s2_fork_left_rail_v01                groove on the bed; M2 nut pockets from below
+   19-93_X1P_s2_fork_right_rail_v01               nut pockets from below, nubs on top
+   19-94_X1P_s2_link_bar_v01                      as modeled, countersinks on top
+   19-95_X1P_s2_pinion_v01                        upside down; bore 13.3, flank 0.05 (1 dot)
+   19-96_X1P_s2_idler_v01                         bearing pocket on the bed
+   19-97_X1P_s2_comb_foot_A_left_v01              as modeled; nut pocket on the inboard face, toward the plate's middle
+   19-98_X1P_s2_comb_foot_A_right_v01             as modeled; nut pocket on the inboard face, toward the plate's middle
+   19-99_X1P_s2_cassette_B_foot_v01               upside down: its top on the bed, no supports
+   19-70_X1P_s2_clamp_bar_v01                     flat
+   19-71_X1P_s2_stub_left_v02                     flange on the bed; pin hole on top; long flange end over rail L
+   19-64_X1P_s2_stub_right_v01                    flange on the bed; pin hole on top; long flange end over rail R
+   19-72_X1P_s2_rear_seat_v01                     flange on the bed
+   19-73_X1P_s2_rod_foot_v02                      as modeled
+   19-74_X1P_s2_ring_base_22.90_v01               flat; closed ring, on the rod before the deck
+   19-75_X1P_s2_ring_C_16.00_v01                  flat; C ring, snaps over the rod
+   19-76_X1P_s2_ring_C_5.70_v01                   flat; C ring, the lift
+   19-77_X1P_s2_plate_foot_v03                    15 tall; counterbore down
+   19-79_X1P_s2_test_two_bearing_bores_v01        1 dot 13.3, 2 dots 13.4
+   19-68_X1P_s2_lift_platform_v01                 flat underside on the bed, peg up
+   19-67_X1P_s2_lift_screw_v01                    upright, collar on the bed; no supports
+   19-66_X1P_s2_thumb_wheel_v01                   flat; 16 notches, the wide one is zero
+   19-65_X1P_s2_lift_pedestal_v01                 flat; inserts from below
+   19-62_X1P_s2_bridge_rear_seat_v01              as installed, bottom and tongues on the bed; inserts on top
+   19-63_X1P_s2_bridge_pedestal_v01               as installed, bottom and tongues on the bed; head pockets on top
+
+Laser sheet (kerf offset 0.10 a side, scale 1.0018; the sizes are the finished parts):
+   base plate    200.0 x  450.0 at (3.9, 2.9), 25 holes
+   comb 1        101.0 x   61.0 at (212.3, 9.9), 1 holes
+   comb 2        101.0 x   61.0 at (318.5, 9.9), 1 holes
+   comb 3        101.0 x   61.0 at (212.3, 78.0), 1 holes
+   comb 4        101.0 x   61.0 at (318.5, 78.0), 1 holes
+   scale bar     150.0 x  100.0 at (430.7, 9.9), 0 holes
+   slot gauge     90.0 x   24.0 at (430.7, 130.1), 15 holes
+laser job inside the 24 x 18 in sheet (609.6 x 457.2) with 2 mm all round  X 3.9..581.1, Y 2.9..453.9         ok
+hardware list, M4 heat-set insert, 6 long                                  15 listed, 15 in the check         ok
+hardware list, M4 nut                                                      5 listed, 5 in the check           ok
+hardware list, M4 slide-in nut, 6 slot                                     20 listed, 20 in the check         ok
+hardware list, M4 washer                                                   17 listed, 17 in the check         ok
+hardware list, M4 x 10 socket head                                         10 listed, 10 in the check         ok
+hardware list, M4 x 12 socket head                                         10 listed, 10 in the check         ok
+hardware list, M4 x 16 socket head                                         12 listed, 12 in the check         ok
+hardware list, M4 x 20 socket head                                         3 listed, 3 in the check           ok
+hardware list, M4 x 8 socket head                                          5 listed, 5 in the check           ok
+hardware list: no M4 screw length the check does not know                                                     ok
+
+Hardware:
+   M4 heat-set insert, 6 long          15   deck 2, B foot 4, comb feet A 4, lift pedestal 3, rear seat's bridge 2
+   624ZZ bearing                        5   pinions 4, idler 1 (the test block borrows two)
+   2020 extrusion, 450 long             2   rails under the plate along y, ends square
+   M4 slide-in nut, 6 slot             20   per rail 6 in the top slot and 4 in the bottom slot
+   M4 x 8 socket head                   5   plate to the rails at the back 2 (washers), lift pedestal from below 3
+   M4 x 10 socket head                 10   plate feet 4, comb feet A from below 4 (washers), clamp bars' lower screws 2 (washers)
+   M4 x 12 socket head                 10   bridge tongues 4 and B comb clamps 2 (washers), stubs to rails 2, rear seat 2
+   M4 x 16 socket head                 12   pinions 2, rod feet into the rails 8, stubs with nuts 2
+   M4 x 20 socket head                  3   idler 1, comb foot A clamps 2
+   M4 nut                               5   idler 1, comb foot A clamps 2, under the plate 2 (stubs)
+   M4 washer                           17   stub nuts 2, comb feet A 4, bridge tongues 4, clamp bars 4, idler 1, rear rail screws 2
+   M2 x 4 countersunk, with M2 nut      8   link bars to the fork rails
+   M2 x 8 countersunk                   4   latch: base 2 into the B foot, keeper 2 into the rear seat (1.8 pilots)
+   5 x 20 dowel pin                     2   locating pins, pressed into the stubs
+   5 x 250 rod                          4   the deck's guide rods
+   Spring wire 0.8                      4   hold-downs, cut 41 long
+   GT2 belt 280 x 6, closed loop        1   pinions and idler; the prototype can start without it
+   McMaster 1734A36 draw latch          1   locks rack B's cassette
+
+ALL OK
