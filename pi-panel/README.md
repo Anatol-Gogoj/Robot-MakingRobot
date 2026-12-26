@@ -259,8 +259,8 @@ A trimmed `rmr_io.json` (see `rmr_io.example.json` for every example button):
 
 With `--library-dir <folder>` the bridge also keeps the mask library (issue #564): which masks exist, which slot each one lies
 in, and what may be done with it. The rules are in `mask_service.py`. The records are those of the mask generator, and
-`tools/mask_generator/README.md`, "The library folder", describes them. **No page shows the library yet, and neither the
-camera nor the storage tower is connected to it.**
+`tools/mask_generator/README.md`, "The library folder", describes them. The Masks tab of both control
+pages shows it. **Neither the camera nor the storage tower is connected to it yet.**
 
 ### Setting it up
 Tried on Debian 13 on a PC, not on a Pi yet. The user is `pi` and the clone is `/home/pi/Robot-MakingRobot`, as in the unit files. With

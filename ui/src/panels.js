@@ -48,6 +48,8 @@ const rmrPanels = (() => {
   // The check digit of a label's ID (Damm). Only to say at once that a digit is mistyped; the Pi checks every ID itself.
   const Damm = ['0317598642', '7092154863', '4206871359', '1750983426', '6123045978', '3674209581', '5869720134', '8945362017', '9438617205', '2581436790'];
   const mistyped = digits => [...digits].reduce((d, c) => +Damm[d][+c], 0) !== 0;
+  // The first eight digits are the day the ID was made.
+  function noDay(t) { const d = new Date(Date.UTC(+t.slice(0, 4), t.slice(4, 6) - 1, +t.slice(6, 8))); return d.getUTCFullYear() !== +t.slice(0, 4) || d.getUTCMonth() !== t.slice(4, 6) - 1; }
   const asId = t => t.slice(0, 8) + (t.length > 8 ? '-' + t.slice(8, 11) : '') + (t.length > 11 ? '-' + t.slice(11) : '');
 
   // ---------------------------------------------------------------- what is known, and what the operator is doing
@@ -74,6 +76,8 @@ const rmrPanels = (() => {
     return s.Lacks.Read.length ? ['The machine cannot read its slots yet.', s.Lacks.Read.join(' ')] : null;
   }
   const NoStart = 'This page cannot start or pause a reading yet.';
+  // The one place that decides about the buttons of a reading. No message for them exists yet, so all of them are off.
+  const reader = s => ({ off: true, why: (cannotRead(s) || [NoStart]).join(' ').trim() });
 
   // ---------------------------------------------------------------- drawing: text from a view, no DOM
   // view: { link, offered, why, state, ui, waiting, noList, closed }
@@ -101,8 +105,8 @@ const rmrPanels = (() => {
     h += '<div class="pn-bar"><div class="pn-seg" role="group" aria-label="View">' +
       [['slots', 'Slots'], ['all', 'All masks']].map(k => '<button type="button" aria-pressed="' + (u.view === k[0]) + '" data-pn="view" data-arg="' + k[0] + '">' + k[1] + '</button>').join('') + '</div>' +
       '<span class="grow pn-dim">' + slots.filter(r => r.Holds === 'mask').length + ' of ' + slots.length + ' slots hold a known mask' + '<span class="pn-wait" role="status">' + (v.waiting ? 'Waiting for the Pi' : '') + '</span></span>' +
-      button('Enter an ID', 'type-id', '', 'quiet', v.waiting) + button('Read all slots', 'none', '', '', true) + '</div>';
-    if (!cannot) h += '<p class="pn-dim pn-gap">' + NoStart + '</p>';
+      button('Enter an ID', 'type-id', '', 'quiet', v.waiting) + button('Read all slots', 'none', '', '', reader(s).off) + '</div>';
+    if (!cannot && reader(s).off) h += '<p class="pn-dim pn-gap">' + esc(reader(s).why) + '</p>';
     h += '<div class="pn-cols"><div>' + (u.view === 'all' ? allMasks(s, u) : slotGroups(s, u)) + '</div><div class="pn-side" data-keep="side" tabindex="-1">' + side(v) + '</div></div>';
     return h;
   }
@@ -166,7 +170,7 @@ const rmrPanels = (() => {
     const facts = [['ID', '<span class="pn-mono">' + esc(m.Id) + '</span>'], ['Where', esc(whereIs(m))], ['Known from', m.SeenBy ? esc(by(m.SeenBy) + ', ' + when(m.SeenAt)) : 'never seen'], ['Stamps', esc(m.Stamps || 0)], ['Cleaned', m.LastCleaned ? esc(when(m.LastCleaned)) : 'never']];
     if (m.Note) facts.push(['Note', esc(m.Note)]);
     const acts = [];
-    if (inSlot) acts.push(button('I took it out', 'out', m.Id, '', off), rowOf(s, m.Slot) ? button('Another mask is in', 'pick', m.Slot, '', off) : '', button('Read again', 'none', '', 'quiet', true));
+    if (inSlot) acts.push(button('I took it out', 'out', m.Id, '', off), rowOf(s, m.Slot) ? button('Another mask is in', 'pick', m.Slot, '', off) : '', button('Read again', 'none', '', 'quiet', reader(s).off));
     else if (!held && !gone(m)) acts.push(button('Put it into a slot', 'place', m.Id, 'full', off));
     if (m.State === 'designed') acts.push(button('It is printed', 'printed', m.Id, '', v.waiting), button('The print failed', 'sure-void', m.Id, 'quiet', v.waiting));
     if (m.State === 'printed') acts.push(button('I cleaned it', 'cleaned', m.Id, 'quiet', v.waiting), button('Broken or worn', 'sure-retired', m.Id, 'quiet' + (inSlot ? ' full' : ''), v.waiting));
@@ -180,7 +184,7 @@ const rmrPanels = (() => {
     const seen = r.SeenBy ? ' ' + (r.SeenBy === 'hand' ? 'Entered by a person, ' : 'Seen by ' + by(r.SeenBy) + ', ') + when(r.SeenAt) + '.' : '';
     return '<div class="pn-panel"><div class="pn-title"><span>' + esc(r.Slot) + ': ' + (unknown ? 'unknown mask' : empty ? 'empty' : away ? 'its mask is taken out' : 'never looked at') + '</span></div><p class="pn-dim pn-gap">' + esc((r.Why || (empty || away ? '' : 'Nobody has said what is in this slot.')) + seen) + '</p>' +
       (unknown ? say('no', 'The machine will not use it.', 'It also puts no other mask into this slot.') : '') +
-      (away ? '' : '<div class="pn-acts">' + button(unknown ? 'I know which mask it is' : 'I put a mask in', 'pick', r.Slot, 'full', off) + (empty ? '' : button('The slot is empty', 'empty', r.Slot, 'quiet', off)) + button('Read this slot', 'none', '', 'quiet', true) + '</div>') + '</div>';
+      (away ? '' : '<div class="pn-acts">' + button(unknown ? 'I know which mask it is' : 'I put a mask in', 'pick', r.Slot, 'full', off) + (empty ? '' : button('The slot is empty', 'empty', r.Slot, 'quiet', off)) + button('Read this slot', 'none', '', 'quiet', reader(v.state).off) + '</div>') + '</div>';
   }
 
   // The list of a reading, from its Report. Each row: { icon, text, more, slot or id, solved }.
@@ -209,13 +213,44 @@ const rmrPanels = (() => {
       const pct = of ? Math.round(100 * done / of) : 0, stopping = c.State === 'stopping';
       return '<div class="pn-panel"><div class="pn-dim">' + (stopping ? 'Pausing after this mask' : 'Reading the masks') + '</div><div class="pn-big">' + count + '</div><div class="pn-prog" role="progressbar" aria-label="Slots read" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
         '<p class="pn-gap">' + (c.Now ? 'Slot <b>' + esc(c.Now) + '</b> is being read.' : 'Going to the next slot.') + '</p>' +
-        button(stopping ? 'Putting the mask back' : '<span aria-hidden="true">&#10074;&#10074;</span> Pause after this mask', 'none', '', 'pause wide', true) +
-        '<p class="pn-dim pn-gap">Pause lets the machine finish the mask that it holds. ' + NoStart + ' In danger, press the E-STOP at the top. Nothing can be moved in the list until the reading ends.</p>' + rows + '</div>';
+        button(stopping ? 'Putting the mask back' : '<span aria-hidden="true">&#10074;&#10074;</span> Pause after this mask', 'none', '', 'pause wide', reader(s).off) +
+        '<p class="pn-dim pn-gap">Pause lets the machine finish the mask that it holds. ' + esc(reader(s).why) + ' In danger, press the E-STOP at the top: it works. Nothing can be moved in the list until the reading ends.</p>' + rows + '</div>';
     }
     const close = button('Close this list', 'scan-close', '', 'quiet wide');
     if (c.State === 'done') return '<div class="pn-panel">' + say(todo ? 'no' : 'ok', (c.All ? 'All slots read.' : count + ' slots read.') + (todo ? ' ' + todo + (todo === 1 ? ' thing' : ' things') + ' to look at.' : ''), all.length ? '' : 'Everything is as recorded.') + rows + '<div class="pn-gap"></div>' + close + '</div>';
     return '<div class="pn-panel">' + say(c.State === 'fault' ? 'err' : 'no', c.Why || 'The reading stopped.', count + ' slots are read. The others keep their old records.') +
-      '<div class="pn-acts">' + button('Go on', 'none', '', '', true) + button('Close this list', 'scan-close', '', 'quiet') + '</div><p class="pn-dim pn-gap">' + NoStart + '</p>' + rows + '</div>';
+      '<div class="pn-acts">' + button('Go on', 'none', '', '', reader(s).off) + button('Close this list', 'scan-close', '', 'quiet') + '</div><p class="pn-dim pn-gap">' + esc(reader(s).why) + '</p>' + rows + '</div>';
+  }
+
+  // ---------------------------------------------------------------- a new record, for a mask that the library does not know
+  // The dialog: { kind: 'new', id, slot, step, name, revision, frame }. Steps: design, name, revision, frame, last.
+  // Nothing is filled in for the operator, because a record cannot be corrected later and the machine trusts its frame.
+  const NameRule = /^[A-Za-z0-9][A-Za-z0-9_-]{0,23}$/;          // as mask_library.py has it
+  const revisionsOf = (s, name) => list(s && s.Designs).filter(d => String(d.Design).toLowerCase() === String(name).toLowerCase()).sort((a, b) => a.Revision - b.Revision);
+  function polarityOf(s, name) { const known = revisionsOf(s, name)[0], end = /-([PN])[0-9]*$/i.exec(name); return known ? known.Polarity : end && NameRule.test(name) ? end[1].toUpperCase() : ''; }
+  function nameLine(s, name) {
+    const pol = polarityOf(s, name), known = revisionsOf(s, name)[0];
+    if (pol) return '<span class="pn-bigpol">' + sign({ Polarity: pol }) + '<b>' + (pol === 'P' ? 'Positive' : 'Negative') + '</b></span>' + (known ? '<p>The library has this design. The next step asks for the revision.</p>' : '<p>A new design. It starts at revision 1.</p>');
+    return '<p>' + (!name ? 'The name must end in -P for a positive or -N for a negative mask, as in Example-P.' : !NameRule.test(name) ? 'Use only letters, digits, hyphens and underscores, up to 24. The first one is a letter or a digit.' : 'The name must end in -P or -N. Without that, the library does not take it.') + '</p>';
+  }
+  function newRecord(v) {
+    const s = v.state, d = v.ui.dialog, off = v.waiting || !s, back = button('Back', 'new-back', '', 'quiet', v.waiting), cancel = button('Cancel', 'close', '', 'quiet', v.waiting);
+    const idLine = '<p class="pn-dim">New record for the mask <span class="pn-mono">' + esc(d.id) + '</span>' + (d.slot ? ' in slot ' + esc(d.slot) : '') + '</p>';
+    const row = (act, arg, mark, text, small) => '<button type="button" class="pn-row" data-pn="' + act + '" data-arg="' + esc(arg) + '"' + (off ? ' disabled' : '') + '>' + mark + '<span class="main">' + esc(text) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span></button>';
+    if (d.step === 'design') {
+      const names = [...new Set(list(s && s.Designs).map(k => k.Design))].sort();
+      return dialogBox('Which design is it?', idLine + '<div class="pn-rows">' + names.map(n => row('new-design', n, sign(revisionsOf(s, n)[0]), n)).join('') + row('new-other', '', '', 'Another design', names.length ? 'It is not in this list' : 'The library has no designs yet') + '</div>', cancel, 'new-design');
+    }
+    // The field stands first, so that an on-screen keyboard does not cover it.
+    if (d.step === 'name') return dialogBox('Name of the design', '<input type="text" class="pn-field" id="pnName" data-live="name" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Name of the design" value="' + esc(d.name) + '"><div data-part="name" aria-live="polite">' + nameLine(s, d.name) + '</div>' + idLine, back + button('Next', 'new-named', '', '', off || !polarityOf(s, d.name)), 'new-name');
+    if (d.step === 'revision') {
+      const known = revisionsOf(s, d.name), next = known.length + 1;
+      return dialogBox('Which revision of ' + d.name + '?', idLine + '<div class="pn-rows">' + known.map(k => row('new-revision', k.Revision, '', 'Revision ' + k.Revision)).join('') + row('new-revision', next, '', 'Revision ' + next, 'A new one, which the library does not have yet') + '</div>', back, 'new-revision');
+    }
+    if (d.step === 'frame') return dialogBox('Which frame does this mask have?', idLine + '<div class="pn-rows">' + list(s && s.Frames).map((f, i) => row('new-frame', i, '', f[0], 'Version ' + f[1])).join('') + row('new-noframe', '', '', 'None of these') + '</div>', back, 'new-frame');
+    const pol = polarityOf(s, d.name), facts = [['ID', '<span class="pn-mono">' + esc(d.id) + '</span>'], ['Design', esc(d.name)], ['Revision', esc(d.revision)], ['P or N', pol ? sign({ Polarity: pol }) + (pol === 'P' ? ' positive' : ' negative') : ''], ['Frame', esc(d.frame[0]) + ', version ' + esc(d.frame[1])], ['Slot', d.slot ? esc(d.slot) : 'none, it is not in the machine']];
+    return dialogBox('Is everything right?', '<dl class="pn-facts big">' + facts.map(f => '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>').join('') + '</dl><p>Compare this with the mask. It cannot be corrected later. If the mask generator made this mask, it cannot send its own record later.</p>' +
+      (v.waiting ? '<p class="pn-dim" role="status">Waiting for the Pi</p>' : !s ? '<p class="pn-dim" role="status">Not connected to the Pi</p>' : ''), back + button('Make the record', 'new-make', '', '', off), 'new-last');
   }
 
   // ---------------------------------------------------------------- dialogs
@@ -236,11 +271,13 @@ const rmrPanels = (() => {
     }
     if (d.kind === 'id') {
       const t = d.typed, full = t.length === 12, m = full && s ? maskById(s, asId(t)) : null;
-      const text = !full ? 'Twelve digits, as on the label.' : mistyped(t) ? 'The check digit does not fit: one of the digits is mistyped.' : m ? short(m) + ', ' + whereIs(m) : s ? 'The library has no mask with this ID.' : '';
+      const fresh = full && s && !m && !mistyped(t) && !noDay(t), frames = fresh && list(s.Frames).length > 0;
+      const text = !full ? 'Twelve digits, as on the label.' : mistyped(t) ? 'The check digit does not fit: one of the digits is mistyped.' : noDay(t) ? 'The first eight digits are not a date.' : m ? short(m) + ', ' + whereIs(m) : s ? 'The library has no mask with this ID.' + (frames ? '' : ' It cannot get a record: the settings on the Pi name no frame.') : '';
       return dialogBox(d.slot ? 'ID of the mask in ' + d.slot : 'Enter a mask ID', '<div class="pn-id" aria-live="polite">' + (asId(t) || '&nbsp;') + '</div><p class="pn-idline' + (full && !m ? ' bad' : '') + '" role="status">' + (full && !m ? '<i class="pn-mark">&#9888;</i> ' : '') + esc(text) + '</p><div class="pn-pad">' +
         [...'123456789'].map(k => button(k, 'key', k, 'quiet', v.waiting)).join('') + button('Clear', 'key', 'C', 'quiet', v.waiting) + button('0', 'key', '0', 'quiet', v.waiting) + button('<span aria-label="Delete the last digit">&#9003;</span>', 'key', 'B', 'quiet', v.waiting) + '</div>' + wait,
-        cancel('Cancel') + button(d.slot ? 'This mask is in ' + esc(d.slot) : 'Show it', 'id-ok', '', '', off || !m), 'id');
+        cancel('Cancel') + (frames ? button('New record for this mask', 'new-start', '', '', off) : button(d.slot ? 'This mask is in ' + esc(d.slot) : 'Show it', 'id-ok', '', '', off || !m)), 'id');
     }
+    if (d.kind === 'new') return newRecord(v);
     return '';
   }
 
@@ -294,7 +331,7 @@ const rmrPanels = (() => {
     if (p.at && !m.ok && ui.dialog && ui.dialog !== p.dialog) { draw(); return; }      // too late, and nothing changed: the operator is at something else
     if (m.ok) {
       if (ui.dialog === p.dialog) ui.dialog = null;
-      if (p.message.op === 'add' || p.message.op === 'new_mask') { ui.placing = null; if (p.message.slot) { ui.slot = p.message.slot; ui.id = null; ui.view = 'slots'; } else ui.id = m.id || null; }
+      if (p.message.op === 'add' || p.message.op === 'new_mask') { ui.placing = null; if (p.message.slot) { ui.slot = p.message.slot; ui.id = null; ui.view = 'slots'; } else { ui.slot = null; ui.id = m.id || null; } look = true; }
       host.toast(m.already ? 'It was recorded before. Nothing changed.' : p.said || 'Recorded.', m.already ? 'info' : 'success');
       if (!state || m.change !== state.Change) ask();
     } else if (typeof m.confirm === 'string') {
@@ -311,6 +348,7 @@ const rmrPanels = (() => {
   function question(m) {
     const mask = state && m.id ? maskById(state, m.id) : null, name = mask ? short(mask) : 'the mask';
     if (m.op === 'add') return { head: 'Put ' + name + ' into ' + m.slot + '?', yes: 'Yes, it is in ' + m.slot };
+    if (m.op === 'new_mask') return { head: 'Put the new mask into ' + m.slot + '?', yes: 'Yes, it is in ' + m.slot };
     if (m.op === 'remove') return m.id ? { head: 'Is ' + name + ' out?', yes: 'Yes, it is out' } : { head: 'Is slot ' + m.slot + ' empty?', yes: 'Yes, it is empty' };
     if (m.op === 'put_back') return { head: 'Is the mask back in slot ' + m.slot + '?', yes: 'Yes, it is back' };
     return { head: 'Is that right?', yes: 'Yes, go on' };
@@ -369,6 +407,18 @@ const rmrPanels = (() => {
     'type-id'(a) { ui.dialog = { kind: 'id', typed: '', slot: a || null }; },
     key(a) { const d = ui.dialog; d.typed = a === 'C' ? '' : a === 'B' ? d.typed.slice(0, -1) : (d.typed + a).slice(0, 12); },
     'id-ok'() { const d = ui.dialog, id = asId(d.typed); if (d.slot) put(id, d.slot); else { ui.dialog = null; Acts.mask(id); } },
+    'new-start'() { const d = ui.dialog; ui.dialog = { kind: 'new', id: asId(d.typed), slot: d.slot, step: 'design', name: '', revision: 0, frame: null }; },
+    'new-design'(a) { Object.assign(ui.dialog, { name: a, own: false, step: 'revision' }); }, 'new-other'() { Object.assign(ui.dialog, { name: '', own: true, step: 'name' }); },
+    'new-named'() {
+      const d = ui.dialog, known = revisionsOf(state, d.name)[0];
+      if (!polarityOf(state, d.name)) return;
+      if (known) Object.assign(d, { name: known.Design, step: 'revision' }); else Object.assign(d, { revision: 1, step: 'frame' });      // the name as the library writes it
+    },
+    'new-revision'(a) { Object.assign(ui.dialog, { revision: +a, step: 'frame' }); },
+    'new-frame'(a) { const f = list(state && state.Frames)[+a]; if (f) Object.assign(ui.dialog, { frame: f, step: 'last' }); },
+    'new-noframe'() { ui.dialog = null; notice('No record was made', 'This frame does not fit the machine.'); },
+    'new-back'() { const d = ui.dialog, before = d.own ? 'name' : 'design'; d.step = d.step === 'last' ? 'frame' : d.step === 'frame' ? (revisionsOf(state, d.name).length ? 'revision' : 'name') : d.step === 'revision' ? before : 'design'; if (d.step === 'frame') d.frame = null; },
+    'new-make'() { const d = ui.dialog; change('new_mask', Object.assign({ id: d.id, design: d.name, revision: d.revision, polarity: polarityOf(state, d.name), frame_name: d.frame[0], frame_version: d.frame[1] }, d.slot ? { slot: d.slot } : {}), 'The record is made.'); },
     chosen(a) { const d = ui.dialog, m = Object.assign({}, d.message, { id: a }); delete m.change_id; send(m, d.said); },
     yes() { const d = ui.dialog; send(d.kind === 'ask' ? Object.assign({}, d.message, { confirm: true }) : d.message, d.said); },
     close() { ui.dialog = null; }, 'notice-ok'() { ui.notice = null; },
@@ -383,8 +433,17 @@ const rmrPanels = (() => {
     look = false;
     Acts[name](arg === undefined || arg === null ? '' : String(arg));
     draw();
-    if (look) { const e = root && root.querySelector('.pn-side'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' }); }
-    look = false;
+  }
+  // The only text field, the name of a new design. While it has the focus, Escape does nothing in both pages, so it never
+  // gets the focus by itself, and Enter lets go of it.
+  function typed(ev) {
+    const d = ui.dialog, e = ev.target;
+    if (!e || !e.dataset || e.dataset.live !== 'name' || !d || d.kind !== 'new' || d.step !== 'name') return;
+    d.name = e.value.trim();
+    const line = box.querySelector('[data-part="name"]'), next = box.querySelector('[data-pn="new-named"]');
+    if (line) line.innerHTML = nameLine(state, d.name);
+    if (next) next.disabled = !state || !!pending || !polarityOf(state, d.name);
+    drawn.set(box, dialog(view()));           // the box shows this now: drawing it again would take the field away under the fingers
   }
 
   // ---------------------------------------------------------------- the page
@@ -397,10 +456,11 @@ const rmrPanels = (() => {
     if (!e || drawn.get(e) === html) return;
     const kept = {}, had = typeof document !== 'undefined' && document.activeElement, name = had && e.contains && e.contains(had) && had.dataset ? had.dataset : null;
     e.querySelectorAll('[data-keep]').forEach(k => { kept[k.dataset.keep] = k.scrollTop; });
-    const at = name && name.pn !== undefined ? [name.pn, name.arg] : null;
+    const at = name && name.pn !== undefined ? [name.pn, name.arg] : null, field = name && name.live ? [name.live, had.selectionStart, had.selectionEnd] : null;
     drawn.set(e, html);
     e.innerHTML = html;
     e.querySelectorAll('[data-keep]').forEach(k => { if (kept[k.dataset.keep]) k.scrollTop = kept[k.dataset.keep]; });
+    if (field) { const again = e.querySelector('[data-live="' + field[0] + '"]'); if (again) { again.focus({ preventScroll: true }); again.setSelectionRange(field[1], field[2]); } }
     if (at) { const again = [...e.querySelectorAll('[data-pn]')].find(b => b.dataset.pn === at[0] && b.dataset.arg === at[1] && !b.disabled); if (again) again.focus({ preventScroll: true }); else if (e === root && root.focus) root.focus({ preventScroll: true }); }
   }
   // Everything behind a dialog is out of reach, except the header with the E-STOP.
@@ -419,6 +479,7 @@ const rmrPanels = (() => {
       const to = up ? box.querySelector('.pn-dialog .body') : root;      // never a button: a key must not answer a question by itself
       if (to && to.focus) to.focus({ preventScroll: true });
     } else if (up && box.contains && !box.contains(document.activeElement)) { const to = box.querySelector('.pn-dialog .body'); if (to) to.focus({ preventScroll: true }); }
+    if (look && !up) { const e = root.querySelector('.pn-side'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' }); look = false; }
   }
   function measure() {
     const h = document.querySelector('header'), px = h && h.getBoundingClientRect ? Math.ceil(h.getBoundingClientRect().height) : 0;
@@ -443,12 +504,16 @@ const rmrPanels = (() => {
     root = document.getElementById('pnMasks'); box = document.getElementById('pnDialog');
     try { closed = localStorage.getItem(ClosedKey) || ''; } catch (e) {}
     [root, box].forEach(e => { if (e) e.addEventListener('click', guarded(tapped)); });
+    if (box) {
+      box.addEventListener('input', guarded(typed));
+      box.addEventListener('keydown', guarded(ev => { if (ev.key === 'Enter' && ev.target && ev.target.dataset && ev.target.dataset.live) ev.target.blur(); }));
+    }
     window.addEventListener('resize', guarded(() => { if (open) measure(); }));
     draw();
   }
 
   return {
-    attach, show, greeted, linkChanged, message, act,
+    attach, show, greeted, linkChanged, message, act, typed,
     dialogOpen: () => !!open && !!(ui.dialog || ui.notice),
     // for the tests: the drawing functions, and what is on the screen
     masksPage, dialog, view, get ui() { return ui; }, get state() { return state; }, get acts() { return Object.keys(Acts); },

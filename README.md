@@ -501,7 +501,7 @@ Override with `?transport=serial|ws` or `?ws=ws://host:port`. The Controller als
 - Position readout with auto-report polling
 - G-code Program Runner with Load .gcode, Run/Pause/Stop, and wait-for-ok sequencing: the next line goes out only on the `ok` of the line before it. That `ok` does not mean success (gotcha 13)
 - Raw G-code input with command history
-- Keyboard shortcuts (both UIs): arrow keys = XY, PgUp/PgDn = Z, Esc = E-Stop
+- Keyboard shortcuts (both UIs): Esc = E-Stop, except while you type in a field. Arrow keys = XY and PgUp/PgDn = Z, only on the Manual Control (Touch: Jog) tab while nothing runs and no dialog is open
 - **Process Sequencer** tab: Homing / Syringe / Spin Coater / UV / Stamp recipe blocks with per-block Run, Run All and Repeat. A `MOTOR POWER LOST`, `Move refused: re-home`, UV refusal or `Error:` line from the firmware fails the running sequence at once.
   - **Syringe block:** doses with a post-dose dwell (2 s default) before a pullback at its own feed (sized on the bench to stop the drip; the max-retract cap defaults to 2 mm), with dose, retract and barrel-stroke guards, a purge routine and an idle warning. The numbers for the 150 mL catheter-tip syringe are in `DISPENSE_150ML.md`.
   - **Homing gate:** Syringe, UV and Stamp stay locked until a full home (a bare `G28`, which homes X Y Z B, or one naming those four) has completed. Dispense, purge and prime also need the syringe homed (`G28 C`). Spin Coater and Homing are always available. See gotcha 17 for what re-locks it.

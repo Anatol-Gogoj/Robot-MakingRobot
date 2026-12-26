@@ -83,6 +83,7 @@ The comment at the top of each script says what it reads, what it writes and wha
 | Script | Does |
 |---|---|
 | `sync_runlog.py` | copies the Run Log code from `RMR_Controller.html` to `RMR_Touch.html` |
+| `sync_panels.py` | copies the shared panels (`ui/src/panels.css` and `panels.js`, the Masks tab) into both pages |
 | `contrast_check.py` | checks the color themes of both pages for readable contrast |
 | `layout_study/` | the study that found the control box layout (ADR-0010) |
 | `thickness_gauge_calc.py` | the numbers of the layer thickness gauge study ([`docs/sensors/THICKNESS_GAUGE.md`](../docs/sensors/THICKNESS_GAUGE.md)) |

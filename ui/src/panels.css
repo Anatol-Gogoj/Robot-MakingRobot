@@ -110,6 +110,11 @@ body:not(:has(.tab-content)) .pn-side { top: calc(var(--pn-head, 64px) + 10px); 
 .pn-id { font: 700 30px Consolas, monospace; text-align: center; border: 3px solid var(--border-strong); border-radius: 10px; padding: 6px; margin-bottom: 8px; background: var(--surface2); }
 .pn-idline { min-height: 27px; }
 .pn-idline.bad { font-weight: 700; }
+.pn-field { width: 100%; box-sizing: border-box; min-height: 60px; padding: 8px 14px; border: 3px solid var(--border-strong); border-radius: 10px; background: var(--surface2); color: var(--text); font: 700 24px 'Segoe UI', system-ui, sans-serif; margin-bottom: 10px; }
+.pn-bigpol { display: flex; align-items: center; gap: 14px; font-size: 24px; margin-bottom: 8px; }
+.pn-bigpol .pn-pol { width: 52px; height: 52px; font-size: 30px; }
+.pn-facts.big { font-size: 20px; gap: 8px 20px; margin-top: 0; }
+.pn-facts.big dd { font-size: 22px; font-weight: 700; }
 
 @media (max-width: 1000px) {
   .pn-cols { grid-template-columns: minmax(0, 1fr); }
