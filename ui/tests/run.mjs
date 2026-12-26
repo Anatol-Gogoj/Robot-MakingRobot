@@ -66,6 +66,9 @@ const checks = [
   { issue: '#576', name: 'second lid check before going down: both pages', script: 'lid-recheck.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#616', name: 'chuck angle at rest after the return to the zero angle: both pages', script: 'settle-rest.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#64', name: 'Connect after a Disconnect, a flash or a lost board: both pages', script: 'serial-port.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#564', name: 'shared panels: both pages carry ui/src', script: 'panels-sync.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#564', name: 'Masks tab: both pages', script: 'masks-tab.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#564', name: 'arrow and page keys, Escape, swipe: both pages', script: 'jog-keys.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 
 const verbose = process.argv.includes('-v');

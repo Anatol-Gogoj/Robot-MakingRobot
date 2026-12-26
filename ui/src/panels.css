@@ -1,0 +1,128 @@
+/* The panels that both control pages share (issue #564). tools/sync_panels.py pastes this file and panels.js into the
+   pages. Edit it here, never in a page. Colors only from the theme tokens; new pairs go into tools/contrast_check.py. */
+
+/* While a tab of this file is open, the header with the E-STOP stays at the top, above every dialog (z-index 25), and
+   no toast covers it. --pn-head is the header's measured height. */
+body.pn-open header { position: sticky; top: 0; z-index: 30; }
+body.pn-open #toastWrap, body.pn-open #toastContainer { top: calc(var(--pn-head, 64px) + 10px); }
+body.pn-open .toast { pointer-events: none; }        /* a tap goes through to the button under it */
+
+.pn-root { font: 400 15px/1.4 'Segoe UI', system-ui, sans-serif; color: var(--text); }
+.pn-root:focus, .pn-side:focus, .pn-dialog:focus, .pn-dialog .body:focus { outline: none; box-shadow: none; }
+.pn-root p, .pn-dialog p { margin: 0; }
+.pn-root i, .pn-dialog i { font-style: normal; }
+#tab-masks .pn-root { padding: 10px; }
+.tab-content .pn-root { padding: 0 !important; }        /* the Touch page's tabs have their own padding */
+.pn-gap { margin: 8px 0 12px !important; }
+.pn-dim { color: var(--text-dim); font-size: 14px; }
+.pn-dim b { color: var(--text); }
+.pn-mono { font-family: Consolas, monospace; }
+.pn-cols { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 10px; align-items: start; }
+.pn-side { position: sticky; top: 0; max-height: calc(100vh - var(--pn-head, 64px) - 20px); overflow-y: auto; }
+body:not(:has(.tab-content)) .pn-side { top: calc(var(--pn-head, 64px) + 10px); }
+.pn-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.pn-bar .grow { flex: 1; min-width: 180px; }
+.pn-wait:not(:empty) { margin-left: 12px; font-weight: 700; color: var(--text); }
+
+.pn-btn {
+  padding: 10px 18px; border-radius: 10px; border: 2px solid transparent; background: var(--control); color: var(--on-control);
+  font: 700 16px 'Segoe UI', system-ui, sans-serif; min-height: 56px; cursor: pointer; display: inline-flex; align-items: center;
+  justify-content: center; gap: 8px; text-align: center; overflow-wrap: anywhere;
+}
+.pn-btn:active { background: var(--accent); color: var(--on-accent); }
+.pn-btn.quiet { background: var(--surface2); color: var(--text); border-color: var(--border-strong); }
+.pn-btn.pause { background: var(--surface2); color: var(--text); border: 3px solid var(--yellow); }   /* never red and filled: that is the E-STOP's look alone */
+.pn-btn.wide { width: 100%; }
+.pn-btn:disabled { background: var(--surface2); color: var(--text-dim); border: 2px dashed var(--border-strong); cursor: not-allowed; }
+.pn-seg { display: inline-flex; border: 2px solid var(--border-strong); border-radius: 12px; overflow: hidden; }
+.pn-seg button { border: 0; background: var(--surface2); color: var(--text); min-height: 52px; padding: 0 18px; font: 700 15px 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
+.pn-seg button[aria-pressed="true"] { background: var(--control); color: var(--on-control); text-decoration: underline; text-underline-offset: 4px; }
+.pn-seg button:focus-visible { outline-offset: -5px; box-shadow: none; }
+.pn-h { font-size: 15px; font-weight: 700; margin: 0 0 6px; display: flex; justify-content: space-between; gap: 8px; }
+.pn-h span { min-width: 0; overflow-wrap: anywhere; }
+.pn-h small { color: var(--text-dim); font-weight: 400; font-size: 13px; white-space: nowrap; }
+
+/* slots */
+.pn-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 6px; margin-bottom: 12px; }
+.pn-slot {
+  min-height: 68px; min-width: 0; border-radius: 10px; border: 2px solid var(--border-strong); background: var(--surface); color: var(--text); cursor: pointer;
+  padding: 5px 6px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; font-family: 'Segoe UI', system-ui, sans-serif;
+}
+.pn-slot .top { display: flex; justify-content: space-between; align-items: center; gap: 4px; min-height: 24px; font-size: 13px; font-weight: 700; }
+.pn-slot .name, .pn-slot .what { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pn-slot .what { font-size: 14px; font-weight: 600; }
+.pn-slot.empty { background: transparent; border-style: dashed; color: var(--text-dim); }
+.pn-slot.bad { border-color: var(--yellow); }
+.pn-slot.dim { border-color: var(--border); }
+.pn-slot.sel { outline: 4px solid var(--focus); outline-offset: 0; }
+.pn-slot.now { border-color: var(--blue); border-width: 4px; padding: 3px 4px; }
+.pn-pol { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; border: 2px solid var(--blue); flex-shrink: 0; }
+.pn-pol.P { background: var(--blue); color: var(--on-blue); border-radius: 50%; }
+.pn-pol.N { background: transparent; color: var(--blue); border-radius: 4px; }
+.pn-mark { font-size: 13px; font-weight: 800; color: var(--yellow); }
+.pn-mark.ok { color: var(--green); }
+.pn-key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; color: var(--text-dim); align-items: center; margin-bottom: 10px; }
+.pn-key span { display: inline-flex; gap: 6px; align-items: center; }
+
+/* cards */
+.pn-panel { background: var(--panel); border: 2px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+.pn-title { font-size: 21px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.pn-title > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.pn-title .pn-pol { width: 32px; height: 32px; font-size: 18px; }
+.pn-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 10px 0 12px; }
+.pn-facts dt { color: var(--text-dim); }
+.pn-facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.pn-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.pn-acts .pn-btn { font-size: 15px; padding: 8px; }
+.pn-acts .full { grid-column: 1 / -1; }
+.pn-say { border: 2px solid var(--border-strong); border-left-width: 8px; border-radius: 10px; padding: 10px 12px; background: var(--surface); margin-bottom: 10px; overflow-wrap: anywhere; }
+.pn-say b { font-size: 16px; }
+.pn-say.ok { border-color: var(--green); }
+.pn-say.no { border-color: var(--yellow); }
+.pn-say.err { border-color: var(--red); }
+.pn-say.ok > b { color: var(--green); }
+.pn-say.no > b { color: var(--yellow); }
+.pn-say.err > b { color: var(--red); }
+.pn-say .pn-bar { margin: 10px 0 0; }
+.pn-rows { display: flex; flex-direction: column; gap: 6px; }
+.pn-row {
+  display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 12px; border: 2px solid var(--border-strong); border-radius: 10px;
+  background: var(--surface); color: var(--text); font: 600 15px 'Segoe UI', system-ui, sans-serif; text-align: left; width: 100%; cursor: pointer;
+}
+.pn-row:disabled { color: var(--text-dim); border-style: dashed; cursor: not-allowed; }
+.pn-row .pn-main { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.pn-row .pn-main small { display: block; font-weight: 400; font-size: 14px; color: var(--text-dim); }
+.pn-tick { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--green); color: var(--green); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; flex-shrink: 0; }
+.pn-tick.no { border-color: var(--yellow); color: var(--yellow); border-radius: 6px; }
+.pn-prog { height: 22px; border-radius: 11px; border: 2px solid var(--border-strong); background: var(--surface2); overflow: hidden; margin: 10px 0; }
+.pn-prog i { display: block; height: 100%; background: var(--blue); }
+.pn-big { font-size: 34px; font-weight: 800; line-height: 1.1; }
+
+/* dialogs: under the header, so that they never cover the E-STOP */
+.pn-over { position: fixed; inset: var(--pn-head, 64px) 0 0; background: var(--overlay); z-index: 25; display: flex; align-items: center; justify-content: center; padding: 8px 16px; }
+.pn-dialog { background: var(--surface); color: var(--text); border: 3px solid var(--border-strong); border-radius: 16px; width: min(760px, 100%); max-height: 100%; display: flex; flex-direction: column; font-family: 'Segoe UI', system-ui, sans-serif; }
+.pn-dialog h3 { font-size: 21px; padding: 14px 18px 6px; margin: 0; color: var(--text); overflow-wrap: anywhere; }
+.pn-dialog .body { padding: 6px 18px 12px; overflow-y: auto; font-size: 17px; line-height: 1.45; min-height: 0; }
+.pn-dialog .body p { margin-bottom: 10px; overflow-wrap: anywhere; }
+.pn-dialog .foot { display: flex; gap: 12px; padding: 12px 18px; border-top: 2px solid var(--border); }
+.pn-dialog .foot .pn-btn { flex: 1; min-height: 64px; font-size: 18px; }
+.pn-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pn-pad .pn-btn { min-height: 64px; font-size: 24px; }
+.pn-id { font: 700 30px Consolas, monospace; text-align: center; border: 3px solid var(--border-strong); border-radius: 10px; padding: 6px; margin-bottom: 8px; background: var(--surface2); }
+.pn-idline { min-height: 27px; }
+.pn-idline.bad { font-weight: 700; }
+.pn-field { width: 100%; box-sizing: border-box; min-height: 60px; padding: 8px 14px; border: 3px solid var(--border-strong); border-radius: 10px; background: var(--surface2); color: var(--text); font: 700 24px 'Segoe UI', system-ui, sans-serif; margin-bottom: 10px; }
+.pn-bigpol { display: flex; align-items: center; gap: 14px; font-size: 24px; margin-bottom: 8px; }
+.pn-bigpol .pn-pol { width: 52px; height: 52px; font-size: 30px; }
+.pn-facts.big { font-size: 20px; gap: 8px 20px; margin-top: 0; }
+.pn-facts.big dd { font-size: 22px; font-weight: 700; }
+
+@media (max-width: 1000px) {
+  .pn-cols { grid-template-columns: minmax(0, 1fr); }
+  .pn-side { position: static; max-height: none; overflow: visible; }
+}
+@media (max-height: 700px) {      /* a 1024 x 600 screen: the keypad must fit without scrolling */
+  .pn-dialog h3 { padding: 8px 18px 2px; }
+  .pn-dialog .foot { padding: 8px 18px; }
+  .pn-pad { grid-template-columns: repeat(6, 1fr); }
+}

@@ -49,7 +49,7 @@ to feed a line in. That is all of it: no browser, no headless Chrome, no mock fr
 
 ## Expected result
 
-**`node ui/tests/run.mjs` reports 45 passed, 0 failed, 0 skipped** (measured 2026-12-25). A change that
+**`node ui/tests/run.mjs` reports 48 passed, 0 failed, 0 skipped** (measured 2026-12-25). A change that
 adds a check raises this number here. Any failure, or any other change in the count, is a regression.
 
 A check whose target file is not on the branch is **skipped**. A section covering a feature the
@@ -95,6 +95,9 @@ branch predates is skipped too.
 | `lid-recheck.test.mjs` | #576 | Both pages from one row, over a fake bridge. Another page's lid opening is echoed, this page starts Dispense, Purge, Lower or Stamp, and `Lid refused:` arrives after the block's first lid check: nothing goes down over the chuck, the block stops with the head up and sends nothing more. With the lid really opened each block runs to its end. A lid closed by another page during the stamp's pick stops the stamp before it goes down |
 | `settle-rest.test.mjs` | #616 | Both pages from one row, fed with the lines of `doIndexHome()`. An `M752` step and a spin with `H1` still pass when the chuck rests off the zero, is not at rest yet, or cannot be read; the warning row keeps the line with that verdict, and the Run Log takes the new `HomeSettleErr`, or leaves the cell empty when no angle was readable. |
 | `serial-port.test.mjs` | #64 | Both pages from one row, on Web Serial against a fake port that follows the specification (a close is refused while a stream is locked), with the pages' timers ten times as fast. Disconnect really closes the port, and Connect works again without a reload; so it does after a read error and after a lost board, and an old retry leaves the new connection alone. The list closed while connected changes nothing. A pipe that never ends holds nothing up for more than a second. A port that hangs while it opens or closes does not hold up a Connect to another one. The messages for a held port, a closed list and a lost link are the same in the console and the toast. A bridge that loses its board warns once, and says once that it is back. A lost board under a Homing run fails that run once, also after the Connect that follows |
+| `panels-sync.test.mjs` | #564 | Both pages carry `ui/src/panels.css` and `ui/src/panels.js` unchanged (line endings aside) and their glue: one host object, one container, the tab, every call inside a try. The header is sticky and above the dialogs while a panel is open. The module has no way to the serial port, does not handle Escape, and names no slot, rack, frame or color. |
+| `masks-tab.test.mjs` | #564 | Both pages from one row, with written states. Drawing: no bridge, no connection, no library, 1, 24, 39 and 80 slots, each kind of slot and mask, a reading while it runs, pauses, stops and ends, and a mask on the fork after a restart. Messages against a fake bridge: nothing changes before the answer, `confirm`, `choose`, `error`, `stale`, no answer (the repeat keeps its `change_id`), the page's own question before `void` and `retired`, and the whole form for a new record. The bridge's offer survives a lost serial port. Every button in every dialog is pressed: only library messages go out, and no G-code. |
+| `jog-keys.test.mjs` | #564 | Both pages from one row. The arrow and page keys jog only on the jog tab, with no field in focus, no dialog or servo sheet open, and no run, block, program or hold in the page. Otherwise nothing is sent and the browser keeps the key. A held key is one jog. Escape sends `M112` in each of those states, but not in a field. Touch: no swipe changes the tab under a dialog. |
 
 ## What they do not cover
 
