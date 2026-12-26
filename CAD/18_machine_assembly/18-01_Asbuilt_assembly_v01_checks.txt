@@ -7,19 +7,19 @@ Scan inputs (local, never in the repo): scans (local)/analysis/scan_measurements
 Not modelled: the dismantled filter-feed pole in the box space and the tripod light (clutter, owner 2026-12-05), loose bench items, hanging cables, the room. The Z carriage between the head's band 100 and the Z column's bottom (h 432..520) is not separated from the X beam in the scan and is not drawn
 
 Sources
-  repo HEAD 82ecbf92 2026-12-24 #582: close the gaps of the clash checks, and credit the head in the planned files
+  repo HEAD 615b1743 2026-12-25 #590: point scripts, licenses and texts at CAD/20_gripper_b/R210_redesign, add the spin coater README
   working tree: clean
   tools/enclosure_interface.py                                           last commit ff26079f 2026-12-07
   tools/build_enclosure_interface.py                                     last commit ff26079f 2026-12-07
-  tools/stowage_interface.py                                             last commit 984c8866 2026-12-11
-  tools/build_head_interface.py                                          last commit 984c8866 2026-12-11
+  tools/stowage_interface.py                                             last commit b0d33ff4 2026-12-25
+  tools/build_head_interface.py                                          last commit 615b1743 2026-12-25
   tools/build_mask_stowage.py                                            last commit 984c8866 2026-12-11
   tools/draw_wiring.py                                                   last commit bbdb4767 2026-12-17
   tools/build_machine_assembly.py                                        last commit 3dbe834c 2026-12-22
-  tools/build_asbuilt_assembly.py                                        last commit 82ecbf92 2026-12-24
-  tools/machine_parts.py                                                 last commit 82ecbf92 2026-12-24
+  tools/build_asbuilt_assembly.py                                        last commit 615b1743 2026-12-25
+  tools/machine_parts.py                                                 last commit 615b1743 2026-12-25
   tools/machine_checks.py                                                last commit 82ecbf92 2026-12-24
-  CAD/R210_redesign/09_head_proposal/HeadProposal_LobeHold.FCStd         last commit d8f87c7f 2026-12-11
+  CAD/20_gripper_b/R210_redesign/09_head_proposal/HeadProposal_LobeHold.FCStd last commit 957d8091 2026-12-25
   CAD/16_head_interface/16-10_Camera_holder_v01.FCStd                    last commit 35bf3a4c 2026-12-05
   CAD/19_x1_tower/19-00_X1_tower_v01.FCStd                               last commit 26afaedb 2026-12-22
   CAD/10_dispense/10-01_Barrel_clamp_v04_1pcs_N0.4_PLA.step              last commit dc01e015 2026-11-29
