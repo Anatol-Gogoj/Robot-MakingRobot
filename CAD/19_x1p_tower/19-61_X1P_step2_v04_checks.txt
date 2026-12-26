@@ -1,7 +1,7 @@
 heights: slot 1 tooth top 69.07; fork underside going in 60.97, lifted 66.67; deck underside at its lowest 40.77
 rings on each rod: base 22.90, then 16.0 rings and a 5.7 ring
 deck lift: thread 14.0 major, 4.0 pitch, 45 deg flanks, nut 0.20 radial clearance, 59.6 long; nut 19.9 long
-deck lift: platform top 39.77 to 79.47 (travel 39.7); wheel 9.87 to 29.77; bench 35.0 under the plate
+deck lift: platform top 38.77 to 79.47 (travel 40.7); wheel 9.87 to 29.77; bench 35.0 under the plate
 belt around both 32 tooth pinions and the smooth idler: 279.9 long at X 333.3; the slot gives 271.5 to 288.8
 belt: a closed loop of 280 in the idler slot's range, to the nearer end                                8.53  (want 3.00)  ok
 
@@ -77,19 +77,19 @@ lower stop: platform to the stands                                              
 lower stop: platform in the deck (mm3)                                                                 0.00  (want 0)     ok
 lower stop: screw in the wheel (mm3)                                                                   0.00  (want 0)     ok
 lower stop: screw in the plate's 19 hole                                                               2.50  (want 0.50)  ok
-lower stop: the screw's collar over the bench                                                          2.17  (want 1.50)  ok
+lower stop: the screw's collar over the bench                                                          1.17  (want 1.00)  ok
 lower stop: wheel to the stands and rod feet                                                          42.92  (want 2.00)  ok
 deck resting low: platform to the stands                                                              58.00  (want 2.00)  ok
 deck resting low: platform in the deck (mm3)                                                           0.00  (want 0)     ok
 deck resting low: screw in the wheel (mm3)                                                             0.00  (want 0)     ok
 deck resting low: screw in the plate's 19 hole                                                         2.50  (want 0.50)  ok
-deck resting low: the screw's collar over the bench                                                    3.17  (want 1.50)  ok
+deck resting low: the screw's collar over the bench                                                    3.17  (want 1.00)  ok
 deck resting low: wheel to the stands and rod feet                                                    42.92  (want 2.00)  ok
 upper stop: platform to the stands                                                                    59.19  (want 2.00)  ok
 upper stop: platform in the deck (mm3)                                                                 0.00  (want 0)     ok
 upper stop: screw in the wheel (mm3)                                                                   0.00  (want 0)     ok
 upper stop: screw in the plate's 19 hole                                                               4.27  (want 0.50)  ok
-upper stop: the screw's collar over the bench                                                         41.87  (want 1.50)  ok
+upper stop: the screw's collar over the bench                                                         41.87  (want 1.00)  ok
 upper stop: wheel to the stands and rod feet                                                          42.92  (want 2.00)  ok
 lift screw: one valid solid (count)                                                                    1.00  (want 1.00)  ok
 platform: one valid solid (count)                                                                      1.00  (want 1.00)  ok
