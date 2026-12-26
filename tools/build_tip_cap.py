@@ -10,8 +10,8 @@
 # Writes CAD/10_dispense/10-10_Tip_cap_v03.FCStd, one STEP per printed part (print orientation, 10-11 to 10-17),
 # _checks.txt, _sketch.png, the order list _bom.csv (issue 378), and the whole assembly with its
 # hardware, bracket and the machine's reference parts: _assembly.step (closed) and _assembly_open.step (open, with the bowl at the dispense
-# pose). Run it in the FreeCAD GUI for the colours and the group tree in the STEP files (a headless run
-# writes them flat and grey); for example: freecad.exe with a macro that runs this file.
+# pose). FreeCAD runs headless only (ADR-0042). A headless run writes the two assembly STEPs flat and grey; the
+# committed ones have colours and a group tree, so restore them after a run (git checkout) while the geometry is unchanged.
 #
 # How it works. The arm swings in the vertical plane through the syringe axis, about a pivot beside
 # the catheter tip, below the barrel's shoulder. Closed, the stopper's big end presses up on the tip
@@ -28,7 +28,7 @@
 #
 # The arm's pivot dowel comes from the yoke's cheek and ends at the arm; the servo shaft comes from
 # the other side. The strut runs between the arm and the horn and never crosses the pivot axis. The
-# horn pin sits on a ray of the arm the strut never sweeps: a 3 mm dowel pin pressed into a printed tube
+# horn pin sits on a ray of the arm the strut never sweeps: a 3 mm dowel pin glued into a printed tube
 # that an M2 screw holds to the horn. The hub's end on the cheek face and the tube's end on the arm's
 # face hold the arm on the dowel in y, 0.15 off each. Every pin is a stock dowel pin from the owner's
 # 1.5 to 6 mm kit (4 x 16 pivot, crank and anchor, 4 x 30 rod, 3 x 8 horn pin); the printed parts turn on
@@ -101,7 +101,7 @@ P = dict(
                            # the force and the open end, which only holds the arm's own weight, gets the stroke
     AnchorDir=75.0,        # direction of the anchor from the pivot: up beside the barrel, above the arm and clear of
                            # the parked cup (at 55 deg the open cup ran into it), and beside the bridge
-    CrankR=8.0,            # crank pin on the arm (a 4 mm dowel pin pressed in), on the ray that points at the anchor
+    CrankR=8.0,            # crank pin on the arm (a 4 mm dowel pin glued in), on the ray that points at the anchor
                            # at dead centre
     SpringDCLen=11.9,      # spring length at dead centre with no seat washer: stays 1.4 off solid even if the box's
                            # "laps" are active coils with unground ends (solid 10.5); small M4 washers on the rod
@@ -113,22 +113,23 @@ P = dict(
     SeatD=7.6, BodyD=7.6, RodD=4.0,   # seats just over the 7.0 spring OD
     PivotDiscR=3.4,        # full-width disc round each strut end's pivot hole (the flats at +-3 would leave 0.3)
     RodL=30.0,             # the guide rod is a 4 x 30 dowel pin from the owner's pin kit, used as delivered; its
-                           # press depth in the eye follows from the length the strut needs out of the eye
-    EyeCT=8.6,             # crank pivot to the eye's spring seat: the rod's press bore and the pivot hole keep a web
+                           # depth in the eye follows from the length the strut needs out of the eye
+    EyeCT=8.6,             # crank pivot to the eye's spring seat: the rod's bore and the pivot hole keep a web
                            # of at least 2 between them
     PinClr=4.5,            # anchor pivot centre to the bottom of the body's rod bore: a 2.45 web
     RodEngage=3.0,         # least rod engagement in the body's bore, at the longest strut (open, 1.5 N on it)
     BoreSpare=3.0,         # extra bore depth past the rod's deepest point; with RodEngage it keeps the body and the
                            # anchor where they were with the cut 4 x 31.7 rod, so the strut geometry is unchanged
     RodTol=0.3,            # the kit pin's length tolerance, assumed: it is taken from the engagement and the spare
-    MinPress=3.5,          # least press depth of the rod in the eye
+    MinPress=3.5,          # least depth of the rod in the eye
     MinEngage=2.5, MinSpare=2.0,   # least rod engagement and bore spare with the rod's length tolerance taken off
-    # Both strut ends turn on 4 mm dowel pins from the kit, steel on PETG as the brass sleeves were before; nothing
-    # is clamped. The crank pin (4 x 16) is pressed into the arm, the anchor pin (4 x 16) slides through the plate
+    # Both strut ends turn on 4 mm dowel pins from the kit, steel on ASA as the brass sleeves were before; nothing
+    # is clamped. The crank pin (4 x 16) is glued into the arm, the anchor pin (4 x 16) slides through the plate
     # and boss into the body and is held by an M3 x 6 grub screw from the boss's top. The strut is trapped in y
     # between the eye's boss on the arm's face and the body on the boss's face, with 0.45 of play in all
-    PinD=4.0, PivotHoleD=4.1, PinPressD=3.9,   # PinPressD: printed press hole for a 4 mm pin (as the rod's)
-    CrankPinY=(-5.85, 10.15),  # crank pin: through the arm and the hub's edge, pressed flush with the hub's end
+    PinD=4.0, PivotHoleD=4.1, PinPressD=3.9,   # PinPressD: printed hole for a 4 mm pin (as the rod's), drawn 0.1
+                           # under it; drilled to pin size after printing and the pin glued in (see the report)
+    CrankPinY=(-5.85, 10.15),  # crank pin: through the arm and the hub's edge, set flush with the hub's end
                                # against a flat block; a relief in the cheek face keeps its end off the cheek
     PinRelief=0.5,         # depth of that relief, an annulus over the crank pin's orbit
     CrankLobeR=4.5,        # the arm's lobe round the crank pin
@@ -149,13 +150,13 @@ P = dict(
     StallNm=0.18,          # MG90S class stall torque from seller listings at 4.8 V, as in the concept
     ServoTravel=180.0,     # nominal; Marlin's default pulse range; bench-check
     LostMotion=20.0,       # deg of free play of the pin in the arm's arc slot
-    # Horn pin: a 3 x 8 dowel pin from the kit pressed into a printed tube that an M2 screw through the horn holds;
+    # Horn pin: a 3 x 8 dowel pin from the kit glued into a printed tube that an M2 screw through the horn holds;
     # the pin rides in the arm's slot; the tube's end stays clear of the arm
     HornPinD=3.0, SlotClear=0.4, TubeD=6.0, HornPinL=8.0, HornPinPress=3.3,
     HornGap=1.0,           # the tube's end stays this far off the arm's +y face: the horn's seat height is a
                            # catalogue value, and the arm is held in y by the hub (-y) and the strut (+y), not by it
     HornPilotD=1.6, HornPilotDepth=3.5, HornScrewL=5.0,   # M2 x 5 self-tapping into the tube from the horn's side
-    HornFloor=1.2,         # least PETG between the pin's bore and the screw's pilot
+    HornFloor=1.2,         # least ASA between the pin's bore and the screw's pilot
     InsertPinRay=180.0,    # the servo goes in last from +y, horn, tube and pin fitted on the bench, with the pin
                            # pointing -x through the plate's open notch; the arm waits at the matching angle
     PeelN=1.0,             # allowance for the stopper sticking to the tip, N at the face, for the servo check
@@ -184,14 +185,25 @@ P = dict(
     BoltL=12.0,            # M5 x 12 socket head
     TNutThread0=1.8, SlotFloor=6.0,   # drop-in T-nut thread starts this far into the slot (under the slot's
                            # lips); the slot's floor; both simplified, as in Post()
-    BoltMu=0.2, BoltPreload=500.0,    # ASSUMED friction coefficient (steel washer on PETG) and the preload left per
-                           # bolt after the PETG creeps under the washers, for the squareness check
+    BoltMu=0.2,            # ASSUMED friction coefficient, steel washer on ASA
+    BoltPreload=440.0,     # N left per bolt after the ASA creeps under the washers, for the squareness check. DERIVED:
+                           # 0.55 (AsaE) x the 800 N from tightening; the steel bolt is far stiffer than the plastic,
+                           # so the preload drops with the plastic's creep modulus
     BoltTorque=0.8, NutFactor=0.2,    # N m to tighten the M5s to: a preload T / (K d) of about 800 N
-    PetgBearing=20.0,      # MPa, ASSUMED long-term limit for PETG under a washer
+    # Printed ASA. The filament is ASSUMED: ASA from Bambu Lab is on the purchase list, but no spool was checked and
+    # Bambu's own data sheet could not be read. The values are from the BEDROCK 3D ASA Technical Data Sheet v1.0; a
+    # reseller lists a bending modulus of 1920 MPa for Bambu's, so 1733 is on the safe side
+    AsaRho=1.07e-3,        # g/mm3: 1073 kg/m3 (BEDROCK, "General Properties", ISO 1183-1)
+    AsaE=950.0,            # MPa, for long-term (creep) deflection. DERIVED: printed flexural modulus XY 1733 MPa
+                           # (BEDROCK, "Flexural Properties", ISO 178) x 0.55, the 1000 h tensile creep modulus over
+                           # the tensile modulus of moulded ASA, 1100 / 2000 MPa (Luran S 797SE data sheet,
+                           # "Mechanical", ISO 899-1 and ISO 527-2; read as a distributor's copy)
+    AsaBearing=17.0,       # MPa under a washer, long-term. ASSUMED: half the printed tensile strength XY, 34.6 MPa
+                           # (BEDROCK, "Tensile Properties", ISO 527); no data sheet gives a long-term limit
+    AsaBreakXY=4.5, AsaBreakZ=1.0,    # %, elongation at break along and across the layers (same table)
     RailY=(23.0, 43.0), RailBottomZ=151.0,
     PostI=6982.0,          # mm4, 2020 profile (Misumi HFS5-2020 catalogue, 0.70 cm4)
     AluE=69000.0,
-    PetgE=1800.0,          # MPa, PETG for long-term (creep) deflection; assumed
     TipZUnc=7.0,           # photo uncertainty of the tip end height below the rail
     # Bowl and chuck (photo estimates) for the envelope check
     BowlRimR=95.0, BowlRimUnc=12.5, RimAboveChuck=52.0, DispenseAboveChuck=10.0,
@@ -252,7 +264,7 @@ DNom = P["CrankR"] + P["EyeCT"] + P["SpringDCLen"] + BodyCA
 AnchorDs = (DNom,)
 # rod length out of the eye's seat: the gap to the body's seat at the longest strut, plus the engagement
 RodOut = StrutRange(DNom)[1] - P["EyeCT"] - BodyCA + P["RodEngage"]
-P["RodPress"] = P["RodL"] - RodOut   # the kit rod's length sets how deep it is pressed into the eye
+P["RodPress"] = P["RodL"] - RodOut   # the kit rod's length sets how deep it sits in the eye
 HornH = P["ArmT"] / 2 + P["HornGap"]   # the horn tube's end, off the arm's +y face
 
 
@@ -407,13 +419,13 @@ def Arm():
         arm = arm.cut(CylY(e, w, y0 - 1, y1 + 1))
     for x, z in LugScrews:
         arm = arm.cut(CylY((x, z), ScrewR, y0 - 1, y1 + 1))
-    # press hole for the 4 x 16 crank pin, through the arm and the edge of the hub
+    # bore for the 4 x 16 crank pin, through the arm and the edge of the hub
     arm = arm.cut(CylY(CrankPt0, P["PinPressD"] / 2, P["HubY0"] - 1, y1 + 1))
     return arm.removeSplitter()
 
 
 def CrankPin():
-    """The 4 x 16 crank pin pressed into the arm; the strut's eye turns on it."""
+    """The 4 x 16 crank pin glued into the arm; the strut's eye turns on it."""
     return CylY(CrankPt0, P["PinD"] / 2, *P["CrankPinY"])
 
 
@@ -556,9 +568,9 @@ HornPinY = (HornH + P["HornPinPress"] - P["HornPinL"], HornH + P["HornPinPress"]
 
 def HornTube(c=(0.0, 0.0)):
     """Printed tube between the horn and the arm, centred on c in x-z: the M2 screw comes in from the horn's
-    side, the 3 x 8 pin is pressed into the end that faces the arm."""
+    side, the 3 x 8 pin is glued into the end that faces the arm."""
     t = CylY(c, P["TubeD"] / 2, HornH, P["HornY"][0])
-    t = t.cut(CylY(c, (P["HornPinD"] - 0.1) / 2, HornH - 1.0, HornH + P["HornPinPress"]))       # pin press bore
+    t = t.cut(CylY(c, (P["HornPinD"] - 0.1) / 2, HornH - 1.0, HornH + P["HornPinPress"]))       # pin bore
     t = t.cut(CylY(c, P["HornPilotD"] / 2, P["HornY"][0] - P["HornPilotDepth"], P["HornY"][0] + 1.0))
     return t.removeSplitter()
 
@@ -622,7 +634,7 @@ def StrutEye(boss=True):
     if boss:
         e = e.fuse(CylY((0.0, 0.0), P["EyeBossR"], P["EyeBossY0"], P["StrutY"] - 3.0 + 0.01))
     e = e.cut(PinHoleY(0.0))
-    e = e.cut(CylX(P["EyeCT"] - P["RodPress"], P["EyeCT"] + 1, P["RodD"] / 2 - 0.05))   # rod press bore
+    e = e.cut(CylX(P["EyeCT"] - P["RodPress"], P["EyeCT"] + 1, P["RodD"] / 2 - 0.05))   # rod bore
     return e.removeSplitter()
 
 
@@ -786,7 +798,7 @@ def Checks(parts):
     arm, cup, yoke = parts["CapArm"], parts["StopperCup"], parts["CapYoke"]
     stopper, syr, servo = Stopper(), Syringe(), Servo()
     post, brk = Post(), Brackets()
-    pieces = [(arm, 1.27e-3), (cup, 1.27e-3), (stopper, 1.15e-3)]      # PETG; silicone about 1.15 g/cm3
+    pieces = [(arm, P["AsaRho"]), (cup, P["AsaRho"]), (stopper, 1.15e-3)]      # silicone about 1.15 g/cm3
     m_ = sum(sh.Volume * rho for sh, rho in pieces)
     ArmGravity.update(m=m_, cog=(sum(sh.Solids[0].CenterOfMass.x * sh.Volume * rho for sh, rho in pieces) / m_,
                                  sum(sh.Solids[0].CenterOfMass.z * sh.Volume * rho for sh, rho in pieces) / m_))
@@ -900,7 +912,7 @@ def Checks(parts):
     tol = P["RodTol"]
     ok = (insMin - tol >= P["MinEngage"] - 1e-6 and bore - insMax - tol >= P["MinSpare"] - 1e-6
           and P["RodPress"] >= P["MinPress"] - 1e-6)
-    out.append("  rod: a %.0f x %.0f dowel pin from the kit, %.1f pressed into the eye; it runs %.1f to %.1f deep in the" % (
+    out.append("  rod: a %.0f x %.0f dowel pin from the kit, %.1f deep in the eye; it runs %.1f to %.1f deep in the" % (
         P["RodD"], P["RodL"], P["RodPress"], insMin, insMax))
     out.append("    body's %.1f bore, %.1f spare at the bottom; with %.1f on its length, at least %.1f engaged (%.1f needed)" % (
         bore, bore - insMax, tol, insMin - tol, P["MinEngage"]))
@@ -912,7 +924,7 @@ def Checks(parts):
     webC = P["CrankR"] - P["PinPressD"] / 2 - P["DowelBore"] / 2
     webL = P["CrankLobeR"] - P["PinPressD"] / 2
     ok = webC >= 2.0 and webL >= 2.0
-    out.append("  crank pin pressed into the arm: %.2f to the dowel bore, %.2f to the crank lobe's edge%s" % (webC, webL, Flag(ok)))
+    out.append("  crank pin's bore in the arm, as drawn: %.2f to the dowel bore, %.2f to the crank lobe's edge (0.05 less drilled)%s" % (webC, webL, Flag(ok)))
     grubTop = AnchorPt[1] + P["PinD"] / 2 + 6.0
     ok = grubTop <= P["PlateTopZ"] - 0.3
     out.append("  anchor pin's M3 x 6 grub screw from the block's top: its top sits %.1f below the top face%s" % (
@@ -922,10 +934,19 @@ def Checks(parts):
     engT = P["ArmT"] / 2 - HornPinY[0]
     tipT = P["HornPilotDepth"] - (P["HornScrewL"] - (P["HornY"][1] - P["HornY"][0]))
     ok = wallT >= 1.5 and webT >= P["HornFloor"] - 1e-6 and tipT >= 0.3 and engT >= 0.5 * P["ArmT"] + 0.25
-    out.append("  horn tube: %.2f wall round the pin's press bore, %.2f floor between the bore and the screw's pilot, the" % (
-        wallT, webT))
-    out.append("    M2 x %.0f's tip %.2f off the pilot's bottom; the pin rides %.2f deep in the arm's %.0f slot%s" % (
+    out.append("  horn tube: %.2f wall round the pin's bore as drawn (%.2f after drilling, limit 1.5), %.2f floor between" % (
+        wallT, wallT - 0.05, webT))
+    out.append("    the bore and the screw's pilot, the M2 x %.0f's tip %.2f off the pilot's bottom; the pin rides %.2f deep in the arm's %.0f slot%s" % (
         P["HornScrewL"], tipT, engT, P["ArmT"], Flag(ok)))
+    # hoop strain at a bore that a stiff pin holds open: the interference over the bore's diameter
+    s4 = 100.0 * (P["PinD"] - P["PinPressD"]) / P["PinPressD"]
+    s3 = 100.0 * 0.1 / (P["HornPinD"] - 0.1)
+    out.append("  crank pin, rod and horn pin: do NOT press them into the printed bores (drawn 0.1 under the pin). The ASA round")
+    out.append("    a bore would stay stretched by %.1f %% (the two %.0f mm pins) or %.1f %% (the %.0f mm pin), and printed ASA breaks at" % (
+        s4, P["PinD"], s3, P["HornPinD"]))
+    out.append("    %.1f %% along the layers and %.1f %% across them; printed holes also come out smaller than drawn. Expect cracks" % (
+        P["AsaBreakXY"], P["AsaBreakZ"]))
+    out.append("    with time (judgment, not tested). Drill the three bores to the pin's size and glue the pins in")
     mOpen, mClosed, mOver = states[-1][2], states[0][2], SpringState(-P["OverTravel"])[2]
     gM = abs(GravityM(P["Swing"]))
     mOpenAlt = SpringState(P["Swing"], k=kAlt)[2]
@@ -1121,19 +1142,19 @@ def Checks(parts):
     My, Mx = F * sx, F * 0.5 * sum(P["PostY"])
     th = math.hypot(Mx, My) * L / (P["AluE"] * P["PostI"])
     dPost = th * math.hypot(sx, zb)
-    # the compliant part is the PETG yoke: its bridge carries the strut's closed force plus the seal from the cheek
+    # the compliant part is the ASA yoke: its bridge carries the strut's closed force plus the seal from the cheek
     # (the pivot) to the plate, as a cantilever across y
     Fb = SpringState(0.0)[1] + 2.0
     Lb = P["PlateY"][0] - P["CheekY"][1]
     hb = P["BridgeZ"][1] - P["BridgeZ"][0]
     bb = P["ColumnX"][1] - P["ColumnX"][0]
-    dB = Fb * Lb ** 3 / (3 * P["PetgE"] * bb * hb ** 3 / 12)
+    dB = Fb * Lb ** 3 / (3 * P["AsaE"] * bb * hb ** 3 / 12)
     sB = Fb * Lb * (hb / 2) / (bb * hb ** 3 / 12)
     ok = dB <= 0.05 and dPost <= 0.01
-    out.append("  under the closed load (%.1f N from the strut and the seal) the PETG bridge, %.0f deep over %.0f, deflects about" % (
+    out.append("  under the closed load (%.1f N from the strut and the seal) the ASA bridge, %.0f deep over %.0f, deflects about" % (
         Fb, hb, Lb))
-    out.append("    %.3f mm at %.1f MPa (E %.0f MPa, long-term, assumed); the aluminium post adds %.4f; the bolted joints, with" % (
-        dB, sB, P["PetgE"], dPost))
+    out.append("    %.3f mm at %.1f MPa (E %.0f MPa, long-term, derived); the aluminium post adds %.4f; the bolted joints, with" % (
+        dB, sB, P["AsaE"], dPost))
     out.append("    M5 preload far above these loads, are taken as rigid%s" % Flag(ok))
     up = (P["RailBottomZ"] - 20.0) - P["PlateTopZ"]          # the plate's top up to the corner brackets
     down = min(P["YokeBoltZ"]) - 5.0 - P["PostBottomZ"]       # the lower T-nut (10 long) stays in the post
@@ -1156,15 +1177,21 @@ def Checks(parts):
     have = 2 * P["BoltMu"] * P["BoltPreload"] * spacing / 2
     F0 = P["BoltTorque"] / (P["NutFactor"] * 0.005)
     bearing = F0 / (math.pi / 4 * (P["WasherOD"] ** 2 - 5.5 ** 2))
-    ok = have >= 2.0 * need and bearing <= P["PetgBearing"]
+    ok = have >= 2.0 * need and bearing <= P["AsaBearing"]
     out.append("  square: the plate sits flat on the washers, with no key; the two bolts %.0f apart hold it by friction:" % spacing)
-    out.append("    %.0f N mm (mu %.1f and %.0f N a bolt, both ASSUMED, the preload after the PETG creeps) against %.0f N mm" % (
+    out.append("    %.0f N mm (mu %.1f ASSUMED and %.0f N a bolt, the preload after the ASA creeps) against %.0f N mm" % (
         have, P["BoltMu"], P["BoltPreload"], need))
     out.append("    from %.1f N at the tip end, %.0f from the bolts (the servo at stall with wrong S values; the seal and the" % (fFace, lever))
-    out.append("    peel give %.1f N); tighten to %.1f N m (about %.0f N, %.0f MPa on the PETG under a DIN 125 washer, against %.0f" % (
-        fHi + P["PeelN"], P["BoltTorque"], F0, bearing, P["PetgBearing"]))
+    out.append("    peel give %.1f N); tighten to %.1f N m (about %.0f N, %.0f MPa on the ASA under a DIN 125 washer, against %.0f" % (
+        fHi + P["PeelN"], P["BoltTorque"], F0, bearing, P["AsaBearing"]))
     out.append("    assumed); set the angle on the bench with the arm closed on a fitted syringe, then tighten; it is not")
     out.append("    keyed, so set it again after the yoke comes off; re-tighten after the first week%s" % Flag(ok))
+    low = 0.75 * have                                  # the preload follows the torque
+    out.append("    factor against turning: %.1f with the servo at stall (at least 2.0), %.1f for the seal and the peel; with 25 %%" % (
+        have / need, have / ((fHi + P["PeelN"]) * lever)))
+    out.append("    less torque than that (a loose wrench) %.1f and %.1f, so do not skip the re-tightening. Above about %.1f N m" % (
+        low / need, low / ((fHi + P["PeelN"]) * lever), P["BoltTorque"] * P["AsaBearing"] / bearing))
+    out.append("    the washers would press on the ASA with more than its assumed limit")
     out.append("  along the shelf: the corner brackets' T-nuts slide in the rail's bottom slot")
     g0 = P["GapWashers"]
     gapOk = abs((P["PostY"][0] - P["PlateY"][1]) - g0 * P["WasherT"]) < 1e-6
@@ -1234,17 +1261,31 @@ def Checks(parts):
     out.append("    it goes in from +y through the plate's window, ears on the plate's +y face, 2 x M2 self-tapping")
     out.append("  strut: spring %.1f x %.0f x %.0f (%d laps) from the Pianrui K-P-051-300 kit; a %.0f x %.0f pin as the rod," % (
         P["WireD"], P["SpringOD"], P["SpringLf"], P["SpringLaps"], P["RodD"], P["RodL"]))
-    out.append("    pressed to the bottom of the printed StrutEye's bore (%.1f); the printed StrutBody guides it. Drill the" % P["RodPress"])
+    out.append("    glued in at the bottom of the printed StrutEye's bore (%.1f deep); the printed StrutBody guides it. Drill the" % P["RodPress"])
     out.append("    body's rod bore to %.1f, the eye's and the body's pivot holes and the yoke's anchor hole to %.1f after" % (
         P["RodD"] + 0.2, P["PivotHoleD"]))
-    out.append("    printing (they print undersize); leave the press holes as printed")
+    out.append("    printing (they print undersize)")
+    # how far a glued pin may stand out of its bore, checked before the epoxy sets. Rod: MinPress less 0.1 for the
+    # measuring (it takes less of the body's spare than MinSpare allows). Horn pin: at least what the slot check above
+    # needs; nothing in this script limits the other side, so it gets the rod's 0.2
+    rodOutMax = P["RodL"] - P["MinPress"] - 0.1
+    hornOut = P["HornPinL"] - P["HornPinPress"]
+    hornOutMin = P["HornGap"] + 0.5 * P["ArmT"] + 0.25
+    out.append("  pin bores (have a %.1f and a %.1f mm drill bit and thin epoxy ready; the order list does not name them): after" % (
+        P["PinD"], P["HornPinD"]))
+    out.append("    printing, drill by hand until the pin slides in by hand; the printed hole must guide the bit.")
+    out.append("    Crank pin: %.1f through the arm, any bit, from the +y face (the hub side is open at the edge)." % P["PinD"])
+    out.append("    Rod in the eye %.1f, horn pin in the tube %.1f: these two are blind with a flat floor. Use a bit with its end" % (
+        P["PinD"], P["HornPinD"]))
+    out.append("    ground flat, or a 2-flute end mill, and stop at the printed floor. A normal drill's point leaves the pin")
+    out.append("    standing out about 1 mm too far, or cuts away the thin floor behind the bore")
     out.append("  pivot: %.0f x 16 pin, a slip fit through the cheek into the arm's hub, held by an M3 x 6 grub screw" % P["DowelD"])
     out.append("    from below; the hub's end on the cheek and the strut hold the arm in y")
-    out.append("  crank: %.0f x 16 pin pressed from the arm's +y face until flush with the hub's end (the hub on a flat" % P["PinD"])
+    out.append("  crank: %.0f x 16 pin glued in from the arm's +y face, flush with the hub's end (the hub on a flat" % P["PinD"])
     out.append("    block); the eye turns on it, its boss on the arm's face")
     out.append("  anchor: %.0f x 16 pin pushed in from the plate's +y face through the boss into the body, flush with the" % P["PinD"])
     out.append("    face, held by an M3 x 6 grub screw from the boss block's top. Tap both grub holes M3")
-    out.append("  horn pin: a %.0f x %.0f pin pressed to the bottom of the printed HornTube's bore; the tube is held to the" % (
+    out.append("  horn pin: a %.0f x %.0f pin glued in at the bottom of the printed HornTube's bore; the tube is held to the" % (
         P["HornPinD"], P["HornPinL"]))
     out.append("    horn by an M2 x %.0f through the horn's hole at r %.0f (open it to 2.2) into the tube's pilot" % (
         P["HornScrewL"], P["HornHoleR"]))
@@ -1259,8 +1300,16 @@ def Checks(parts):
     out.append("  seat washers (only if the measured spring needs more preload): small M4 washers, DIN 433, 4.3 x 8 x 0.5")
     phiI = (P["InsertPinRay"] - EarAng0 + 180.0) % 360.0 - 180.0
     s0 = (180 - P["Swing"]) / 2
-    out.append("  assembly: on the bench, press the crank pin into the arm, the rod into the eye and the horn pin into the")
-    out.append("    tube (a vise, each to its stop); screw the tube to the horn. Find which way the servo turns: send")
+    out.append("  assembly: on the bench, dry fit first: the rod and the horn pin must reach the floor of their bores by hand.")
+    out.append("    Then glue the crank pin into the arm, the rod into the eye and the horn pin into the tube. Thin epoxy on")
+    out.append("    the bore's wall only (for the crank pin only inside the arm's %.0f mm plate); push slowly with a twist, a" % P["ArmT"])
+    out.append("    blind hole traps air and glue; wipe off what comes out. Tape on the flat block under the hub. Before it")
+    out.append("    sets, measure how far the pins stand out: the rod %.1f (at most %.1f), the horn pin %.1f (%.1f to %.1f); slide the" % (
+        RodOut, rodOutMax, hornOut, math.ceil(hornOutMin * 10 - 1e-6) / 10, hornOut + 0.2))
+    out.append("    dry StrutBody over the rod to see that it runs freely, and take it off again. Hold the pins down until")
+    out.append("    the epoxy sets. No epoxy on anything that turns or slides: the three pins outside their bores, the eye's")
+    out.append("    pivot hole, the arm's dowel bore and slot, the hub's end (scrape it flat after curing).")
+    out.append("    When it has cured, screw the tube to the horn. Find which way the servo turns: send")
     out.append("    M280 P2 S%.0f, then S%.0f, and watch the spline (seen from +y, the side the servo goes in from, the arm" % (s0, s0 + P["Swing"]))
     out.append("    opens clockwise). Send S%.0f if S grows toward open (S%.0f if not), fit the horn on the nearest spline" % (s0 + phiI, 180 - s0 - phiI))
     out.append("    tooth square to the servo's long side, pointing at the side that faces the syringe, and drive its")
@@ -1281,7 +1330,8 @@ def Checks(parts):
     out.append("  under the rail at x %.0f..%.0f (and whether the barrel clamp wraps under it there); the servo's sizes, its" % (
         P["PostX"][0] - 20, P["PostX"][1] + 20))
     out.append("  real travel, its horn's holes and how high the horn seats on the spline; the spring's rate;")
-    out.append("  the bowl rim's radius and height and the chuck against the dispense pose")
+    out.append("  the bowl rim's radius and height and the chuck against the dispense pose;")
+    out.append("  what the dispensed resin does to printed ASA: leave a drop of it overnight on a bent scrap and look for cracks")
     return out, bad
 
 
@@ -1446,9 +1496,9 @@ def CrankPressVol():
 
 OverlapOK = {
     frozenset(("Stopper_size00", "StopperCup")): (45.4, "the stopper is a press fit in the cup's taper"),
-    frozenset(("GuideRod_4x30", "StrutEye")): (PressVol(P["RodD"], P["RodPress"]), "the rod is pressed into the eye"),
-    frozenset(("CrankPin_4x16", "CapArm")): (CrankPressVol(), "the crank pin is pressed into the arm"),
-    frozenset(("HornPin_3x8", "HornTube")): (PressVol(P["HornPinD"], P["HornPinPress"], 0.1), "the pin is pressed into the tube"),
+    frozenset(("GuideRod_4x30", "StrutEye")): (PressVol(P["RodD"], P["RodPress"]), "the rod's bore is drawn 0.1 under the pin, so this goes away once it is drilled"),
+    frozenset(("CrankPin_4x16", "CapArm")): (CrankPressVol(), "the crank pin's bore is drawn 0.1 under the pin, so this goes away once it is drilled"),
+    frozenset(("HornPin_3x8", "HornTube")): (PressVol(P["HornPinD"], P["HornPinPress"], 0.1), "the pin's bore is drawn 0.1 under the pin, so this goes away once it is drilled"),
     frozenset(("Horn_and_M2x5", "HornTube")): (
         math.pi * (1.0 ** 2 - (P["HornPilotD"] / 2) ** 2) * (P["HornScrewL"] - (P["HornY"][1] - P["HornY"][0])),
         "the M2 screw cuts its thread in the tube's pilot"),
