@@ -7046,7 +7046,7 @@ const rmrPanels = (() => {
   let state = null;                // the library's newest state
   let pending = null;              // the change that waits for its answer: { message, dialog, timer, said }
   let asking = null;               // the same for a get: { req, timer }
-  let late = null;                 // a change that got no answer in time
+  let late = null;                 // a change that got no answer in time: { ..., wanted, at, seen (the first state after it), over }
   let noList = false;              // the Pi did not answer a get
   let counter = 0;
   let open = null;                 // the open tab of this file, or null
@@ -7082,10 +7082,11 @@ const rmrPanels = (() => {
       : say('', 'Asking the Pi for its list of the masks.', '');
     const s = v.state, u = v.ui, reading = isReading(s), cannot = cannotRead(s), slots = list(s.Slots);
     let h = '';
+    if (v.noList) h += say('no', 'This list may be old.', 'The Pi did not answer when the page asked for it.', '<div class="pn-bar">' + button('Ask again', 'ask-again', '') + '</div>');
     if (s.Blocked) {
       h += say('err', 'The machine stopped with a mask on the ' + [...new Set(lostIn(s).map(c => c.Place))].join(' and on the ') + '.', s.Blocked + ' Until then it moves no mask.', lostIn(s).map(c =>
         '<div class="pn-bar">' + button('It is back in slot ' + esc(c.Slot), 'back-in', c.Slot, '', v.waiting) +
-        button(c.Id ? 'I took it out' : 'The ' + esc(c.Place) + ' is empty', 'lost-out', c.Slot, 'quiet', v.waiting) +
+        (c.Id || rowOf(s, c.Slot) ? button('I took it out', 'lost-out', c.Slot, 'quiet', v.waiting) : '') +
         '<span class="pn-dim">' + (c.Id ? 'Mask ' + esc(c.Id) : 'A mask that nobody has identified') + ', on the ' + esc(c.Place) + '</span></div>').join(''));
     }
     const placing = u.placing && maskById(s, u.placing);
@@ -7176,7 +7177,7 @@ const rmrPanels = (() => {
       (away ? '' : '<div class="pn-acts">' + button(unknown ? 'I know which mask it is' : 'I put a mask in', 'pick', r.Slot, 'full', off) + (empty ? '' : button('The slot is empty', 'empty', r.Slot, 'quiet', off)) + button('Read this slot', 'none', '', 'quiet', reader(v.state).off) + '</div>') + '</div>';
   }
 
-  // The list of a reading, from its Report. Each row: { icon, text, more, slot or id, solved }.
+  // The list of a reading, from its Report. Each row: { icon, text, more, slot or id, solved, info }. info: only told, nothing to do.
   function findings(s, scan) {
     const r = scan.Report || {}, out = [], name = id => { const m = maskById(s, id); return m ? title(m) : 'mask ' + id; };
     const had = id => (id ? 'The records had ' + name(id) + ' here. ' : ''), holds = slot => (rowOf(s, slot) || {}).Holds;
@@ -7187,16 +7188,17 @@ const rmrPanels = (() => {
     // A complete reading knows which masks are nowhere. Before that, a mask that left its slot may still turn up.
     const missing = Array.isArray(r.NotFound) ? r.NotFound : null;
     list(missing || r.Left).forEach(f => { const m = maskById(s, f.Id); out.push({ icon: '!', text: (m ? short(m) : 'A mask') + (missing ? ' was found nowhere' : ' is not in its slot'), more: 'Mask ' + f.Id + (f.Slot ? ', recorded in ' + f.Slot : '') + '.' + (missing ? '' : ' It may still turn up in another slot.'), id: f.Id, solved: !!(m && m.Place) }); });
-    list(r.Moved).forEach(f => { const m = maskById(s, f.Id); out.push({ icon: '\u2192', text: (m ? short(m) : 'Mask ' + f.Id) + ' was found in ' + f.Slot, more: 'It was recorded in ' + f.From + '. The records are corrected.', slot: f.Slot }); });
-    list(r.New).forEach(f => { const m = maskById(s, f.Id); out.push({ icon: '+', text: (m ? short(m) : 'Mask ' + f.Id) + ' was found in ' + f.Slot, more: 'The records did not have it in the machine. They are corrected.', slot: f.Slot }); });
-    list(r.Empty).filter(f => f.Recorded).forEach(f => out.push({ icon: '0', text: f.Slot + ' is empty', more: had(f.Recorded).trim(), slot: f.Slot }));
+    list(r.Moved).forEach(f => { const m = maskById(s, f.Id); out.push({ icon: '\u2192', text: (m ? short(m) : 'Mask ' + f.Id) + ' was found in ' + f.Slot, more: 'It was recorded in ' + f.From + '. The records are corrected.', slot: f.Slot, info: true }); });
+    list(r.New).forEach(f => { const m = maskById(s, f.Id); out.push({ icon: '+', text: (m ? short(m) : 'Mask ' + f.Id) + ' was found in ' + f.Slot, more: 'The records did not have it in the machine. They are corrected.', slot: f.Slot, info: true }); });
+    const told = list(r.Moved).concat(list(r.Left), list(missing)).map(f => f.Id);       // those rows name the slot already
+    list(r.Empty).filter(f => f.Recorded && !told.includes(f.Recorded)).forEach(f => out.push({ icon: '0', text: f.Slot + ' is empty', more: had(f.Recorded) + 'The records are corrected.', slot: f.Slot, info: true }));
     return out;
   }
 
   function scanCard(s, c) {
-    const done = list(c.Done).length, of = list(c.Slots).length, all = findings(s, c), todo = all.filter(f => !f.solved).length;
-    const rows = !all.length ? '' : '<div class="pn-h pn-gap"><span>' + (c.State === 'done' ? 'Look at these' : 'Found so far') + '</span><small>' + all.length + '</small></div><div class="pn-rows">' + all.map(f =>
-      '<button type="button" class="pn-row" data-pn="' + (f.slot ? 'show-slot' : 'mask') + '" data-arg="' + esc(f.slot || f.id) + '"><span class="pn-tick' + (f.solved ? '' : ' no') + '" aria-hidden="true">' + (f.solved ? '&#10003;' : f.icon) + '</span><span class="pn-main">' + esc(f.text) + '<small>' + (f.solved ? 'Settled since then. ' : '') + esc(f.more) + '</small></span></button>').join('') + '</div>';
+    const done = list(c.Done).length, of = list(c.Slots).length, all = findings(s, c), todo = all.filter(f => !f.solved && !f.info).length;
+    const rows = !all.length ? '' : '<div class="pn-h pn-gap"><span>' + (c.State !== 'done' ? 'Found so far' : todo ? 'Look at these' : 'What it found') + '</span><small>' + all.length + '</small></div><div class="pn-rows">' + all.map(f =>
+      '<button type="button" class="pn-row" data-pn="' + (f.slot ? 'show-slot' : 'mask') + '" data-arg="' + esc(f.slot || f.id) + '"><span class="pn-tick' + (f.solved || f.info ? '' : ' no') + '" aria-hidden="true">' + (f.solved ? '&#10003;' : f.icon) + '</span><span class="pn-main">' + esc(f.text) + '<small>' + (f.solved ? 'Settled since then. ' : '') + esc(f.more) + '</small></span></button>').join('') + '</div>';
     const count = done + ' of ' + of;
     if (isReading(s)) {
       const pct = of ? Math.round(100 * done / of) : 0, stopping = c.State === 'stopping';
@@ -7206,7 +7208,7 @@ const rmrPanels = (() => {
         '<p class="pn-dim pn-gap">Pause lets the machine finish the mask that it holds. ' + esc(reader(s).why) + ' In danger, press the E-STOP at the top: it works. Nothing can be moved in the list until the reading ends.</p>' + rows + '</div>';
     }
     const close = button('Close this list', 'scan-close', '', 'quiet wide');
-    if (c.State === 'done') return '<div class="pn-panel">' + say(todo ? 'no' : 'ok', (c.All ? 'All slots read.' : count + ' slots read.') + (todo ? ' ' + todo + (todo === 1 ? ' thing' : ' things') + ' to look at.' : ''), all.length ? '' : 'Everything is as recorded.') + rows + '<div class="pn-gap"></div>' + close + '</div>';
+    if (c.State === 'done') return '<div class="pn-panel">' + say(todo ? 'no' : 'ok', (c.All ? 'All slots read.' : count + ' slots read.') + (todo ? ' ' + todo + (todo === 1 ? ' thing' : ' things') + ' to look at.' : ''), !all.length ? 'Everything is as recorded.' : todo ? '' : 'Nothing is left to do.') + rows + '<div class="pn-gap"></div>' + close + '</div>';
     return '<div class="pn-panel">' + say(c.State === 'fault' ? 'err' : 'no', c.Why || 'The reading stopped.', count + ' slots are read. The others keep their old records.') +
       '<div class="pn-acts">' + button('Go on', 'none', '', '', reader(s).off) + button('Close this list', 'scan-close', '', 'quiet') + '</div><p class="pn-dim pn-gap">' + esc(reader(s).why) + '</p>' + rows + '</div>';
   }
@@ -7234,10 +7236,10 @@ const rmrPanels = (() => {
     if (d.step === 'name') return dialogBox('Name of the design', '<input type="text" class="pn-field" id="pnName" data-live="name" maxlength="24" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Name of the design" value="' + esc(d.name) + '"><div data-part="name" aria-live="polite">' + nameLine(s, d.name) + '</div>' + idLine, back + button('Next', 'new-named', '', '', off || !polarityOf(s, d.name)), 'new-name');
     if (d.step === 'revision') {
       const known = revisionsOf(s, d.name), next = known.length + 1;
-      return dialogBox('Which revision of ' + d.name + '?', idLine + '<div class="pn-rows">' + known.map(k => row('new-revision', k.Revision, '', 'Revision ' + k.Revision)).join('') + row('new-revision', next, '', 'Revision ' + next, 'A new one, which the library does not have yet') + '</div>', back, 'new-revision');
+      return dialogBox('Which revision of ' + d.name + '?', (d.note ? say('no', 'The library has changed.', d.note) : '') + idLine + '<div class="pn-rows">' + known.map(k => row('new-revision', k.Revision, '', 'Revision ' + k.Revision)).join('') + row('new-revision', next, '', 'Revision ' + next, 'A new one, which the library does not have yet') + '</div>', back, 'new-revision');
     }
     if (d.step === 'frame') return dialogBox('Which frame does this mask have?', idLine + '<div class="pn-rows">' + list(s && s.Frames).map((f, i) => row('new-frame', i, '', f[0], 'Version ' + f[1])).join('') + row('new-noframe', '', '', 'None of these') + '</div>', back, 'new-frame');
-    const pol = polarityOf(s, d.name), facts = [['ID', '<span class="pn-mono">' + esc(d.id) + '</span>'], ['Design', esc(d.name)], ['Revision', esc(d.revision)], ['P or N', pol ? sign({ Polarity: pol }) + (pol === 'P' ? ' positive' : ' negative') : ''], ['Frame', esc(d.frame[0]) + ', version ' + esc(d.frame[1])], ['Slot', d.slot ? esc(d.slot) : 'none, it is not in the machine']];
+    const pol = polarityOf(s, d.name), facts = [['ID', '<span class="pn-mono">' + esc(d.id) + '</span>'], ['Design', esc(d.name)], ['Revision', esc(d.revision)], ['P or N', pol ? sign({ Polarity: pol }) + (pol === 'P' ? ' positive' : ' negative') : ''], ['Frame', esc(d.frame[0]) + ', version ' + esc(d.frame[1])], ['Slot', d.slot ? esc(d.slot) : 'none, so the library does not know where it is']];
     return dialogBox('Is everything right?', '<dl class="pn-facts big">' + facts.map(f => '<dt>' + f[0] + '</dt><dd>' + f[1] + '</dd>').join('') + '</dl><p>Compare this with the mask. It cannot be corrected later. If the mask generator made this mask, it cannot send its own record later.</p>' +
       (v.waiting ? '<p class="pn-dim" role="status">Waiting for the Pi</p>' : !s ? '<p class="pn-dim" role="status">Not connected to the Pi</p>' : ''), back + button('Make the record', 'new-make', '', '', off), 'new-last');
   }
@@ -7255,13 +7257,13 @@ const rmrPanels = (() => {
     if (d.kind === 'ask' || d.kind === 'sure') return dialogBox(d.head, lines(d.lines) + wait, cancel('No, change nothing') + button(esc(d.yes), 'yes', '', '', off), d.kind);
     if (d.kind === 'choose') return dialogBox('Which mask?', '<p>The name fits more than one mask.</p><div class="pn-rows">' + d.list.map(m => maskRow(Object.assign({}, s && maskById(s, m.Id), m, { NotUsable: [] }), 'chosen', off)).join('') + '</div>' + wait, cancel('Cancel'), 'choose');
     if (d.kind === 'pick') {
-      const some = s ? list(s.Masks).filter(m => fits(u, m) && !gone(m) && !(m.Place === 'library' && m.Slot === d.slot)).sort((a, b) => (a.Place === 'library') - (b.Place === 'library') || byName(a, b)) : [];
+      const some = s ? list(s.Masks).filter(m => fits(u, m) && !gone(m) && !(m.Place === 'library' && m.Slot === d.slot && !m.Turned)).sort((a, b) => (a.Place === 'library') - (b.Place === 'library') || byName(a, b)) : [];
       return dialogBox('Which mask is in ' + d.slot + '?', (s ? chips(s, u) + (some.length ? '<div class="pn-rows">' + some.map(m => maskRow(m, 'put', off)).join('') + '</div>' : list(s.Masks).length ? '<p class="pn-dim">No other mask fits.</p>' : NoMasks) : '') + wait, cancel('Cancel') + button('Type its ID', 'type-id', d.slot, '', off), 'pick');
     }
     if (d.kind === 'id') {
       const t = d.typed, full = t.length === 12, m = full && s ? maskById(s, asId(t)) : null;
-      const fresh = full && s && !m && !mistyped(t) && !noDay(t), frames = fresh && list(s.Frames).length > 0;
-      const text = !full ? 'Twelve digits, as on the label.' : mistyped(t) ? 'The check digit does not fit: one of the digits is mistyped.' : noDay(t) ? 'The first eight digits are not a date.' : m ? short(m) + ', ' + whereIs(m) : s ? 'The library has no mask with this ID.' + (frames ? '' : ' It cannot get a record: the settings on the Pi name no frame.') : '';
+      const fresh = full && s && !m && !mistyped(t) && !noDay(t) && t.slice(8, 11) !== '000', frames = fresh && list(s.Frames).length > 0;
+      const text = !full ? 'Twelve digits, as on the label.' : mistyped(t) ? 'The check digit does not fit: one of the digits is mistyped.' : noDay(t) ? 'The first eight digits are not a date.' : t.slice(8, 11) === '000' ? 'The counter in the middle starts at 001.' : m ? short(m) + ', ' + whereIs(m) : s ? 'The library has no mask with this ID.' + (frames ? '' : ' It cannot get a record: the settings on the Pi name no frame.') : '';
       return dialogBox(d.slot ? 'ID of the mask in ' + d.slot : 'Enter a mask ID', '<div class="pn-id" aria-live="polite">' + (asId(t) || '&nbsp;') + '</div><p class="pn-idline' + (full && !m ? ' bad' : '') + '" role="status">' + (full && !m ? '<i class="pn-mark">&#9888;</i> ' : '') + esc(text) + '</p><div class="pn-pad">' +
         [...'123456789'].map(k => button(k, 'key', k, 'quiet', v.waiting)).join('') + button('Clear', 'key', 'C', 'quiet', v.waiting) + button('0', 'key', '0', 'quiet', v.waiting) + button('<span aria-label="Delete the last digit">&#9003;</span>', 'key', 'B', 'quiet', v.waiting) + '</div>' + wait,
         cancel('Cancel') + (frames ? button('New record for this mask', 'new-start', '', '', off) : button(d.slot ? 'This mask is in ' + esc(d.slot) : 'Show it', 'id-ok', '', '', off || !m)), 'id');
@@ -7291,7 +7293,7 @@ const rmrPanels = (() => {
   function send(message, said) {
     if (pending || !host) return;
     const m = Object.assign({}, message);
-    if (!m.change_id) m.change_id = late && late.wanted === wanted(m) && Date.now() - late.at < RepeatMs ? late.message.change_id : newId();
+    if (!m.change_id) m.change_id = late && !late.over && late.wanted === wanted(m) && Date.now() - late.at < RepeatMs ? late.message.change_id : newId();
     m.req = 'change-' + ++counter;
     if (typeof document !== 'undefined' && document.activeElement && document.activeElement.blur && inPanels(document.activeElement) && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) document.activeElement.blur();
     if (!host.send(m)) { notice('Nothing was sent', 'The page is not connected to the Pi.'); return; }
@@ -7317,10 +7319,11 @@ const rmrPanels = (() => {
     if (p.timer) clearTimeout(p.timer);
     if (p === late && ui.notice && ui.notice.head === 'No answer from the Pi') ui.notice = null;
     pending = null; late = null;
+    if (!open && !m.ok && (typeof m.confirm === 'string' || Array.isArray(m.choose))) { const text = 'Not recorded yet: the Pi has a question. Open the Masks tab.'; host.log('Masks: ' + text); host.toast(text, 'warn'); }
     if (p.at && !m.ok && ui.dialog && ui.dialog !== p.dialog) { draw(); return; }      // too late, and nothing changed: the operator is at something else
     if (m.ok) {
       if (ui.dialog === p.dialog) ui.dialog = null;
-      if (p.message.op === 'add' || p.message.op === 'new_mask') { ui.placing = null; if (p.message.slot) { ui.slot = p.message.slot; ui.id = null; ui.view = 'slots'; } else { ui.slot = null; ui.id = m.id || null; } look = true; }
+      if (p.message.op === 'add' || p.message.op === 'new_mask') { ui.placing = null; if (p.message.slot) { ui.slot = p.message.slot; ui.id = null; ui.view = 'slots'; } else { ui.slot = null; ui.id = m.id || p.message.id || null; } look = true; }
       host.toast(m.already ? 'It was recorded before. Nothing changed.' : p.said || 'Recorded.', m.already ? 'info' : 'success');
       if (!state || m.change !== state.Change) ask();
     } else if (typeof m.confirm === 'string') {
@@ -7338,17 +7341,31 @@ const rmrPanels = (() => {
     const mask = state && m.id ? maskById(state, m.id) : null, name = mask ? short(mask) : 'the mask';
     if (m.op === 'add') return { head: 'Put ' + name + ' into ' + m.slot + '?', yes: 'Yes, it is in ' + m.slot };
     if (m.op === 'new_mask') return { head: 'Put the new mask into ' + m.slot + '?', yes: 'Yes, it is in ' + m.slot };
-    if (m.op === 'remove') return m.id ? { head: 'Is ' + name + ' out?', yes: 'Yes, it is out' } : { head: 'Is slot ' + m.slot + ' empty?', yes: 'Yes, it is empty' };
-    if (m.op === 'put_back') return { head: 'Is the mask back in slot ' + m.slot + '?', yes: 'Yes, it is back' };
+    if (m.op === 'remove') return m.id ? { head: 'Is ' + name + ' out?', yes: 'Yes, it is out' } : lostIn(state || {}).some(c => c.Slot === m.slot) ? { head: 'Did you take the mask of slot ' + m.slot + ' out?', yes: 'Yes, it is out' } : { head: 'Is slot ' + m.slot + ' empty?', yes: 'Yes, it is empty' };
+    if (m.op === 'put_back') return { head: m.slot ? 'Is the mask back in slot ' + m.slot + '?' : 'Is the mask back in its slot?', yes: 'Yes, it is back' };
     return { head: 'Is that right?', yes: 'Yes, go on' };
+  }
+
+  // The form for a new record works on what the library had when it began. Look again after each state.
+  function overtaken() {
+    const d = ui.dialog;
+    if (!d || d.kind !== 'new' || pending) return;
+    if (maskById(state, d.id)) { ui.dialog = null; notice('The library has this mask now', 'The library has a record for ' + d.id + ' now. Look at it before you go on.'); return; }
+    if (d.fresh && (d.step === 'frame' || d.step === 'last') && revisionsOf(state, d.name).some(k => k.Revision === d.revision)) Object.assign(d, { step: 'revision', frame: null, note: 'Revision ' + d.revision + ' of ' + d.name + ' was made by somebody else in the meantime. Choose again.' });
   }
 
   function message(m) {
     const p = pending && m.req === pending.message.req ? pending : !pending && late && m.req === late.message.req ? late : null;
-    if (m.state && typeof m.state === 'object') { state = m.state; noList = false; }     // draw every state, also one with the same number
+    if (m.state && typeof m.state === 'object') {      // draw every state, also one with the same number
+      state = m.state; noList = false;
+      // Once the library has changed after the operator could look, the same tap is a new change. With the old change_id
+      // the Pi would answer "already" and record nothing.
+      if (late && late.seen === undefined) late.seen = state.Change; else if (late && state.Change !== late.seen) late.over = true;
+      if (!p) overtaken();
+    }
     if (asking && m.req === asking.req) {
       clearTimeout(asking.timer); asking = null;
-      if (!m.state) { noList = !state; notice('No list from the Pi', m.error || 'The Pi sent no list.'); return; }
+      if (!m.state) { noList = true; notice('No list from the Pi', m.error || 'The Pi sent no list.'); return; }
     }
     if (p) answered(p, m); else draw();
   }
@@ -7378,7 +7395,7 @@ const rmrPanels = (() => {
     if (m) ui.dialog = { kind: 'sure', head: Sure[op][0], lines: [title(m) + '.', Sure[op][1]], yes: Sure[op][2], message: { _rmr: 'library', op, id, change: state.Change } };
   }
   const put = (id, slot) => change('add', { id, slot }, 'Recorded in slot ' + slot + '.');
-  const lost = (slot, op, said) => { const c = state && lostIn(state).find(k => k.Slot === slot); if (c) change(op, op === 'remove' && c.Id ? { id: c.Id } : { slot }, said); };
+  const lost = (slot, op, said) => { const c = state && lostIn(state).find(k => k.Slot === slot); if (c) change(op, op === 'remove' && c.Id ? { id: c.Id } : rowOf(state, slot) ? { slot } : c.Id ? { id: c.Id } : {}, said); };      // a slot that the settings lost cannot be named
   const Acts = {
     'ask-again'() { ask(); },
     view(a) { ui.view = a; }, filter(a) { ui.filter = a; },
@@ -7401,9 +7418,9 @@ const rmrPanels = (() => {
     'new-named'() {
       const d = ui.dialog, known = revisionsOf(state, d.name)[0];
       if (!polarityOf(state, d.name)) return;
-      if (known) Object.assign(d, { name: known.Design, step: 'revision' }); else Object.assign(d, { revision: 1, step: 'frame' });      // the name as the library writes it
+      if (known) Object.assign(d, { name: known.Design, step: 'revision' }); else Object.assign(d, { revision: 1, fresh: true, step: 'frame' });      // the name as the library writes it
     },
-    'new-revision'(a) { Object.assign(ui.dialog, { revision: +a, step: 'frame' }); },
+    'new-revision'(a) { const d = ui.dialog; Object.assign(d, { revision: +a, fresh: !revisionsOf(state, d.name).some(k => k.Revision === +a), step: 'frame', note: '' }); },
     'new-frame'(a) { const f = list(state && state.Frames)[+a]; if (f) Object.assign(ui.dialog, { frame: f, step: 'last' }); },
     'new-noframe'() { ui.dialog = null; notice('No record was made', 'This frame does not fit the machine.'); },
     'new-back'() { const d = ui.dialog, before = d.own ? 'name' : 'design'; d.step = d.step === 'last' ? 'frame' : d.step === 'frame' ? (revisionsOf(state, d.name).length ? 'revision' : 'name') : d.step === 'revision' ? before : 'design'; if (d.step === 'frame') d.frame = null; },
@@ -7460,14 +7477,21 @@ const rmrPanels = (() => {
   }
   function draw() {
     if (!root || !open) { if (box) fill(box, ''); if (covered) cover(false); return; }
-    const v = view(), up = !!(ui.dialog || ui.notice);
-    fill(root, masksPage(v));
-    fill(box, dialog(v));
+    let page = '', over = '';
+    try { const v = view(); page = masksPage(v); over = dialog(v); }
+    catch (e) {      // a state that this page cannot draw: say so, and never leave the page locked behind a dialog
+      console.error('rmrPanels', e);
+      ui.dialog = ui.notice = null; over = '';
+      page = say('err', 'This page cannot show the list.', 'The Pi sent something that the page does not know. The page and the bridge may be of different versions. The rest of the page works.', '<div class="pn-bar">' + button('Ask again', 'ask-again', '') + '</div>');
+    }
+    const up = !!(ui.dialog || ui.notice);
+    fill(root, page);
+    fill(box, over);
     if (up !== covered) {
       cover(up);
       const to = up ? box.querySelector('.pn-dialog .body') : root;      // never a button: a key must not answer a question by itself
       if (to && to.focus) to.focus({ preventScroll: true });
-    } else if (up && box.contains && !box.contains(document.activeElement)) { const to = box.querySelector('.pn-dialog .body'); if (to) to.focus({ preventScroll: true }); }
+    } else if (up && box.contains && !box.contains(document.activeElement) && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('header'))) { const to = box.querySelector('.pn-dialog .body'); if (to) to.focus({ preventScroll: true }); }
     if (look && !up) { const e = root.querySelector('.pn-side'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' }); look = false; }
   }
   function measure() {
@@ -7477,7 +7501,7 @@ const rmrPanels = (() => {
   // name: a tab of this file that opens now, or null when another tab opens.
   function show(name) {
     open = name || null;
-    if (!open) { ui.dialog = ui.notice = null; }
+    if (!open) { ui.notice = null; if (ui.dialog && ui.dialog.kind !== 'ask' && ui.dialog.kind !== 'choose') ui.dialog = null; }      // a question of the Pi waits for its answer
     document.body.classList.toggle('pn-open', !!open);
     if (open) { measure(); if (host && host.link() === 'on' && !state && !asking) ask(); }
     draw();
@@ -7497,7 +7521,9 @@ const rmrPanels = (() => {
       box.addEventListener('input', guarded(typed));
       box.addEventListener('keydown', guarded(ev => { if (ev.key === 'Enter' && ev.target && ev.target.dataset && ev.target.dataset.live) ev.target.blur(); }));
     }
-    window.addEventListener('resize', guarded(() => { if (open) measure(); }));
+    const again = guarded(() => { if (open) measure(); }), header = document.querySelector('header');
+    window.addEventListener('resize', again);
+    if (header && typeof ResizeObserver !== 'undefined') new ResizeObserver(again).observe(header);       // its buttons can wrap into a second row
     draw();
   }
 

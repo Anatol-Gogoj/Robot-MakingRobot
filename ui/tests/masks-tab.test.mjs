@@ -13,6 +13,7 @@ const same = (n, a, b) => ok(n, JSON.stringify(a) === JSON.stringify(b), a);
 const Damm = ['0317598642', '7092154863', '4206871359', '1750983426', '6123045978', '3674209581', '5869720134', '8945362017', '9438617205', '2581436790'];
 const ID = n => { const d = '20260105' + String(n).padStart(3, '0'); return '20260105-' + d.slice(8) + '-' + [...d].reduce((k, c) => +Damm[k][+c], 0); };
 const digits = id => id.replace(/-/g, '');
+const Nowhere = 'The records do not know where it is.';       // the service's sentence for a mask without a place
 const Sensor = 'The storage tower is not connected.';
 const mask = (n, more) => Object.assign({ Id: ID(n), Design: 'Example-P', Revision: 1, Polarity: 'P', FrameName: 'example-frame', FrameVersion: '1', State: 'printed', Place: 'out', Slot: null, Stamps: 0, LastCleaned: null, SeenBy: null, SeenAt: null, Turned: false, Note: '', NotUsable: ['It is out of the machine.'] }, more);
 function library(count, masks, more) {
@@ -87,10 +88,11 @@ for (const FILE of process.argv.slice(2)) {
   has('stopped in between', text(reading({ State: 'stopped', Why: 'A person paused it.', Now: null })), 'A person paused it. 3 of 39 slots are read. The others keep their old records.', 'Go on', 'Close this list');
   ok('stopped by a fault: marked as one', /pn-say err"><b>The camera gave no picture\./.test(reading({ State: 'fault', Why: 'The camera gave no picture.', Now: null })));
   has('done, with nothing to look at', text(reading({ State: 'done', Now: null, Done: Array(39).fill({}) })), 'All slots read. Everything is as recorded.');
-  h = text(reading({ State: 'done', Now: null, Done: Array(39).fill({}), Report: { Empty: [{ Slot: 'S12', Recorded: ID(4) }, { Slot: 'S13', Recorded: null }], Unreadable: [{ Slot: 'S14', Recorded: null }], Turned: [{ Slot: 'S3', Id: ID(3) }], UnknownId: [{ Slot: 'S15', Tag: '123', Recorded: ID(1) }],
+  h = text(reading({ State: 'done', Now: null, Done: Array(39).fill({}), Report: { Empty: [{ Slot: 'S5', Recorded: ID(1) }, { Slot: 'S12', Recorded: ID(4) }, { Slot: 'S13', Recorded: null }, { Slot: 'S18', Recorded: ID(5) }], Unreadable: [{ Slot: 'S14', Recorded: null }], Turned: [{ Slot: 'S3', Id: ID(3) }], UnknownId: [{ Slot: 'S15', Tag: '123', Recorded: ID(1) }],
     SeenTwice: [{ Id: ID(2), Slots: ['S16', 'S17'] }], Moved: [{ Id: ID(1), From: 'S5', Slot: 'S1' }], New: [{ Id: ID(2), Slot: 'S2' }], Left: [], NotFound: [{ Id: ID(4), Slot: 'S12' }], Read: 39, Of: 39 } }));
-  has('done, with each kind of finding', h, 'to look at', 'S12 is empty', 'The tag in S14 cannot be read', 'The mask in S3 lies turned', 'The tag in S15 is no mask in the records', 'was read in slots S16 and S17', 'was found in S1 It was recorded in S5', 'was found in S2', 'was found nowhere', 'Close this list');
-  ok('an empty slot that was empty before is no finding', !h.includes('S13 is empty'));
+  has('done, with each kind of finding', h, 'to look at', 'S18 is empty', 'The tag in S14 cannot be read', 'The mask in S3 lies turned', 'The tag in S15 is no mask in the records', 'was read in slots S16 and S17', 'was found in S1 It was recorded in S5', 'was found in S2', 'was found nowhere', 'Close this list', '1 thing to look at');
+  ok('an empty slot that was empty before is no finding, nor one whose mask has its own row', !/S13 is empty|S5 is empty|S12 is empty/.test(h), h);
+  has('only corrected records: nothing is left to do', text(reading({ State: 'done', Now: null, Done: Array(39).fill({}), Report: { Empty: [{ Slot: 'S5', Recorded: ID(1) }], Moved: [{ Id: ID(1), From: 'S5', Slot: 'S1' }], NotFound: [] } })), 'All slots read. Nothing is left to do.', 'was found in S1');
 
   // ---- a mask in the hand when the machine stopped
   const lost = usual(); lost.Blocked = `Say first where mask ${ID(8)} is: it was on the fork, from slot S20, when the machine stopped.`; lost.InHand = [{ Id: ID(8), Place: 'fork', Slot: 'S20', Lost: true }];
@@ -195,8 +197,20 @@ for (const FILE of process.argv.slice(2)) {
   lib({ op: 'get', req: last().req, ok: true, change: 11, state: Object.assign(usual(), { Change: 11 }) });
   act('notice-ok'); act('out', ID(1));
   ok('a repeat has the same change_id, so it cannot count twice', last().change_id === silent.change_id && last().req !== silent.req && last().change === 11, last());
+  noAnswer(); lib({ op: 'get', req: last().req, ok: true, change: 11, state: Object.assign(usual(), { Change: 11 }) }); act('notice-ok'); act('out', ID(1));
+  ok('and so has the next repeat', last().change_id === silent.change_id);
   lib({ op: 'remove', req: last().req, ok: true, change: 11, already: true });
   ok('already recorded: it says so', /recorded before/.test(toasts.at(-1)), toasts.at(-1));
+  // The change was recorded, its answer got lost, and somebody put the mask back. Now the same tap is a new change.
+  act('out', ID(1)); const swallowed = last(); noAnswer();
+  lib({ op: 'get', req: last().req, ok: true, change: 12, state: Object.assign(usual(), { Change: 12 }) }); lib({ op: 'state', change: 13, state: Object.assign(usual(), { Change: 13 }) });
+  act('notice-ok'); act('out', ID(1));
+  ok('after another change of the library a repeat is a new change', last().op === 'remove' && last().change_id !== swallowed.change_id && last().change === 13, last());
+  // The get after it gets no answer either: the list is marked as old.
+  noAnswer(); noAnswer(); act('notice-ok');
+  has('no answer to the get, with a list on the screen: it may be old', shown(), 'This list may be old.', 'Ask again', '3 of 39 slots');
+  act('ask-again'); lib({ op: 'get', req: last().req, ok: true, change: 11, state: Object.assign(usual(), { Change: 11 }) });
+  ok('with an answer that line is gone', !shown().includes('may be old'));
   act('out', ID(1)); ok('and the next one has its own', last().change_id !== silent.change_id);
   ev('setConnected(false)');
   has('the link is lost before an answer', box(), 'The connection to the Pi was lost before it answered.');
@@ -206,6 +220,13 @@ for (const FILE of process.argv.slice(2)) {
   has('no answer to the get', shown(), 'No answer from the Pi. The list of the masks did not come.');
   clear(); act('ask-again'); lib({ op: 'get', req: last().req, ok: true, change: 7, state: usual() });
   has('ask again', shown(), '3 of 39 slots');
+
+  // a question that comes while another tab is open waits there
+  const home = /Touch/.test(FILE) ? 'jog' : 'manual';
+  clear(); act('pick', 'S2'); act('put', ID(4)); ev('switchTab')(home);
+  lib({ op: 'add', req: last().req, ok: false, confirm: 'Is it out?' });
+  ok('a question under another tab: a message says that nothing is recorded', /Not recorded yet/.test(toasts.at(-1)) && !P.dialogOpen(), toasts.at(-1));
+  ev('switchTab')('masks'); ok('and the question is there', P.dialogOpen() && box().includes('Is it out?'), box()); act('close');
 
   // final and unasked by the service: the page asks
   for (const [button, op, words] of [['sure-void', 'void', 'Did the print fail?'], ['sure-retired', 'retired', 'Retire this mask?']]) {
@@ -231,7 +252,15 @@ for (const FILE of process.argv.slice(2)) {
   lib({ op: 'put_back', req: last().req, ok: true, change: 7 });
   clear(); act('lost-out', 'S20'); same('I took it out', Quiet(last()), { _rmr: 'library', op: 'remove', change: 7, id: ID(8) });
   lib({ op: 'remove', req: last().req, ok: true, change: 7 });
+  const bare = usual(); bare.Blocked = 'Say first where the mask is.'; bare.InHand = [{ Id: null, Place: 'fork', Slot: 'S20', Lost: true }]; lib({ op: 'state', change: 7, state: bare });
+  clear(); act('lost-out', 'S20'); same('a mask that nobody identified: by its slot', Quiet(last()), { _rmr: 'library', op: 'remove', change: 7, slot: 'S20' });
+  lib({ op: 'remove', req: last().req, ok: false, confirm: 'Is the fork empty?' }); has('the question names the mask, not only the slot', box(), 'Did you take the mask of slot S20 out?', 'Is the fork empty?'); act('close');
+  bare.InHand[0].Slot = 'Z9'; lib({ op: 'state', change: 7, state: bare });
+  ok('its slot is not in the settings any more: one way out is left', !shown().includes('I took it out') && shown().includes('It is back in slot Z9'));
+  clear(); act('back-in', 'Z9'); same('and it names no slot, which the Pi would refuse', Quiet(last()), { _rmr: 'library', op: 'put_back', change: 7 });
+  lib({ op: 'put_back', req: last().req, ok: true, change: 7 });
   lib({ op: 'state', change: 7, state: usual() });
+  act('pick', 'S3'); ok('a turned mask can be put into its own slot again', box().includes(ID(3))); act('close');
 
   // ---- the ID, and a record for a mask that the library does not know
   const type = t => { act('key', 'C'); [...t].forEach(c => act('key', c)); };
@@ -241,6 +270,7 @@ for (const FILE of process.argv.slice(2)) {
   ok('a wrong check digit: said at once, no record offered, no button', box().includes('one of the digits is mistyped') && !box().includes('New record') && buttons(el('pnDialog').innerHTML).find(b => b.act === 'id-ok').off, box());
   const noDate = '20261399001'; type(noDate + [...noDate].reduce((k, c) => +Damm[k][+c], 0));
   ok('no date: no record', box().includes('not a date') && !box().includes('New record'), box());
+  type('20260105000' + [...'20260105000'].reduce((k, c) => +Damm[k][+c], 0)); ok('counter 000: no record', box().includes('starts at 001') && !box().includes('New record'), box());
   const none = Object.assign(usual(), { Frames: [] }); lib({ op: 'state', change: 7, state: none }); type(digits(ID(9)));
   ok('the settings name no frame: said, no record', box().includes('name no frame') && !box().includes('New record'), box());
   lib({ op: 'state', change: 7, state: usual() });
@@ -253,7 +283,7 @@ for (const FILE of process.argv.slice(2)) {
   has('the frame is always asked, also when there is only one', box(), 'Which frame does this mask have?', 'example-frame', 'None of these');
   ok('nothing is chosen, and no button goes on without an answer', ui.dialog.frame === null && !buttons(el('pnDialog').innerHTML).some(b => b.act === 'new-make'));
   act('new-frame', '0');
-  has('the last screen', box(), ID(9), 'Fine-N', 'Revision 2', 'N negative', 'example-frame, version 1', 'Slot S9', 'It cannot be corrected later. If the mask generator made this mask, it cannot send its own record later.', 'Back', 'Make the record');
+  has('the last screen', box(), ID(9), 'Fine-N', 'Revision 2', 'N negative', 'example-frame, version 1', 'Slot S9', 'Compare this with the mask. It cannot be corrected later. If the mask generator made this mask, it cannot send its own record later.', 'Back', 'Make the record');
   act('new-back'); ok('back asks for the frame again, with nothing chosen', ui.dialog.step === 'frame' && ui.dialog.frame === null);
   act('new-frame', '0');
   ok('nothing was sent before the last button', asked().length === 0, asked());
@@ -277,24 +307,39 @@ for (const FILE of process.argv.slice(2)) {
   ok('a name that the library has gets its design', /has this design/.test(name('fine-n')));
   act('new-named'); ok('written as the library writes it, and its revisions are asked', ui.dialog.name === 'Fine-N' && ui.dialog.step === 'revision'); act('new-back');
   name('Wide-N'); act('new-named'); ok('a new design is revision 1, without a question', ui.dialog.step === 'frame' && ui.dialog.revision === 1);
-  clear(); act('new-frame', '0'); act('new-make');
+  clear(); act('new-frame', '0'); has('without a slot it says what that means', box(), 'does not know where it is'); act('new-make');
   same('a new design without a slot', Quiet(last()), { _rmr: 'library', op: 'new_mask', change: 7, id: ID(9), design: 'Wide-N', revision: 1, polarity: 'N', frame_name: 'example-frame', frame_version: '1' });
   lib({ op: 'new_mask', req: last().req, ok: false, stale: true, error: 'The library has changed since you looked.', state: Object.assign(usual(), { Change: 12 }) });
   act('notice-ok'); has('stale: the answers are still there', box(), 'Wide-N', 'Make the record');
   act('new-make'); ok('and the next try names the new state', last().change === 12);
-  const added = Object.assign(usual(), { Change: 13 }); added.Masks.push(mask(9, { Design: 'Wide-N', Polarity: 'N' }));
-  lib({ op: 'state', change: 13, state: added }); lib({ op: 'new_mask', req: last().req, ok: true, change: 13, id: ID(9), not_usable: ['It is out of the machine.'] });
-  has('made: the mask is shown, with why it cannot be used yet', shown(), 'Wide-N r1', 'The machine will not use it. It is out of the machine.');
+  const added = Object.assign(usual(), { Change: 13 }); added.Masks.push(mask(9, { Design: 'Wide-N', Polarity: 'N', Place: null, NotUsable: [Nowhere] }));
+  lib({ op: 'state', change: 13, state: added }); lib({ op: 'new_mask', req: last().req, ok: true, change: 13, id: ID(9), not_usable: [Nowhere] });
+  has('made: the mask is shown, with why it cannot be used yet', shown(), 'Wide-N r1', 'The machine will not use it. ' + Nowhere, 'Put it into a slot');
   clear(); act('type-id', ''); type(digits(ID(10))); act('new-start'); act('new-design', 'Fine-N'); act('new-revision', '1'); act('new-noframe');
   ok('None of these: no record, and why', asked().length === 0 && box().includes('This frame does not fit the machine.'), box());
   act('notice-ok'); ok('and it is over', !P.dialogOpen());
+  // Somebody else makes the same new revision while the last screen is open. The record cannot be corrected, so ask again.
+  clear(); act('type-id', ''); type(digits(ID(10))); act('new-start'); act('new-design', 'Fine-N'); act('new-revision', '2'); act('new-frame', '0');
+  const taken = usual(); taken.Change = 20; taken.Designs.push({ Design: 'Fine-N', Revision: 2, Polarity: 'N', Number: 2 }); lib({ op: 'state', change: 20, state: taken });
+  ok('a new revision that somebody else made meanwhile: the page asks for the revision again', ui.dialog.step === 'revision' && box().includes('was made by somebody else') && box().includes('Revision 3') && ui.dialog.frame === null, box());
+  act('new-revision', '2'); act('new-frame', '0'); lib({ op: 'state', change: 21, state: Object.assign(taken, { Change: 21 }) });
+  ok('chosen as a known one it stays', ui.dialog.step === 'last');
+  taken.Masks.push(mask(10)); lib({ op: 'state', change: 22, state: Object.assign(taken, { Change: 22 }) });
+  ok('somebody else recorded the same mask: the form ends', ui.dialog === null && box().includes('has a record for ' + ID(10)), box());
+  act('notice-ok'); lib({ op: 'state', change: 7, state: usual() });
 
   // ---- the page around it
   ev('switchTab')('masks'); act('type-id', ''); ok('a dialog is open', P.dialogOpen());
   ev('switchTab')(ev("typeof tabNames") === 'undefined' ? 'manual' : 'jog');
   ok('another tab closes it, and the sticky header with it', !P.dialogOpen() && el('pnDialog').innerHTML === '' && !ev('document.body').classList.contains('pn-open'));
   clear(); lib({ nonsense: true }); lib({ op: 'state', change: 14, state: { Change: 14 } }); ev('switchTab')('masks');
-  ok('a state that this page does not know stops nothing', typeof shown() === 'string' && !P.dialogOpen());
+  has('a state without its lists is drawn as an empty one', shown(), '0 of 0 slots');
+  // A state that cannot be drawn must not leave the rest of the page locked behind a dialog.
+  const behind = { matches: () => false, inert: false }; ev('document').body.children.push(behind);
+  lib({ op: 'state', change: 7, state: usual() }); act('type-id', ''); ok('the page behind a dialog is out of reach', behind.inert === true);
+  const loud = console.error; console.error = () => {}; lib({ op: 'state', change: 15, state: { Change: 15, Slots: [null], Masks: [null] } }); console.error = loud;
+  ok('a state that cannot be drawn: the dialog is gone, the page is free, and the tab says so', behind.inert === false && !P.dialogOpen() && el('pnDialog').innerHTML === '' && shown().includes('cannot show the list'), shown());
+  ev('document').body.children.pop(); lib({ op: 'state', change: 7, state: usual() }); has('and a good state brings the list back', shown(), '3 of 39 slots');
   ev('processLine')('ok'); ok('the page still reads the machine', true);
 
   // ---- no G-code, from any button in any state
