@@ -4,9 +4,6 @@
 # CAD/19_x1p_tower/parts/ one STEP file per part (25) and one laser DXF for a 24 x 18 in sheet of 1/8 in acrylic. The
 # report, with the parts and hardware lists, goes to CAD/19_x1p_tower/19-61_X1P_step2_v04_files_checks.txt. When a check
 # fails it writes nothing and ends with exit code 1. ASCII, mm.
-#
-# The file names say N0.4_PET-CF because the parts were released under these names. docs/layout/CAD_NAMING.md plans the
-# 0.6 nozzle for PET-CF.
 import math
 import os
 import sys

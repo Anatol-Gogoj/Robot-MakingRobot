@@ -1,7 +1,7 @@
 # X1P step 1: the test pieces that settled the fits (issue 623, ADR-0045). They are not parts of the tower. Run headless:
 #   freecadcmd tools/x1p/build_x1p_step1.py
 # It writes nine STEP files (19-80 to 19-86, 19-88, 19-89) and the laser file 19-87 to CAD/19_x1p_tower/parts/, and
-# CAD/19_x1p_tower/19-80_X1P_step1_v01_checks.txt. It ends with exit code 1 when a check fails. ASCII, mm.
+# CAD/19_x1p_tower/19-61_X1P_step1_v01_checks.txt. It ends with exit code 1 when a check fails. ASCII, mm.
 import math
 import os
 import sys
@@ -200,7 +200,7 @@ def Main():
     for name, q in posed:
         q.exportStep(os.path.join(G.PartsDir, name + ".step"))
     G.Dxf(os.path.join(G.PartsDir, LaserFile), LaserOutlines())
-    with open(os.path.join(G.OutDir, "19-80_X1P_step1_v01_checks.txt"), "w", encoding="ascii", newline="\n") as f:
+    with open(os.path.join(G.OutDir, "19-61_X1P_step1_v01_checks.txt"), "w", encoding="ascii", newline="\n") as f:
         f.write(text)
     return 0
 

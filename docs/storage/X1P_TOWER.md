@@ -49,7 +49,7 @@ State on 2026-12-25.
 
 | State | What |
 |---|---|
-| Printed and tried | the step 1 test pieces in PLA, and the groove gauge 19-90 and one fit block 19-86 also in PET-CF. They set the fits. The hold-down wires and the link plate of step 1 were not fitted, and the insert holes were not tried |
+| Printed and tried | the step 1 test pieces in PLA, and the groove gauge 19-90 and one fit block 19-86 also in PET-CF. They set the fits. The hold-down wires and the link plate of step 1 were not fitted, and the row of insert holes in the fit block was not tried |
 | Tried, one step 2 fit | the PET-CF fork rail slides well on the printed deck's rib (by feel, with a little wobble) |
 | Printed, not put together | the step 2 parts in PLA and PET-CF, except those in the next row |
 | Released, not confirmed as made | the deck 19-91 v03 and the acrylic sheet 19-69. An earlier deck, v02, was printed, but no insert goes into its pinion pockets |
@@ -76,7 +76,7 @@ Chosen, not measured:
 
 | Fit | Value | Why |
 |---|---|---|
-| Hole for an M4 heat-set insert | 5.4 | chosen by the owner. An insert held well in a 5.6 hole, and 5.4 has not been tried |
+| Hole for an M4 heat-set insert | 5.4 | chosen by the owner. An insert held well in the 5.6 hole of the test lane 19-80, and 5.4 has not been tried |
 | Pinion's bore for two bearings | 13.3 | two bearings were very hard to press into 13.1. The test block 19-79 has 13.3 and 13.4 to try |
 
 Another printer, filament, laser or sheet gives other values. Print the test pieces first.
@@ -94,7 +94,7 @@ Another printer, filament, laser or sheet gives other values. Print the test pie
 
 | Report | What it checks |
 |---|---|
-| [`19-80_X1P_step1_v01_checks.txt`](../../CAD/19_x1p_tower/19-80_X1P_step1_v01_checks.txt) | step 1: overlaps, wire forces, sizes of the test pieces |
+| [`19-61_X1P_step1_v01_checks.txt`](../../CAD/19_x1p_tower/19-61_X1P_step1_v01_checks.txt) | step 1: overlaps, wire forces, sizes of the test pieces |
 | [`19-61_X1P_step2_v04_checks.txt`](../../CAD/19_x1p_tower/19-61_X1P_step2_v04_checks.txt) | step 2: gaps of the fork, mask and deck in five positions, the deck lift, and whether every insert and screw can be reached |
 | [`19-61_X1P_step2_v04_files_checks.txt`](../../CAD/19_x1p_tower/19-61_X1P_step2_v04_files_checks.txt) | step 2: the print files, the laser sheet and the hardware count |
 
