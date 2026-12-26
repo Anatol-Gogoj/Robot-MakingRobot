@@ -20,7 +20,7 @@ for (const [name, html, tabs] of [
   ok(`${name}: it carries ui/src/panels.css`, b.includes('<style>\n' + css + '\n</style>'));
   ok(`${name}: it carries ui/src/panels.js`, b.includes('<script>\n' + js + '\n</script>'));
   const rest = b.replace(css, () => '').replace(js, () => '').replace(/<!--[^>]*-->/g, '').replace(/\s+/g, '');
-  ok(`${name}: nothing else is in it`, rest === '<style></style><divid="pnDialog"></div><script></script>', rest);
+  ok(`${name}: nothing else is in it`, rest === '<style></style><divid="pnDialog"></div><script></script>', rest.slice(0, 200));
   ok(`${name}: the block comes after the host object`, html.indexOf('window.rmrPanelsHost = {') > 0 && html.indexOf('window.rmrPanelsHost = {') < html.indexOf('<!-- RMR-PANELS:BEGIN -->'));
   ok(`${name}: one host, one #pnMasks, one #pnDialog`, count(/window\.rmrPanelsHost = \{/g) === 1 && count(/id="pnMasks"/g) === 1 && count(/id="pnDialog"/g) === 1);
   ok(`${name}: the Masks tab`, tabs.test(html) && /id="tab-masks" class="tab-page"|class="tab-page" id="tab-masks"/.test(html));
