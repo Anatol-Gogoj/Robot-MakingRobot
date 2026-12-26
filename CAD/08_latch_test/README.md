@@ -310,7 +310,7 @@ bounds):
 | 6 x 2 mm | 22.2 N | 2.21 N | 0.97 N | 0.47 N |
 
 The step height is the stage 1 travel plus 1.93 mm, the depth of the flange below the ring face. The
-pushers are the head's part (the proposed feet, 2-11P in `CAD/R210_redesign/09_head_proposal/`). On the bench, L3 stands in for them: press the flange down by
+pushers are the head's part (the proposed feet, 2-11P in `CAD/20_gripper_b/R210_redesign/09_head_proposal/`). On the bench, L3 stands in for them: press the flange down by
 hand at two places 180 deg apart.
 
 | Label | File | Make | Qty | Notes |

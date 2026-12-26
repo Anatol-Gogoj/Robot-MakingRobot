@@ -2,7 +2,7 @@
 
 The as-scanned state draws the gantry, the head and the syringe tower as the boxes of their scan points. This module draws
 the planned machine with parts one can recognize: slotted extrusion, plates with wheels, NEMA motors, the Gripper-B CAD of
-CAD/R210_redesign, the 150 mL syringe with its adapter, the lid with its standoffs and arm. Each part carries the tags of
+CAD/20_gripper_b/R210_redesign, the 150 mL syringe with its adapter, the lid with its standoffs and arm. Each part carries the tags of
 18-00 (where its shape and its place come from), a motion group (Motions below) and a look (its transparency).
 
 A shape here is for looking and for clash checks. It is not a part to cut or print: the placement hold of 2026-12-05 stands
@@ -23,7 +23,7 @@ V = FreeCAD.Vector
 Here = os.path.dirname(os.path.abspath(__file__))
 Root = os.path.dirname(Here)
 
-HeadFile = "CAD/R210_redesign/09_head_proposal/HeadProposal_LobeHold.FCStd"
+HeadFile = "CAD/20_gripper_b/R210_redesign/09_head_proposal/HeadProposal_LobeHold.FCStd"
 TowerFile = "CAD/19_x1_tower/19-00_X1_tower_v01.FCStd"
 CameraFile = "CAD/16_head_interface/16-10_Camera_holder_v01.FCStd"
 ClampFile = "CAD/10_dispense/10-01_Barrel_clamp_v04_1pcs_N0.4_PLA.step"
@@ -389,7 +389,7 @@ def BuildGantry(Put, E, Xc, FrameScan):
 
 
 def BuildHead(Put):
-    """Gripper-B from CAD/R210_redesign (v33 head with the lobe hold ring proposal), turned so CAD +x is machine -X."""
+    """Gripper-B from CAD/20_gripper_b/R210_redesign (v33 head with the lobe hold ring proposal), turned so CAD +x is machine -X."""
     hx, ay, h0 = Pose["X"] - HeadLeft, HeadAxisY0 - Pose["Y"], RingFaceZ0 - Pose["Z"]
     deps = ["Parts.HeadAxisY", "Parts.Adapter", "Head.HeadTopAtZ0"]
     sideA = ("Foot_A", "Carriage_A", "Tube_A", "Rod_A", "Piston_A", "Cap_A", "CapPin_A", "Spring_A", "Spring2_A", "ChordPin_A",
@@ -714,7 +714,7 @@ def MotionTable(chuck, tip, G):
                       source="head lead, 2026-12-23: the pad at the chuck; the firmware's Z_MAX_POS 186 is Gripper-A's limit", tag="PROVISIONAL"),
         "Pinion": dict(kind="rotary", axis=[0, 0, 1], pivot=[hx, hy], range=[0.0, None], home=0.0, drawn=0.0, unit="deg",
                        parent="HeadZ", drive="servo 0 (M280 P0)", what="pinion that slides the two racks apart; the servo "
-                       "angles are not measured", source="CAD/R210_redesign", tag="ASSUMED"),
+                       "angles are not measured", source="CAD/20_gripper_b/R210_redesign", tag="ASSUMED"),
         "RackA": dict(kind="linear", axis=[1, 0, 0], range=[0.0, 20.0], home=0.0, drawn=0.0, unit=mm, parent="HeadZ",
                       drive="with Pinion", what="rack A", source="head lead, from the CAD (slides 0 to 20)", tag="CAD"),
         "RackB": dict(kind="linear", axis=[-1, 0, 0], range=[0.0, 20.0], home=0.0, drawn=0.0, unit=mm, parent="HeadZ",

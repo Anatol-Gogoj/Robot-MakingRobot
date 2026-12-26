@@ -17,7 +17,7 @@ import Part
 
 
 V = FreeCAD.Vector
-Proposal = Path(__file__).resolve().parents[1] / "CAD" / "R210_redesign" / "09_head_proposal"
+Proposal = Path(__file__).resolve().parents[1] / "CAD" / "20_gripper_b" / "R210_redesign" / "09_head_proposal"
 Source = Proposal / "2-05P_Ring_v27_lobes_lead-in_balls_3x2mag_arc_slots_proposal_1pcs_N0.2_PETG_face-up.step"
 Output = Proposal / "sla_ring"
 PrintFile = "2-05P_Ring_v27_lobes_lead-in_trim0_KC2fill_D6.16_R1_1pcs_SLA_ClearV5.step"

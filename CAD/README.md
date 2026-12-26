@@ -5,8 +5,7 @@ One folder per part of the machine. Each folder's `README.md` names its state an
 | Folder | What it is | State | Open first |
 |---|---|---|---|
 | [`14_gripper_a/`](14_gripper_a/) | Gripper-A, the first head | on the machine | `14-00_Gripper_A_assembly.SLDASM` |
-| [`20_gripper_b/`](20_gripper_b/) | Gripper-B, the next head | designed, not on the machine | `20-00_Gripper_B_head_v01_assembly.step` |
-| [`R210_redesign/`](R210_redesign/) | the source files of Gripper-B: print files, cassette, magazine | designed, not on the machine | start in `20_gripper_b/` |
+| [`20_gripper_b/`](20_gripper_b/) | Gripper-B, the next head. Its source files and most print files are in [`R210_redesign/`](20_gripper_b/R210_redesign/), with an older cassette and a magazine | designed, not on the machine | `20-00_Gripper_B_head_v01_assembly.step` |
 | [`06_filter_cartridge/`](06_filter_cartridge/) | filter cartridge, with the jigs to glue and assemble it | being printed and tested | its README |
 | [`07_mask/`](07_mask/) | stamping mask, and the stencil pattern in it | shape ready, waits for the real electrode designs | its README |
 | [`08_latch_test/`](08_latch_test/) | test masks and a test pile for magnetic latches | **parked**, not machine parts | do not print |
@@ -42,7 +41,7 @@ A STEP file opens in any CAD program. An `.FCStd` file needs FreeCAD 1.1. `.SLDP
 |---|---|
 | `N0.4_PLA`, `N0.4_PETG`, `N0.4_ASA` | printed, 0.4 mm nozzle |
 | `N0.6_PET-CF` | printed, 0.6 mm nozzle |
-| `N0.2_PETG`, `N0.2_PLA` | printed, 0.2 mm nozzle (only in `R210_redesign/`) |
+| `N0.2_PETG`, `N0.2_PLA` | printed, 0.2 mm nozzle (only in `20_gripper_b/R210_redesign/`) |
 | `N0.4` alone | printed, 0.4 mm nozzle, material not decided yet |
 | `SLA_ClearV5` | resin print, Clear V5 |
 | `laser` | laser cut. `laser_engrave` is the engraving for the same sheet |
@@ -52,7 +51,7 @@ A STEP file opens in any CAD program. An `.FCStd` file needs FreeCAD 1.1. `.SLDP
 
 A `.dxf` with `nest` in its name is several laser parts laid out on one sheet. Any other name with no `pcs` and no process is not a file to print or cut: it is a source (`.FCStd`, `.SLDPRT`), an `_assembly`, a check report (`_checks.txt`), a picture, or a reference shape (`_ref`). Two exceptions: the pad's mold `20-11` is a print, but its process is not recorded. The plate jig's parts `6-11`, `6-12` and `6-13` are prints, and the jig's README says how to print them.
 
-The files in `R210_redesign/` keep the names their designer gave them. The full naming rules are in [`docs/layout/CAD_NAMING.md`](../docs/layout/CAD_NAMING.md). They do not list groups 20 (Gripper-B) and 21 (thickness gauge) yet. For groups 6 to 8 they still show the old folders; the table above has the new ones.
+The files in `20_gripper_b/R210_redesign/` keep the names their designer gave them. The full naming rules are in [`docs/layout/CAD_NAMING.md`](../docs/layout/CAD_NAMING.md). They do not list groups 20 (Gripper-B) and 21 (thickness gauge) yet. For groups 6 to 8 they still show the old folders; the table above has the new ones.
 
 ## Old folder names
 
@@ -68,6 +67,7 @@ Older decision records (`docs/adr/`), issues and pull requests use these names:
 | `Filter Cartridge/Lobe hold/`, `Exploratory Masks/` | `07_mask/` |
 | `Filter Cartridge/Latch test/` | `08_latch_test/` |
 | `Gripper-A/` | `14_gripper_a/` |
+| `R210_redesign/` | `20_gripper_b/R210_redesign/` |
 | `Belt Elevator/`, `Mask Stowage/`, `Four Stack/` | `15_storage_towers/` |
 | `Head Interface/` | `16_head_interface/` |
 | `Filter Sandwich Subassembly/` | `90_superseded/90_filter_sandwich/` |
