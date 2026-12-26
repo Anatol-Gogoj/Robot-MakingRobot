@@ -41,7 +41,7 @@ A STEP file opens in any CAD program. An `.FCStd` file needs FreeCAD 1.1. `.SLDP
 |---|---|
 | `N0.4_PLA`, `N0.4_PETG`, `N0.4_ASA` | printed, 0.4 mm nozzle |
 | `N0.6_PET-CF` | printed, 0.6 mm nozzle |
-| `N0.2_PETG`, `N0.2_PLA` | printed, 0.2 mm nozzle (only in `20_gripper_b/R210_redesign/`) |
+| `N0.2_PETG`, `N0.2_PLA` | printed, 0.2 mm nozzle (only in `R210_redesign/`) |
 | `N0.4` alone | printed, 0.4 mm nozzle, material not decided yet |
 | `SLA_ClearV5` | resin print, Clear V5 |
 | `laser` | laser cut. `laser_engrave` is the engraving for the same sheet |

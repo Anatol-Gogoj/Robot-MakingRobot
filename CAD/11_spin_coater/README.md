@@ -13,7 +13,7 @@ The catch basin stands around the chuck and catches the resin that spins off. Th
 | the diffuser's parts to buy | `11-10_Lid_diffuser_v02_bom.csv` |
 
 - **Do not print from `11-01_Catch_basin_242mm_v01.SLDPRT`.** It is still the old shape: 100 mm tall, with an argon channel in the floor. Its rim could touch the closed lid (#579).
-- A wider, egg-shaped basin is planned, so that Gripper-B can press beside the chuck's center (#584). It is not drawn yet and will replace `11-01` v02.
+- A wider, egg-shaped basin will replace `11-01` v02, so that Gripper-B can press beside the chuck's center (#584). It is not drawn yet. Print v02 only if a basin is needed before that.
 - The `_checks.txt` files list what the scripts checked. Nothing here has been tested on the machine.
 
 Made by `tools/build_basin_no_argon.py` (`11-01` v02) and `tools/build_lid_diffuser.py` (`11-10` to `11-12`). Do not edit the files by hand, except the `.SLDPRT`, which no script writes. How the spin coater is driven is in [`docs/spincoater/CONTRACT.md`](../../docs/spincoater/CONTRACT.md).
