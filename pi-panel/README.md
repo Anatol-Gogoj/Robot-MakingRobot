@@ -351,7 +351,7 @@ Then compare the list with the masks in the machine: whatever changed after the 
 
 At the top level of `library.json`, `Slots` holds only what no mask record can: a slot that was seen `empty`, or that holds an
 `unknown` mask, with the reason. A slot in neither place was never looked at, which is not the same as empty. `Relearn` is the last
-scan, and `Received` lists the changes that a PC sent.
+scan, and `Received` lists the `change_id` of every change that came with one, from a page or a PC.
 
 ### Messages
 A page sends `{"_rmr":"library","op":...,"req":...,"change":...,"confirm":false, ...}`. `req` is any short text and comes back in the
