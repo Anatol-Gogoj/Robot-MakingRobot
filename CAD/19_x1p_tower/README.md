@@ -2,7 +2,7 @@
 
 **State:** the plan for storage, as a prototype. The step 1 test pieces were printed and set the fits. Most step 2 parts are printed, but not put together. **No step 2 test has been run, no mask has been tested, and nothing has a motor.** **Open first:** `19-61_X1P_step2_v04_overall.png`, then `19-61_X1P_step2_v04_assembly.step`.
 
-X1P stores 32 filter masks in two acrylic racks. A printed fork on an elevator brings them to the head. These files are the test pieces (step 1) and the prototype that is moved by hand, with three slots in each rack (step 2).
+X1P will store 32 filter masks in two acrylic racks. A printed fork on an elevator will bring them to the head. These files are the test pieces (step 1) and the prototype that is moved by hand, with three slots in each rack (step 2).
 
 | Files | What they are |
 |---|---|

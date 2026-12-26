@@ -511,6 +511,8 @@ Bridges = {"bridge rear seat": BridgeRearSeat(), "bridge pedestal": BridgePedest
 BridgeNutY = (83.0, LiftXY[1] + 2.0)  # y of the tongues' screws, the middle of each bridge
 
 # ---------------- masks: the public X1 mask with four holes for the fork's nubs. Its stencil is the stand-in 7-90.
+# The mask comes from tools/x1_tower_model.py, which opens CAD/19_x1_tower/19-60_Cartridge_lifts_v01_ref.FCStd when it
+# loads. Without that folder step 2 cannot be built.
 # The holes at +-20 locate the mask. The wide ones at +-9.6 let the unused pair of nubs through.
 NubHoles = [(20.0, 1.7), (-20.0, 1.7), (9.6, 2.5), (-9.6, 2.5)]
 SeatB, SeatA, SeatHome = 74.5, 341.0, 208.6  # y of a mask's center in rack B, in rack A, and of the fork's B seat at home

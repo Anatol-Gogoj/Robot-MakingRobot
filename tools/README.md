@@ -34,7 +34,7 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `build_x1_tower.py`, with `x1_tower_model.py` and `x1_tower_views.py` | X1 storage tower (earlier concept) | `CAD/19_x1_tower/` |
 | `x1_tower_animation.py` | the X1 tower's animations | `CAD/19_x1_tower/` |
 | `x1p/build_x1p_step1.py`, `x1p/build_x1p_groove_gauge.py` | X1P storage tower: test pieces of step 1, with their checks | `CAD/19_x1p_tower/` |
-| `x1p/build_x1p_step2.py`, with `x1p_geom.py`, `x1p_step2_model.py`, `x1p_cassette_b.py` and `x1p_fasteners.py` | X1P's hand-moved prototype: model and gap checks | `CAD/19_x1p_tower/` |
+| `x1p/build_x1p_step2.py`, with `x1p_geom.py`, `x1p_step2_model.py`, `x1p_cassette_b.py` and `x1p_fasteners.py` | X1P's hand-moved prototype: model and gap checks. It takes the mask from `x1_tower_model.py`, which opens a file in `CAD/19_x1_tower/`, so keep that folder | `CAD/19_x1p_tower/` |
 | `x1p/build_x1p_step2_files.py` | the prototype's print and laser files, and its screw count | `CAD/19_x1p_tower/parts/` |
 | `x1p/render_x1p_step2.py` | the prototype's pictures | `CAD/19_x1p_tower/` |
 | `export_gripper_b.py` | Gripper-B's assembly STEP | `CAD/20_gripper_b/` |
