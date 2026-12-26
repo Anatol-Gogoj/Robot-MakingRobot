@@ -25,6 +25,11 @@ for (const [name, html, tabs] of [
   ok(`${name}: one host, one #pnMasks, one #pnDialog`, count(/window\.rmrPanelsHost = \{/g) === 1 && count(/id="pnMasks"/g) === 1 && count(/id="pnDialog"/g) === 1);
   ok(`${name}: the Masks tab`, tabs.test(html) && /id="tab-masks" class="tab-page"|class="tab-page" id="tab-masks"/.test(html));
   ok(`${name}: the page calls the panels only inside a try`, count(/rmrPanels[.[]/g) - (b.match(/rmrPanels[.[]/g) || []).length === 1 && /function panelsCall\(name, \.\.\.args\) \{ try \{/.test(html));
+  // A page's own style for a bare class or element name would reach into the panels.
+  const own = (html.slice(0, html.indexOf('<!-- RMR-PANELS:BEGIN -->')).match(/<style>[\s\S]*?<\/style>/g) || []).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const used = new Set([...js.matchAll(/class="([^"]*)"/g)].flatMap(m => m[1].match(/[a-zA-Z][\w-]*/g) || []).concat([...css.matchAll(/\.([a-zA-Z][\w-]*)/g)].map(m => m[1])).filter(c => !['toast', 'tab-content', 'pn-open'].includes(c)));
+  const clash = [...own.matchAll(/(?:^|[{},])\s*\.([\w-]+)(?:[:[][^{},]*)?\s*(?=[,{])/gm)].map(m => m[1]).filter(c => used.has(c));
+  ok(`${name}: no style of the page reaches a class of the panels`, !clash.length, clash);
   const header = +(/^\s*(?:\.top-bar|header)\s*\{[^}]*z-index:\s*(\d+)/m.exec(html) || [])[1];
   if (name === 'Touch') ok('Touch: the header stands above the dialogs', header > 25 || /body\.pn-open header \{[^}]*z-index: 30/.test(b), header);
 }

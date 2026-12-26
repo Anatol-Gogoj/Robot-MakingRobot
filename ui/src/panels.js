@@ -139,7 +139,7 @@ const rmrPanels = (() => {
   const whereIs = m => (m.Place === 'library' ? 'slot ' + m.Slot : m.Place === 'fork' ? 'on the fork' : m.Place === 'head' ? 'on the head' : m.Place === 'out' ? 'out of the machine' : 'place not known');
   function maskRow(m, act, off) {
     const facts = [m.State === 'designed' ? 'not printed yet' : placeOf(m), m.State === 'designed' && !m.Place ? '' : whereIs(m), (m.Stamps || 0) + ' stamps'].filter(Boolean);
-    return '<button type="button" class="pn-row" data-pn="' + act + '" data-arg="' + esc(m.Id) + '"' + (off ? ' disabled' : '') + '>' + sign(m) + '<span class="main">' + esc(short(m)) + '<small><span class="pn-mono">' + esc(m.Id) + '</span> &middot; ' + facts.map(esc).join(' &middot; ') + '</small></span>' +
+    return '<button type="button" class="pn-row" data-pn="' + act + '" data-arg="' + esc(m.Id) + '"' + (off ? ' disabled' : '') + '>' + sign(m) + '<span class="pn-main">' + esc(short(m)) + '<small><span class="pn-mono">' + esc(m.Id) + '</span> &middot; ' + facts.map(esc).join(' &middot; ') + '</small></span>' +
       (m.Place === 'library' && list(m.NotUsable).length ? '<i class="pn-mark" title="not usable">&#9888;</i>' : '') + '</button>';
   }
   function chips(s, u) {
@@ -207,7 +207,7 @@ const rmrPanels = (() => {
   function scanCard(s, c) {
     const done = list(c.Done).length, of = list(c.Slots).length, all = findings(s, c), todo = all.filter(f => !f.solved).length;
     const rows = !all.length ? '' : '<div class="pn-h pn-gap"><span>' + (c.State === 'done' ? 'Look at these' : 'Found so far') + '</span><small>' + all.length + '</small></div><div class="pn-rows">' + all.map(f =>
-      '<button type="button" class="pn-row" data-pn="' + (f.slot ? 'show-slot' : 'mask') + '" data-arg="' + esc(f.slot || f.id) + '"><span class="pn-tick' + (f.solved ? '' : ' no') + '" aria-hidden="true">' + (f.solved ? '&#10003;' : f.icon) + '</span><span class="main">' + esc(f.text) + '<small>' + (f.solved ? 'Settled since then. ' : '') + esc(f.more) + '</small></span></button>').join('') + '</div>';
+      '<button type="button" class="pn-row" data-pn="' + (f.slot ? 'show-slot' : 'mask') + '" data-arg="' + esc(f.slot || f.id) + '"><span class="pn-tick' + (f.solved ? '' : ' no') + '" aria-hidden="true">' + (f.solved ? '&#10003;' : f.icon) + '</span><span class="pn-main">' + esc(f.text) + '<small>' + (f.solved ? 'Settled since then. ' : '') + esc(f.more) + '</small></span></button>').join('') + '</div>';
     const count = done + ' of ' + of;
     if (isReading(s)) {
       const pct = of ? Math.round(100 * done / of) : 0, stopping = c.State === 'stopping';
@@ -236,7 +236,7 @@ const rmrPanels = (() => {
   function newRecord(v) {
     const s = v.state, d = v.ui.dialog, off = v.waiting || !s, back = button('Back', 'new-back', '', 'quiet', v.waiting), cancel = button('Cancel', 'close', '', 'quiet', v.waiting);
     const idLine = '<p class="pn-dim">New record for the mask <span class="pn-mono">' + esc(d.id) + '</span>' + (d.slot ? ' in slot ' + esc(d.slot) : '') + '</p>';
-    const row = (act, arg, mark, text, small) => '<button type="button" class="pn-row" data-pn="' + act + '" data-arg="' + esc(arg) + '"' + (off ? ' disabled' : '') + '>' + mark + '<span class="main">' + esc(text) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span></button>';
+    const row = (act, arg, mark, text, small) => '<button type="button" class="pn-row" data-pn="' + act + '" data-arg="' + esc(arg) + '"' + (off ? ' disabled' : '') + '>' + mark + '<span class="pn-main">' + esc(text) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span></button>';
     if (d.step === 'design') {
       const names = [...new Set(list(s && s.Designs).map(k => k.Design))].sort();
       return dialogBox('Which design is it?', idLine + '<div class="pn-rows">' + names.map(n => row('new-design', n, sign(revisionsOf(s, n)[0]), n)).join('') + row('new-other', '', '', 'Another design', names.length ? 'It is not in this list' : 'The library has no designs yet') + '</div>', cancel, 'new-design');

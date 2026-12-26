@@ -5,6 +5,7 @@
    no toast covers it. --pn-head is the header's measured height. */
 body.pn-open header { position: sticky; top: 0; z-index: 30; }
 body.pn-open #toastWrap, body.pn-open #toastContainer { top: calc(var(--pn-head, 64px) + 10px); }
+body.pn-open .toast { pointer-events: none; }        /* a tap goes through to the button under it */
 
 .pn-root { font: 400 15px/1.4 'Segoe UI', system-ui, sans-serif; color: var(--text); }
 .pn-root:focus, .pn-side:focus, .pn-dialog:focus, .pn-dialog .body:focus { outline: none; box-shadow: none; }
@@ -89,8 +90,8 @@ body:not(:has(.tab-content)) .pn-side { top: calc(var(--pn-head, 64px) + 10px); 
   background: var(--surface); color: var(--text); font: 600 15px 'Segoe UI', system-ui, sans-serif; text-align: left; width: 100%; cursor: pointer;
 }
 .pn-row:disabled { color: var(--text-dim); border-style: dashed; cursor: not-allowed; }
-.pn-row .main { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
-.pn-row .main small { display: block; font-weight: 400; font-size: 14px; color: var(--text-dim); }
+.pn-row .pn-main { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.pn-row .pn-main small { display: block; font-weight: 400; font-size: 14px; color: var(--text-dim); }
 .pn-tick { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--green); color: var(--green); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; flex-shrink: 0; }
 .pn-tick.no { border-color: var(--yellow); color: var(--yellow); border-radius: 6px; }
 .pn-prog { height: 22px; border-radius: 11px; border: 2px solid var(--border-strong); background: var(--surface2); overflow: hidden; margin: 10px 0; }

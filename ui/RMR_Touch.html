@@ -6384,6 +6384,7 @@ if (typeof window !== 'undefined' && window.rmrLogHost) { try { rmrLog.attach(wi
    no toast covers it. --pn-head is the header's measured height. */
 body.pn-open header { position: sticky; top: 0; z-index: 30; }
 body.pn-open #toastWrap, body.pn-open #toastContainer { top: calc(var(--pn-head, 64px) + 10px); }
+body.pn-open .toast { pointer-events: none; }        /* a tap goes through to the button under it */
 
 .pn-root { font: 400 15px/1.4 'Segoe UI', system-ui, sans-serif; color: var(--text); }
 .pn-root:focus, .pn-side:focus, .pn-dialog:focus, .pn-dialog .body:focus { outline: none; box-shadow: none; }
@@ -6468,8 +6469,8 @@ body:not(:has(.tab-content)) .pn-side { top: calc(var(--pn-head, 64px) + 10px); 
   background: var(--surface); color: var(--text); font: 600 15px 'Segoe UI', system-ui, sans-serif; text-align: left; width: 100%; cursor: pointer;
 }
 .pn-row:disabled { color: var(--text-dim); border-style: dashed; cursor: not-allowed; }
-.pn-row .main { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
-.pn-row .main small { display: block; font-weight: 400; font-size: 14px; color: var(--text-dim); }
+.pn-row .pn-main { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.pn-row .pn-main small { display: block; font-weight: 400; font-size: 14px; color: var(--text-dim); }
 .pn-tick { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--green); color: var(--green); display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 18px; flex-shrink: 0; }
 .pn-tick.no { border-color: var(--yellow); color: var(--yellow); border-radius: 6px; }
 .pn-prog { height: 22px; border-radius: 11px; border: 2px solid var(--border-strong); background: var(--surface2); overflow: hidden; margin: 10px 0; }
@@ -6648,7 +6649,7 @@ const rmrPanels = (() => {
   const whereIs = m => (m.Place === 'library' ? 'slot ' + m.Slot : m.Place === 'fork' ? 'on the fork' : m.Place === 'head' ? 'on the head' : m.Place === 'out' ? 'out of the machine' : 'place not known');
   function maskRow(m, act, off) {
     const facts = [m.State === 'designed' ? 'not printed yet' : placeOf(m), m.State === 'designed' && !m.Place ? '' : whereIs(m), (m.Stamps || 0) + ' stamps'].filter(Boolean);
-    return '<button type="button" class="pn-row" data-pn="' + act + '" data-arg="' + esc(m.Id) + '"' + (off ? ' disabled' : '') + '>' + sign(m) + '<span class="main">' + esc(short(m)) + '<small><span class="pn-mono">' + esc(m.Id) + '</span> &middot; ' + facts.map(esc).join(' &middot; ') + '</small></span>' +
+    return '<button type="button" class="pn-row" data-pn="' + act + '" data-arg="' + esc(m.Id) + '"' + (off ? ' disabled' : '') + '>' + sign(m) + '<span class="pn-main">' + esc(short(m)) + '<small><span class="pn-mono">' + esc(m.Id) + '</span> &middot; ' + facts.map(esc).join(' &middot; ') + '</small></span>' +
       (m.Place === 'library' && list(m.NotUsable).length ? '<i class="pn-mark" title="not usable">&#9888;</i>' : '') + '</button>';
   }
   function chips(s, u) {
@@ -6716,7 +6717,7 @@ const rmrPanels = (() => {
   function scanCard(s, c) {
     const done = list(c.Done).length, of = list(c.Slots).length, all = findings(s, c), todo = all.filter(f => !f.solved).length;
     const rows = !all.length ? '' : '<div class="pn-h pn-gap"><span>' + (c.State === 'done' ? 'Look at these' : 'Found so far') + '</span><small>' + all.length + '</small></div><div class="pn-rows">' + all.map(f =>
-      '<button type="button" class="pn-row" data-pn="' + (f.slot ? 'show-slot' : 'mask') + '" data-arg="' + esc(f.slot || f.id) + '"><span class="pn-tick' + (f.solved ? '' : ' no') + '" aria-hidden="true">' + (f.solved ? '&#10003;' : f.icon) + '</span><span class="main">' + esc(f.text) + '<small>' + (f.solved ? 'Settled since then. ' : '') + esc(f.more) + '</small></span></button>').join('') + '</div>';
+      '<button type="button" class="pn-row" data-pn="' + (f.slot ? 'show-slot' : 'mask') + '" data-arg="' + esc(f.slot || f.id) + '"><span class="pn-tick' + (f.solved ? '' : ' no') + '" aria-hidden="true">' + (f.solved ? '&#10003;' : f.icon) + '</span><span class="pn-main">' + esc(f.text) + '<small>' + (f.solved ? 'Settled since then. ' : '') + esc(f.more) + '</small></span></button>').join('') + '</div>';
     const count = done + ' of ' + of;
     if (isReading(s)) {
       const pct = of ? Math.round(100 * done / of) : 0, stopping = c.State === 'stopping';
@@ -6745,7 +6746,7 @@ const rmrPanels = (() => {
   function newRecord(v) {
     const s = v.state, d = v.ui.dialog, off = v.waiting || !s, back = button('Back', 'new-back', '', 'quiet', v.waiting), cancel = button('Cancel', 'close', '', 'quiet', v.waiting);
     const idLine = '<p class="pn-dim">New record for the mask <span class="pn-mono">' + esc(d.id) + '</span>' + (d.slot ? ' in slot ' + esc(d.slot) : '') + '</p>';
-    const row = (act, arg, mark, text, small) => '<button type="button" class="pn-row" data-pn="' + act + '" data-arg="' + esc(arg) + '"' + (off ? ' disabled' : '') + '>' + mark + '<span class="main">' + esc(text) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span></button>';
+    const row = (act, arg, mark, text, small) => '<button type="button" class="pn-row" data-pn="' + act + '" data-arg="' + esc(arg) + '"' + (off ? ' disabled' : '') + '>' + mark + '<span class="pn-main">' + esc(text) + (small ? '<small>' + esc(small) + '</small>' : '') + '</span></button>';
     if (d.step === 'design') {
       const names = [...new Set(list(s && s.Designs).map(k => k.Design))].sort();
       return dialogBox('Which design is it?', idLine + '<div class="pn-rows">' + names.map(n => row('new-design', n, sign(revisionsOf(s, n)[0]), n)).join('') + row('new-other', '', '', 'Another design', names.length ? 'It is not in this list' : 'The library has no designs yet') + '</div>', cancel, 'new-design');
