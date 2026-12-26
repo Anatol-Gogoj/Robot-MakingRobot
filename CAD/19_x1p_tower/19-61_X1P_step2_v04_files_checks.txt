@@ -90,7 +90,7 @@ Hardware:
    M2 x 8 countersunk                   4   latch: base 2 into the B foot, keeper 2 into the rear seat (1.8 pilots)
    5 x 20 dowel pin                     2   locating pins, pressed into the stubs
    5 x 250 rod                          4   the deck's guide rods
-   Spring wire 0.8                      4   hold-downs, cut 41 long
+   Spring wire 0.8                      4   hold-downs, 41 long when bent and trimmed; cut 45
    GT2 belt 280 x 6, closed loop        1   pinions and idler; the prototype can start without it
    McMaster 1734A36 draw latch          1   locks rack B's cassette
 

@@ -378,18 +378,19 @@ RearRailXY = [(rx, 428.0) for rx in RailX]  # M4 x 8 and a washer down into each
 # A lift point more than about 13 from the deck's center of mass would jam the deck on its rods (tabs 8 tall, friction
 # 0.3: 8 / (2 x 0.3)). The center of mass moves from y 184 to 227 as the fork reaches into a rack, so the deck rests on a
 # flat platform that spans that range. A screw above the deck would cross the fork and the masks, so it hangs below,
-# through the plate. Travel: three slots and the 5.7 lift, plus 1 at each end.
+# through the plate. Travel: three slots and the 5.7 lift, plus 1 above and 2 below.
 MassY = (184.1, 227.1)
 LiftXY = (315.5, 205.6)
 # V thread with 45 deg flanks: prints upright and flat without supports
 Pitch, ThreadH, Crest, ThreadR, ThreadPlay = 4.0, 1.6, 0.4, 7.0, 0.20
 CoreR = ThreadR - ThreadH
 DeckLow, DeckHigh = ZfIn(1) + P["laneBot"], ZfUp(3) + P["laneBot"]  # deck's underside on its base rings, and at the top
-PlatLow, PlatHigh = DeckLow - 1.0, DeckHigh + 1.0  # platform's top at the two hard stops
+PlatLow, PlatHigh = DeckLow - 1.0, DeckHigh + 1.0  # platform's top: 1 below the deck's rest, and at the upper stop
 PlatT, Shoulder, SocketD = 9.0, 1.0, 4.0
 PlatY, PlatX = (158.0, 253.0), (284.0, 347.0)
 PedTop = Sheet + 7.0  # the wheel turns on the pedestal
-WheelTop = PlatLow - PlatT - Shoulder  # lower stop: the screw's shoulder sits on the wheel
+WheelTop = PlatLow - PlatT - Shoulder
+PlatStop = WheelTop + PlatT  # lower stop: the shoulder passes the nut's bore, so the platform sits on the wheel
 ThreadL = (PlatHigh - PlatT - Shoulder) - PedTop  # upper stop: the collar meets the wheel's underside
 CollarT = 3.0
 

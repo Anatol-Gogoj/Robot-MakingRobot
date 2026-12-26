@@ -7,7 +7,7 @@
 | Files | What they show |
 |---|---|
 | `18-01_Asbuilt_assembly_v01_assembly.step`, `..._asscanned_view_*.png` | the machine as it was scanned on 2026-12-05, as simple blocks |
-| `18-01_Asbuilt_assembly_v01_planned_assembly.step`, `..._planned_view_*.png` | the machine as planned: the new head Gripper-B with a mask and its camera, the syringe and the spin coater at their new place, the 85 mm basin, the X1 storage tower (a concept), the control box and the enclosure |
+| `18-01_Asbuilt_assembly_v01_planned_assembly.step`, `..._planned_view_*.png` | the machine as planned: the new head Gripper-B with a mask and its camera, the syringe and the spin coater at their new place, the 85 mm basin, the X1 storage tower (the earlier concept; its replacement [X1P](../19_x1p_tower/README.md) is not in this model yet), the control box and the enclosure |
 | `18-01_Asbuilt_assembly_v01_checks.txt` | the clashes, and what each one rests on |
 | `..._planned_clashes.json`, `..._planned_motions.json` | the planned machine's clashes as data, and every moving part with its axis, travel and home |
 | `18-02_Cable_routes_v01_ref.step`, `..._checks.txt`, `..._table.csv` | the cable and hose routes of the planned machine: the shapes, the smallest gaps, and the list of cables. Read [`ROUTES.md`](../../docs/wiring/ROUTES.md) first |

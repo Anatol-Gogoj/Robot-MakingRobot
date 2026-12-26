@@ -19,7 +19,7 @@ The picture shows the model of the prototype. Blue is masks. They carry a stand-
 
 ## Why it replaces X1
 
-[X1](X1_TOWER.md) and X1P work the same way. X1 holds 39 masks, but its fork is two thin steel blades and its racks are steel combs, all laser cut by a vendor. X1P uses only 3D prints, acrylic cut on the lab's own laser, and catalog parts. A worn or broken part can be made again in the lab. The change costs 7 masks: the printed fork is taller than the steel blades, so the racks need a pitch of 16.0, where X1 has 11.7.
+[X1](X1_TOWER.md) and X1P work the same way. X1 holds 39 masks, but its fork is two thin steel blades and its racks are steel combs, all laser cut by a vendor. X1P uses only 3D prints, acrylic cut on the lab's own laser, and catalog parts. A worn or broken part can be made again in the lab. The change costs 7 masks: the printed fork is taller than the steel blades, it passes over the highest points of the masks, and prints need more tolerance. So the racks need a pitch of 16.0, where X1 has 11.7.
 
 The owner chose this design on 2026-12-16 and made it the public plan on 2026-12-25.
 
@@ -49,7 +49,7 @@ State on 2026-12-25.
 
 | State | What |
 |---|---|
-| Printed and tried | the step 1 test pieces in PLA, and the groove gauge 19-90 and one fit block 19-86 also in PET-CF. They set the fits |
+| Printed and tried | the step 1 test pieces in PLA, and the groove gauge 19-90 and one fit block 19-86 also in PET-CF. They set the fits. The hold-down wires and the link plate of step 1 were not fitted, and the insert holes were not tried |
 | Tried, one step 2 fit | the PET-CF fork rail slides well on the printed deck's rib (by feel, with a little wobble) |
 | Printed, not put together | the step 2 parts in PLA and PET-CF, except those in the next row |
 | Released, not confirmed as made | the deck 19-91 v03 and the acrylic sheet 19-69. An earlier deck, v02, was printed, but no insert goes into its pinion pockets |

@@ -1,6 +1,6 @@
-# Builds the concept model of the X1 forklift storage tower (issue 534, ADR-0040) and checks it. CONCEPT: approved as
-# the plan for the storage towers, not built, not ordered, and not for cutting or printing: the model has no fasteners,
-# no bearings' mounts, no cables, and its parts carry no shop file names. The detailed design follows in its own PR.
+# Builds the concept model of the X1 forklift storage tower (issue 534, ADR-0040) and checks it. EARLIER CONCEPT,
+# replaced by X1P (ADR-0045, tools/x1p/): not built, not ordered, and not for cutting or printing. The model has no
+# fasteners, no bearings' mounts, no cables, and its parts carry no shop file names.
 #
 # What it shows: masks lie in two racks, cassette B in front and rack A behind. A fork of two thin blades slides from
 # the elevator's deck into either rack, the deck rises a few millimeters and lifts the mask off its pins, the fork

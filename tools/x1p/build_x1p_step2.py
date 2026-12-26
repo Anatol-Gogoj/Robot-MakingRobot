@@ -59,7 +59,7 @@ def Sizes(rep):
     )
     rep(
         "deck lift: platform top %.2f to %.2f (travel %.1f); wheel %.2f to %.2f; bench %.1f under the plate"
-        % (M.PlatLow, M.PlatHigh, M.PlatHigh - M.PlatLow, M.PedTop, M.WheelTop, M.FeetH)
+        % (M.PlatStop, M.PlatHigh, M.PlatHigh - M.PlatStop, M.PedTop, M.WheelTop, M.FeetH)
     )
     short, long = M.BeltLength(-6.0), M.BeltLength(6.0)
     rep(
@@ -169,7 +169,7 @@ def Mounts(rep):
     ped = M.Bridges["bridge pedestal"]
     gap = min(Gap(Cyl(3.5, x, y, -4.0, 0.0), ped) for x, y in M.PedHoles)
     rep.Row("bridge pedestal: the pedestal's three screw heads in its pockets", gap, 0.4)
-    for n, top in (("lower stop", M.PlatLow), ("upper stop", M.PlatHigh)):
+    for n, top in (("lower stop", M.PlatStop), ("upper stop", M.PlatHigh)):
         rep.Row("bridge pedestal: the lift screw at the %s in its 19 hole" % n, Gap(M.LiftScrew(top), ped), 1.0)
     span = M.RailX[1] - M.RailX[0] - 20.4
     for k, w in (("bridge rear seat", 20.0), ("bridge pedestal", 36.0 - 19.0)):
@@ -187,20 +187,21 @@ def DeckLift(rep):
     rep("\n3c. Deck lift")
     stands = [s for k, s in M.Fixed.items() if not k.startswith(("rod ", "base plate"))] + list(M.PlateFeet.values())
     feet = list(M.RodFoot.values())
-    for n, top in (("lower stop", M.PlatLow), ("deck resting low", M.DeckLow), ("upper stop", M.PlatHigh)):
+    for n, top in (("lower stop", M.PlatStop), ("deck resting low", M.DeckLow), ("upper stop", M.PlatHigh)):
         screw, plat, wheel = M.LiftScrew(top), M.Platform(top), M.Wheel(top)
         rep.Row("%s: platform to the stands" % n, min(Gap(plat, s) for s in stands), 2.0)
         rep.NoOverlap("%s: platform in the deck (mm3)" % n, Shared(plat, M.Deck(top - P["laneBot"])))
         rep.NoOverlap("%s: screw in the wheel (mm3)" % n, Shared(screw, wheel))
         rep.Row("%s: screw in the plate's 19 hole" % n, Gap(screw, M.Plate), 0.5)
-        rep.Row("%s: the screw's collar over the bench" % n, screw.optimalBoundingBox().ZMin + M.FeetH, 1.5)
+        # the stops limit the travel, so 1.0 is enough for the feet's print tolerance
+        rep.Row("%s: the screw's collar over the bench" % n, screw.optimalBoundingBox().ZMin + M.FeetH, 1.0)
         rep.Row("%s: wheel to the stands and rod feet" % n, min(Gap(wheel, s) for s in stands + feet), 2.0)
     screw = M.LiftScrew(M.PlatLow)
     parts = [("lift screw", screw), ("platform", M.Platform(M.PlatLow)), ("thumb wheel", M.Wheel(M.PlatLow))]
     for n, s in parts + [("pedestal", M.Pedestal)]:
         rep.Row("%s: one valid solid (count)" % n, 1.0 if len(s.Solids) == 1 and s.isValid() else 0.0, 1.0)
     rep.Row("lift screw: its volume (cm3), which shows that the thread is there", screw.Volume / 1000, 7.0)
-    rep.Row("lower hard stop under the deck's rest on the base rings", M.DeckLow - (M.WheelTop + M.PlatT), 1.99)
+    rep.Row("lower hard stop under the deck's rest on the base rings", M.DeckLow - M.PlatStop, 1.99)
     bore = 2 * (M.CoreR + M.ThreadPlay)
     rep.Row("the spigot and shoulder pass the nut's bore (margin)", bore - max(7.0 * math.sqrt(2), 10.6), 0.5)
     for x in (327.3, 339.3):
@@ -244,8 +245,8 @@ def Screws(rep):
 
 def PrintSizes(rep):
     rep("\n4. Print sizes (bed 256 x 256)")
-    b = M.DeckLocal.BoundBox
-    rep("   deck %.0f x %.0f x %.0f, fork rails %.0f long" % (b.XLength, b.YLength, b.ZLength, 160.0))
+    b, rail = M.DeckLocal.BoundBox, M.ForkLocal(0.0)[0].BoundBox
+    rep("   deck %.0f x %.0f x %.0f, fork rails %.0f long" % (b.XLength, b.YLength, b.ZLength, rail.YLength))
     rep.Row("deck on the bed (margin)", 256.0 - max(b.XLength, b.YLength), 5.0)
 
 

@@ -159,6 +159,8 @@ Do this with the plate on its own. On the frame there is only about 30 of room u
 
 ![Rack A and its feet](../../CAD/19_x1p_tower/19-61_X1P_step2_v04_rack_A_feet.png)
 
+*Seen from behind, from the left side: the left foot is the near one, at the right of the picture.*
+
 ![The prototype from above, without masks](../../CAD/19_x1p_tower/19-61_X1P_step2_v04_top.png)
 
 1. Stand comb 1 in the left foot and comb 2 in the right foot, teeth toward the front, pushed down onto the slot's floor.
