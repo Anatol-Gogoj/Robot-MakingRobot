@@ -10,9 +10,9 @@ Stopper and cup (size 00 silicone 15 / 11 x 21, big end on the tip)
   the seal force pushes the stopper deeper into its taper; uncapping pulls the tip away and
     puts no load on the fit
 
-Seal force on the tip (strut spring 0.7 x 7 x 25, 12 laps, seat washers 0.0; the arm's own 15 g included)
-  nominal: closes at phi 0.00 deg with 1.68 to 1.88 N on the tip (load at the ring edge or centre)
-  tip end +-1.5 in z and +-1.0 in x: 1.46 to 1.96 N, closing within +-3.3 deg
+Seal force on the tip (strut spring 0.7 x 7 x 25, 12 laps, seat washers 0.0; the arm's own 13 g included)
+  nominal: closes at phi 0.00 deg with 1.69 to 1.89 N on the tip (load at the ring edge or centre)
+  tip end +-1.5 in z and +-1.0 in x: 1.47 to 1.97 N, closing within +-3.3 deg
   worst offset of the tip centre from the face centre (with +-1.5 in y): 2.58; the ring stays on
     the face up to 4.2, less 0.3 for the stopper's moulded edge
   face tilt: 1.7 deg per mm of tip height error, so +-3.3 deg over the tolerance: a 0.38 wedge across the
@@ -20,7 +20,7 @@ Seal force on the tip (strut spring 0.7 x 7 x 25, 12 laps, seat washers 0.0; the
     the seal needs the tip height to repeat within about +-0.6 from one syringe to the next, or a
     self-aligning cup; bench T4 decides
   seal by seat washers (0.5 each; ring centre to edge), as estimated (k 0.828) / if 12 coils are active (k 0.690):
-    0.0: 1.68..1.88 / 1.38..1.55 N; 0.5: 1.78..2.00 / 1.47..1.65 N; 1.0: 1.88..2.11 / 1.55..1.75 N (NOT allowed); 1.5: 1.98..2.23 / 1.64..1.84 N (NOT allowed)
+    0.0: 1.69..1.89 / 1.39..1.56 N; 0.5: 1.79..2.01 / 1.48..1.66 N; 1.0: 1.89..2.12 / 1.56..1.76 N (NOT allowed); 1.5: 1.99..2.24 / 1.65..1.85 N (NOT allowed)
     use at most 0.5 of washers: more puts the spring near solid or over the allowable shear
 
 Coilover strut (the spring rides on a 4 mm steel rod that slides in the body's blind bore)
@@ -32,16 +32,20 @@ Coilover strut (the spring rides on a 4 mm steel rod that slides in the body's b
   shear at the shortest: 536 MPa static (Ks 1.06), 590 with the Wahl factor (1.16, 10.8 N) against 650
     assumed; every cap cycle loads it, so it has a finite life: a wear part, swap it if it loses over 0.5 of
     free length
-  rod: a 4 x 30 dowel pin from the kit, 3.8 pressed into the eye; it runs 3.0 to 14.3 deep in the
+  rod: a 4 x 30 dowel pin from the kit, 3.8 deep in the eye; it runs 3.0 to 14.3 deep in the
     body's 17.3 bore, 3.0 spare at the bottom; with 0.3 on its length, at least 2.7 engaged (2.5 needed)
     and 2.7 spare (2.0 needed)
   webs between the rod bores and the pivot holes: eye 2.72, body 2.45
-  crank pin pressed into the arm: 4.00 to the dowel bore, 2.55 to the crank lobe's edge
+  crank pin's bore in the arm, as drawn: 4.00 to the dowel bore, 2.55 to the crank lobe's edge (0.05 less drilled)
   anchor pin's M3 x 6 grub screw from the block's top: its top sits 0.4 below the top face
-  horn tube: 1.55 wall round the pin's press bore, 1.20 floor between the bore and the screw's pilot, the
-    M2 x 5's tip 0.50 off the pilot's bottom; the pin rides 3.70 deep in the arm's 6 slot
-  net of the arm's weight (3.2 N mm open): holds open with 7.5 N mm (5.7 if 12 coils are active), closed with
-    50, and at the over-travel stop (no syringe) with 45
+  horn tube: 1.55 wall round the pin's bore as drawn (1.50 after drilling, limit 1.5), 1.20 floor between
+    the bore and the screw's pilot, the M2 x 5's tip 0.50 off the pilot's bottom; the pin rides 3.70 deep in the arm's 6 slot
+  crank pin, rod and horn pin: do NOT press them into the printed bores (drawn 0.1 under the pin). The ASA round
+    a bore would stay stretched by 2.6 % (the two 4 mm pins) or 3.4 % (the 3 mm pin), and printed ASA breaks at
+    4.5 % along the layers and 1.0 % across them; printed holes also come out smaller than drawn. Expect cracks
+    with time (judgment, not tested). Drill the three bores to the pin's size and glue the pins in
+  net of the arm's weight (2.9 N mm open): holds open with 7.8 N mm (6.1 if 12 coils are active), closed with
+    51, and at the over-travel stop (no syringe) with 46
 Servo (MG90S class, 0.18 N m stall from seller listings)
   largest spring moment over the swing 53 N mm; with 1.0 N of peel at the face near closed 89 N mm;
     stall margin 2.0
@@ -89,19 +93,22 @@ Envelope (relative to the tip end)
     smallest photo radius 82.5; the post ends 6.0 above the rim (photo) and reaches r 80.9
 
 Bracket (2020 post on two corner brackets under the +v shelf rail; the yoke bolted to the post's slot)
-  under the closed load (9.1 N from the strut and the seal) the PETG bridge, 18 deep over 23, deflects about
-    0.007 mm at 0.6 MPa (E 1800 MPa, long-term, assumed); the aluminium post adds 0.0025; the bolted joints, with
+  under the closed load (9.1 N from the strut and the seal) the ASA bridge, 18 deep over 23, deflects about
+    0.013 mm at 0.6 MPa (E 950 MPa, long-term, derived); the aluminium post adds 0.0025; the bolted joints, with
     M5 preload far above these loads, are taken as rigid
   height: the post's bottom must stay above the rim during a dose, a fixed height above the tip end, so the
     post's cut length is the set-up: measure the rail's bottom face to the tip end (photo 151 +-7), cut the
     post square to that less 48; then the yoke's T-nuts slide 7 down and 54 up in the slot for the fine
     setting, against about +-1.5 of measuring and cutting error
   square: the plate sits flat on the washers, with no key; the two bolts 11 apart hold it by friction:
-    1100 N mm (mu 0.2 and 500 N a bolt, both ASSUMED, the preload after the PETG creeps) against 438 N mm
+    968 N mm (mu 0.2 ASSUMED and 440 N a bolt, the preload after the ASA creeps) against 438 N mm
     from 5.0 N at the tip end, 88 from the bolts (the servo at stall with wrong S values; the seal and the
-    peel give 3.0 N); tighten to 0.8 N m (about 800 N, 15 MPa on the PETG under a DIN 125 washer, against 20
+    peel give 3.0 N); tighten to 0.8 N m (about 800 N, 15 MPa on the ASA under a DIN 125 washer, against 17
     assumed); set the angle on the bench with the arm closed on a fitted syringe, then tighten; it is not
     keyed, so set it again after the yoke comes off; re-tighten after the first week
+    factor against turning: 2.2 with the servo at stall (at least 2.0), 3.7 for the seal and the peel; with 25 %
+    less torque than that (a loose wrench) 1.7 and 2.8, so do not skip the re-tightening. Above about 0.9 N m
+    the washers would press on the ASA with more than its assumed limit
   along the shelf: the corner brackets' T-nuts slide in the rail's bottom slot
   across (y): 2 M5 washers (1.0 thick, DIN 125) between the plate and the post on each bolt nominally; 1 or 3
     move the yoke +-1.0; set it with the arm closed on a fitted syringe, face centred on the tip
@@ -147,16 +154,22 @@ Parts and hardware (every pin is a dowel pin from the owner's 1.5 to 6 mm pin ki
   servo: MG90S class micro servo with its single-arm horn, on a third servo output (NUM_SERVOS 3);
     it goes in from +y through the plate's window, ears on the plate's +y face, 2 x M2 self-tapping
   strut: spring 0.7 x 7 x 25 (12 laps) from the Pianrui K-P-051-300 kit; a 4 x 30 pin as the rod,
-    pressed to the bottom of the printed StrutEye's bore (3.8); the printed StrutBody guides it. Drill the
+    glued in at the bottom of the printed StrutEye's bore (3.8 deep); the printed StrutBody guides it. Drill the
     body's rod bore to 4.2, the eye's and the body's pivot holes and the yoke's anchor hole to 4.1 after
-    printing (they print undersize); leave the press holes as printed
+    printing (they print undersize)
+  pin bores (have a 4.0 and a 3.0 mm drill bit and thin epoxy ready; the order list does not name them): after
+    printing, drill by hand until the pin slides in by hand; the printed hole must guide the bit.
+    Crank pin: 4.0 through the arm, any bit, from the +y face (the hub side is open at the edge).
+    Rod in the eye 4.0, horn pin in the tube 3.0: these two are blind with a flat floor. Use a bit with its end
+    ground flat, or a 2-flute end mill, and stop at the printed floor. A normal drill's point leaves the pin
+    standing out about 1 mm too far, or cuts away the thin floor behind the bore
   pivot: 4 x 16 pin, a slip fit through the cheek into the arm's hub, held by an M3 x 6 grub screw
     from below; the hub's end on the cheek and the strut hold the arm in y
-  crank: 4 x 16 pin pressed from the arm's +y face until flush with the hub's end (the hub on a flat
+  crank: 4 x 16 pin glued in from the arm's +y face, flush with the hub's end (the hub on a flat
     block); the eye turns on it, its boss on the arm's face
   anchor: 4 x 16 pin pushed in from the plate's +y face through the boss into the body, flush with the
     face, held by an M3 x 6 grub screw from the boss block's top. Tap both grub holes M3
-  horn pin: a 3 x 8 pin pressed to the bottom of the printed HornTube's bore; the tube is held to the
+  horn pin: a 3 x 8 pin glued in at the bottom of the printed HornTube's bore; the tube is held to the
     horn by an M2 x 5 through the horn's hole at r 15 (open it to 2.2) into the tube's pilot
   cup to arm: 2 x M3 x 18 and nuts
   bracket: 2020 aluminium extrusion cut square to 103 nominally (see height); 2 x 2020 corner brackets with
@@ -164,8 +177,15 @@ Parts and hardware (every pin is a dowel pin from the owner's 1.5 to 6 mm pin ki
     to post: 2 x M5 x 12 at 0.8 N m into spring-loaded drop-in T-nuts in the post's -y slot, with 6 x M5 washers (DIN 125,
     5.3 x 10 x 1.0): 2 in the gap and 1 under the head on each bolt (8 to set 3 in the gap)
   seat washers (only if the measured spring needs more preload): small M4 washers, DIN 433, 4.3 x 8 x 0.5
-  assembly: on the bench, press the crank pin into the arm, the rod into the eye and the horn pin into the
-    tube (a vise, each to its stop); screw the tube to the horn. Find which way the servo turns: send
+  assembly: on the bench, dry fit first: the rod and the horn pin must reach the floor of their bores by hand.
+    Then glue the crank pin into the arm, the rod into the eye and the horn pin into the tube. Thin epoxy on
+    the bore's wall only (for the crank pin only inside the arm's 6 mm plate); push slowly with a twist, a
+    blind hole traps air and glue; wipe off what comes out. Tape on the flat block under the hub. Before it
+    sets, measure how far the pins stand out: the rod 26.2 (at most 26.4), the horn pin 4.7 (4.3 to 4.9); slide the
+    dry StrutBody over the rod to see that it runs freely, and take it off again. Hold the pins down until
+    the epoxy sets. No epoxy on anything that turns or slides: the three pins outside their bores, the eye's
+    pivot hole, the arm's dowel bore and slot, the hub's end (scrape it flat after curing).
+    When it has cured, screw the tube to the horn. Find which way the servo turns: send
     M280 P2 S5, then S175, and watch the spline (seen from +y, the side the servo goes in from, the arm
     opens clockwise). Send S31 if S grows toward open (S149 if not), fit the horn on the nearest spline
     tooth square to the servo's long side, pointing at the side that faces the syringe, and drive its
@@ -185,23 +205,24 @@ Not known (bench, before printing)
   the stopper sizes as delivered; the tip end below the rail; the barrel's place in the rail gap; what else is
   under the rail at x 28..88 (and whether the barrel clamp wraps under it there); the servo's sizes, its
   real travel, its horn's holes and how high the horn seats on the spline; the spring's rate;
-  the bowl rim's radius and height and the chuck against the dispense pose
+  the bowl rim's radius and height and the chuck against the dispense pose;
+  what the dispensed resin does to printed ASA: leave a drop of it overnight on a bent scrap and look for cracks
 
 Assembly: the printed parts, stopper, servo, horn, strut, pivot and fasteners, bracket and machine
   references in place. Not modelled: the corner brackets' M5 screws and T-nuts, the servo's M2 screws
-  closed: CapArm / CrankPin_4x16 share 4.2 mm3 by design (the crank pin is pressed into the arm)
+  closed: CapArm / CrankPin_4x16 share 4.2 mm3 by design (the crank pin's bore is drawn 0.1 under the pin, so this goes away once it is drilled)
   closed: StopperCup / Stopper_size00 share 45.4 mm3 by design (the stopper is a press fit in the cup's taper)
-  closed: StrutEye / GuideRod_4x30 share 2.4 mm3 by design (the rod is pressed into the eye)
+  closed: StrutEye / GuideRod_4x30 share 2.4 mm3 by design (the rod's bore is drawn 0.1 under the pin, so this goes away once it is drilled)
   closed: Servo_MG90S / Horn_and_M2x5 share 53.9 mm3 by design (the horn's hub sits on the servo's spline)
   closed: Horn_and_M2x5 / HornTube share 3.4 mm3 by design (the M2 screw cuts its thread in the tube's pilot)
-  closed: HornTube / HornPin_3x8 share 1.5 mm3 by design (the pin is pressed into the tube)
+  closed: HornTube / HornPin_3x8 share 1.5 mm3 by design (the pin's bore is drawn 0.1 under the pin, so this goes away once it is drilled)
   closed: 24 solids, no other two share volume
-  open at the dispense pose: CapArm / CrankPin_4x16 share 4.2 mm3 by design (the crank pin is pressed into the arm)
+  open at the dispense pose: CapArm / CrankPin_4x16 share 4.2 mm3 by design (the crank pin's bore is drawn 0.1 under the pin, so this goes away once it is drilled)
   open at the dispense pose: StopperCup / Stopper_size00 share 45.4 mm3 by design (the stopper is a press fit in the cup's taper)
-  open at the dispense pose: StrutEye / GuideRod_4x30 share 2.4 mm3 by design (the rod is pressed into the eye)
+  open at the dispense pose: StrutEye / GuideRod_4x30 share 2.4 mm3 by design (the rod's bore is drawn 0.1 under the pin, so this goes away once it is drilled)
   open at the dispense pose: Servo_MG90S / Horn_and_M2x5 share 53.9 mm3 by design (the horn's hub sits on the servo's spline)
   open at the dispense pose: Horn_and_M2x5 / HornTube share 3.4 mm3 by design (the M2 screw cuts its thread in the tube's pilot)
-  open at the dispense pose: HornTube / HornPin_3x8 share 1.5 mm3 by design (the pin is pressed into the tube)
+  open at the dispense pose: HornTube / HornPin_3x8 share 1.5 mm3 by design (the pin's bore is drawn 0.1 under the pin, so this goes away once it is drilled)
   open at the dispense pose: 26 solids, no other two share volume
 
 0 check(s) failed
