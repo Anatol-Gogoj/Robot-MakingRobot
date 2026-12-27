@@ -64,6 +64,14 @@ PAIRS = [
     ('focus', 'surface', 3.0, 'focus ring on panel (UI)'),
     ('focus', 'bg', 3.0, 'focus ring on bg (UI)'),
     ('focus', 'surface2', 3.0, 'focus ring on input (UI)'),
+    # the shared panels, ui/src/panels.css (#564)
+    ('yellow', 'panel', 4.5, 'panels: warning sign on a card'),
+    ('red', 'panel', 4.5, 'panels: error on a card'),
+    ('blue', 'surface2', 3.0, 'panels: progress bar vs track (UI)'),
+    ('yellow', 'surface2', 3.0, 'panels: border of the pause button (UI)'),
+    ('border-strong', 'panel', 3.0, 'panels: button border on a card (UI)'),
+    ('border-strong', 'bg', 3.0, 'panels: border of an empty slot (UI)'),
+    ('focus', 'panel', 3.0, 'focus ring on a card (UI)'),
     ('focus-halo', 'focus', 3.0, 'focus ring vs its halo (two-tone ring, any background)'),
 ]
 

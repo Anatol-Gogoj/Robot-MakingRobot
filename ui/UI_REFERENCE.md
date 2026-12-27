@@ -8,7 +8,7 @@ Until #590 this text was part of `claude.md`. Gotchas are in [`docs/firmware/GOT
 
 ## Web Controller (RMR_Controller.html)
 
-Browser-based unified control interface over Web Serial (Chrome/Edge) or the Pi bridge (any browser; see **Transport** below). Controls both the gantry and spincoater over a single serial connection. Organized into two top-level tabs — **Manual Control** (all the direct jog/servo/relay/spincoater/console panels below) and **Process Sequencer** (block-based recipe runner, see below).
+Browser-based unified control interface over Web Serial (Chrome/Edge) or the Pi bridge (any browser; see **Transport** below). Controls both the gantry and spincoater over a single serial connection. Organized into four top-level tabs — **Manual Control** (all the direct jog/servo/relay/spincoater/console panels below), **Process Sequencer** (block-based recipe runner), **Run Log** and **Masks** (see below).
 
 ### Manual Control tab — Features
 - **XY jog pad** with configurable step sizes (0.1–50 mm) and feed slider (max 24000 mm/min)
@@ -36,7 +36,7 @@ Browser-based unified control interface over Web Serial (Chrome/Edge) or the Pi 
   - **Cleared, with a running program halted and a sequencer step in flight failed (#180):** on connect and disconnect, E-STOP or any `M112` sent, the firmware's `start`, `Error:Printer halted. kill() called!`, `echo:MOTOR POWER LOST` (it clears its queue unanswered) and `Resend:` (`M999` flushes the RX ring) lines, the bridge reporting the port closed or a write dropped, and more than 64 unanswered (`OK_LEDGER_MAX`).
   - **Auto-report** is suspended for a run and restored at its end, and the poll sends `M114` only while nothing is unanswered, so it no longer piles up in the RX ring behind a blocking command. **Pause** lets the current line finish; **Resume** (the Pause button, or Run) sends the next line only once that line's `ok` has come.
   - **Limits:** a command whose bytes the Mega's RX ring dropped is never answered, so the run then stalls at a visible line instead of firing early, and the auto-report poll stays silent; Disconnect / Connect clears it (on Web Serial that also resets the board). A page that joins the bridge while another client's command runs starts with an empty ledger. The Touch page's homing indicator also clears on its G28's own `ok`. The Process Sequencer uses the same ledger since #180 (its Engine bullet below).
-- **Keyboard shortcuts:** Arrow keys = XY, PgUp/PgDn = Z, Esc = E-Stop (disabled when textarea focused)
+- **Keyboard shortcuts (both pages, #564):** Esc = E-STOP on every tab and during a run. It does nothing while a field has the focus; a focused dropdown counts as a field in the Touch page only. Arrow keys = XY and PgUp/PgDn = Z jog only while all of this is true: the Manual Control tab (Touch: Jog) is open, no field or dropdown has the focus, no dialog or servo sheet is open, and no sequencer run, block, program or Run Log hold is open in this page. Otherwise the browser has the key, to scroll. A key held down is one jog. A page does not know that another page on the bridge has a run open, and the jog buttons on the screen have no such rule
 
 ### Process Sequencer tab
 A recipe-style runner that breaks the workflow into five collapsible `<details>` blocks, each with its own settings, a bottom-row **Run** button (runs that block alone), and an **Enabled** checkbox (governs inclusion in Run All only — per-block Run always works, subject to the homing gate below). The toolbar has **Run All** (executes enabled blocks top-to-bottom), **Stop** (soft-aborts the JS command chain and sends `M410`; use E-Stop for a hardware halt), a **Repeat + cycles** control (0 cycles = loop until Stop), and a **homed / not homed** chip. A live status line shows the current cycle/block.
@@ -66,8 +66,21 @@ A per-device log that mirrors the operator's *MLDEA Reference Sheet* (sheet `Tem
 - **Never sends G-code**; every entry point is wrapped in try/catch; the Touch `readLoop` now isolates each line in try/catch (a throwing hook used to kill the reader); the Touch `seqCmd` / `seqAwaitOk` gained the Controller's timeouts (90 s default, 240 s for `G28`, computed for `M750`).
 - Design notes and the owner's decisions: `ui/RUN_LOG_PLAN.md`. Tests: `ui/tests/runlog.test.mjs`, `ui/tests/runlog-sync.test.mjs` (Node 18+, or VS Code's bundled Electron on Windows; see `ui/tests/README.md`).
 
+### Masks tab (mask library), added 2026-12-25 (#564)
+Shows which mask lies in which slot, and takes a person's corrections. The Pi keeps the library and decides everything; the messages are in [`pi-panel/README.md`](../pi-panel/README.md), "The mask library". By USB, or with a bridge that has no library, the tab says so in one line.
+
+- **Code:** `src/panels.js` and `src/panels.css`, pasted into both pages between `<!-- RMR-PANELS:BEGIN -->` and `<!-- RMR-PANELS:END -->`. **The files in `src/` are canonical**: edit them, then run `python tools/sync_panels.py` (`--check` only compares). Each page gives the module `window.rmrPanelsHost` and calls it only through `panelsCall()`, which catches every fault.
+- **No G-code.** The module's only way out is `rmrPanelsHost.send()`, which passes `library` messages to a bridge whose greeting offered `library`, and nothing else.
+- **Nothing on the screen changes before the Pi has answered.** After 10 s without an answer the tab says so and asks for the list. A repeat keeps its `change_id`, so it cannot count twice. The questions are the Pi's own sentences. Only before "The print failed" and "Broken or worn" does the page ask by itself, because the Pi does not and both are final.
+- **No machine data in the page:** slots, their order and groups, the frames and what the machine lacks come from the state.
+- **Reading the slots with the camera is not possible yet.** No message starts or pauses it, so its buttons are drawn and off. `reader()` in `panels.js` is the one place that decides that. Progress and findings are drawn from `Relearn` in the state.
+- **New record:** "Enter an ID", with an ID that the library does not know, leads to a form that makes a record (`new_mask`). It always asks for the frame, because the machine trusts that answer and nothing can be corrected later.
+- **E-STOP:** while the tab is open the header is sticky in both pages, and every dialog starts below it. Escape is never touched by the module.
+- **What the bridge offers** (`bridgeCaps`) comes only with its greeting. A later `status`, when the serial port is lost or back, keeps it; a new connection starts empty. Until #564 a USB drop cleared it, and the page then no longer told the bridge that a run was open (#218).
+- Tests: `tests/masks-tab.test.mjs`, `tests/panels-sync.test.mjs`, `tests/jog-keys.test.mjs`.
+
 ### Touch UI Layout
-The Touch GUI variant (`RMR_Touch.html`) organizes controls into tabs — Jog, **Recipe**, **Log**, Spin, Console, Program, Advanced (`tabNames` is index-coupled to the buttons: insert new tabs in both places):
+The Touch GUI variant (`RMR_Touch.html`) organizes controls into tabs — Jog, Masks, **Recipe**, **Log**, Spin, Console, Program, Advanced (`tabNames` is index-coupled to the buttons: insert new tabs in both places):
 - **Jog tab:** XY pad, Z controls, auxiliary axis controls (A is the cartridge tower, its feed capped at 1200 mm/min, #394). Single Home All (G28) button in XY center; per-axis home buttons removed from this tab.
 - **Recipe tab:** the Process Sequencer (same block set/engine/IDs as `RMR_Controller.html`, touch-sized) — Homing / Syringe / Spin Coater / UV / Stamp blocks with per-block Run, Enabled checkboxes, Run All, and Repeat.
 - **Log tab:** the Run Log (see the Controller section above — identical shared module, Edit locked by default for gloved hands).
