@@ -157,7 +157,7 @@ ENDSTOP_NOISE_THRESHOLD  7     (max — required for EMI rejection on Z)
 | Z (mm) | 0 to 186 | 0 to 40, first day only (#222) |
 | G-code less carriage (`RMR_HEAD_X_OFFSET`, `RMR_HEAD_Y_OFFSET`) | X 0, Y 0 | X -10, Y +30 |
 | X and Y after `G28` | 0, 0 | 16, 30 |
-| Lid, spin and index search need Z at or above (`RMR_LID_CLEAR_Z`) | 0.5 | 0.5, first day only (#222) |
+| Lid, spin and index search need Z at most (`RMR_LID_CLEAR_Z`) | 0.5 | 0.5, first day only (#222) |
 
 - Gripper-A's limits stand in `Configuration.h`. Gripper-B's stand in the block after `RMR_HEAD` in `Configuration_adv.h`, which replaces them: `Configuration.h` is read before `RMR_HEAD` exists.
 - Gripper-B's numbers are assumed until the adapter, the X switch and the head are on the machine and taped.
