@@ -1448,7 +1448,7 @@ def BuildMount():
         % (Mm(M.Tilt), "°"),
         "Plugs, with straps: 1 light 24 V, 2 light signals, 3 E-stop loop, 4 the 5 V feed. USB and the screen's lead go "
         "through the notch behind them. Lay every cable in a loop as drawn and tie it to the high crossbar, %s right of the left "
-        "upright's middle. Plug to tie %s; shelf to tie, for the three others, %s. Try it at both ends."
+        "upright's middle. Plug to tie %s; shelf to tie, for the three others, %s. The clip for the tie is not designed. No cable may move forward. Try it at both ends."
         % (Mm(M.TieX - M.UpX[0]), LoopSpan(0, 4), LoopSpan(4, 7))]
     yy = y + 4.6
     for i, t in enumerate(steps):
