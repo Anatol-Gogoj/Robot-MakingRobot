@@ -68,6 +68,8 @@ const checks = [
   { issue: '#64', name: 'Connect after a Disconnect, a flash or a lost board: both pages', script: 'serial-port.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#564', name: 'shared panels: both pages carry ui/src', script: 'panels-sync.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#564', name: 'Masks tab: both pages', script: 'masks-tab.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#566', name: 'Plan tab: both pages', script: 'plan-tab.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#566', name: 'Run Log with the order of a preset: both pages', script: 'runlog-preset.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#564', name: 'arrow and page keys, Escape, swipe: both pages', script: 'jog-keys.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 

@@ -20,7 +20,7 @@ firmware change**, and the log never sends G-code.
 
 ## 1. What the reference sheet says (the data model)
 
-`Z:\Anatol Gogoj\Alex White CuttleBot Fins\MLDEA Reference Sheet.xlsx`, sheet `Template`:
+The MLDEA Reference Sheet (sheet `Template`):
 
 | Cell | Content | Meaning for the log |
 |---|---|---|

@@ -28,7 +28,8 @@ export function insideHold(cmds) {
   return cmds[0] === HOLD && cmds.at(-1) === RELEASE && once(HOLD) && once(RELEASE) ? cmds.slice(1, -1) : cmds;
 }
 
-export function loadUI(file) {
+// stored: what the browser's localStorage holds before the page loads, by key.
+export function loadUI(file, stored) {
   const html = readFileSync(file, 'utf8');
   const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
   if (!scripts.length) throw new Error('no inline <script> in ' + file);
@@ -150,7 +151,7 @@ export function loadUI(file) {
     document, console,
     navigator: { serial: { addEventListener() {}, getPorts: async () => [] } },
     localStorage: {
-      _m: new Map(),
+      _m: new Map(Object.entries(stored || {})),
       getItem(k) { return this._m.has(k) ? this._m.get(k) : null; },
       setItem(k, v) { this._m.set(k, String(v)); },
       removeItem(k) { this._m.delete(k); },

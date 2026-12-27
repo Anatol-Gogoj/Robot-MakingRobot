@@ -224,10 +224,37 @@ console.log('\n=== electrode order ===');
   eq('without a design record, the mask\'s own record tells it', R.electrode({ maskOrder: [{ design: 'demo-N', revision: 1 }] }, 1, library([mask(N1, 'demo-N', 'N', 'B4')], [])).polarity, 'N');
   eq('a layer that cannot be, or no preset: null', [R.electrode(EXAMPLE, 0), R.electrode(EXAMPLE, null), R.electrode(EXAMPLE, 1.5), R.electrode(null, 1)], [null, null, null, null]);
   ok('two of the same polarity in a row are pointed out', plan({ maskOrder: [{ design: 'demo-P', revision: 1 }] }).notices.some(t => /1 and 2 are both P/.test(t)));
+  const stamping = (order, side) => plan({ maskOrder: order.map(design => ({ design, revision: 1 })), sequencer: { 'enable.stamp': true, stampSide: side } }).notices.some(t => /alternates left and right/.test(t));
+  ok('a Stamp block that alternates, with an order that does not, is pointed out', stamping(['demo-P'], 'alt') && !stamping(['demo-P'], 'left') && !stamping(['demo-P', 'demo-N'], 'alt'));
   ok('an order that starts against firstElectrode is pointed out', plan({ firstElectrode: 'N' }).notices.some(t => /starts with P.*first electrode is N/.test(t)));
   const shortRun = plan({ targetLayers: 2, electrodeLayers: 1 });
   ok('a design that no layer uses is not asked for', shortRun.masks.length === 1 && shortRun.notices.some(t => /2 entries, but there are only 1 electrode layer\b/.test(t)), shortRun.notices);
   eq('electrode layers default to one less than the dielectric layers', plan({ electrodeLayers: null }).electrodeLayers, 30);
+}
+
+// 6b -- a spot is a press place and a chuck turn (the values are those of a calculated layout for an invented stencil)
+console.log('\n=== stamp spots by press place and chuck turn ===');
+const SEVEN = [[0, 0, 30, 0, 0], [45, 42, 0, 45, 42], [45, 42, 60, 58.87, -17.97], [45, 42, 120, 13.87, -59.97], [45, 42, 180, -45, -42], [45, 42, 240, -58.87, 17.97], [45, 42, 300, -13.87, 59.97]];
+{
+  SEVEN.forEach(([px, py, turn, x, y], i) => eq(`spot ${i + 1}: ${px}, ${py} turned by ${turn}`, R.spot(px, py, turn), { x, y, pressX: px, pressY: py, chuckTurn: turn }));
+  ok('no place is -0', [R.spot(0, 0, 180), R.spot(0, 5, 180), R.spot(5, 0, 90)].every(q => !Object.is(q.x, -0) && !Object.is(q.y, -0)));
+  const spots = SEVEN.map(q => R.spot(q[0], q[1], q[2])), many = { spots, filter: { spares: 0 } }, turned = /cannot turn the chuck or change the press place/;
+  eq('such spots pass the check', R.check(preset(many)), []);
+  const r = plan(many, 14);
+  eq('7 stamps make 14 devices, on one substrate', [r.stamps.stampsPerLayer, r.stamps.devicesMade, r.stamps.extraDevices, r.stamps.emptySpots], [[7], 14, 0, 0]);
+  eq('30 electrode layers: 210 filters, refills after 5, 10, 15, 20 and 25', [r.filters.total, layersOf(r.filters.refills)], [210, [5, 10, 15, 20, 25]]);
+  ok('the plan says that the sequencer cannot turn the chuck, and stops nothing', r.notices.filter(n => turned.test(n)).length === 1 && r.canStart, r.notices);
+  ok('one press place without a turn: no such notice', !plan({ spots: [R.spot(10, 0, 0)] }, 2).notices.some(n => turned.test(n)) && !plan({ spots: [{ x: 10, y: 0 }] }, 2).notices.some(n => turned.test(n)));
+  ok('a turn alone, or a second press place alone, is enough for it', plan({ spots: [R.spot(10, 0, 90)] }, 2).notices.some(n => turned.test(n)) && plan({ spots: [R.spot(10, 0, 0), R.spot(-10, 0, 0)] }, 4).notices.some(n => turned.test(n)));
+  const fault = q => R.check(preset({ spots: [q] })).join(' ');
+  for (const [name, q, text] of [
+    ['one of the three fields missing', { x: 10, y: 0, pressX: 10, pressY: 0 }, /all three of pressX, pressY and chuckTurn/], ['one of them null', { x: 10, y: 0, pressX: 10, pressY: 0, chuckTurn: null }, /all three/],
+    ['a press place as text', { x: 10, y: 0, pressX: '10', pressY: 0, chuckTurn: 0 }, /press place in mm/], ['a turn of 360', Object.assign(R.spot(10, 0, 0), { chuckTurn: 360 }), /from 0 to below 360 degrees, not 360/],
+    ['a turn below 0', Object.assign(R.spot(10, 0, 0), { chuckTurn: -1 }), /below 360/], ['x and y that do not fit', { x: 10, y: 0.06, pressX: 10, pressY: 0, chuckTurn: 0 }, /give 10, 0\./],
+    ['a center outside the substrate', { x: 0, y: 101.7 }, /101\.7 mm from the center\. The substrate ends at 101\.6 mm/], ['the same, by press place', R.spot(80, 70, 45), /The substrate ends/]]) ok(`${name}: refused`, text.test(fault(q)), fault(q));
+  eq('within 0.05 it fits, and so does a center on the edge', [fault({ x: 10, y: 0.05, pressX: 10, pressY: 0, chuckTurn: 0 }), fault({ x: 101.6, y: 0 })], ['', '']);
+  ok('the largest substrate is 8 in', R.SUBSTRATE_MAX_MM === 203.2);
+  eq('a preset with x and y only gives the plan that it gave before', [plan().stamps.stampsPerLayer, plan().filters.total, plan().prepareMl, R.check(EXAMPLE)], [[4], 126, 240.9, []]);
 }
 
 // 7 -- may the run start
@@ -329,8 +356,8 @@ for (const page of PAGES) {
   const big = R.plan(R.load(old[names.find(n => /150 mL/.test(n))]), 1, null, {}, null).elastomer.ways;
   eq('the 150 mL preset: 160 mL and a change after layer 29, or 218 mL and after 21', big.map(w => [w.ml, layersOf(w.changes)]), [[160, [29]], [218, [21]]]);
   // the sequencer ids that the module reads are inputs of the page
-  const ids = [...source.matchAll(/seq\(p\)\.(\w+)/g)].map(m => m[1]), html = readFileSync(page, 'utf8');
-  ok('every sequencer id the module reads is an input of the page', ids.length > 10 && ids.every(id => html.includes(`id="${id}"`)), ids.filter(id => !html.includes(`id="${id}"`)));
+  const ids = [...source.matchAll(/seq\(p\)\.(\w+)/g)].map(m => m[1]), html = readFileSync(page, 'utf8'), input = id => html.includes(`id="${id}"`) || html.includes(`type="radio" name="${id}"`);
+  ok('every sequencer id the module reads is an input of the page', ids.length > 10 && ids.every(input), ids.filter(id => !input(id)));
   ok('the page has no other rmrPlan', !/\b(const|let|var|function)\s+rmrPlan\b/.test(html) || html.includes('RMR-RUNPLAN:BEGIN'));
 }
 
