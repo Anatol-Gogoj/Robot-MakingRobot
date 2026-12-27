@@ -5,10 +5,12 @@
 # Python 3.9 with numpy. README.md in this folder is the guide.
 #
 # This file holds the order of work and every question. The window (mask_window.py) and the console below only show them.
+# pi_library.py compares and exchanges the records with the library on the Pi (issue 633).
 
 import argparse
 import concurrent.futures
 import contextlib
+import copy
 import glob
 import hashlib
 import json
@@ -33,9 +35,11 @@ import mask_frame
 import mask_library as L
 import mask_picture
 import outline_geometry as G
+import pi_library
+import pi_link
 import stencil_checks as C
 
-Version = "1.0"
+Version = "1.1"
 OtherPole = {"P": "N", "N": "P"}
 LayerRoles = {
     "openings": ("0", "OPENINGS", "OPENING", "CUT", "STENCIL"),
@@ -402,7 +406,19 @@ def CleanName(text):
     return t, ""
 
 
-def SettleDesigns(ui, library, known, stencils, frame, given):
+def FreeName(pi, stencils):
+    """The check of a design's name: CleanName, and no name that the Pi holds for a record which could not be copied to this PC."""
+    def Check(text):
+        base, problem = CleanName(text)
+        poles = [s.Polarity for s in stencils if not s.Existing and not s.Design]
+        taken = [n for n in ("%s-%s" % (base, pole) for pole in sorted(set(poles)) if poles.count(pole) == 1) if n.lower() in pi.Names]
+        if taken and not problem:
+            return "", "The name %s belongs to two different designs, one on the Pi and one on this PC, so it is not used again." % taken[0]
+        return base, problem
+    return Check
+
+
+def SettleDesigns(ui, library, known, stencils, frame, given, pi):
     """Which design and revision each drawing is, and which masks get printed."""
     default = CleanName(BaseName(os.path.splitext(os.path.basename(stencils[0].Path))[0]))[0]
     base = CleanName(given)[0] if given else ""
@@ -432,7 +448,7 @@ def SettleDesigns(ui, library, known, stencils, frame, given):
     for s in found:
         SettleExisting(ui, library, s, frame)
     for s in fresh:
-        base = SettleNew(ui, library, known, stencils, s, base)
+        base = SettleNew(ui, library, known, stencils, s, base, pi)
     for i, s in enumerate(stencils):
         for t in stencils[:i]:
             if s.Design.lower() == t.Design.lower():
@@ -440,11 +456,16 @@ def SettleDesigns(ui, library, known, stencils, frame, given):
                     os.path.basename(t.Path), os.path.basename(s.Path), s.Design if s.Revision != t.Revision else s.Name()))
 
 
-def SettleNew(ui, library, known, stencils, s, base):
+def SettleNew(ui, library, known, stencils, s, base, pi):
     """Name one new drawing; returns the base name, which the rest of the set uses too."""
+    check = FreeName(pi, stencils)
     while True:
+        problem = check(base)[1]
+        if problem:
+            base = ui.AskText("name", "%s What is this design called?" % problem, "", check)
         several = sum(t.Polarity == s.Polarity for t in stencils) > 1
         taken = {t.Design.lower() for t in stencils if t.Design}
+        taken |= pi.Names
         names = ["%s-%s%d" % (base, s.Polarity, k) for k in range(1, 100)] if several else ["%s-%s" % (base, s.Polarity)]
         there = {}                                                        # the designs of this name, their newest revisions
         for d in library.Designs(s.Polarity):
@@ -479,7 +500,7 @@ def SettleNew(ui, library, known, stencils, s, base):
             name = order[0] if answer == "revision" else answer.split(":", 1)[1]
             s.Design, s.Revision, s.Why = name, there[name]["Revision"] + 1, "new revision"
             return base
-        base = ui.AskText("name", "What is the other design called?", "", CleanName)
+        base = ui.AskText("name", "What is the other design called?", "", check)
 
 
 def Where(m):
@@ -532,7 +553,7 @@ def SettleExisting(ui, library, s, frame):
         s.Void = (maskId, state, "replaced by a reprint")
 
 
-def SettleShift(ui, library, stencils, limits):
+def SettleShift(ui, library, stencils, limits, pi):
     """One common shift for P and N, so that they keep lining up. A mask that is there already fixes it."""
     def Fits(shift, group):
         return all(C.CheckReach(G.Moved(s.Cuts(), G.Motion(0, False, *shift)), limits)[0] <= limits["RefuseR"] + 1e-6 for s in group)
@@ -571,6 +592,8 @@ def SettleShift(ui, library, stencils, limits):
                                     ("cancel", "Stop")]) == "cancel":
             raise Cancelled()
         for s in old:
+            if s.Design.lower() in pi.Names:
+                raise Refused("%s cannot get a new revision: the Pi has another record in its place." % s.Design)
             s.Revision = library.Revisions(s.Design)[-1]["Revision"] + 1
             s.Existing, s.Print, s.Why = None, True, "new revision: same shapes at another place on the mask"
         shift = fresh
@@ -728,9 +751,11 @@ def NearlyEqual(a, b):
 
 
 # ---------------------------------------------------------------- the whole run
-def Generate(ui, library, frame, pFiles=(), nFiles=(), name=""):
+def Generate(ui, library, frame, pFiles=(), nFiles=(), name="", pi=None, saved=None):
     """From drawings to saved masks. Returns the mask records made. Raises Cancelled or Refused; both leave the library as it
-    was."""
+    was. pi: the PiLibrary, after its Start. saved: a list that gets the mask records as soon as they are saved, for a caller
+    that must know it also when something fails later."""
+    pi = pi or pi_library.PiLibrary("", library)
     limits = mask_frame.LimitsOf(frame)
     ui.Say("Library: %s (%d designs, %d masks)" % (library.Folder, len(library.Designs()), len(library.Masks())))
     ui.Say("Mask frame: %s, version %s" % (frame["Name"], frame["Version"]))
@@ -751,18 +776,29 @@ def Generate(ui, library, frame, pFiles=(), nFiles=(), name=""):
         for t in stencils[:i]:
             if s.Polarity == t.Polarity and G.Same(s.Shape(), t.Shape()):
                 raise Refused("%s and %s are the same stencil." % (os.path.basename(t.Path), os.path.basename(s.Path)))
+    while True:
+        made = GenerateSet(ui, library, frame, copy.deepcopy(stencils), name, limits, pi, [] if saved is None else saved)
+        if made is not None:
+            return made
+        ui.Say("The library on the Pi has changed since this set was compared. The tool compares it again.", "warn")
 
+
+def GenerateSet(ui, library, frame, stencils, name, limits, pi, saved):
+    """One set, from the comparison to the saved masks. Returns None, with nothing built, when the Pi's library has changed
+    during the questions."""
     known = Known(library)
     ui.Busy("Comparing with the library.")
     SettleDrawings(ui, known, stencils)
-    SettleDesigns(ui, library, known, stencils, frame, name)
-    shift = SettleShift(ui, library, stencils, limits)
+    SettleDesigns(ui, library, known, stencils, frame, name, pi)
+    SettleClashes(ui, stencils, pi)
+    shift = SettleShift(ui, library, stencils, limits, pi)
     for s in stencils:
         s.Number = library.Number(s.Design)
     fresh = sorted({s.Design.lower() for s in stencils if not library.Revisions(s.Design)}, key=[s.Design.lower() for s in stencils].index)
     for s in stencils:
         if s.Design.lower() in fresh:
-            s.Number += fresh.index(s.Design.lower())                     # new designs of one set get numbers in a row
+            # new designs of one set get numbers in a row, above every number that the Pi holds and this PC could not copy
+            s.Number = max([s.Number] + [n + 1 for n in pi.Numbers]) + fresh.index(s.Design.lower())
 
     # ---- what the operator gets, before anything is built
     move = G.Motion(0, False, *shift)
@@ -808,6 +844,8 @@ def Generate(ui, library, frame, pFiles=(), nFiles=(), name=""):
                 " Read the %d warning%s first." % (warned, "" if warned == 1 else "s") if warned else "",
                 " and ".join(s.Name() for s in prints)), [("yes", "Yes, build"), ("cancel", "Stop")]) == "cancel":
             raise Cancelled()
+        if pi.Again(ui):                                                  # another PC may have sent a design during the questions
+            return None
         steps = BuildMasks(ui, prints, frame, shift, folder)
 
         # ---- only now the IDs: a run that ends before this point has used none
@@ -817,6 +855,8 @@ def Generate(ui, library, frame, pFiles=(), nFiles=(), name=""):
             value, problem = L.ParseId(text)
             if value and (library.Mask(value) or value in used):
                 return "", "ID %s is already used. Every mask gets its own." % value
+            if value in pi.Ids:
+                return "", "ID %s is already used on the Pi. Every mask gets its own." % value
             return value, problem
 
         tool = ToolVersion()
@@ -841,6 +881,7 @@ def Generate(ui, library, frame, pFiles=(), nFiles=(), name=""):
                 designs.append(dict(Record=r, Files={"Dxf": s.Path, "Preview": picture},
                                     Names={"Dxf": "drawing.dxf"}))
         library.Save(designs, records, [s.Void for s in prints if s.Void])
+        saved += [item["Record"] for item in records]
 
     ui.Say("Saved in the library:")
     for item in records:
@@ -855,10 +896,76 @@ def Generate(ui, library, frame, pFiles=(), nFiles=(), name=""):
                 MarkLines(s))) for s in prints),
             "Assemble: 3 steel balls and 3 magnets, glued.",
             "Print the label with each mask's ID and press it into the pocket on the label ear.",
-            "Add the mask to the machine's library."]:
+            "Put the mask into a slot of the machine and say so on the Masks tab." if pi.Address else "Add the mask to the machine's library."]:
         ui.Say("  %d. %s" % (k, text))
         k += 1
     return [item["Record"] for item in records]
+
+
+def SettleClashes(ui, stencils, pi):
+    """Drawings that meet a design which is on the Pi and could not be copied to this PC, so nothing above has compared them."""
+    for s in stencils:
+        if s.Existing:
+            if s.Print and pi.Clash(s.Existing):
+                ui.Say("The Pi has another record in the place of %s, so it will not take a mask of it." % s.Name(), "warn")
+            continue
+        for d in pi.Drawn:
+            if d in pi.Others and d["Polarity"] == s.Polarity and G.Same(pi_library.ShapeOf(d), s.Shape()):
+                if ui.Ask("onpi", "The %s drawing %s is on the Pi already, as %s. This PC could not copy that one, because it has another "
+                          "record in its place. One design should not get two names." % (s.Polarity, os.path.basename(s.Path), Title(d)),
+                          [("cancel", "Stop"), ("keep", "Go on: make it as %s" % s.Name())]) == "cancel":
+                    raise Cancelled()
+                break
+
+
+# ---------------------------------------------------------------- the library on the Pi
+def OpenPi(ui, library, given=""):
+    """The Pi's library, not asked yet. given: an address for this run, instead of the one in the library folder."""
+    if given:
+        address, problem = pi_link.ParseAddress(given)
+        if problem:
+            raise Refused(problem)
+        return pi_library.PiLibrary(address, library)
+    try:
+        return pi_library.PiLibrary(pi_library.ReadAddress(library), library)
+    except L.LibraryError as e:
+        ui.Say(str(e), "warn")
+        return pi_library.PiLibrary("", library)
+
+
+def SetPi(ui, library):
+    """Ask for the Pi's address until a library answers there, and save it."""
+    typed = ""
+    while True:
+        typed = ui.AskText("address", "What is the address of the Pi at the machine? It is the name or the number that the control page is "
+                           "opened with, without http://.", typed, pi_link.ParseAddress)
+        pi = pi_library.PiLibrary(typed, library)
+        ui.Busy("Asking the library on the Pi.")
+        try:
+            pi.Test()
+        except pi_link.LinkError as e:
+            ui.Say("The address was not saved, because no library answered: %s." % e, "refuse")
+            continue
+        pi_library.SaveAddress(library, typed)
+        ui.Say("The address is saved on this PC.")
+        return pi
+
+
+def SendToPi(ui, library, pi, asked=True):
+    """Send what the Pi lacks, after a question. Whatever happens here, the masks are saved on this PC already. Returns (the
+    Pi's library, whether it has everything now)."""
+    done = False
+    try:
+        if not pi.Address:
+            pi = SetPi(ui, library)
+        done = pi.Send(ui, asked)
+    except Cancelled:
+        ui.Say("The sending was stopped. What is not on the Pi yet stays on this PC.")
+    except L.LibraryError as e:
+        ui.Say("The sending stopped: %s What the tool has made is saved on this PC." % e, "refuse")
+    except Exception:
+        ui.Say("The sending failed. What the tool has made is saved on this PC. Please report this text:\n%s" % traceback.format_exc(), "refuse")
+    return pi, done
 
 
 def OpenFrame(library, given):
@@ -879,6 +986,8 @@ def Main(argv=None):
     a.add_argument("--p", nargs="+", default=[], metavar="DXF", help="P stencil drawings")
     a.add_argument("--n", nargs="+", default=[], metavar="DXF", help="N stencil drawings")
     a.add_argument("--name", default="", help="name of the design")
+    a.add_argument("--pi", metavar="ADDRESS", default="", help="address of the Pi for this run only (default: the one saved in the library folder)")
+    a.add_argument("--send", action="store_true", help="send what the library on the Pi lacks, after a question, then stop")
     a.add_argument("--record-frame", metavar="FILE", help="record the checks of a changed frame file, then stop")
     o = a.parse_args(argv)
     if sys.stdout and hasattr(sys.stdout, "reconfigure"):
@@ -887,11 +996,19 @@ def Main(argv=None):
         if o.record_frame:
             RecordFrame(Console(), o.record_frame)
             return 0
-        if not o.console:
+        if not o.console and not o.send:
             import mask_window
             return mask_window.Run(o)
-        library = L.MaskLibrary(LibraryFolder(o.library))
-        Generate(Console(), library, OpenFrame(library, o.frame), o.p, o.n, o.name)
+        ui, library, saved = Console(), L.MaskLibrary(LibraryFolder(o.library)), []
+        pi = OpenPi(ui, library, o.pi)
+        if o.send:
+            return 0 if SendToPi(ui, library, pi)[1] else 1
+        pi.Start(ui)
+        Generate(ui, library, OpenFrame(library, o.frame), o.p, o.n, o.name, pi, saved)
+        if saved and pi.Address:
+            SendToPi(ui, library, pi)
+        elif saved:
+            ui.Say("These masks are not in the library on the Pi. To send them: python mask_generator.py --send. It asks for the Pi's address.")
         return 0
     except Cancelled:
         print("Stopped. Nothing was saved, and no ID was used.")

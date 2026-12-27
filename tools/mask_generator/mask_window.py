@@ -13,6 +13,7 @@ import mask_frame
 import mask_generator as M
 import mask_library as L
 import mask_picture
+import pi_link
 
 Colors = {"note": "#222222", "warn": "#994F00", "refuse": "#AA3377", "ask": "#004488"}        # Paul Tol, dark on white
 
@@ -24,6 +25,8 @@ class WindowUi:
         self.Window = window
 
     def _Wait(self, *question):
+        if self.Window.Closed:                                       # the one None in Answers may have been taken already
+            raise M.Cancelled()
         self.Window.Inbox.put(question)
         answer = self.Window.Answers.get()
         if answer is None:
@@ -78,10 +81,11 @@ class Window:
             self.Log.tag_configure(level, foreground=color, font=("Segoe UI", 10, "bold" if level != "note" else "normal"),
                                    spacing3=2)
         self.Scene = self.Thread = None
-        self.Waiting = self.Warned = False
+        self.Waiting = self.Warned = self.Closed = False
         self.Folder = ""
         self.Files = (options.p, options.n, options.name)
         M.Running.clear()
+        pi_link.Stopped.clear()
         self.Start()
         self.Root.after(50, self.Poll)
 
@@ -95,20 +99,36 @@ class Window:
 
     def Work(self, pFiles, nFiles, name):
         ui = WindowUi(self)
-        library, made, before = None, [], 0
+        library = pi = None
+        saved = []                                                   # the change number cannot tell: the Pi's records change it too
         try:
             library = L.MaskLibrary(M.LibraryFolder(self.Options.library))
-            before = library.Data["Change"]
-            made = M.Generate(ui, library, M.OpenFrame(library, self.Options.frame), pFiles, nFiles, name)
+            pi = M.OpenPi(ui, library, self.Options.pi)
+            if pi.Start(ui) and pi.Lacks():
+                M.SendToPi(ui, library, pi, False)
+            M.Generate(ui, library, M.OpenFrame(library, self.Options.frame), pFiles, nFiles, name, pi, saved)
         except M.Cancelled:
             ui.Say("Stopped. Nothing was saved, and no ID was used.", "warn")
         except (M.Refused, L.LibraryError, mask_frame.FrameError) as e:
             ui.Say("%s\nNothing was saved." % e, "refuse")
         except Exception:
-            saved = library is not None and library.Data["Change"] != before
             ui.Say("The tool itself failed. %s Please report this text:\n%s" % (
                 "The masks WERE saved in the library, with their IDs." if saved else "Nothing was saved.", traceback.format_exc()), "refuse")
-        self.Inbox.put(("done", os.path.dirname(library.Path(made[0]["Step"])) if made else ""))
+        if saved and pi.Address:
+            M.SendToPi(ui, library, pi)
+        elif saved:
+            ui.Say("These masks are not in the library on the Pi. The button Send to the Pi asks for the Pi's address.")
+        self.Inbox.put(("done", os.path.dirname(library.Path(saved[0]["Step"])) if saved else "", library is not None))
+
+    def WorkSend(self, folder):
+        """The button Send to the Pi."""
+        ui = WindowUi(self)
+        try:
+            library = L.MaskLibrary(M.LibraryFolder(self.Options.library))
+            M.SendToPi(ui, library, M.OpenPi(ui, library, self.Options.pi))
+        except (M.Refused, L.LibraryError) as e:
+            ui.Say(str(e), "refuse")
+        self.Inbox.put(("done", folder, True))
 
     # ---- the window's side
     def Poll(self):
@@ -145,6 +165,8 @@ class Window:
             self.Clear()
             if a[0]:
                 self.Button("Open the folder of the mask", lambda: self.OpenFolder(a[0]))
+            if a[1]:
+                self.Button("Send to the Pi", lambda: self.SendAgain(a[0]))
             self.Button("Another set", self.Again, True)
             self.Button("Close", self.Close)
 
@@ -219,6 +241,12 @@ class Window:
         self.Write("\n", "note")
         self.Start()
 
+    def SendAgain(self, folder):
+        self.Clear()
+        self.Waiting = self.Warned = False
+        self.Thread = threading.Thread(target=self.WorkSend, args=(folder,), daemon=True)
+        self.Thread.start()
+
     def OpenFolder(self, path):
         if os.name == "nt":
             os.startfile(path)
@@ -229,11 +257,15 @@ class Window:
             self.Warned = True
             self.Write("Still working. Close again to stop anyway.", "warn")
             return
+        self.Closed = True
         self.Answers.put(None)
         M.StopBuilds()
+        pi_link.StopAll()
         self.Root.destroy()
 
 
 def Run(options):
-    Window(options).Root.mainloop()
+    window = Window(options)
+    window.Root.mainloop()
+    window.Thread.join(10)                                           # what is being written to the library gets finished
     return 0

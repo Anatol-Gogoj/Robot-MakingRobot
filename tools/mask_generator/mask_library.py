@@ -1,5 +1,5 @@
-# The mask library on this PC (issue 565): designs, masks and their history in one folder, until the library on the Pi
-# (issue 564) takes over. Everything else in the tool talks to the class MaskLibrary only. The format is described in
+# The mask library on this PC (issue 565): designs, masks and their history in one folder. pi_library.py exchanges them with
+# the library on the Pi (issue 633). Everything else in the tool talks to the class MaskLibrary only. The format is described in
 # README.md, "The library folder". The service on the Pi (issue 564) uses this same class, so: standard library only, Python
 # 3.9 or later, Windows and Linux.
 
