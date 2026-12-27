@@ -52,7 +52,7 @@ UV lamp: `M42 P4 S1` on, `S0` off, and off by itself after 600 s. It also lights
 | CAD: which file is current, how files are named | [CAD/README.md](CAD/README.md) |
 | which script makes which file | [tools/README.md](tools/README.md), then the script's header |
 | the head and its keep-out zones | [docs/head/INTERFACE.md](docs/head/INTERFACE.md) |
-| storage: the X1 plan, and the parked belt towers | [docs/storage/README.md](docs/storage/README.md) |
+| storage: the X1P plan, the earlier concept X1, and the parked belt towers | [docs/storage/README.md](docs/storage/README.md) |
 | why something was decided | [docs/adr/README.md](docs/adr/README.md) |
 | all other documents | [docs/README.md](docs/README.md) |
 | open work | GitHub issues |
