@@ -666,7 +666,7 @@ move to the right, send `G28 Y`.
 
 **Step 21.3** — Send `G28` again, so that the head is up, Y is at the back and the syringe is up. Move the X switch or its
 bumper to the right (about 26 mm, the owner gives the value). Remove the motor power. Push the head slowly to the left by hand until the switch clicks. The head must not touch the frame. Measure the smallest
-gap between the head and the left side of the frame at the click. Record it. If there is no gap, stop and tell the owner.
+gap between the head and the left side of the frame at the click. Record it. If the gap is less than 5 mm, stop and tell the owner.
 
 **Step 21.4** — Tell the owner the value. When the owner agrees, remove the `//` before
 `#define RMR_X_SWITCH_MOVED` in the same file. Build and install from Step I.2, not from Step I.1. The head

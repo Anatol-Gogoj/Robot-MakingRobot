@@ -312,6 +312,9 @@ def CheckGripperB():
              ("RMR_X_SWITCH_SHIFT", One("RMR_X_SWITCH_SHIFT"), 20, 40, "less, and the head meets the frame's left side (#545)"),
              ("RMR_CARRIAGE_X_MAX", One("RMR_CARRIAGE_X_MAX"), 700, 770, "770 is the right end"),
              ("RMR_CARRIAGE_Y_MAX", One("RMR_CARRIAGE_Y_MAX"), 140, 175, "the head meets the front rail at 176"),
+             # The frame stands still when an offset changes, so the sums have limits of their own, in G-code.
+             ("X minimum (switch shift + X offset)", One("RMR_X_SWITCH_SHIFT") + PerHead("RMR_HEAD_X_OFFSET", 2), 11, 30, "the head meets the left frame at 6.1"),
+             ("Y maximum (carriage + Y offset)", One("RMR_CARRIAGE_Y_MAX") + PerHead("RMR_HEAD_Y_OFFSET", 2), 160, 200, "the head with its camera meets the front rail at 206"),
              ("Z_MAX_POS", One("Z_MAX_POS"), 10, 40, "deeper, and the pad comes near the closed lid. #222 changes this line"),
              ("RMR_LID_CLEAR_Z", PerHead("RMR_LID_CLEAR_Z", 2), 0.1, 0.5, "the top of travel only. #222 changes this line")]
     for name, value, low, high, why in rules:

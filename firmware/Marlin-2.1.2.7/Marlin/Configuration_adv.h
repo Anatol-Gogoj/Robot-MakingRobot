@@ -3770,9 +3770,13 @@
  *   X_SWITCH_SHIFT      how far the X switch moves to the right (issue #545). Replace it with the taped value.
  *   CARRIAGE_X_MAX      today's right end, not tried with this head.
  *   CARRIAGE_Y_MAX      the head with its camera meets the front top rail at 176, with the camera's
- *                       size assumed. The fresh cartridge pick needs 168.7.
+ *                       size assumed. The fresh cartridge pick needs 168.7. Both stand at a fixed
+ *                       place, G-code Y 206 and 198.7; the carriage values are for an offset of 30.
+ *                       If the taped Y_OFFSET is larger, lower CARRIAGE_Y_MAX by the same amount.
  *   Z_MAX_POS 40        first day: the pad (h 390.8 at Z 0, not taped) stays at about h 351, over
- *                       the closed lid (h 338). Issue #222 replaces it with a limit for real work.
+ *                       the closed lid (h 338). With the pushers fully down their feet reach 9.95
+ *                       lower, about h 341: less than 3 over the lid, so keep them up there.
+ *                       Issue #222 replaces the 40 with a limit for real work.
  *   RMR_LID_CLEAR_Z     first day: the lid and the chuck move only with the head at the top. It must
  *                       stay below Z_MAX_POS. Issue #222 sets it too (46 by calculation, see RMR_GUARDS).
  * If a gap measured on the machine is too small, lower CARRIAGE_X_MAX or CARRIAGE_Y_MAX. At the X
