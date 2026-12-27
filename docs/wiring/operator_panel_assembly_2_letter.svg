@@ -147,7 +147,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="90.8" y="91.05" font-size="2.15">2 per riser; the frame's bracket kit, 2 screws and 2 sliding T-nuts each</text>
 <text x="15.2" y="94.55" font-size="2.15" text-anchor="end">11</text>
 <text x="16.8" y="94.55" font-size="2.15">VESA 100 mount plate</text>
-<text x="50.8" y="94.55" font-size="2.15">120 square, 3 thick ASSUMED</text>
+<text x="50.8" y="94.55" font-size="2.15">114.3 square, about 2.1 thick</text>
 <text x="89.2" y="94.55" font-size="2.15" text-anchor="end">1</text>
 <text x="90.8" y="94.55" font-size="2.15">the front plate of the tilt mount, Peerless PT630;</text>
 <text x="90.8" y="97.15" font-size="2.15">the mount: page 7</text>
@@ -214,7 +214,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="207.2" y="61.05" font-size="1.9" text-anchor="end">16 + 16</text>
 <text x="208.8" y="61.05" font-size="1.9">2 per corner bracket: the riser's side slot</text>
 <text x="208.8" y="63.4" font-size="1.9">and the rail's back slot</text>
-<text x="172.8" y="66.65" font-size="1.9">M4 x 8 socket head,</text>
+<text x="172.8" y="66.65" font-size="1.9">M4 x 8, 1 mm washer,</text>
 <text x="172.8" y="69" font-size="1.9">M4 roll-in T-nut</text>
 <text x="207.2" y="66.65" font-size="1.9" text-anchor="end">4</text>
 <text x="208.8" y="66.65" font-size="1.9">the VESA 100 mount plate to the spines'</text>
@@ -248,10 +248,10 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="172.8" y="107.45" font-size="1.9">Kit screw and sliding T-nut</text>
 <text x="199.8" y="107.45" font-size="1.9">slide the nuts in before the joint closes</text>
 <text x="266.2" y="107.45" font-size="1.9" text-anchor="end">4</text>
-<text x="172.8" y="110.7" font-size="1.9">M4 x 8 socket head,</text>
+<text x="172.8" y="110.7" font-size="1.9">M4 x 8, 1 mm washer,</text>
 <text x="172.8" y="113.05" font-size="1.9">M4 roll-in T-nut</text>
-<text x="199.8" y="110.7" font-size="1.9">tip 5 past the slot face</text>
-<text x="199.8" y="113.05" font-size="1.9">(3.9 to 5.5), plate ASSUMED</text>
+<text x="199.8" y="110.7" font-size="1.9">tip 4.9 past the slot face</text>
+<text x="199.8" y="113.05" font-size="1.9">(3.9 to 5.5), plate about 2.1</text>
 <text x="266.2" y="110.7" font-size="1.9" text-anchor="end">6</text>
 <text x="172.8" y="116.3" font-size="1.9">Collar nut</text>
 <text x="199.8" y="116.3" font-size="1.9">clamps 5 at most (measured)</text>
@@ -266,7 +266,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="10" y="155.88" font-size="2">-</text>
 <text x="12" y="155.88" font-size="2">The Ø22.3 control hole is the usual 22 mm device hole, not read off these parts' listings: cut one test hole first.</text>
 <text x="10" y="159.04" font-size="2">-</text>
-<text x="12" y="159.04" font-size="2">S2's legend plate (Ø60 x 1.5) and the VESA mount plate (120 square, 3 thick): assumed.</text>
+<text x="12" y="159.04" font-size="2">S2's legend plate (Ø60 x 1.5): assumed. The VESA mount plate's thickness (about 2.1) is scaled off the PT630's sheet.</text>
 <text x="10" y="162.2" font-size="2">-</text>
 <text x="12" y="162.2" font-size="2">The corner bracket's size is the kit's listing; the 2020 slot's depth and lip, which set the screw tips, are the brand's table: measure them on the</text>
 <text x="12" y="164.76" font-size="2">first piece.</text>

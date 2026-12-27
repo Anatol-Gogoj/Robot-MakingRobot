@@ -931,19 +931,18 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="184" y="108.5" font-size="2.15">Drop 4 M4 roll-in T-nuts into the spines'</text>
 <text x="184" y="111.25" font-size="2.15">back slots, 2 per spine, about 100 apart.</text>
 <text x="182" y="114.5" font-size="2.15">-</text>
-<text x="184" y="114.5" font-size="2.15">The VESA 100 mount plate (11) on 4 M4 x 8:</text>
-<text x="184" y="117.26" font-size="2.15">an M4 x 10 to 16 would bottom on the slot</text>
-<text x="184" y="120.01" font-size="2.15">floor. Tip 5 past the slot face with the</text>
-<text x="184" y="122.76" font-size="2.15">plate's 3 ASSUMED: check it on the real</text>
-<text x="184" y="125.51" font-size="2.15">plate.</text>
+<text x="184" y="114.5" font-size="2.15">The VESA 100 mount plate (11) on 4 M4 x 8, a</text>
+<text x="184" y="117.26" font-size="2.15">1 mm washer under each: an M4 x 10 to 16</text>
+<text x="184" y="120.01" font-size="2.15">would bottom on the slot floor. Tip 4.9 past</text>
+<text x="184" y="122.76" font-size="2.15">the slot face with a plate 2.1 thick: check</text>
+<text x="184" y="125.51" font-size="2.15">it on the real plate.</text>
 <text x="182" y="128.76" font-size="2.15">-</text>
-<text x="184" y="128.76" font-size="2.15">The plate belongs to the tilt mount (PT630):</text>
-<text x="184" y="131.52" font-size="2.15">it is about 2.1 thick and takes a 1 mm</text>
-<text x="184" y="134.27" font-size="2.15">washer under each screw. The mount and how</text>
-<text x="184" y="137.02" font-size="2.15">it goes on the gantry: page 7. Two people</text>
-<text x="184" y="139.77" font-size="2.15">hang the panel.</text>
-<text x="182" y="143.02" font-size="2.15">-</text>
-<text x="184" y="143.02" font-size="2.15">Leave a service loop in every cable between</text>
-<text x="184" y="145.78" font-size="2.15">the box and the panel, for the slide of 225</text>
-<text x="184" y="148.53" font-size="2.15">and for a future gas spring arm (#438).</text>
+<text x="184" y="128.76" font-size="2.15">The plate is the front plate of the tilt</text>
+<text x="184" y="131.52" font-size="2.15">mount (PT630). The mount and how it goes on</text>
+<text x="184" y="134.27" font-size="2.15">the gantry: page 7. Two people hang the</text>
+<text x="184" y="137.02" font-size="2.15">panel.</text>
+<text x="182" y="140.27" font-size="2.15">-</text>
+<text x="184" y="140.27" font-size="2.15">Leave a service loop in every cable between</text>
+<text x="184" y="143.02" font-size="2.15">the box and the panel, for the slide of 225</text>
+<text x="184" y="145.78" font-size="2.15">and for a future gas spring arm (#438).</text>
 </svg>

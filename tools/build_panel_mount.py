@@ -64,8 +64,10 @@ Assumed = {
     "PlugLargeL": (65.0, "GX16 inline pair, mated, without strain reliefs", "measure the first pair"),
     "PlugSmallD": (16.0, "GX12 inline pair, outside", "measure the first pair"),
     "PlugSmallL": (55.0, "GX12 inline pair, mated, without strain reliefs", "measure the first pair"),
-    "PlugCableD": (9.0, "the cables at the plugs", "measure them"),
+    "PlugCableD": (7.5, "the thickest cable at the plugs, 5 x 22 AWG continuous flex", "measure them"),
     "KitNut": ((10.0, 10.0, 3.2), "the bracket kit's slide-in M5 nut: width, length, thickness", "measure one"),
+    "DropNut": ((8.0, 12.0, 3.8), "drop-in M5 nut for the top member's top slot, whose ends are closed: width, length, thickness. "
+                "Such nuts sit loose in this rail until they are tight", "try one first, then measure it"),
     "Torque": (2.0, "tightening torque of the four lock screws, Nm", "bench test"),
     "Friction": (0.2, "friction of screw threads and of aluminum on aluminum", "bench test"),
     "PushN": (200.0, "a hard hit on the E-stop, N", "-"),
@@ -87,7 +89,7 @@ Pt = {
     "FlangeX": (41.8, "scaled"), "FlangeT": (1.9, "scaled"),
     "Depth": (51.05, "print"), "PivotV": (38.1, "scaled"),
     "UpperV": (35.9, "scaled"), "UpperW": (48.0, "scaled"),
-    "HeadX": (51.8, "scaled"), "HeadD": (11.0, "scaled"), "HandleX": (81.3, "scaled"), "HubD": (16.1, "scaled"),
+    "HeadX": (51.8, "scaled"), "NutX": (34.0, "scaled"), "HeadD": (11.0, "scaled"), "HandleX": (81.3, "scaled"), "HubD": (16.1, "scaled"),
     "LeverL": (46.6, "scaled"), "LeverW": (10.5, "scaled"),
     "TiltUp": (5.0, "print"), "TiltDown": (15.0, "print"),
 }
@@ -111,12 +113,13 @@ MidH = (A("MiddleTopH") - S20, A("MiddleTopH"))
 HoleH = 463.0                               # lower hole of the tilt mount = center line of the low crossbar
 PivotH = HoleH - P("HoleLowW")
 CrossH = (HoleH, PivotH + P("HoleTopW"))    # center lines of the crossbars
-ExtraHoleX = -30.0                          # two holes drilled in the wall plate, onto the crossbars
+ExtraHoleX = -27.0                          # two holes drilled in the wall plate, onto the crossbars
 FootH = 345.0                               # center line of the middle member
 PadS, PadHt, PadT = 20.0, 18.0, 5.0         # steel pad under a foot screw's head
 AngleLeg, AngleT, AngleL = 25.4, 3.175, 20.0   # 1 x 1 x 1/8 in aluminum angle with sharp corners
 HangerUpHole = 17.0                         # hole of the leg on the upright, above the member's top
 HangerFlat = 20.0                           # the leg on the member is cut to the member's width
+LockHole = 6.0                              # in the leg on the member: the screw passes the button head only when pushed back
 LongNut = (10.0, 30.0, 3.0)                 # width, length, thickness: steel bar, tapped M5 in the middle
 StopX = 418.0                               # left stop: a washer 10 across under an M5 screw
 
@@ -128,7 +131,7 @@ ShelfT, SeatT = 5.0, 6.0                    # under the uprights; under the memb
 SeatY = FrontY + 1.0                        # the thicker seat starts behind the uprights
 PlateY = (-64.0, -60.0)
 PlateH = (354.0, 404.0)
-LegX = ((571.0, 577.0), (633.0, 639.0))
+LegX = ((567.0, 573.0), (640.0, 646.0))
 LegY = (-64.0, -52.0)
 CarScrewX = (581.0, 645.0)
 CarSink = 0.7                               # countersunk heads this far below the face
@@ -136,6 +139,9 @@ PlugPitch = 22.0
 PlugX = [(CarX[0] + CarX[1]) / 2 + (i - 1.5) * PlugPitch for i in range(4)]
 Plugs = [("status light, 24 V", "GX16, 8 pins", "Large"), ("status light, signals", "GX12, 5 pins", "Small"),
          ("E-stop loop", "GX16, 9 pins", "Large"), ("5 V feed", "type open", "Large")]
+PlugH = PlateH[0] - 5.0                      # lower ends of the plugs: just above the foot screws' key, for the bend over them
+Notch = (606.0, 632.0, -50.0)               # X, X, Y: in the shelf, for the cables without a plug pair here (USB, screen)
+ThroughD = 8.0                              # room for them, between the plate and the foot screws' heads
 RidgeX, RidgeS = 6.0, 3.0                   # two ridges per plug, 45 degrees
 StrapW, StrapH = 4.0, 12.0
 StrapRowH = (364.0, 384.0)                  # lower edges of the two rows of strap slots
@@ -166,6 +172,32 @@ CutList = [("Upright", "2020", 2, UpH[1] - UpH[0]), ("Crossbar", "2020", 2, UpX[
 
 Lines, Failed = [], []
 Kept = {}                    # shapes that are slow to make
+
+
+def ThroughX():
+    """The cables without a plug pair here, side by side in the shelf's notch."""
+    return Notch[0] + 4.5, (Notch[0] + Notch[1]) / 2, Notch[1] - 4.5
+
+
+def KeyFree():
+    """The ranges of D in which neither a leg of the carrier nor a cable stands in front of a foot screw."""
+    r = A("PlugCableD") / 2
+    bars = list(LegX) + [(x - r, x + r) for x in PlugX] + [(x - ThroughD / 2, x + ThroughD / 2) for x in ThroughX()]
+    shut = sorted((x - b - KeyR, x - a + KeyR) for x in UpX for a, b in bars)
+    out, at = [], 0.0
+    for lo, hi in shut:
+        if lo > at and at < Travel:
+            out.append((at, min(lo, Travel)))
+        at = max(at, hi)
+    if at < Travel:
+        out.append((at, Travel))
+    return [(math.ceil(a), math.floor(b)) for a, b in out if math.floor(b) - math.ceil(a) >= 3]
+
+
+def TestPull(force=300.0):
+    """The bench test: the force at S2's height, and the same moment about the top member at a place on the upright: (N, h)."""
+    mid, h = TopH - S20 / 2, UpH[1] - 10.0
+    return math.ceil(force * (Loads()[0][2] - mid) / (h - mid) / 10.0) * 10.0, h
 
 
 def Say(text=""):
@@ -267,7 +299,7 @@ def SlotNut(face, into, along, size, bore):
 def Hanger(x):
     s = Box(x - AngleL / 2, x + AngleL / 2, FrontY, FrontY + HangerFlat, TopH, TopH + AngleT)
     s = s.fuse(Box(x - AngleL / 2, x + AngleL / 2, FrontY, FrontY + AngleT, TopH, TopH + AngleLeg)).removeSplitter()
-    s = s.cut(Cyl(W.HoleM5, (x, FrontY / 2, TopH - 1), (x, FrontY / 2, TopH + 6)))
+    s = s.cut(Cyl(LockHole, (x, FrontY / 2, TopH - 1), (x, FrontY / 2, TopH + 6)))
     return s.cut(Cyl(W.HoleM5, (x, FrontY - 1, TopH + HangerUpHole), (x, FrontY + 6, TopH + HangerUpHole)))
 
 
@@ -293,7 +325,12 @@ def Carrier(lift=0.0, plateY=PlateY):
             tri = [V(x + dx - RidgeS, plateY[0], PlateH[0]), V(x + dx + RidgeS, plateY[0], PlateH[0]),
                    V(x + dx, plateY[0] - RidgeS, PlateH[0])]
             s = s.fuse(Part.Face(Part.makePolygon(tri + tri[:1])).extrude(V(0, 0, PlateH[1] - PlateH[0])))
+    # a 45 degree foot under the right leg's end, for printing (the left leg lies on the bed)
+    a, e = LegX[1][0], LegY[1] - plateY[1] if plateY == PlateY else 8.0
+    tri = [V(a - e, plateY[1], PlateH[0]), V(a, plateY[1], PlateH[0]), V(a, plateY[1] + e, PlateH[0])]
+    s = s.fuse(Part.Face(Part.makePolygon(tri + tri[:1])).extrude(V(0, 0, 8.0)))
     s = s.removeSplitter()
+    s = s.cut(Box(Notch[0], Notch[1], plateY[0] - 1, Notch[2], CarLowH - 1, CarLowH + ShelfT + 1))
     for x in [PlugX[0] - PlugPitch / 2 + i * PlugPitch for i in range(5)]:
         for h in StrapRowH:
             s = s.cut(Box(x - StrapW / 2, x + StrapW / 2, plateY[0] - 5, plateY[1] + 12, h, h + StrapH))
@@ -318,8 +355,11 @@ def PlugSolids(plateY=PlateY):
         r = d / 2
         off = max(r, math.sqrt(2) * r + RidgeS - reach) if reach < r else r
         y = plateY[0] - off
-        out["Ref_plug_%d" % (i + 1)] = Cyl(d, (PlugX[i], y, PlateH[0]), (PlugX[i], y, PlateH[0] + l))
-        out["Ref_plug_cable_%d" % (i + 1)] = Cyl(A("PlugCableD"), (PlugX[i], y, BoxOutH), (PlugX[i], y, PlateH[0]))
+        out["Ref_plug_%d" % (i + 1)] = Cyl(d, (PlugX[i], y, PlugH), (PlugX[i], y, PlugH + l))
+        out["Ref_plug_cable_%d" % (i + 1)] = Cyl(A("PlugCableD"), (PlugX[i], y, BoxOutH), (PlugX[i], y, PlugH))
+    y = plateY[1] + ThroughD / 2 + 0.5              # behind the plate
+    for i, x in enumerate(ThroughX()):
+        out["Ref_plug_through_%d" % (i + 1)] = Cyl(ThroughD, (x, y, BoxOutH), (x, y, PlateH[1]))
     return out
 
 
@@ -353,9 +393,9 @@ def TiltWall():
         s = Cyl(6.0, (x + x0, y, h), (x + x1, y, h)).fuse(Cyl(d, (x + hx0, y, h), (x + hx1, y, h)))
         rods[name] = s.removeSplitter()
     hx = P("HeadX")
-    Rod("PT630_screw_left_low", yp, PivotH, -hx, -35.0, -hx, -44.5, P("HeadD"))
-    Rod("PT630_screw_left_top", yu, hu, -hx, -35.0, -hx, -44.5, P("HeadD"))
-    Rod("PT630_screw_right_low", yp, PivotH, 35.0, hx, 44.5, hx, P("HeadD"))
+    Rod("PT630_screw_left_low", yp, PivotH, -hx, -P("NutX"), -hx, -44.5, P("HeadD"))
+    Rod("PT630_screw_left_top", yu, hu, -hx, -P("NutX"), -hx, -44.5, P("HeadD"))
+    Rod("PT630_screw_right_low", yp, PivotH, P("NutX"), hx, 44.5, hx, P("HeadD"))
     Rod("PT630_handle", yu, hu, 32.0, 47.2, 47.2, 77.6, P("HubD"))
     lever = Box(x + 66.0, x + P("HandleX"), yu - P("LeverW") / 2, yu + P("LeverW") / 2, hu - P("LeverL"), hu)
     rods["PT630_handle"] = rods["PT630_handle"].fuse(lever).removeSplitter()
@@ -437,7 +477,7 @@ def Moving(tilt=Tilt):
         m["Hanger_" + side] = Hanger(x)
         n = {"left": 1, "right": 2}[side]
         m["Lock_screw_%d_top_%s" % (n, side)] = Screw((x, FrontY / 2, TopH), down, 8, "M5", AngleT)
-        m["Nut_top_" + side] = SlotNut((x, FrontY / 2, TopH), down, right, kit, 5.0)
+        m["Nut_top_" + side] = SlotNut((x, FrontY / 2, TopH), down, right, A("DropNut"), 5.0)
         up = (x, FrontY, TopH + HangerUpHole)
         m["Hanger_screw_" + side] = Screw(up, (0, -1, 0), 8, "M5", AngleT, "button")
         m["Hanger_nut_" + side] = SlotNut(up, (0, -1, 0), (0, 0, 1), kit, 5.0)
@@ -491,7 +531,7 @@ def Fixed():
     s = (StopX, FrontY / 2, TopH)
     f["Stop_screw"] = Screw(s, down, 6, "M5", WasherM5)
     f["Stop_washer"] = Washer(s, down, 0.0, WasherM5, 10.0, 5.3)
-    f["Stop_nut"] = SlotNut(s, down, right, A("KitNut"), 5.0)
+    f["Stop_nut"] = SlotNut(s, down, right, A("DropNut"), 5.0)
     return f
 
 
@@ -513,7 +553,8 @@ def Light():
 
 
 def PanelSolids(tilt=Tilt):
-    """The parts of 13-10, placed on the tilt mount. Its ArmPlate is left out: the PT630's front plate takes its place. 13-10
+    """The parts of 13-10, placed on the tilt mount. Its ArmPlate is left out: it is a block with an
+    assumed thickness that stands for the tilt mount's front plate, which is here the PT630's own and is checked instead. 13-10
     draws the spines as plain bars; here they get their slots, because the panel's four bolts end in them."""
     if "panel" not in Kept:
         doc = FreeCAD.openDocument(os.path.join(Root, "CAD", "13_control_box", "13-10_Operator_panel_v01.FCStd"), True)
@@ -609,8 +650,6 @@ def KeyRooms(d):
         x = x - d
         h0 = TopH + AngleT + Head["M5"][1]
         arm = h0 - 2.5 + 29.0
-        a = Cyl(2 * r, (x, y, h0), (x, y, arm)).fuse(
-            Part.makeCylinder(74.0, 2 * r, V(x, y, arm - r), V(0, 0, 1), 90).copy())
         q = Part.makeCylinder(74.0, 2 * r, V(0, 0, 0), V(0, 0, 1), 90)       # +X to +Y
         q.rotate(V(0, 0, 0), V(0, 0, 1), 90)                                 # +Y to -X
         q.translate(V(x, y, arm - r))
@@ -622,7 +661,7 @@ def KeyRooms(d):
     for n, x in zip((3, 4), UpX):
         x = x - d
         yh = UpY[0] - PadT - Head["M5"][1]
-        out["Key_%d_front" % n] = Cyl(12.0, (x, yh, FootH), (x, yh - 200.0, FootH))
+        out["Key_%d_front" % n] = Cyl(2 * KeyR, (x, yh, FootH), (x, yh - 200.0, FootH))
     return out
 
 
@@ -632,7 +671,7 @@ def Loads():
     sx, sz = [(x, z) for n, _, x, z in W.OpControls if n == "S2"][0]
     s2 = PanelPoint(sx, -W.OpPlateT - W.OpFront["estop"][1], sz)
     pull = f * (s2[2] - (TopH - S20 / 2)) / ((TopH - S20 / 2) - FootH)
-    clamp = A("Torque") / (0.2 * 0.005)
+    clamp = A("Torque") / (A("Friction") * 0.005)
     slip = 4 * clamp * A("Friction")
     side = f * abs(s2[1] - UpY[0]) / 1000.0                       # Nm about the vertical
     lever = (S20 / 2, abs(ExtraHoleX) + S20 / 2)
@@ -645,7 +684,7 @@ def Calc():
     Say("  E-stop S2 stands at X %.0f, Y %.0f, h %.0f. A push of %.0f N on it pulls %.0f N on the left foot's nut."
         % (s2[0], s2[1], s2[2], A("PushN"), pull))
     Say("  %.0f Nm on an M5 clamps about %.0f N. A maker of 6 mm slot nuts allows 2.5 Nm on M4, about %.0f N"
-        % (A("Torque"), clamp, 2.5 / (0.2 * 0.004)))
+        % (A("Torque"), clamp, 2.5 / (A("Friction") * 0.004)))
     Say("  (Bosch Rexroth, catalog 8981 500 201, 12/09, page 4-1). No maker's load for an M5 nut in this rail was found.")
     Say("  Four screws hold %.0f N against sliding (friction %.1f)." % (slip, A("Friction")))
     Say("  %.0f N sideways on S2 turns the tilt mount with %.0f Nm. Its two own screws alone would carry %.0f N each, with the two"
@@ -653,6 +692,19 @@ def Calc():
     Say("  drilled holes the left pair carries about %.0f N each." % (side * 1000 / lever[1] / 2))
     Check(pull < clamp, "the push on S2 pulls less than the foot screw clamps: %.0f of %.0f N" % (pull, clamp))
     Check(2 * A("PushN") < slip / 2, "a sideways push of %.0f N cannot slide the mount: %.0f N held" % (A("PushN"), slip))
+    w = A("MassKg") * 9.81
+    ahead = FrontY / 2 - PanelPoint(0, 0, 0)[1]
+    drop = TopH - FootH
+    lean = math.degrees(math.atan(((LockHole - 5.0) / 2 + (W.SlotOpen - 5.0) / 2) / drop))
+    Say("  All four lock screws loose: %.0f N, %.0f in front of the hangers at most, pull %.0f N forward on lock screws 1 and 2 and press"
+        % (w, ahead, w * ahead / drop))
+    Say("  the feet against the middle member. The screws' play in hole and slot lets the panel lean forward by %.1f degrees." % lean)
+    Say("  The hangers' two button screws carry the weight by friction: %.0f N hold %.0f N." % (2 * clamp * A("Friction"), w))
+    shear = 14.2 * 240.0                                # M5: 14.2 mm2 at 240 N/mm2, low for any steel screw
+    Check(w * ahead / drop < 0.1 * 2 * shear, "loose, the two top lock screws hold the panel by a tenth of what they take in shear, or less")
+    Check(2 * clamp * A("Friction") > 10 * w, "the hangers cannot slip down the uprights: 10 times the weight or more")
+    f, h = TestPull()
+    Say("  Bench test: %.0f N straight back at h %.0f on the left upright turns the mount as 300 N at S2 does." % (f, h))
     Check(side * 1000 / lever[1] / 2 < clamp / 2, "the tilt mount's screws keep half of their clamping force")
     Say()
 
@@ -719,13 +771,14 @@ def RunChecks():
     Say("Slide")
     movers = OnTheWay(everything, still, Travel)
     worst = []
-    d = 0.0
+    right = Gap(own, {"Ref_corner_plate": refs["Ref_corner_plate"]})
+    d = -math.floor(right[0])
     while d <= Travel + 1e-6:
         worst += Meet(Shift(movers, d), still)
         d += 2.5
-    Check(not worst, "every 2.5 mm from D = 0 to %.0f: %s" % (Travel, Tell(worst)))
-    right = Gap({k: v for k, v in own.items()}, {"Ref_corner_plate": refs["Ref_corner_plate"]})
-    Check(1.0 < right[0], "right stop: %.1f from the %s to the corner plate at D = 0" % (right[0], right[1]))
+    Check(not worst, "every 2.5 mm from D = %.0f to %.0f: %s" % (-math.floor(right[0]), Travel, Tell(worst)))
+    Check(1.0 < right[0] < 10.0, "right stop: %.1f from the %s to the corner plate at D = 0" % (right[0], right[1]))
+    Control(bool(Meet(Shift(own, -right[0] - 0.5), {"p": refs["Ref_corner_plate"]})), "D = %.1f, past the right stop" % (-right[0] - 0.5))
     stop = {k: fixed[k] for k in ("Stop_screw", "Stop_washer")}
     left = Gap(Shift(own, Travel), stop)
     Check(left[0] < 0.1, "left stop: %s touches %s at D = %.0f (%.2f)" % (left[1], left[2], Travel, left[0]))
@@ -733,8 +786,12 @@ def RunChecks():
     under = Gap({k: mount[k] for k in ("Upright_left", "Upright_right")},
                 {"Shelf": Box(CarX[0] - 300, CarX[1] + 300, PlateY[0], SeatY, CarLowH, CarLowH + ShelfT)})
     Check(under[0] >= 1.5, "the uprights pass %.1f over the carrier's shelf" % under[0])
-    Check(under[0] - GapPlay >= 1.0, "the gap of %.0f between the two front members may be off by %.2f: more, and the foot screws miss "
-          "their slot" % (MemberGap, GapPlay))
+    Check(under[0] - GapPlay >= 1.0, "with the gap of %.0f between the front members off by %.2f, all that the foot screws' holes allow, "
+          "the uprights still clear the shelf" % (MemberGap, GapPlay))
+    under = PivotH + P("WallTopW") - P("WallH")
+    top, d = PlugH + A("PlugLargeL"), A("PlugCableD")
+    Check(under - top - d / 2 >= 4 * d, "at the left end the tilt mount stands over the plugs: %.1f for the bend of a cable %.1f "
+          "thick, 4 times its thickness is %.1f" % (under - top - d / 2, d, 4 * d))
     behind = min(Gap(Shift({k: v for k, v in own.items() if k.startswith(("Pad", "Lock_screw"))}, dd),
                      {"Plug_carrier": fixed["Plug_carrier"]})[0] for dd in range(0, 226, 5))
     Check(behind >= 1.5, "pads and foot screws pass %.1f from the carrier" % behind)
@@ -759,16 +816,31 @@ def RunChecks():
         for n, s in keys.items():
             found = Meet({n: s}, dict(moved, **still))
             Check(not found, "D = %.0f, %s: %s" % (d, n, Tell(found)))
-    blocked = []
-    for n, x in zip((3, 4), UpX):
-        for a, b in LegX:
-            lo, hi = x - b - KeyR, x - a + KeyR
-            if hi > 0 and lo < Travel:
-                blocked.append((max(lo, 0.0), min(hi, Travel), n))
-    blocked.sort()
-    Say("      a carrier leg hides a foot screw at D = " + ", ".join("%.0f to %.0f (screw %d)" % b for b in blocked)
-        + ": move on by 13 there")
-    Check(all(not lo <= d <= hi for lo, hi, _ in blocked for d in Stations), "no foot screw is hidden at D = 0, 125, 225")
+    at = (UpX[0], FrontY, TopH + HangerUpHole)
+    Control(bool(Meet({"k": KeyRooms(0.0)["Key_1_short_arm"]}, {"s": Screw(at, (0, -1, 0), 8, "M5", AngleT)})),
+            "a socket head on the upright's leg of the hanger, in the way of the key for lock screw 1")
+    rods = {k: v for k, v in mount.items() if k.startswith(("PT630_screw", "PT630_handle", "PT630_wall"))}
+    keys = {"Key_%s" % n: Cyl(2 * KeyR, (PanelX + ExtraHoleX, UpY[0] - P("WallT") - WasherM5 - Head["M5"][1], h),
+                              (PanelX + ExtraHoleX, UpY[0] - 90.0, h)) for n, h in zip(("low", "high"), CrossH)}
+    g = Gap(keys, rods)
+    Check(g[0] > 1.0, "key for the drilled holes' screws, front plate off: %.1f from the %s, with 1 of air in the key" % g[::2])
+    yu, hu = UpY[0] - P("UpperV"), PivotH + P("UpperW")
+    ring = Cyl(2 * P("LeverL") + 6.0, (PanelX + 66.0, yu, hu), (PanelX + P("HandleX"), yu, hu))
+    g = Gap({"handle": ring}, dict(panel, **{k: v for k, v in own.items() if not k.startswith("PT630")}))
+    Check(g[0] > 2.0, "the handle can turn a full circle: %.1f to the %s" % g[::2])
+    free = KeyFree()
+    Say("      a leg or a cable stands in front of a foot screw, except at D = " + ", ".join("%d to %d" % f for f in free))
+    Check(all(any(lo <= d <= hi for lo, hi in free) for d in Stations), "both foot screws can be reached at D = 0, 125 and 225")
+    for n, back in ((1, 0.5), (0, 0.0)):
+        path = {}
+        for k in range(1, 26):
+            path["s%d" % k] = Screw((UpX[0], FrontY / 2 + back, TopH + k), (0, 0, -1), 8, "M5", AngleT)
+        hit = Meet(path, {k: mount[k] for k in ("Hanger_left", "Hanger_screw_left", "Upright_left")})
+        if n:
+            Check(not hit, "lock screw 1 can go in past the hanger's button head, pushed %.1f back in its %.0f hole: %s"
+                  % (back, LockHole, Tell(hit)))
+        else:
+            Control(bool(hit), "the same screw held in the middle of its hole")
     hold = A("BracketHoleIn")
     Control(BracketClash(hold, W.BracketLegT, "M5"), "the kit's cast bracket with holes %.0f from the corner, two socket heads" % hold)
     Control(BracketClash(hold, W.BracketLegT, "button"), "the same with a button head on the upright")
@@ -795,6 +867,12 @@ def RunChecks():
     s2 = Loads()[0]
     Check(s2[2] > PivotH, "at %.0f up the tilt mount stands at its end, and S2 (h %.0f) is above the pivot (h %.1f): a push on S2 "
           "goes into that end, not into the handle's clamp" % (Tilt, s2[2], PivotH))
+    ahead, tilt = P("Depth") - P("PivotV"), math.radians(Tilt)
+    deep = P("PivotV") + ahead * math.cos(tilt) - P("AdapterW") * math.sin(tilt)
+    Say("      ASSUMED, from sizes scaled off the sheet: the middle of the front plate stands %.1f + %.1f cos %.0f - %.1f sin %.0f = %.1f"
+        % (P("PivotV"), ahead, Tilt, P("AdapterW"), Tilt, deep))
+    Say("      in front of the uprights. The first plan had 56 (a block 53 deep and ArmPlate, 3), so the panel is %.1f closer." % (56 - deep))
+    Say("      %.0f up is the end of the PT630's travel. There is no reserve." % Tilt)
     c = PanelPoint(0, 0, 0)
     Check(abs(c[2] - PanelH) < 0.5, "the panel's middle: X %.1f, Y %.1f, h %.1f" % c)
     Say()
@@ -847,9 +925,9 @@ def SaveDoc(doc, path):
 
 
 def PrintPose():
-    """The carrier on its left end: every wall stands upright, the longest bridge is the window between the legs' edges."""
+    """The carrier on its left end: every wall stands upright. The right leg is a bridge of 20 between shelf and plate."""
     s = Carrier()
-    s.rotate(V(0, 0, 0), V(0, 1, 0), 90)
+    s.rotate(V(0, 0, 0), V(0, 1, 0), -90)
     b = s.BoundBox
     if max(b.XLength, b.YLength) > W.OpPrintBed - 6.0:
         raise RuntimeError("the carrier does not fit the print bed")
