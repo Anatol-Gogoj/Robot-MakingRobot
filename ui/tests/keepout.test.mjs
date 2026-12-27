@@ -5,8 +5,10 @@
 // 1  The generated table: both pages carry the same RMR-KEEPOUT block, and its zones equal the
 //    firmware header's (keepout_zones.h) and the generator's report (the ZONE lines of
 //    CAD/16_head_interface/16-00_Head_interface_v01_checks.txt), name for name and number for number.
-// 2  Each page's KEEPOUT setting matches the firmware build: enabled = KEEPOUT_GATE, head = RMR_HEAD,
-//    limits = the soft endstops; and ARC_SUPPORT is off (G2/G3 would bypass the gate).
+// 2  Each page's settings match the firmware build: KEEPOUT.enabled = KEEPOUT_GATE, HEAD = RMR_HEAD, and both rows of HEADS =
+//    the soft endstops and the Y offset of a build for that head (#542). With the other head in the firmware, or with
+//    Gripper-B on a page that has the syringe at today's place, the comparison fails. ARC_SUPPORT is off (G2/G3 would
+//    bypass the gate).
 // 3  The page's keepoutGate() gives the reference gate's answer for every test vector the generator
 //    wrote (ui/tests/keepout-vectors.json); tools/keepout_host_test.py does the same for the firmware.
 // 4  With the mirror on: a move into a zone is not sent, an allowed one is, and wherever the page does
@@ -18,6 +20,7 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
 import { loadUI } from './harness.mjs';
+import { configAdv, headBuild, selectedHead, withHead } from './firmware-heads.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -62,16 +65,23 @@ const sameRows = (a, b) => a.length === b.length && a.every((r, i) => r[0] === b
 
 // The firmware build's settings
 const cfgAdv = lf(readFileSync(join(fw, 'Configuration_adv.h'), 'utf8'));
-const cfg = lf(readFileSync(join(fw, 'Configuration.h'), 'utf8'));
 const defined = (text, name) => new RegExp('^\\s*#define\\s+' + name + '\\b', 'm').test(text);
 const defval = (text, name) => { const m = text.match(new RegExp('^\\s*#define\\s+' + name + '\\s+(\\S+)', 'm')); return m ? m[1] : null; };
-const num = name => { let v = defval(cfg, name); while (v !== null && !/^-?[\d.]+$/.test(v)) v = defval(cfg, v); return v === null ? null : +v; };
 const fwSetting = {
   enabled: defined(cfgAdv, 'KEEPOUT_GATE'),
-  head: { RMR_HEAD_GRIPPER_A: 'A', RMR_HEAD_GRIPPER_B: 'B' }[defval(cfgAdv, 'RMR_HEAD')] || null,
-  limits: { X: [num('X_MIN_POS'), num('X_MAX_POS')], Y: [num('Y_MIN_POS'), num('Y_MAX_POS')],
-            Z: [num('Z_MIN_POS'), num('Z_MAX_POS')], B: [num('J_MIN_POS'), num('J_MAX_POS')] },
+  head: selectedHead(cfgAdv),
 };
+// What in a page does not belong to a firmware with this Configuration_adv.h: [] when all fits
+function misfits(ui, adv) {
+  const out = [], page = { HEAD: ui.ev('HEAD'), HEADS: ui.ev('HEADS'), KEEPOUT: ui.ev('KEEPOUT'), place: ui.ev('SYRINGE').place };
+  const differ = (what, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) out.push(`${what}: page ${JSON.stringify(a)}, firmware ${JSON.stringify(b)}`); };
+  differ('HEAD and RMR_HEAD', page.HEAD, selectedHead(adv));
+  for (const h of ['A', 'B']) differ('HEADS.' + h, page.HEADS[h], headBuild(adv, h));
+  differ('KEEPOUT.head', page.KEEPOUT.head, selectedHead(adv));
+  differ('KEEPOUT.limits', page.KEEPOUT.limits, headBuild(adv, selectedHead(adv)).limits);
+  if (page.HEAD === 'B' && page.place !== 'new') out.push('Gripper-B needs SYRINGE.place new');
+  return out;
+}
 const vectors = JSON.parse(readFileSync(join(here, 'keepout-vectors.json'), 'utf8')).cases;
 const report = reportZones(), header = headerZones();
 
@@ -104,8 +114,11 @@ for (const FILE of pages) {
   for (const key of Object.keys(HEADS)) ok(`the page's ${HEADS[key][1]} table equals the report`, sameRows(page[key], report[key]));
   const setting = ev('KEEPOUT');
   ok('KEEPOUT.enabled matches KEEPOUT_GATE', setting.enabled === fwSetting.enabled, [setting.enabled, fwSetting.enabled]);
-  ok('KEEPOUT.head matches RMR_HEAD', setting.head === fwSetting.head, [setting.head, fwSetting.head]);
-  ok('KEEPOUT.limits match the soft endstops', JSON.stringify(setting.limits) === JSON.stringify(fwSetting.limits), [setting.limits, fwSetting.limits]);
+  const shipped = loadUI(FILE, undefined, null), other = fwSetting.head === 'A' ? 'B' : 'A';
+  ok('HEAD matches RMR_HEAD, and both rows of HEADS match the firmware (#542)', misfits(shipped, configAdv()).length === 0, misfits(shipped, configAdv()));
+  ok(`with Gripper-${other} in the firmware only, that comparison fails on HEAD`, misfits(shipped, withHead(configAdv(), other)).some(m => m.startsWith('HEAD and RMR_HEAD')), misfits(shipped, withHead(configAdv(), other)));
+  for (const h of ['A', 'B']) { const ui = loadUI(FILE, undefined, h); ok(`page and firmware both for Gripper-${h}: all fits`, misfits(ui, withHead(configAdv(), h)).length === 0, misfits(ui, withHead(configAdv(), h))); }
+  { const ui = loadUI(FILE, undefined, 'B'); ui.ev("SYRINGE.place = 'today'"); ok("Gripper-B with the syringe at today's place: the comparison fails", misfits(ui, withHead(configAdv(), 'B')).length === 1, misfits(ui, withHead(configAdv(), 'B'))); }
 
   console.log('\n3  keepoutGate() gives the reference answer for every vector');
   const gate = ev('keepoutGate');
@@ -314,7 +327,7 @@ for (const FILE of pages) {
   ev('progRun')(); await flush();
   rx('ok'); await flush(); await sleep(20);
   ok("the page's own refusal halts the program with nothing more sent", ev('progRunning') === false && JSON.stringify(wire) === JSON.stringify(['G90']), [ev('progRunning'), wire]);
-  ev("KEEPOUT.enabled = false"); ev(`KEEPOUT.head = '${fwSetting.head}'`);
+  ev("KEEPOUT.enabled = false"); ev('KEEPOUT.head = HEAD');
 }
 
 console.log(fails ? `\n${fails} FAILED` : '\nall passed');

@@ -778,6 +778,11 @@
   .uv-argon-fields.off > .seq-field { opacity: 0.45; }
   .seq-hint.bad { color: var(--red); }
 
+  /* Page and board do not fit, and controls of the other head (#542) */
+  .board-banner { background: var(--red); color: var(--on-red); font-weight: 700; font-size: 15px; line-height: 1.4; padding: 10px 16px; }
+  .board-banner[hidden] { display: none; }
+  .head-locked { opacity: 0.35; cursor: not-allowed; }
+
   /* Homing gate — Syringe / UV / Stamp stay locked until a full G28 */
   .seq-lock-banner {
     display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
@@ -836,6 +841,7 @@
     <button class="estop-btn" onclick="emergencyStop()">E-STOP</button>
   </div>
 </header>
+<div class="board-banner" id="boardBanner" role="alert" hidden></div>
 
 <div class="tab-bar">
   <button class="tab-btn active" id="tabbtn-manual" onclick="switchTab('manual')">Manual Control</button>
@@ -931,11 +937,11 @@
       <input type="range" id="servo0" min="90" max="170" value="90"
              oninput="document.getElementById('servo0Val').textContent=this.value+'°'">
       <span class="val" id="servo0Val">90° (closed)</span>
-      <button class="toggle-btn" onclick="setServo(0)">Set</button>
-      <button class="toggle-btn" onclick="document.getElementById('servo0').value=170;document.getElementById('servo0Val').textContent='170°';setServo(0)">Open</button>
-      <button class="toggle-btn" onclick="document.getElementById('servo0').value=90;document.getElementById('servo0Val').textContent='90°';setServo(0)">Close</button>
+      <button class="toggle-btn" id="servo0SetBtn" onclick="setServo(0)">Set</button>
+      <button class="toggle-btn" id="servo0OpenBtn" onclick="document.getElementById('servo0').value=170;document.getElementById('servo0Val').textContent='170°';setServo(0)">Open</button>
+      <button class="toggle-btn" id="servo0CloseBtn" onclick="document.getElementById('servo0').value=90;document.getElementById('servo0Val').textContent='90°';setServo(0)">Close</button>
       <input type="number" id="servo0Override" min="0" max="180" value="" placeholder="0-180" style="width:55px;margin-left:8px">
-      <button class="toggle-btn" onclick="let v=document.getElementById('servo0Override').value; if(v!=='') sendCmd('M280 P0 S'+v)">Override</button>
+      <button class="toggle-btn" id="servo0OverrideBtn" onclick="servo0OverrideSend()">Override</button>
     </div>
     <div class="servo-row">
       <label>Lid (P1)</label>
@@ -1158,8 +1164,8 @@
       <div class="pos-cell"><div class="axis-label">B Syr.Ht</div><div class="axis-val" id="posB">---</div></div>
     </div>
     <div class="pos-limits" style="margin-top:6px; font-size:12px; color:var(--text-dim)">
-      Firmware travel limits: X 0&ndash;770 &middot; Y 0&ndash;200 &middot; Z 0&ndash;186 &middot; A 0&ndash;343 &middot; B 0&ndash;295 &middot; C 0&ndash;125 mm.
-      <b>Y above 150 only on the right half (X &ge; 350)</b> &mdash; the left half fouls at high Y.
+      Firmware travel limits: X <span id="limX"></span> &middot; Y <span id="limY"></span> &middot; Z <span id="limZ"></span> &middot; A 0&ndash;195.242 &middot; B 0&ndash;295 &middot; C 0&ndash;125 &middot; U 0&ndash;225.877 mm.
+      <span id="limYNote"><b>Y above 150 only on the right half (X &ge; 350)</b> &mdash; the left half fouls at high Y.</span>
     </div>
     <div class="beam-row" id="beamRow" style="margin-top:8px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; font-size:12px; color:var(--text-dim)"
          title="Storage tower light beams (M757): 1 = broken, 0 = clear. A dark emitter or an unplugged feed also reads 1. Read-only.">
@@ -1532,8 +1538,8 @@
         <div class="seq-grid">
           <div class="seq-field"><label>Grab &rarr; move delay (s)</label><input type="number" id="stampGrabDelay" value="1" min="0" step="0.1"><span class="seq-hint">dwell after grip, before transit</span></div>
           <div class="seq-field"><label>Press hold time (s)</label><input type="number" id="stampHold" value="2" min="0" step="0.1"><span class="seq-hint">held against elastomer</span></div>
-          <div class="seq-field"><label>Press force &mdash; Z depth (mm)</label><input type="number" id="stampForce" value="167" min="0" max="186" step="0.5"><span class="seq-hint">deeper = more force</span></div>
-          <div class="seq-field"><label>Z for the Y move under the syringe, in and out (mm)</label><input type="number" id="stampLiftZ" value="75" min="0" max="186" step="1"><span class="seq-hint">the head goes down to this Z before Y carries it to the chuck, and back up to it before Y takes it out again: below the raised syringe, above the spin coater</span></div>
+          <div class="seq-field"><label>Press force &mdash; Z depth (mm)</label><input type="number" id="stampForce" value="167" min="0" step="0.5"><span class="seq-hint">deeper = more force</span></div>
+          <div class="seq-field"><label>Z for the Y move under the syringe, in and out (mm)</label><input type="number" id="stampLiftZ" value="75" min="0" step="1"><span class="seq-hint">the head goes down to this Z before Y carries it to the chuck, and back up to it before Y takes it out again: below the raised syringe, above the spin coater</span></div>
           <div class="seq-field full"><span class="seq-hint">Do not run this block on the machine until the syringe has moved to its new place (#583) and the press height is set (#572).</span></div>
           <div class="seq-field full">
             <label>Pick side (left / right stack)</label>
@@ -1596,6 +1602,109 @@ let readBuffer = '';
 let autoReportInterval = null;
 let cmdHistory = [];
 let historyIdx = -1;
+
+// ─── Head on the Z axis (#542) ───
+// HEAD must match RMR_HEAD in Configuration_adv.h, and each row of HEADS the limits and the Y offset (G-code less carriage)
+// that a build for that head has there (ui/tests/keepout.test.mjs checks both rows). Gripper-B needs the syringe at its new
+// place: SYRINGE.place 'new', as the firmware does. The page cannot see which head hangs on the machine.
+const HEADS = {
+  A: { limits: { X: [0, 770],  Y: [0, 200],  Z: [0, 186], B: [0, 295] }, yOffset: 0 },
+  B: { limits: { X: [16, 760], Y: [30, 200], Z: [0, 40],  B: [0, 295] }, yOffset: 30 },
+};
+const HEAD = 'A';   // must match RMR_HEAD
+const GRIPPER_LOCK_MSG = 'Gripper-A only: with Gripper-B, servo 0 drives the pushers';
+const STAMP_LOCK_MSG = "Stamp has only Gripper-A's places and heights";   // until #572
+function gripperLocked() { return HEAD === 'B'; }
+// For the gripper controls: true = locked, and says so. Also while the board does not fit: its servo 0 can be the pushers'. The console stays free: the pusher angles are found with a typed M280 P0.
+function gripperRefused() {
+  const why = gripperLocked() ? GRIPPER_LOCK_MSG : boardMisfit ? BOARD_MISFIT_MSG : null;
+  if (!why) return false;
+  logErr('Gripper: nothing sent. ' + why);
+  showToast(why, 'warn');
+  return true;
+}
+// For the Stamp block and a Run All with it: true = locked, and says so.
+function stampRefused(what) {
+  if (!gripperLocked()) return false;
+  logErr(what + ' blocked: ' + STAMP_LOCK_MSG);
+  showToast(what + ' not started: ' + STAMP_LOCK_MSG, 'error');
+  return true;
+}
+// A line that sets an angle on servo 0, as M280.cpp reads it (P and S with a number; "M280P0S90" too)
+function gripperLine(raw) {
+  const m = /^\??M280(?!\d)(.*)$/.exec(kpLine(raw)), p = m && /P *([-+]?\d+)/.exec(m[1]);
+  return !!p && +p[1] === 0 && /S *[-+]?\.?\d/.test(m[1]);
+}
+function servo0OverrideSend() {
+  if (gripperRefused()) return;
+  const v = document.getElementById('servo0Override').value;
+  if (v !== '') sendCmd('M280 P0 S' + v);
+}
+// What the markup leaves to the table: called once, when the page loads.
+const GRIPPER_ONLY = ['servo0', 'servo0SetBtn', 'servo0OpenBtn', 'servo0CloseBtn', 'servo0Override', 'servo0OverrideBtn'];
+function headUiApply() {
+  const lim = HEADS[HEAD].limits;
+  ['X', 'Y', 'Z'].forEach(a => { document.getElementById('lim' + a).textContent = lim[a].join('–'); });
+  // The markup's note is for Gripper-A and the syringe at today's place. For Gripper-B the syringe guard's column rule is the limit.
+  if (HEAD === 'B') document.getElementById('limYNote').textContent = 'Left of X ' + SYRINGE.sideX + ' keep Y at ' + SYRINGE.columnY + ' or less (syringe guard).';
+  ['stampForce', 'stampLiftZ'].forEach(id => { document.getElementById(id).max = lim.Z[1]; });
+  if (gripperLocked()) GRIPPER_ONLY.forEach(id => {
+    const el = document.getElementById(id);
+    el.disabled = true; el.title = GRIPPER_LOCK_MSG; el.classList.add('head-locked');
+  });
+}
+
+// ─── Does this page fit the board? (#542) ───
+// After a bridge connect and after the firmware's 'start' the page asks M211 (homeQuery) and compares the limits of X, Y and Z
+// with its own. Every firmware has M211, and Gripper-A's limits are older than #542, so an older board fits this page.
+//   max less min   differs between the heads, and no G92 or M206 changes it. Different: the banner, and no run starts.
+//   both ends      see a wrong head offset too, but a G92 or an M206 moves them. So they count only where none can exist: the
+//                  page saw the 'start' and no such line since (kpFrameSure). Anywhere else they only warn in the log.
+// No answer, or a line the page cannot read: no banner. The board cannot tell which head is mounted, so neither can this.
+const BOARD_LIMITS_CMD = 'M211';
+const BOARD_LIMITS_TOL = 0.02;   // mm: M211 prints two decimals
+const BOARD_MISFIT_MSG = 'This page is for Gripper-' + HEAD + ', the board is built for other limits. Open the page that belongs to the firmware.';
+let boardMisfit = false;
+// { X: [min, max], ... } from the line of M211_report(), or null. Only the whole line counts:
+//   "  Min:  X0.00 Y0.00 Z0.00 A0.00 B0.00 C0.00 U0.00   Max:  X770.00 Y200.00 ..."   (processLine gets it trimmed)
+function boardLimitsParse(line) {
+  const m = /^\s*Min:((?: +[A-Z]-?\d+\.\d+)+) +Max:((?: +[A-Z]-?\d+\.\d+)+)\s*$/.exec(String(line || ''));
+  if (!m) return null;
+  const ends = s => Object.fromEntries([...s.matchAll(/([A-Z])(-?[\d.]+)/g)].map(w => [w[1], +w[2]]));
+  const lo = ends(m[1]), hi = ends(m[2]);
+  return ['X', 'Y', 'Z'].every(a => a in lo && a in hi) ? Object.fromEntries(['X', 'Y', 'Z'].map(a => [a, [lo[a], hi[a]]])) : null;
+}
+function boardLimitsRx(line) {
+  const got = boardLimitsParse(line);
+  if (!got || okLedger.some(e => /^M118(?!\d).*Min:/.test(e.cmd))) return;   // an M118 can print the very same line
+  const want = HEADS[HEAD].limits, off = (x, y) => Math.abs(x - y) > BOARD_LIMITS_TOL;
+  const span = ['X', 'Y', 'Z'].some(a => off(got[a][1] - got[a][0], want[a][1] - want[a][0]));
+  const ends = ['X', 'Y', 'Z'].some(a => off(got[a][0], want[a][0]) || off(got[a][1], want[a][1]));
+  const text = l => ['X', 'Y', 'Z'].map(a => a + ' ' + l[a].join(' to ')).join(', ');
+  const both = 'the board says ' + text(got) + '; this page has ' + text(want);
+  if (span || (ends && kpFrameSure)) boardFitSet(true, both);
+  else if (!ends) boardFitSet(false);
+  else {
+    // This page did not see that shift. Known now, so the mirrors and rangeCheck leave these axes to the firmware until they home.
+    ['X', 'Y', 'Z'].forEach(a => { if (off(got[a][0], want[a][0]) || off(got[a][1], want[a][1])) kpShift.add(a); });
+    logErr('Board check: warning, the limits are shifted: ' + both + '. A G92 or an M206 does that; without one, page and firmware do not belong together.');
+  }
+}
+function boardFitSet(misfit, why) {
+  if (misfit && !boardMisfit) logErr('Board check: ' + BOARD_MISFIT_MSG + ' No run starts until then. In detail: ' + why + '.');
+  if (!misfit && boardMisfit && isConnected) logInfo('Board check: page and board fit.');
+  boardMisfit = misfit;
+  const b = document.getElementById('boardBanner');
+  b.textContent = misfit ? BOARD_MISFIT_MSG : '';
+  b.hidden = !misfit;
+}
+// true = OK to start; false = refused (and says why). A run that goes on already is never stopped by it.
+function boardGate(what) {
+  if (!boardMisfit) return true;
+  logErr(what + ' not started: ' + BOARD_MISFIT_MSG);
+  showToast(what + ' not started: ' + BOARD_MISFIT_MSG, 'error');
+  return false;
+}
 
 // ─── Transport (Web Serial  OR  Pi WebSocket bridge) ───
 // The same UI drives the machine two ways:
@@ -1879,6 +1988,7 @@ function setConnected(state) {
   beamReport = 'unknown'; beamValues = null; beamRender();          // the storage beam report (#394)
   if (state) towerSetAll(useWS ? 'unknown' : 'no', useWS ? 'bridge connect' : 'Web Serial connect resets the board');
   if (state && !useWS) spinHomeForget();   // a Web Serial connect resets the board (DTR); a bridge connect does not (#351)
+  kpFrameSure = false; boardFitSet(false);   // perhaps another board: the page asks again (#542)
   kpForget(); kpRel = null;   // the keep-out mirror's model (#285): a Web Serial connect's 'start' sets G90 again
   // Nothing outstanding on the old connection will be answered on this one (#48). A disconnect
   // also fails a running sequence (#182); a connect faults nothing.
@@ -1942,6 +2052,7 @@ function processLine(line) {
   homedTrackRx(line);
   rlRx(line);   // Run Log observes every line (spin DATA:/OK:/ERR:, 'start', MOTOR POWER LOST)
   okLedgerRx(line);
+  boardLimitsRx(line);   // the answer to M211 (#542)
   homeQueryRx(line);   // after okLedgerRx, so the 'start' that clears the ledger keeps the query's own entry (#290)
 
 
@@ -2244,6 +2355,8 @@ async function sendCmd(cmd, opts) {
   if (keepout) { keepoutRefusedUi(keepout, cmd); return; }
   const syringe = syringeCheck(cmd);   // the syringe guard's mirror (#568), the same way
   if (syringe) { syringeRefusedUi(syringe, cmd); return; }
+  const range = rangeCheck(cmd);   // a place outside Gripper-B's range: the firmware would cut it without a message (#542)
+  if (range) { rangeRefusedUi(range, cmd); return; }
   const tracked = !!(opts && opts.tracked);
   const onOk = (opts && opts.onOk) || null;
   stopTrackTx(cmd);   // an M410 typed here cuts this page's own run short too (#594)
@@ -2359,6 +2472,7 @@ function jogSyringe(dir) {
 
 // ─── Servo / Solenoid ───
 function setServo(idx) {
+  if (idx === 0 && gripperRefused()) return;   // Gripper-B's servo 0 is not the gripper (#542)
   const angle = document.getElementById(`servo${idx}`).value;
   if (idx === 1) {
     const tms = parseInt(document.getElementById('lidMoveMs').value || '800', 10);
@@ -2570,6 +2684,13 @@ function progParseLines() {
 function progRun() {
   if (progPaused) { progResume(); return; }
   progParseLines();
+  if (!boardGate('Program')) return;   // #542: page and board
+  const grip = gripperLocked() ? progLines.findIndex(gripperLine) : -1;
+  if (grip >= 0) {
+    logErr('Program not started: "' + progLines[grip] + '". ' + GRIPPER_LOCK_MSG);
+    showToast('Program not started: ' + GRIPPER_LOCK_MSG, 'error');
+    return;
+  }
   progIndex = 0;
   progLampLit = false;
   progRunning = true;
@@ -2755,6 +2876,7 @@ let spinDialAngle = 0;
 
 async function spinStart() {
   if (!isConnected) { logErr('Not connected'); return; }
+  if (!boardGate('Spin')) return;   // #542
   const rpm  = document.getElementById('spinRPM').value;
   const dur  = document.getElementById('spinDUR').value;
   const rise = document.getElementById('spinRISE').value;
@@ -3156,10 +3278,11 @@ function seqApplyHomeLock() {
   Object.keys(SEQ_NEEDS_HOME).forEach(id => {
     const el = seqBlockEl(id);
     if (!el) return;
-    el.classList.toggle('locked', !seqHomed);
+    const why = id === 'stamp' && gripperLocked() ? STAMP_LOCK_MSG : seqHomed ? '' : 'Locked — home all axes first (G28)';
+    el.classList.toggle('locked', !!why);
     el.querySelectorAll('.seq-run-btn').forEach(b => {
-      if (!seqRunning) b.disabled = !seqHomed;
-      b.title = seqHomed ? '' : 'Locked — home all axes first (G28)';
+      if (!seqRunning) b.disabled = !!why;
+      b.title = why;
     });
     restoreBadge(id);
   });
@@ -3354,13 +3477,15 @@ function homeReportParse(line) {
 }
 // Ask the firmware, unless it has said it cannot. Fire-and-forget: its 'ok' goes to its own
 // ledger entry (#48), so a running program or sequencer step is not advanced by it.
-// With beams, the storage beam report (M757) is asked right after it (#394).
+// With a reason (a bridge connect, a 'start') the soft limits (M211, #542) are asked right after it, and with beams the
+// storage beam report (M757, #394).
 function homeQuery(why, beams) {
   if (!isConnected) return;
   if (homeReport !== 'no') {
     if (why) logInfo('Homing gate: asking the firmware (' + HOME_REPORT_CMD + ', ' + why + ')');
     sendCmd(HOME_REPORT_CMD);
   }
+  if (why) sendCmd(BOARD_LIMITS_CMD);   // a bridge connect or a 'start': do page and board fit? (#542)
   if (beams) beamQuery();
 }
 // After the firmware's 'start' (the board reset, and may run another build) the page asks.
@@ -3665,6 +3790,14 @@ function syringeRefusedUi(kind, cmd) {
   seqFault('syringe guard: ' + msg);
   if (progRunning) { logErr('Program halted: syringe guard: ' + msg); progStop(); }
 }
+// A place outside Gripper-B's range (rangeCheck, #542): the same handling, nothing was sent.
+function rangeRefusedUi(why, cmd) {
+  const msg = 'not sent: "' + String(cmd).trim() + '": ' + why;
+  logErr('Range: ' + msg);
+  showToast('Move not sent: ' + why, 'error');
+  seqFault('range: ' + msg);
+  if (progRunning) { logErr('Program halted: range: ' + msg); progStop(); }
+}
 // The firmware refused a G28, or a part of it: "Home refused: <why>". Its 'ok' still follows, and so does the HOMED_ALL
 // marker behind a manual bare G28, which must not unlock the gate on any page. Three kinds:
 //   Z crash ...         (#447) the crash switch still open, or a G28 without Z after a trip. Refused as a whole: Z is
@@ -3764,6 +3897,7 @@ function setBadge(id, cls, text) {
 }
 function restoreBadge(id) {
   const en = seqIsEnabled(id);
+  if (id === 'stamp' && gripperLocked()) { setBadge(id, 'lock', '🔒 Gripper-A only'); return; }   // #542
   if (SEQ_NEEDS_HOME[id] && !seqHomed) { setBadge(id, 'lock', '🔒 home first'); return; }
   if (id === 'syringe' && seqCHome === 'no') { setBadge(id, 'lock', '🔒 home C'); return; }
   setBadge(id, en ? 'on' : 'off', en ? 'enabled' : 'disabled');
@@ -3922,6 +4056,8 @@ async function seqRunBlock(id) {
   if (!isConnected) { logErr('Not connected — connect a serial port first'); return; }
   const blk = SEQ_BLOCKS.find(b => b.id === id);
   if (!blk) return;
+  if (!boardGate(blk.name)) return;
+  if (id === 'stamp' && stampRefused(blk.name)) return;   // #542
   if (SEQ_NEEDS_HOME[id] && !seqHomeGate(blk.name)) return;
   if (id === 'syringe' && !syrCGateUi(blk.name)) return;   // the plunger needs C homed (#284)
   seqBegin();
@@ -3954,6 +4090,8 @@ async function seqRunAll() {
   if (!isConnected) { logErr('Not connected — connect a serial port first'); return; }
   const enabled = SEQ_BLOCKS.filter(b => seqIsEnabled(b.id));
   if (enabled.length === 0) { logErr('No blocks are enabled'); return; }
+  if (!boardGate('Run All')) return;
+  if (enabled.some(b => b.id === 'stamp') && stampRefused('Run All')) return;   // #542
   // Homing gate: locked blocks need a full home — already done, or the Homing block
   // (All axes) enabled at the top of this run.
   const gated = enabled.filter(b => SEQ_NEEDS_HOME[b.id]);
@@ -4070,8 +4208,8 @@ async function headUp(top, zF) {
   await seqCmd('G1 Z' + top + ' F' + zF);
   await seqCmd('M400');
 }
-// Head, column and X beam out of the syringe's way before B lowers (#568): head up, Y to its rear end, then X to the bed's
-// middle (770/2). The Z and Y ends come from the page's own limits.
+// Head, column and X beam out of the syringe's way before B lowers (#568): head up, Y to its rear end, then X to 385,
+// for both heads: right of the head region (SYRINGE.sideX, 300). The Z and Y ends come from the page's own limits.
 async function syrClearHead() {
   await headUp(KEEPOUT.limits.Z[0], 3000);
   await seqCmd('G1 Y' + KEEPOUT.limits.Y[0] + ' F24000');
@@ -4211,6 +4349,7 @@ async function runSyringePurge(auto) {
 function syrPurgeNow() {
   if (!isConnected) { logErr('Not connected'); return; }
   if (seqRunning) { logErr('Sequencer is busy'); return; }
+  if (!boardGate('Purge')) return;
   if (!seqHomeGate('Purge')) return;
   if (!syrCGateUi('Purge')) return;
   const lidMsg = syrLidBlock('Purge');   // refused before the confirm, not after it
@@ -4242,6 +4381,7 @@ async function runSyringePrime() {
 function syrPrimeNow() {
   if (!isConnected) { logErr('Not connected'); return; }
   if (seqRunning) { logErr('Sequencer is busy'); return; }
+  if (!boardGate('Initial purge')) return;
   if (!seqHomeGate('Initial purge')) return;
   if (!syrCGateUi('Initial purge')) return;
   const vol = numv('syrPrimeVol', 0);
@@ -4328,10 +4468,10 @@ function lidTrackTx(cmd) {
 // --- Keep-out mirror (ADR-0023, #285) ---
 // The firmware gate in G0_G1.cpp is the authority. This page checks a G0/G1 before sending it, with
 // the same zone table and gate (the generated RMR-KEEPOUT block), so a move the firmware would refuse
-// is not sent. enabled, head and limits must match KEEPOUT_GATE and RMR_HEAD in Configuration_adv.h
-// and the soft endstops in Configuration.h (ui/tests/keepout.test.mjs checks them). Off while the
+// is not sent. enabled must match KEEPOUT_GATE in Configuration_adv.h; head and limits come from HEAD and HEADS
+// at the top of this script (ui/tests/keepout.test.mjs checks all three). Off while the
 // firmware gate is off: on 2026-12-02 the table is built from placeholders.
-const KEEPOUT = { enabled: false, head: 'A', limits: { X: [0, 770], Y: [0, 200], Z: [0, 186], B: [0, 295] } };
+const KEEPOUT = { enabled: false, head: HEAD, limits: HEADS[HEAD].limits };
 // The page's model of the firmware's native current_position for X, Y, Z and B (null = unknown) and
 // of G90/G91 (null = unknown). It follows every G0/G1/G28 written to the port (kpTrackTx: this page's
 // writes on Web Serial, every client's through the bridge's TX echo) and is reset from M114 reports.
@@ -4343,6 +4483,7 @@ let kpRel = null;
 let kpShift = new Set();   // axes a G92 shifted since they last homed: M114 reports them in another frame than the zones'
 let kpHomeOffset = false;  // an M206 since the last reset (RAM only, EEPROM is off), which shifts every report
 let kpNoClamp = false;     // M211 S0 turned the soft endstops off, so the firmware no longer clamps a move
+let kpFrameSure = false;   // the page saw the 'start' and no G92 of X, Y or Z and no M206 since: M211 must then show the build's own limits (#542)
 // The written lines whose effect the model follows; KP_KINDS also marks those read differently in lower case.
 const KP_KINDS = /^(G0*[01]|G28|G9[0-2]|M206|M211)(?!\d)/;
 function kpForget() { kpPos = { X: null, Y: null, Z: null, B: null }; }
@@ -4374,6 +4515,7 @@ function kpMoveTo(pos, w, rel, clamp) {
 function kpTrackTx(cmd) {
   String(cmd || '').split(/[\r\n]/).forEach(raw => {
     const u = kpLine(raw);
+    if (/^\??(G92(?!\d).*[XYZ]|M206(?!\d)|M428(?!\d))/.test(u)) kpFrameSure = false;   // stays so until the next 'start'
     if (u[0] === '?') {   // lower case: the model cannot say what the firmware made of it
       if (KP_KINDS.test(u.slice(1))) { kpForget(); if (/^G9[01](?!\d)/.test(u.slice(1))) kpRel = null; }
       return;
@@ -4382,14 +4524,14 @@ function kpTrackTx(cmd) {
     else if (/^G91(?!\d)/.test(u)) kpRel = true;
     else if (/^G0*[01](?!\d)/.test(u)) kpPos = kpMoveTo(kpPos, kpWords(u), kpRel, seqHomed && !kpNoClamp);
     else if (/^G28(?!\d)/.test(u)) {
-      // Every axis here homes to its minimum, 0 (Configuration.h *_HOME_DIR -1, *_MIN_POS 0), and homing
+      // Every axis here homes to its minimum (*_HOME_DIR -1), which is X 16 and Y 30 with Gripper-B (#542), and homing
       // clears the axis's G92 shift (motion.cpp set_axis_is_at_home()). A G28 that names no axis homes
       // them all; one naming only A, C or U leaves these four alone. G28 O skips the axes already homed,
       // so the page cannot tell which ones moved: they become unknown.
       const rest = u.slice(3), named = rest.replace(/[^XYZABCU]/g, ''), skip = rest.includes('O');   // U: a G28 U homes only the library tower (#393)
       KP_AXES.forEach(a => {
         if (named && !named.includes(a)) return;
-        kpPos[a] = skip ? null : 0;
+        kpPos[a] = skip ? null : KEEPOUT.limits[a][0];
         if (!skip) kpShift.delete(a);
       });
     }
@@ -4403,7 +4545,7 @@ function kpTrackTx(cmd) {
 // move (the model had already taken it) makes it unknown.
 function kpTrackRx(line) {
   if (line === 'start') {   // Marlin boots in G90, with no shift, no home offset and the soft endstops on
-    kpForget(); kpRel = false; kpShift.clear(); kpHomeOffset = false; kpNoClamp = false; return;
+    kpForget(); kpRel = false; kpShift.clear(); kpHomeOffset = false; kpNoClamp = false; kpFrameSure = true; return;
   }
   if (/MOTOR POWER LOST|Z CRASH STOP|Move refused|Home refused|^echo:Skipped after Stop|^Error:/.test(line)) { kpForget(); return; }
   const m = line.match(/^X:(-?[\d.]+)\s+Y:(-?[\d.]+)\s+Z:(-?[\d.]+)\s+A:-?[\d.]+\s+B:(-?[\d.]+)/);
@@ -4437,11 +4579,34 @@ function kpWalk(cmd, gate) {
 function keepoutCheck(cmd) {
   return KEEPOUT.enabled ? kpWalk(cmd, (a, b) => keepoutGate(a, b, KEEPOUT_ZONES[KEEPOUT.head], true)) : null;
 }
+// A G0/G1 in G90 to an X, Y or Z outside Gripper-B's range, or null (#542). The firmware would cut it to the limit without a
+// message, so a press at Y 25 would go to Y 30. Gripper-A's programs run as before. Only the words of the line count, never an
+// axis it does not name, and a relative move stops at the limit as before. Null also wherever the page is not sure that the
+// firmware cuts at these numbers (not homed, G90/G91 unknown, a shifted axis or frame, soft endstops off).
+function rangeCheck(cmd) {
+  if (HEAD !== 'B' || !seqHomed || kpHomeOffset || kpNoClamp) return null;
+  let rel = kpRel;
+  for (const raw of String(cmd || '').split(/[\r\n]/)) {
+    const u = kpLine(raw);
+    if (u[0] === '?') { if (KP_KINDS.test(u.slice(1))) return null; continue; }
+    if (/^G90(?!\d)/.test(u)) { rel = false; continue; }
+    if (/^G91(?!\d)/.test(u)) { rel = true; continue; }
+    if (!/^G0*[01](?!\d)/.test(u)) { if (/^(G28|G92|M206|M211|M112|M410)(?!\d)/.test(u)) return null; continue; }
+    if (rel !== false) continue;
+    const w = kpWords(u);
+    for (const a of ['X', 'Y', 'Z']) {
+      const [lo, hi] = KEEPOUT.limits[a];
+      if (a in w && !kpShift.has(a) && (w[a] < lo - 0.01 || w[a] > hi + 0.01)) return a + ' ' + w[a] + " is outside Gripper-B's range of " + lo + ' to ' + hi + ' mm';
+    }
+  }
+  return null;
+}
 // --- Syringe guard mirror (#568, claude.md gotcha 34) ---
 // The firmware's guard (syringe_guard.cpp) is the authority; this is the same test on the page's position model.
 // Must match RMR_SYRINGE_GUARD, RMR_SYRINGE_PLACE and the limits in Configuration_adv.h (ui/tests/syringe-guard.test.mjs
 // checks them). place: 'today' or 'new' (#583); the column rule holds only at the new place.
-const SYRINGE = { enabled: true, place: 'today', beamY: 50, columnY: 50, sideX: 300, bUp: 20 };
+// beamY and columnY are places of the carriage, so the head's Y offset comes on top (#542); sideX is the head's axis.
+const SYRINGE = { enabled: true, place: 'today', beamY: 50 + HEADS[HEAD].yOffset, columnY: 50 + HEADS[HEAD].yOffset, sideX: 300, bUp: 20 };
 const SYRINGE_TOL = 0.01;   // mm: a position shown as exactly on a limit is allowed (Tol in syringe_guard_core.h)
 // Which region a straight move p0 -> p1, each [X, Y, B], enters: 'beam', 'column' or 'head'; 'not homed'; or null.
 // A move that does not lower X, raise Y or raise B is the way out of every region and always allowed.
@@ -4469,6 +4634,7 @@ function syringeGate(p0, p1, homed) {
 function syringeCheck(cmd) {
   return SYRINGE.enabled ? kpWalk(cmd, (a, b) => syringeGate([a[0], a[1], a[3]], [b[0], b[1], b[3]], true)) : null;
 }
+headUiApply();
 // The widest angle that still counts as open: the larger of the sequencer's open angle and
 // LID_HOME_DEG. Anything past it is at least partly over the chuck.
 function lidOpenMax() { return Math.max(lidAngles().open, LID_HOME_DEG); }
@@ -5124,6 +5290,7 @@ function homeAllToggle() {
 function syrLower() {
   if (!isConnected) { logErr('Not connected'); return; }
   if (seqRunning) { logErr('Sequencer is busy'); return; }
+  if (!boardGate('Lower')) return;
   if (!seqHomeGate('Syringe height move')) return;
   const lidMsg = syrLidBlock('Lower');   // B lowers over the chuck: not into a closed lid (#191)
   if (lidMsg) { logErr(lidMsg); showToast('Open the lid first', 'warn'); return; }

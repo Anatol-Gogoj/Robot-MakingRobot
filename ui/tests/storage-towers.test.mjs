@@ -260,7 +260,7 @@ for (const FILE of process.argv.slice(2)) {
   viaBridge(); ev('setConnected')(true); wire.length = 0;
   ok('a bridge connect forgets the last beam values', ev('beamValues') === null && ev('beamReport') === 'unknown', [ev('beamValues'), ev('beamReport')]);
   bridge({ _rmr: 'status', serial: 'open', port: '/dev/rmr-mega' });
-  ok('the greeting asks M756 then M757', JSON.stringify(gcode()) === '["M756","M757"]', gcode());
+  ok('the greeting asks M756, M211 (#542), then M757', JSON.stringify(gcode()) === '["M756","M211","M757"]', gcode());
   webSerial();
 
   // older firmware

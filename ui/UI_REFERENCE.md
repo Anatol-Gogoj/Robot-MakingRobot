@@ -6,6 +6,29 @@ Until #590 this text was part of `claude.md`. Gotchas are in [`docs/firmware/GOT
 
 `src/run_plan.js` holds the format of the device presets and the run plan (#566). The Plan tab and the Run Log use it.
 
+## Which head (#542)
+
+Both pages have one setting, `HEAD` (`'A'` or `'B'`), near the top of the main script. It must match `RMR_HEAD` in `Configuration_adv.h`. The table `HEADS` beside it holds the limits and the Y offset of a build for each head. The keep-out mirror, the syringe guard's Y limits, the place after a `G28`, the limits under the position readout and the maximum of the Stamp fields all come from it. The note about Y beside the syringe there is the head's own: for Gripper-B it is built from the syringe guard's numbers. Gripper-B also needs `SYRINGE.place` `'new'`. `ui/tests/keepout.test.mjs` compares all of this with the firmware's files, so the firmware and both pages change in one commit.
+
+**With `HEAD` `'B'`:**
+
+- The gripper controls are off, with the reason as their title: slider, Set, Open, Close and the angle field in the Controller; Grip OPEN and CLOSE, their long-press sheet and the angle field in the Touch page. On that head servo 0 drives the pushers.
+- The Stamp block does not run, and Run All does not start while Stamp is enabled. Its places and heights are Gripper-A's (#572).
+- The Program Runner refuses a program that has an `M280 P0` with an `S`, before its first line. `DemoProgram.gcode` is one.
+- A `G0` or `G1` to an X, Y or Z outside the range is not sent, because the firmware would cut it to the limit without a message. It fails the running step or program. This works only where the page knows that the numbers mean the same to the board: homed, `G90`, no `G92` on that axis, no `M206`, soft endstops on. A shift from before the page connected shows in the board check below. A relative move goes out as before and stops at the limit.
+- The console stays free: a typed `M280 P0 S<angle>` is sent.
+
+**Board check, both heads:** after a bridge connect and after the firmware's `start` the page asks `M211` and compares the limits of X, Y and Z with its own.
+
+| What differs | After a `start` | On a bridge connect |
+|---|---|---|
+| the length of an axis (maximum less minimum) | red bar | red bar |
+| only its place (both ends shifted by the same amount) | red bar | a warning in the log: a `G92` or an `M206` does that too |
+
+The red bar says "This page is for Gripper-A, the board is built for other limits. Open the page that belongs to the firmware." While it shows, Run All, the blocks (also the Sequencer's "Home all axes" button), Lower, the purges, Start in the spin panel and the Program Runner do not start, and the gripper controls send nothing. Stop, E-stop, jog, the home buttons on the jog tab, Raise and the console work, and a run or a paused program that has started already goes on. The bar goes when a later report fits, or on a disconnect. No answer, or one that the page cannot read, changes nothing.
+
+**What it cannot see:** which head is on the machine. A Gripper-A firmware with a Gripper-A page fits, also with Gripper-B mounted. Look at the head ([run sheet](../docs/bench/RUN_SHEET.md), Task 24).
+
 ## Web Controller (RMR_Controller.html)
 
 Browser-based unified control interface over Web Serial (Chrome/Edge) or the Pi bridge (any browser; see **Transport** below). Controls both the gantry and spincoater over a single serial connection. Organized into five top-level tabs — **Manual Control** (all the direct jog/servo/relay/spincoater/console panels below), **Process Sequencer** (block-based recipe runner), **Run Log**, **Plan** and **Masks** (see below).

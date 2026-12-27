@@ -86,17 +86,19 @@ for (const FILE of process.argv.slice(2)) {
   ok('the connect alone: not homed, C unknown, nothing sent yet', homed() === false && cState() === 'unknown' && wire.length === 0, [homed(), cState(), [...wire]]);
   bridge({ _rmr: 'status', serial: 'open', port: '/dev/rmr-mega', caps: ['state'] });
   const gcode = () => wire.filter(w => w[0] !== '{');   // the page's {_rmr:'state'} to the bridge is no G-code
-  ok('the greeting (port open) sends M756, then the beam report M757 (#394)', JSON.stringify(gcode()) === '["M756","M757"]', [...wire]);
+  ok('the greeting (port open) sends M756, the limits M211 (#542) and the beam report M757 (#394)', JSON.stringify(gcode()) === '["M756","M211","M757"]', [...wire]);
   bridge({ _rmr: 'tx', cmd: 'M756', source: 'ws' });   // the bridge's echo of this page's write
+  bridge({ _rmr: 'tx', cmd: 'M211', source: 'ws' });
   bridge({ _rmr: 'tx', cmd: 'M757', source: 'ws' });
-  ok('their echoes put them in the ok ledger', JSON.stringify(ledger()) === '["M756","M757"]', ledger());
+  ok('their echoes put them in the ok ledger', JSON.stringify(ledger()) === '["M756","M211","M757"]', ledger());
   await answer(ALL);
+  await answer();   // the M211
   await answer('echo:RMR_BEAMS: A=0 B=0 C1=0 C2=0');
   ok('the report restores the full-home flag and C', homed() === true && cState() === 'homed', [homed(), cState()]);
   ok('the chip says so', /homed/.test(chip()) && /C \u2713/.test(chip()), chip());
-  ok('and the M756 and M757 were answered by their own oks', ledger().length === 0, ledger());
+  ok('and the M756, M211 and M757 were answered by their own oks', ledger().length === 0, ledger());
   bridge({ _rmr: 'status', serial: 'open', port: '/dev/rmr-mega' });
-  ok('a later port open sends nothing (the board resets; its start asks)', queries() === 1 && gcode().length === 2, [...wire]);
+  ok('a later port open sends nothing (the board resets; its start asks)', queries() === 1 && gcode().length === 3, [...wire]);
 
   fresh({ full: false, c: 'unknown' });
   viaBridge(); ev('setConnected')(true); wire.length = 0;
@@ -150,9 +152,10 @@ for (const FILE of process.argv.slice(2)) {
   fresh({ full: true, c: 'homed' });
   await ev('sendCmd')('G1 X5');
   rx('start'); await flush();
-  ok("'start': the old ledger is gone, M756 and the beam report M757 are the only entries", JSON.stringify(ledger()) === '["M756","M757"]' && wire.at(-1) === 'M757', [ledger(), [...wire]]);
+  ok("'start': the old ledger is gone, M756, M211 (#542) and the beam report M757 are the only entries", JSON.stringify(ledger()) === '["M756","M211","M757"]' && wire.at(-1) === 'M757', [ledger(), [...wire]]);
   ok("'start': the inferred flags first (not homed, C no)", homed() === false && cState() === 'no', [homed(), cState()]);
   await answer(REPORT('------', '------'));
+  await answer();   // the M211
   await answer('echo:RMR_BEAMS: A=0 B=0 C1=0 C2=0');
   ok("'start': the report agrees", homed() === false && cState() === 'no' && ledger().length === 0, [homed(), cState(), ledger()]);
 
