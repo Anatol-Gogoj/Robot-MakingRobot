@@ -224,6 +224,8 @@ for (const [head, p] of [['A', A], ['B', B]]) {
   ok(`Gripper-${head}: a bridge connect asks M211 once, no banner`, p.gcode().filter(c => c === 'M211').length === 1 && banner(p) === null, [p.gcode(), banner(p)]);
   await connect(other);
   ok(`Gripper-${head}: a bridge connect to a board for the other head: the banner`, banner(p) === Msg(head), banner(p));
+  await connect({ ...mine, Z: [0, mine.Z[1] + 100] });
+  ok(`Gripper-${head}: a bridge connect to a board where only the length of Z differs (#222): the banner`, banner(p) === Msg(head), banner(p));
   p.ev('setConnected')(false);
   ok(`Gripper-${head}: disconnected, the banner goes`, banner(p) === null);
   await boot(other);
