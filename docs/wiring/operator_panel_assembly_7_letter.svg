@@ -406,7 +406,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M115 155 L189 155"/>
 <path class="sg" d="M115 158.4 L189 158.4"/>
 <path class="zl" d="M115 161.8 L189 161.8"/>
-<rect x="115" y="163.8" width="74" height="41.42" fill="#fff" stroke="#000" stroke-width="0.4"/>
+<rect x="115" y="163.8" width="74" height="36.3" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR operator panel assembly: sliding mount</text>
 <text x="8" y="207.5" font-size="2">Sheet 8, operator panel assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets for the shop. Drawn 2026-12-27, issue #438, from tools/draw_operator_panel_assembly.py (numbers from build_panel_mount.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 7 of 7</text>
@@ -530,24 +530,22 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="141.8" y="160.55" font-size="1.95">plugs; slots 4 x 12</text>
 <text x="117" y="168" font-size="2.4" font-weight="bold">TO SLIDE THE PANEL: one 4 mm hex key</text>
 <text x="117" y="171.8" font-size="2">-</text>
-<text x="119" y="171.8" font-size="2">Machine off. Head parked at the rear. A second person holds the</text>
-<text x="119" y="174.36" font-size="2">panel.</text>
-<text x="117" y="177.52" font-size="2">-</text>
-<text x="119" y="177.52" font-size="2">Use a long 4 mm hex key, no screwdriver with a thick shank: the</text>
-<text x="119" y="180.08" font-size="2">plugs are just above it at screws 3 and 4.</text>
-<text x="117" y="183.24" font-size="2">-</text>
-<text x="119" y="183.24" font-size="2">Loosen screws 1 to 4 by one turn. Take none out: the panel then</text>
-<text x="119" y="185.8" font-size="2">still hangs on the top member and leans a little forward.</text>
-<text x="117" y="188.96" font-size="2">-</text>
-<text x="119" y="188.96" font-size="2">Slide. D is the way from the right end. Tighten all four to 2 Nm.</text>
-<text x="117" y="192.12" font-size="2">-</text>
-<text x="119" y="192.12" font-size="2">The key reaches screws 3 and 4 at D = 0 to 4, 64 to 70, 95 to 162,</text>
-<text x="119" y="194.68" font-size="2">222 to 225. Elsewhere a cable or a leg of the carrier is in front:</text>
-<text x="119" y="197.24" font-size="2">push the cable aside or slide on.</text>
-<text x="117" y="200.4" font-size="2">-</text>
-<text x="119" y="200.4" font-size="2">Tilt the panel only at the right end.</text>
-<text x="117" y="203.56" font-size="2">-</text>
-<text x="119" y="203.56" font-size="2">Back to the right end before a storage tower is swapped.</text>
+<text x="119" y="171.8" font-size="2">Machine off, head at the rear. A second person holds the panel.</text>
+<text x="117" y="174.96" font-size="2">-</text>
+<text x="119" y="174.96" font-size="2">Use a long 4 mm hex key, no screwdriver with a thick shank: the</text>
+<text x="119" y="177.52" font-size="2">plugs are just above it at screws 3 and 4.</text>
+<text x="117" y="180.68" font-size="2">-</text>
+<text x="119" y="180.68" font-size="2">Loosen screws 1 to 4 by one turn. Take none out: the panel then</text>
+<text x="119" y="183.24" font-size="2">still hangs on the top member and leans a little forward.</text>
+<text x="117" y="186.4" font-size="2">-</text>
+<text x="119" y="186.4" font-size="2">Slide. D is the way from the right end. Tighten all four to 2 Nm.</text>
+<text x="117" y="189.56" font-size="2">-</text>
+<text x="119" y="189.56" font-size="2">The key reaches screws 3 and 4 at D = 0 to 4, 64 to 70, 95 to 162,</text>
+<text x="119" y="192.12" font-size="2">222 to 225. Elsewhere push the cable aside or slide on.</text>
+<text x="117" y="195.28" font-size="2">-</text>
+<text x="119" y="195.28" font-size="2">Tilt the panel only at the right end.</text>
+<text x="117" y="198.44" font-size="2">-</text>
+<text x="119" y="198.44" font-size="2">Back to the right end before a storage tower is swapped.</text>
 <text x="192" y="116" font-size="2.9" font-weight="bold">Order of assembly</text>
 <text x="192" y="120.6" font-size="2" font-weight="bold">1</text>
 <text x="196" y="120.6" font-size="2">Middle member off. Slide in from its end: the long nut and one kit nut</text>

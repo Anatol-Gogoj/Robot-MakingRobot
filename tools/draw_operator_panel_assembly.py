@@ -1419,13 +1419,13 @@ def BuildMount():
     sh.Text(x2, y, "Screws (socket head if not named)", size=TitleS, weight="bold")
     yc = A.Table(sh, x2, y + 1.6, [20.0, 6.0, 48.0], MountScrewRows(), size=1.95, lead=2.5, aligns=["l", "r", "l"])
     NoteBox(sh, x2, yc + 2.0, 74.0, "TO SLIDE THE PANEL: one 4 mm hex key", [
-        "Machine off. Head parked at the rear. A second person holds the panel.",
+        "Machine off, head at the rear. A second person holds the panel.",
         "Use a long 4 mm hex key, no screwdriver with a thick shank: the plugs are just above it at screws 3 and 4.",
         "Loosen screws 1 to 4 by one turn. Take none out: the panel then still hangs on the top member and leans a "
         "little forward.",
         "Slide. D is the way from the right end. Tighten all four to %s Nm." % Mm(M.A("Torque")),
-        "The key reaches screws 3 and 4 at D = %s. Elsewhere a cable or a leg of the carrier is in front: push the cable aside "
-        "or slide on." % ", ".join("%d to %d" % f for f in M.KeyFree()),
+        "The key reaches screws 3 and 4 at D = %s. Elsewhere push the cable "
+        "aside or slide on." % ", ".join("%d to %d" % f for f in M.KeyFree()),
         "Tilt the panel only at the right end.",
         "Back to the right end before a storage tower is swapped."], size=2.0)
     x3 = 192.0
