@@ -30,7 +30,7 @@ This file holds what you must know before you touch anything. Details are one li
 | K | C | syringe; **+C dispenses**, 0 is open | 1600 | 125 | 480 | min, only `G28 C` |
 | U | U | library tower | 666.667 | 225.877 | 1200 | max, only `G28 U` |
 
-X 0 is at the left and Y 0 at the rear, seen from the operator.
+X 0 is at the left and Y 0 at the rear, seen from the operator. X, Y and Z travel here are Gripper-A's. A Gripper-B build has other limits and homes to X 16, Y 30: [REFERENCE.md](docs/firmware/REFERENCE.md), "Limits per head".
 
 A bare `G28` homes Z, opens the lid, homes Y and B, closes the gripper, then homes X. `A` and `U` are for the belt towers, which are parked and not on the machine. **Do not send `G28 A` or `G28 U` without a tower:** the home finds no beam, the firmware stops, and the board needs a reset. With a tower they move only after `G28 A` and `M758 A<n>` (`G28 U` and `M758 U<n>`). `E` words are ignored without an error.
 

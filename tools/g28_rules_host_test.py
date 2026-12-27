@@ -2,6 +2,8 @@
 # and X part of GcodeSuite::G28() with its lock clearing at the end (G28.cpp), the motor-power lock of G0/G1 with its way
 # out (G0_G1.cpp), check(), refusesXYHome() and lidMayOpenForHoming() (rmr_guards.cpp) and the whole guard of
 # syringe_guard.cpp, with a host C++ compiler, for Gripper-A and for Gripper-B without and with its X switch moved.
+# The settings are the text of Configuration.h and Configuration_adv.h, worked out by the compiler, so each head has its own
+# offsets, limits and home position (issue 542).
 #
 #   python tools/g28_rules_host_test.py [--cxx g++] [-v]
 #
@@ -30,6 +32,7 @@ NoZ, Low = "Z not homed, home first (G28)", "head low (Z 100.00, limit %s), rais
 Held = "echo:SPIN WARN: G28_LID_HELD: "
 Skipped = "echo:Skipped after Stop; lid left at %d deg"
 Switch = "echo:Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set RMR_X_SWITCH_MOVED)"
+Beam = "echo:Move refused: syringe guard, beam (look first; then B to 0, Y back, X right)"
 NeedsYB = "echo:Home refused: X needs Y at its rear stop and B up (%s; look first, then G28 X Y B)"
 
 # name, builds (None = all, else a letter for the head and X for the moved switch), [(command, what the machine does and prints)].
@@ -37,6 +40,7 @@ NeedsYB = "echo:Home refused: X needs Y at its rear stop and B up (%s; look firs
 # HOMED <axes> (these and no others).
 # STOP <event>: an M410 comes during that event, chuck = the chuck check, which is printed then. GO: it has been handled.
 # "home Z" = homeaxis(Z), "move X5" = queued. The first command of every case is a RESET with the lid at 115.
+# X is the head's axis, but Y is the carriage's: Native() adds the head's offset to every Y of a case, but for a relative move.
 Full = ["home Z", "lid 30", "home Y", "home B"]
 Cases = [
     ("a bare G28 after a reset", None, [("G28", {"A": Full + ["gripper 90", "home X"], "BX": Full + ["home X"], "B": Full + [Switch]})]),
@@ -59,9 +63,9 @@ Cases = [
      [("G28", ...), ("AT 400 0 0 100", []), ("G28 X", ["lid 30", NeedsYB % "B down"]), ("AT 400 30 0 0", []),
       ("G28 X", ["lid 30", NeedsYB % "Y not at the rear"])]),
     ("the lock after a power loss: only all four homed clear it", "A,BX",
-     [("G28", ...), ("LID 115", []), ("LOSS", []), ("AT 500 0 0 0", []), ("G1 X510", [Rehome]), ("G28 C", [Left]), ("G1 X10", [Rehome]),
-      ("G28 B", [Left, "home B"]), ("G1 X10", [Rehome]), ("G28 Z", ["home Z", Left]), ("G28 Y", [Left, "home Y"]), ("G1 X10", [Rehome]),
-      ("G28 X", ...), ("G1 X10", ["move X10"])]),
+     [("G28", ...), ("LID 115", []), ("LOSS", []), ("AT 500 0 0 0", []), ("G1 X510", [Rehome]), ("G28 C", [Left]), ("G1 X50", [Rehome]),
+      ("G28 B", [Left, "home B"]), ("G1 X50", [Rehome]), ("G28 Z", ["home Z", Left]), ("G28 Y", [Left, "home Y"]), ("G1 X50", [Rehome]),
+      ("G28 X", ...), ("G1 X50", ["move X50"])]),
     ("one axis missing, whichever it is: the lock stays and the lid too", "A,BX",
      [("LOSS", []), ("HOMED YZB", []), ("G28 B", [Left, "home B"]), ("G1 Z1", [Rehome]), ("HOMED XZB", []), ("G28 B", [Left, "home B"]), ("G1 Z1", [Rehome]),
       ("HOMED XYB", []), ("G28 B", [Left, "home B"]), ("G1 Z1", [Rehome]), ("HOMED XYZ", []), ("G28 C", [Left]), ("G1 Z1", [Rehome])]),
@@ -93,6 +97,10 @@ Cases = [
      [("AT 100 60 0 0", []), ("OFF", []), ("HOMED B", []), ("G1 X200", [Rehome]), ("ON", []), ("G1 X200", ["move X200"])]),
     ("an axis whose planned place is not where the firmware counts it would move too: refused", None,
      [("AT 100 60 0 0", []), ("LOSS", []), ("HOMED B", []), ("STALE Z 7", []), ("G1 X200", [Rehome]), ("STALE Z 0", []), ("G1 X200", ["move X200"])]),
+    ("the guard's Y limit is the carriage's: 45 passes and 55 does not, whatever the head reads there (#542)", "A,BX",
+     [("G28", ...), ("AT 600 0 0 100", []), ("G1 Y45", ["move Y45"]), ("G1 Y55", [Beam]), ("G1 Y50", ["move Y50"])]),
+    ("a homed axis stops at the head's own limits, and Y starts at its rear end (#542)", "A,BX",
+     [("G28", ...), ("G1 X0 Y-50", []), ("G1 X900", ["move X<max>"]), ("G1 Y900", ["move Y<max>"]), ("G1 Z900", ["move Z<max>"])]),
     ("before the first home there is no lock: Z moves, and the guard keeps its own words", None,
      [("G1 Z1", ["move Z1"]), ("G1 X-1", ["echo:Move refused: syringe guard, X, Y or B not homed (G28; until then no X-, Y+ or B+)"])]),
 ]
@@ -127,9 +135,7 @@ Head = r"""
 #define TERN_RMR_GUARDS_STOP(...)
 #define TERN_Z_CRASH_SENSE(...)
 #define TERN_FULL_REPORT_TO_HOST_FEATURE(...)
-#define RMR_GUARDS 1
 #define SPINCOATER 1
-#define RMR_SYRINGE_GUARD 1
 #define MOTOR_POWER_SENSE 1
 #define HOME_Y_BEFORE_X 1
 #define HOME_Z_FIRST 1
@@ -145,11 +151,14 @@ Head = r"""
 #define AXIS5_NAME 'B'
 #define AXIS6_NAME 'C'
 #define AXIS7_NAME 'U'
-#define RMR_HEAD_GRIPPER_A 1
-#define RMR_HEAD_GRIPPER_B 2
-#define RMR_SYRINGE_PLACE_TODAY 1
-#define RMR_SYRINGE_PLACE_NEW 2
 @CONFIG@
+#if !ENABLED(RMR_GUARDS) || !ENABLED(RMR_SYRINGE_GUARD)
+  #error "RMR_GUARDS or RMR_SYRINGE_GUARD is off in Configuration_adv.h."
+#endif
+#undef RMR_GUARDS   // TERN_ above needs the 1
+#define RMR_GUARDS 1
+#undef RMR_SYRINGE_GUARD
+#define RMR_SYRINGE_GUARD 1
 #define _MAX(a, b) std::max<float>(a, b)
 #define ABS(x) std::fabs(x)
 enum AxisEnum { X_AXIS, Y_AXIS, Z_AXIS, I_AXIS, J_AXIS, K_AXIS, U_AXIS, NUM_AXES };
@@ -170,8 +179,9 @@ template<class T, class... A> void Says(T v, A... r) { Say(v); Says(r...); }
 #define SERIAL_EOL() Says("\n")
 static bool axis_was_homed(AxisEnum a) { return Homed[a]; }
 static bool axis_is_trusted(AxisEnum a) { return Homed[a]; }
-static float base_home_pos(AxisEnum) { return 0; }
-static void apply_motion_limits(xyz_pos_t &t) { static const float hi[7] = { 770, 200, 186, 195, 295, 125, 225 }; for (int a = 0; a < 7; a++) if (Homed[a]) t[a] = std::min(hi[a], std::max(0.f, t[a])); }
+static const float Lo[7] = { X_MIN_POS, Y_MIN_POS, Z_MIN_POS }, Hi[7] = { X_MAX_POS, Y_MAX_POS, Z_MAX_POS, 195, 295, 125, 225 };
+static float base_home_pos(AxisEnum a) { return Lo[a]; }   // the towers home to their maximum, which no case needs
+static void apply_motion_limits(xyz_pos_t &t) { for (int a = 0; a < 7; a++) if (Homed[a]) t[a] = std::min(Hi[a], std::max(Lo[a], t[a])); }
 static struct Planner {   // where the next move starts: the counted place, but for the case STALE
   struct { float operator[](int a) const { return current_position[a] + Stale[a]; } } position; struct { float operator[](int) const { return 1; } } mm_per_step;
   void synchronize() {} float get_axis_position_mm(AxisEnum a) { return current_position[a]; }
@@ -180,7 +190,7 @@ static std::string StopOn; static bool StopNow;
 static void Event(const std::string &e) { Says(e, "\n"); if (e == StopOn) StopNow = true; }
 static struct Servo { int n, deg; int read() { return deg; } void move(int d) { deg = d; Event((n ? "lid " : "gripper ") + std::to_string(d)); } } servo[2] = { { 0, 90 }, { 1, 115 } };
 static void safe_delay(int) {}
-static void homeaxis(AxisEnum a) { Event(std::string("home ") + "XYZABCU"[a]); current_position[a] = 0; Stale[a] = 0; Homed[a] = true; }
+static void homeaxis(AxisEnum a) { Event(std::string("home ") + "XYZABCU"[a]); current_position[a] = Lo[a]; Stale[a] = 0; Homed[a] = true; }
 static bool skippedAfterStop() { if (StopNow) Says("echo:Skipped after Stop; lid left at ", servo[1].deg, " deg\n"); return StopNow; }
 namespace Spincoater { static bool lidMayOpenForHoming(int) { if (StopOn == "chuck") Event("chuck"); return !StopNow; } }
 #define GET_TEXT_F(x) x
@@ -218,7 +228,7 @@ static void G1() {
 }
 static void Do(const char *c) {
   Line = c; Out.clear(); float x, y, z, b; char a; int d;
-  if (!strcmp(c, "RESET")) { memset(&current_position, 0, sizeof current_position); Stale = current_position; std::fill(Homed, Homed + 7, false); Rel = Lock = false; Power = true; feedrate_mm_s = 0; servo[1].deg = 115; StopOn.clear(); StopNow = false; }
+  if (!strcmp(c, "RESET")) { memset(&Stale, 0, sizeof Stale); for (int i = 0; i < 7; i++) current_position[i] = Lo[i]; std::fill(Homed, Homed + 7, false); Rel = Lock = false; Power = true; feedrate_mm_s = 0; servo[1].deg = 115; StopOn.clear(); StopNow = false; }
   else if (!strncmp(c, "STOP ", 5)) StopOn = c + 5;
   else if (!strcmp(c, "GO")) { StopOn.clear(); StopNow = false; }
   else if (!strcmp(c, "LOSS")) { std::fill(Homed, Homed + 7, false); Lock = true; }
@@ -262,16 +272,55 @@ def Lit(s):
     return '"%s"' % s.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
 
+def Config(head, switch, place):
+    """The axis limits of Configuration.h, then Configuration_adv.h from RMR_HEAD to the end of RMR_GUARDS, as they stand."""
+    base = "".join(line + "\n" for line in Read("Configuration.h").splitlines() if re.match(r"#define ([XY]_BED_SIZE|[XYZ]_(MIN|MAX)_POS) ", line))
+    adv = Read("Configuration_adv.h")
+    block = Cut(adv, "#define RMR_HEAD_GRIPPER_A 1", "\n#endif\n", after="#define UV_LAMP_MAX_ON_S")
+    edits = [(r"#define RMR_HEAD\s+\S+", "#define RMR_HEAD %d" % head), (r"#define RMR_SYRINGE_PLACE\s+\S+", "#define RMR_SYRINGE_PLACE %d" % place),
+             (r"(?://)?#define RMR_X_SWITCH_MOVED\b", "#define RMR_X_SWITCH_MOVED" if switch else "//")]
+    for old, new in edits:
+        block, n = re.subn("(?m)^" + old, new, block)
+        if n != 1:
+            sys.exit("%s is in Configuration_adv.h %d times, not once" % (old, n))
+    return base + block
+
+
+def PerHead(name, head):
+    """One number of Configuration_adv.h, read here and not by the compiler, so that the two can be compared."""
+    found = re.findall(r"^ *#define %s +(-?[\d.]+)" % name, Read("Configuration_adv.h"), re.M)   # Gripper-B's, then Gripper-A's
+    if len(found) != 2:
+        sys.exit("%s is defined %d times, not once per head" % (name, len(found)))
+    return float(found[head == 1])
+
+
+def Limits(head):
+    """Where X, Y and Z must stop: Gripper-A's three numbers, and Gripper-B's worked out here from the carriage's."""
+    if head == 1:
+        return {"X": 770, "Y": 200, "Z": 186}
+    adv = Read("Configuration_adv.h")
+    One = lambda name: float(re.search(r"^ *#define %s +([\d.]+)" % name, adv, re.M)[1])
+    return {"X": One("RMR_CARRIAGE_X_MAX") + PerHead("RMR_HEAD_X_OFFSET", 2), "Y": One("RMR_CARRIAGE_Y_MAX") + PerHead("RMR_HEAD_Y_OFFSET", 2), "Z": One("Z_MAX_POS")}
+
+
+def Native(line, off):
+    """A line of a case with its carriage Y as the head reads it."""
+    at = re.match(r"AT (\S+) (\S+) (.*)", line)
+    if at:
+        return "AT %s %g %s" % (at[1], float(at[2]) + off, at[3])
+    return re.sub(r"\bY(-?[\d.]+)", lambda m: "Y%g" % (float(m[1]) + off), line) if line.startswith(("G1 ", "move ")) else line
+
+
 def Program(build):
     head, switch, place = Builds[build]
-    g28, g1, guards, guard, adv = (Read(*p) for p in (("src", "gcode", "calibrate", "G28.cpp"), ("src", "gcode", "motion", "G0_G1.cpp"),
-                                                    ("src", "feature", "rmr_guards.cpp"), ("src", "feature", "syringe_guard.cpp"), ("Configuration_adv.h",)))
-    config = "#define RMR_HEAD %d\n#define RMR_SYRINGE_PLACE %d\n" % (head, place) + ("#define RMR_X_SWITCH_MOVED 1\n" if switch else "")
-    names = ("RMR_SYRINGE_BEAM_Y", "RMR_SYRINGE_B_UP", "RMR_SYRINGE_SIDE_X", "RMR_SYRINGE_COLUMN_Y", "RMR_SYRINGE_REAR_TOL", "RMR_HEAD_Y_OFFSET")
-    config += "".join(line + "\n" for line in adv.splitlines() if line.strip().startswith("#define ") and line.split()[1] in names)
-    config += "#define RMR_SYRINGE_COLUMN\n" if place == 2 else ""
-    limits = re.findall(r"^ *#define RMR_LID_CLEAR_Z +([\d.]+)", adv, re.M)   # Gripper-B's, then Gripper-A's
-    out = Head.replace("@CONFIG@", config + "#define RMR_LID_CLEAR_Z %s\n" % limits[head == 1])
+    g28, g1, guards, guard = (Read(*p) for p in (("src", "gcode", "calibrate", "G28.cpp"), ("src", "gcode", "motion", "G0_G1.cpp"),
+                                               ("src", "feature", "rmr_guards.cpp"), ("src", "feature", "syringe_guard.cpp")))
+    off, clear = PerHead("RMR_HEAD_Y_OFFSET", head), PerHead("RMR_LID_CLEAR_Z", head)
+    # Gripper-A is the zero. Gripper-B's adapter hangs it about 30 forward; near 0 its limits would be Gripper-A's.
+    if not (off == 0 if head == 1 else 20 <= off <= 40):
+        sys.exit("FAIL: %s: RMR_HEAD_Y_OFFSET is %g" % (build, off))
+    out = Head.replace("@CONFIG@", Config(head, switch, place))
+    out += "".join('static_assert(float(%s) == float(%r), "%s is another head\'s");\n' % (n, v, n) for n, v in (("RMR_HEAD_Y_OFFSET", off), ("RMR_LID_CLEAR_Z", clear)))
     out += "namespace syringe_guard {" + guard.split("namespace syringe_guard {")[1].split("#endif // RMR_SYRINGE_GUARD")[0]
     out += "namespace rmr_guards {\nenum class Block : uint8_t { None, Stopped, ZCrash, ZNotHomed, HeadLow };\n"
     for f in ("  static float headZ(", "  Block check(", "  static void printWhy(", "  bool lidMayOpenForHoming(", "  bool refusesXYHome("):
@@ -285,15 +334,19 @@ def Program(build):
     tail = tail.replace("@REHOME@", Cut(g1, "    #define REHOME_WHY ", "return; }\n"))
     tail = tail.replace("@WAYOUT@", Cut(g1, "    if (rehomeLock && !syringe_guard::isWayOut(destination)) {", "\n    }\n"))
     kind = ("B" if head == 2 else "A") + ("X" if switch else "")
-    low = Low % ("%.2f" % float(limits[head == 1]))
+    low, top = Low % ("%.2f" % clear), Limits(head)
     cases = []
     for name, builds, steps in Cases:
         if builds and kind not in builds.split(","):
             continue
         cases.append('  Do("RESET");\n')
+        relative = False
         for cmd, want in steps:
             if isinstance(want, dict):
                 want = want[kind]
+            relative = relative or cmd == "G91"
+            cmd = cmd if relative else Native(cmd, off)
+            want = want if want is ... else [re.sub("([XYZ])<max>", lambda m: "%s%g" % (m[1], top[m[1]]), Native(w, off)) for w in want]
             cases.append("  Step(%s, %s);\n" % (Lit(cmd), "nullptr" if want is ... else Lit("".join(w + "\n" for w in want).replace(Low, low))))
         cases.append("  End(%s);\n" % Lit(name))
     return out + tail.replace("@CASES@", "".join(cases))

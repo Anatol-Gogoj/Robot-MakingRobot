@@ -117,7 +117,8 @@ Read this section before you touch the machine.
     - Then move Y to the back and X to the right, with the jog buttons or with relative moves in small steps:
       `G91`, then `G1 Y-5 F600` again and again, then `G1 X5 F600`, and `G90` at the end. Nothing stops these
       moves at the end of the axis: look at the machine. Do not use `G28 Y` or `G28 X` here.
-    - After a reset the firmware thinks that X, Y and B are at 0, so `G1 B0` and `G1 Y0` move nothing.
+    - After a reset the firmware thinks that X, Y and B are at their home positions. Thus `G1 B0` does not raise the
+      syringe, and `G1 Y0` does not move Y to its rear end.
     - Then send `G28`.
 14. **Do not run the Stamp block or `DemoProgram.gcode`** until the syringe is at its new place (issue
     #583) and the press heights are measured with a tape. The guard of issue #568 does not stop the Z
@@ -132,7 +133,7 @@ Three lanes exist. Do them one after the other: they use the same machine.
 | Lane | Tasks | Start condition |
 |---|---|---|
 | **A — ODrive** | 1 | Start now. |
-| **B — Firmware** | 5, 18, 19, 22, 6 and 8, 7, 9, 10, 16, 17, 23 | Start after Task 1 and "Install the firmware". |
+| **B — Firmware** | 24, 5, 18, 19, 22, 6 and 8, 7, 9, 10, 16, 17, 23 | Start after Task 1 and "Install the firmware". |
 | **B, later** | 20, 21 | Only when the owner tells you to: Task 20 after pin 43 is wired, Task 21 for Gripper-B. |
 | **D — Shop** | 12, 13 | Start after Task 1 and "Install the firmware". |
 
@@ -279,6 +280,33 @@ not continue in this lane.
 > echo "$DEV" | sudo tee /sys/bus/usb/drivers/usb/bind
 > ```
 > Then reload the page, push **Connect** and select the port again. Issues #64 and #65.
+
+---
+
+## Task 24 — Which head is this firmware for? (issue #542)
+
+Do this task after each installation. It moves nothing. The USB cable is sufficient.
+
+> **CAUTION — DAMAGE TO EQUIPMENT**
+> The firmware cannot see which head is on the machine. If the head and the firmware do not agree, the head can hit the
+> frame. Do not send `G28`.
+
+**Step 24.1** — Look at the machine. Record which head is on the Z axis: Gripper-A (fingers) or Gripper-B (round ring).
+
+**Step 24.2** — Send `M211`. One line shows `Min:` and `Max:` with all axes. Compare X, Y and Z with this table:
+
+| The firmware is for | X | Y | Z |
+|---|---|---|---|
+| Gripper-A | 0 to 770 | 0 to 200 | 0 to 186 |
+| Gripper-B, first day | 16 to 760 | 30 to 200 | 0 to 40 |
+
+The values for Gripper-B change when the machine is measured. The owner then gives you the new values.
+
+**Step 24.3** — The head of Step 24.1 and the firmware of Step 24.2 must agree. If they do not, or if the values are not
+in the table, stop. Do not send `G28`. Tell the owner.
+
+> **NOTE**
+> Firmware from before issue #542 shows the values of Gripper-A for each head.
 
 ---
 
@@ -612,7 +640,9 @@ be at the E-stop.
 Before you start, make sure that all of these are correct. If one is not, stop and tell the owner.
 - The work of issue #583 is complete: the syringe is at its new place. The firmware for Gripper-B does not build with
   `RMR_SYRINGE_PLACE_TODAY`.
-- Both pages have the new head and the new place too (`KEEPOUT.head`, `SYRINGE.place`).
+- The part of issue #542 for the pages is in `main`, and both pages have the new head, its limits and the new place too
+  (`KEEPOUT.head`, `KEEPOUT.limits`, `SYRINGE.place`). Without them the pages send the positions of Gripper-A, and the
+  firmware cuts these to its own limits with no message.
 - The Z crash switch of Gripper-B is connected to pin 66 and is closed. If it is open, `G28` stops after Z with
   `Home refused: Z crash switch open`.
 
@@ -621,8 +651,10 @@ includes X. Send `G28 Y Z B`.
 
 **Step 21.1** — Do Step I.1 of "Install the firmware" first. Then, in
 `firmware/Marlin-2.1.2.7/Marlin/Configuration_adv.h`, make the edits for Gripper-B that the owner gives you. Do not define
-`RMR_X_SWITCH_MOVED`. Then continue at Step I.2. Do not do Step I.1 again after the edit. When the firmware is installed, put the head in the middle of the
-machine by hand. Send `G28`. Z, the lid, Y and B must go to their home positions. X and servo 0 must not move.
+`RMR_X_SWITCH_MOVED`. Then continue at Step I.2. Do not do Step I.1 again after the edit. When the firmware is installed, do Task 24:
+it must show the values of Gripper-B. Then put the head in the middle of the machine by hand. The head must be less than 50 mm
+below its highest position, because the Z home searches only 60 mm. If it is lower, send `G91`, then `G1 Z-10 F600` again
+and again, then `G90`. Look at the head: nothing stops it at the top. If the Z home fails, the board stops, and you must reset it. Send `G28`. Z, the lid, Y and B must go to their home positions. X and servo 0 must not move.
 This line must come: `Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set
 RMR_X_SWITCH_MOVED)`.
 
@@ -635,7 +667,7 @@ gap between the head and the left side of the frame at the click. Record it. If 
 
 **Step 21.4** — Tell the owner the value. When the owner agrees, remove the `//` before
 `#define RMR_X_SWITCH_MOVED` in the same file. Build and install from Step I.2, not from Step I.1. Send `G28` with a hand on
-the E-stop. X must stop at the switch with the same gap.
+the E-stop. X must stop at the switch with the same gap. Send `M114`: X and Y must be the `Min:` values of Task 24.
 
 At the end of this task, tell the owner that `Configuration_adv.h` has edits that are not committed. The owner decides
 what to do with them.

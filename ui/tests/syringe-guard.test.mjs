@@ -57,7 +57,11 @@ const errToast = re => toast.some(t => t[0] === 'error' && re.test(t[1]));
 
 // == 1 ==
 console.log('\n1  the page mirrors Configuration_adv.h');
-const cfg = readFileSync(join(root, 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'Configuration_adv.h'), 'utf8').replace(/\r\n/g, '\n');
+const adv = readFileSync(join(root, 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'Configuration_adv.h'), 'utf8').replace(/\r\n/g, '\n');
+// The head's block (#542) gives the offsets once per head: keep only the lines of the head that RMR_HEAD selects.
+const fwHead = /^#define RMR_HEAD[ \t]+(\w+)/m.exec(adv)[1];
+const cfg = adv.replace(/^#if RMR_HEAD == RMR_HEAD_GRIPPER_B\n([\s\S]*?)^#elif RMR_HEAD == RMR_HEAD_GRIPPER_A\n([\s\S]*?)^#else\n[\s\S]*?^#endif\n/m,
+  (all, b, a) => ({ RMR_HEAD_GRIPPER_A: a, RMR_HEAD_GRIPPER_B: b })[fwHead]);
 const src = f => readFileSync(join(root, 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'src', f), 'utf8').replace(/\r\n/g, '\n');
 const raw = n => { const m = new RegExp('^[ \\t]*#define[ \\t]+' + n + '[ \\t]+([^\\n]*?)[ \\t]*(?://.*)?$', 'm').exec(cfg); return m ? m[1] : null; };
 const val = n => { const t = raw(n); return t === null ? null : t.replace(/[()]/g, ' ').split('+').reduce((s, w) => s + (/^\s*-?[\d.]+\s*$/.test(w) ? +w : val(w.trim())), 0); };
