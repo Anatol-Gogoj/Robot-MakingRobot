@@ -338,6 +338,8 @@ def Program(build):
     # Gripper-A is the zero. Gripper-B's adapter hangs it about 30 forward; near 0 its limits would be Gripper-A's.
     if not (off == 0 if head == 1 else 20 <= off <= 40):
         sys.exit("FAIL: %s: RMR_HEAD_Y_OFFSET is %g" % (build, off))
+    if head == 1 and clear != 0.5:   # its lowest point at Z 0 is not measured, so only the top of travel is safe
+        sys.exit("FAIL: %s: RMR_LID_CLEAR_Z is %g, not 0.5" % (build, clear))
     out = Head.replace("@CONFIG@", Config(head, switch, place))
     must = {"RMR_HEAD_Y_OFFSET": off, "RMR_LID_CLEAR_Z": clear, "X_MIN_POS": 0, "Y_MIN_POS": off, "Z_MIN_POS": 0}
     if head == 2:   # X homes to its switch, so its minimum is where the switch stands, as the head reads it
