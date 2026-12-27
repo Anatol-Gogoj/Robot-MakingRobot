@@ -20,12 +20,13 @@ another frame, see [The frame file](#the-frame-file).
    only after the masks are built.
 8. The tool shows where the STEP files are and lists what is left: print, check the marks, assemble, label, put into a slot.
 9. If this PC knows the Pi's address, the tool offers to send the new designs and masks to
-   [the library on the Pi](#the-library-on-the-pi).
+   [the library on the Pi](#the-library-on-the-pi). Send them before you put a mask into a slot.
 
 The top of the two left tabs carries the marks, so P and N cannot be mixed up after printing: P or N on the front one, the
 design's number and its revision on the rear one.
 
-To try it, use `example/example_P.dxf` and `example/example_N.dxf`. They are invented. After that, `example_N_wider.dxf`
+To try it, use `example/example_P.dxf` and `example/example_N.dxf`. They are invented. Use a scratch library for that, with
+`--library <empty folder>`, because names and numbers in the real one are never free again. After that, `example_N_wider.dxf`
 in place of the N shows how a changed drawing becomes a new revision. Keep real drawings out of this repository.
 
 ## What it asks
@@ -98,22 +99,32 @@ designs, with their drawings and pictures, and the masks. It was tried with the 
 never gets there.
 
 - **Set the address once.** Click **Send to the Pi** at the end of a set, or run `python mask_generator.py --send`. The tool asks for the
-  Pi's name or number in the network, without `http://`. Add `:` and the port if it is not 8765. The address is saved when a library has
+  Pi's name or number in the network: the control page's address without `http://`, and without the `:` and what comes after it. Only if the
+  bridge's port is not 8765, add `:` and that port. The address is saved when a library has
   answered there. It is kept in `pi.json` in the library folder, never in this repository. `--pi <address>` uses another one for one run. To
   change it, delete `pi.json`.
-- **When to send.** The tool asks after every set, and when its window opens and something is not on the Pi yet. **Say "Send" only while no
-  run is under way**, because the Pi's bridge does nothing else while it reads a drawing. "Not now" is always fine.
+- **When to send.** The tool asks after every set. The window also asks before a set, when something is not on the Pi yet. **Say "Send" only
+  while no run is under way**, because the Pi's bridge does nothing else while it reads a drawing. "Not now" loses nothing, and the tool
+  asks again. But until the records are there, another PC can take the same name, number or ID, so do not wait for days.
 - **Before a set**, the tool copies what the Pi has and this PC lacks. So it also compares your drawings with designs from other PCs, and
   it does not give a name, a number or an ID out twice. It looks again right before it builds. When another design has arrived by then, it
-  compares again and repeats its questions.
+  compares again and repeats its questions. When the Pi is away, the tool still holds back the names, numbers and IDs that it knew to clash.
 - **Masks on a trial frame** are not sent unless you choose it, because their IDs and the numbers of their designs can never be used again.
+  When nothing else is left to send, the window only names them at its start and does not ask.
+- **Names** of new designs have up to 22 letters, or 20 when a set has several P or several N, because the Pi takes 24 with the polarity.
 
 | What you see | What it means |
 | --- | --- |
 | "The library on the Pi does not answer" | You can go on. Everything stays on this PC, and the tool offers it again. A name or a number that you give now may be taken on the Pi |
 | "... are two records that cannot stand side by side" | Two PCs gave the same name or number to different designs, usually while the Pi was away. The tool shows both and changes neither. The Pi keeps its own. The design on this PC and its masks cannot go there, and **the tool cannot repair this**: the number is in the plastic, and the same drawing does not get a second name. Keep these masks out of the machine, and report it with the text that the tool shows. Other drawings of that name need a new name, and the tool asks for it |
-| "Two different masks have the ID ..." | The same for an ID. Give the drawings to the tool again, choose "An earlier print failed", and print the mask with a new ID |
-| "The Pi asks before it takes this" or "The Pi has the shapes ... already" | The same drawing is there under another name. Leave it on this PC, unless you want both |
+| "Two different masks have the ID ..." | The same for an ID. Give the drawings to the tool again, choose "An earlier print failed", and print the mask with a new ID. The void one then stays on this PC only |
+| "The Pi asks before it takes this", and "That is this design itself" | A new revision has the same openings at another place on the mask, for example after a set was centered again. Send it |
+| "The Pi asks before it takes this" without that, or "The Pi has the shapes ... already" | The same drawing is there under another name. Leave it on this PC, unless you want both |
+| "The Pi refused ..." | The reason follows. Nothing was changed, and the record stays on this PC |
+| "... its drawing file was changed after the masks were built" | Somebody edited `drawing.dxf` in the library folder. Put the old file back |
+| "... larger than the Pi takes" | The drawing has too many points for one message, 4 MB. It stays on this PC |
+| "... one of them needs an update" | The tool and the Pi's software do not fit together. Update both from this repository |
+| "What the Pi has could not be taken over" | A record on the Pi is damaged. You can go on as if the Pi was away. Report the text |
 | "... is not here. It must come from the PC that made it" | This PC has only a copy of the design. Open the tool on the other PC and send it from there |
 | "... were on the Pi before and are missing there now" | The Pi was restored from an older backup. Send them again |
 | "Mask ... is void on this PC, but not on the Pi" | Mark it on the Masks tab too. The tool never changes a mask that the Pi has |
@@ -135,6 +146,7 @@ is the general change. Each writes one change. #564 uses the same class.
                                   Base "step" also frame.step
     frame.json                    optional: this PC's own mask frame
     pi.json                       the address of the Pi, once it is set
+    pi_held.json                  names, numbers and IDs that clash with the Pi, for runs without it
 
 Lengths are in mm and paths use `/`. `library.json` holds `Format` (`rmr-mask-library`), `FormatVersion` (1), `Change`,
 `Designs`, `Masks` and `Slots`. The generator writes `Slots` as an empty list and leaves its content to #564.
@@ -204,7 +216,7 @@ cartridge. Read the recorded text once by eye.
     python mask_generator.py --console --p P.dxf --n N.dxf --name demo
 
 With `--console`, the tool sends only after a set. `--send` sends what is not on the Pi yet and stops; it ends with 0 when nothing is left,
-else with 1. `--pi <address>` is the Pi's address for this run.
+with 1 when something is, and with 2 or 3 after a problem. `--pi <address>` is the Pi's address for this run.
 
 Any Python 3.9 or later with numpy works. The tool looks for `freecadcmd` in the usual places; `RMR_FREECADCMD` names another one.
 

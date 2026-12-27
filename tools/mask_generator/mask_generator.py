@@ -407,13 +407,18 @@ def CleanName(text):
 
 
 def FreeName(pi, stencils):
-    """The check of a design's name: CleanName, and no name that the Pi holds for a record which could not be copied to this PC."""
+    """The check of a new design's name: CleanName, short enough with its -P or -P1, and none about which this PC and the Pi do
+    not agree."""
+    poles = [s.Polarity for s in stencils]
     def Check(text):
         base, problem = CleanName(text)
-        poles = [s.Polarity for s in stencils if not s.Existing and not s.Design]
-        taken = [n for n in ("%s-%s" % (base, pole) for pole in sorted(set(poles)) if poles.count(pole) == 1) if n.lower() in pi.Names]
+        new = sorted({s.Polarity for s in stencils if not s.Existing and not s.Design})
+        room = 20 if any(poles.count(pole) > 1 for pole in new) else 22       # of the 24 letters that the library on the Pi takes
+        if not problem and len(base) > room:
+            return "", "The name of this design can have up to %d letters, because the tool adds the polarity." % room
+        taken = [n for n in ("%s-%s" % (base, pole) for pole in new if poles.count(pole) == 1) if n.lower() in pi.Names]
         if taken and not problem:
-            return "", "The name %s belongs to two different designs, one on the Pi and one on this PC, so it is not used again." % taken[0]
+            return "", "The name %s cannot be used: this PC and the Pi do not agree about the design that has it." % taken[0]
         return base, problem
     return Check
 
@@ -896,7 +901,8 @@ def GenerateSet(ui, library, frame, stencils, name, limits, pi, saved):
                 MarkLines(s))) for s in prints),
             "Assemble: 3 steel balls and 3 magnets, glued.",
             "Print the label with each mask's ID and press it into the pocket on the label ear.",
-            "Put the mask into a slot of the machine and say so on the Masks tab." if pi.Address else "Add the mask to the machine's library."]:
+            "Send the mask to the Pi if that is not done yet. Then put it into a slot of the machine and say so on the Masks tab."
+            if pi.Address else "Add the mask to the machine's library."]:
         ui.Say("  %d. %s" % (k, text))
         k += 1
     return [item["Record"] for item in records]
@@ -924,7 +930,7 @@ def OpenPi(ui, library, given=""):
     if given:
         address, problem = pi_link.ParseAddress(given)
         if problem:
-            raise Refused(problem)
+            raise Refused("--pi %s: %s" % (given, problem))
         return pi_library.PiLibrary(address, library)
     try:
         return pi_library.PiLibrary(pi_library.ReadAddress(library), library)
@@ -937,14 +943,15 @@ def SetPi(ui, library):
     """Ask for the Pi's address until a library answers there, and save it."""
     typed = ""
     while True:
-        typed = ui.AskText("address", "What is the address of the Pi at the machine? It is the name or the number that the control page is "
-                           "opened with, without http://.", typed, pi_link.ParseAddress)
+        typed = ui.AskText("address", "What is the address of the Pi at the machine? It is only the name or the number in the address "
+                           "of the control page: without http://, and without the : and what comes after it.", typed, pi_link.ParseAddress)
         pi = pi_library.PiLibrary(typed, library)
         ui.Busy("Asking the library on the Pi.")
         try:
             pi.Test()
         except pi_link.LinkError as e:
-            ui.Say("The address was not saved, because no library answered: %s." % e, "refuse")
+            ui.Say("The address was not saved, because no library answered: %s.%s" % (
+                e, "" if typed.endswith(":%d" % pi_link.DefaultPort) else " Try it without the : and the number behind it."), "refuse")
             continue
         pi_library.SaveAddress(library, typed)
         ui.Say("The address is saved on this PC.")
@@ -1011,7 +1018,7 @@ def Main(argv=None):
             ui.Say("These masks are not in the library on the Pi. To send them: python mask_generator.py --send. It asks for the Pi's address.")
         return 0
     except Cancelled:
-        print("Stopped. Nothing was saved, and no ID was used.")
+        print("Stopped. No new mask was saved, and no ID was used.")
         return 1
     except (Refused, L.LibraryError, mask_frame.FrameError) as e:
         print("PROBLEM: %s" % e)

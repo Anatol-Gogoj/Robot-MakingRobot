@@ -7,6 +7,7 @@ import copy
 import hashlib
 import json
 import os
+import re
 import time
 
 import numpy as np
@@ -18,10 +19,13 @@ from pi_link import LinkError
 
 FileName = "pi.json"                                      # in the library folder, which is never inside a git checkout
 Format = "rmr-mask-generator-pi"
+HeldName = "pi_held.json"                                 # beside it: what the Pi holds and this PC could not copy, for a run without the Pi
 MaxRecord = 20000                                         # characters of a record without its drawing; mask_service.py refuses more
 LargeFields = ("Outlines", "Marks", "Contacts", "Drawing")
 BusyText = "Try again in a moment."                       # how every "busy" of the bridge and of the library ends
 Tries, BusyTries, BusySeconds = 5, 8, 1.0
+Farthest = 1000.0                                         # mm; no drawing for this mask is that large
+Faults = (L.LibraryError, ArithmeticError, LookupError, TypeError, ValueError, AttributeError, StopIteration, MemoryError)
 
 
 # ---------------------------------------------------------------- the address
@@ -47,6 +51,29 @@ def SaveAddress(library, address):
         json.dump({"Format": Format, "Address": address}, f, indent=1)
         f.write("\n")
     os.replace(path + ".new", path)
+
+
+def ReadHeld(library):
+    """(names, numbers, IDs) that were not free on the Pi when it last answered."""
+    try:
+        with open(os.path.join(library.Folder, HeldName), encoding="utf-8") as f:
+            d = json.load(f)
+        return ({str(n).lower() for n in d["Names"]}, {n for n in d["Numbers"] if type(n) is int}, {str(i) for i in d["Ids"]})
+    except (OSError, ValueError, LookupError, TypeError):
+        return set(), set(), set()                         # the Pi knows it, and the next answer writes the file again
+
+
+def SaveHeld(library, names, numbers, ids):
+    if (names, numbers, ids) == ReadHeld(library):
+        return
+    path = os.path.join(library.Folder, HeldName)
+    try:
+        with open(path + ".new", "w", encoding="utf-8", newline="\n") as f:
+            json.dump({"Format": Format, "Names": sorted(names), "Numbers": sorted(numbers), "Ids": sorted(ids)}, f, indent=1)
+            f.write("\n")
+        os.replace(path + ".new", path)
+    except OSError:
+        pass                                               # only a run without the Pi needs it, and that one warns anyway
 
 
 # ---------------------------------------------------------------- records
@@ -102,6 +129,8 @@ def Sound(r, kind):
     """Whether this PC's library and the tool can work with a record from the Pi."""
     if not L.NameRule.fullmatch(r["Design"]) or r["Polarity"] not in ("P", "N"):
         return False                                       # the name becomes a folder's name
+    if kind == "design" and not re.search(r"-%s[0-9]*$" % r["Polarity"], r["Design"], re.I):
+        return False                                       # MaskLibrary.Save refuses it
     if kind == "mask":
         return (L.ParseId(r["Id"])[0] == r["Id"] and r.get("State") in L.States and isinstance(r.get("Note"), str)
                 and r.get("Place") in L.Places and all(isinstance(r.get(k), str) for k in ("FrameName", "FrameVersion")))
@@ -109,9 +138,11 @@ def Sound(r, kind):
         if not isinstance(r["Marks"], list) or not isinstance(r["Contacts"], list) or not all(
                 isinstance(w[0], str) and type(w[1]) is int and len(w) == 2 for w in r["MadeWith"]):
             return False
+        if any(not (np.abs(np.array(o, float)[:, :2]) < Farthest).all() for o in (r["Outlines"] or []) + r["Marks"]):
+            return False
         shape = ShapeOf(r)
         return shape is None or bool(np.isfinite(shape.Center).all() and len(r["Shift"]) == 2 and np.isfinite(r["Shift"]).all())
-    except (KeyError, TypeError, ValueError, IndexError, ZeroDivisionError):
+    except (KeyError, TypeError, ValueError, IndexError, ArithmeticError):
         return False
 
 
@@ -130,7 +161,8 @@ class PiLibrary:
     def __init__(self, address, library):
         self.Address, self.Library, self.Link = address, library, None
         self.Change, self.Designs, self.Masks, self.There = None, [], [], set()
-        self.Names, self.Numbers, self.Ids = set(), set(), set()   # of the Pi, not free for a new design or mask on this PC
+        # of the Pi, not free for a new design or mask on this PC
+        self.Names, self.Numbers, self.Ids = ReadHeld(library) if address else (set(), set(), set())
         self.Others, self.Drawn = [], []                   # the Pi's designs that this PC could not copy; those with a drawing
         self.Told, self.Agreed, self.Shapes = set(), set(), {}
 
@@ -184,6 +216,9 @@ class PiLibrary:
         if (not isinstance(state, dict) or type(answer.get("change")) is not int or state.get("Change") != answer["change"] or not all(
                 isinstance(state.get(k), list) and all(Keys(r, kind) for r in state[k]) for k, kind in (("Designs", "design"), ("Masks", "mask")))):
             raise LinkError("this tool does not understand the Pi's library: one of them needs an update")
+        entries = [r["EntryId"] for r in state["Designs"] + state["Masks"]]
+        if len(set(entries)) != len(entries):
+            raise LinkError("two records in the Pi's library have the same entry number")
         return state
 
     # ---- before a set
@@ -204,15 +239,21 @@ class PiLibrary:
             ui.Say("The library on the Pi does not answer (%s), so a name or a number of a new design may clash with one there later." % e,
                    "warn")
             return None
+        except Faults as e:                                # a set can be made without the Pi, so nothing from there may stop it
+            ui.Say("What the Pi has could not be taken over, so a name or a number of a new design may clash with one there later. Please "
+                   "report this text: %s: %s" % (type(e).__name__, e), "warn")
+            return None
         finally:
             self.Close()
 
     def _Newest(self, ui):
         """Take over what is new on the Pi. The drawings hold up the bridge for a moment, a page's Stop button too, so they are
         asked for only when the change number is a new one."""
-        if self.Change is not None and self._Get(False)["Change"] == self.Change:
-            self._Final(ui)
-            return False
+        if self.Change is not None:
+            state = self._Get(False)
+            if state["Change"] == self.Change and {r["EntryId"] for r in state["Designs"] + state["Masks"]} == self.There:
+                self._Final(ui)
+                return False
         return self.TakeOver(ui, self._Get(True))
 
     def _Final(self, ui):
@@ -237,6 +278,9 @@ class PiLibrary:
     def _TakeOver(self, ui, state):
         data, seen = self.Library.Data, {d["EntryId"] for d in self.Others}
         here = {r["EntryId"]: r for r in data["Designs"] + data["Masks"]}
+        for field, other in (("Designs", "Masks"), ("Masks", "Designs")):
+            if {p["EntryId"] for p in state[field]} & {r["EntryId"] for r in data[other]}:
+                raise LinkError("a design and a mask have the same entry number, here and there")
         names, numbers, ids, others, tell = set(), set(), set(), [], []
         designs, masks, updates, mine = [], [], [], list(data["Designs"])
 
@@ -260,6 +304,13 @@ class PiLibrary:
             r.update(Dxf=None, Preview=None)               # files on the Pi, not here
             designs.append(r)
             mine.append(r)
+        # A record of the Pi can be in the way of more than one design here: one by its name, another one by its number.
+        there = {p["EntryId"] for p in state["Designs"]}
+        for d in data["Designs"]:
+            hit = d["EntryId"] not in there and InTheWay(d, state["Designs"])
+            if hit:
+                names.add(d["Design"].lower())
+                tell.append((Apart(hit, d), d, hit))
 
         # ---- the masks
         entry = {(d["Design"], d["Revision"]): d["EntryId"] for d in mine}
@@ -267,14 +318,16 @@ class PiLibrary:
         used = {m["Id"]: m for m in data["Masks"]}
         for p in state["Masks"]:
             m, key = here.get(p["EntryId"]), (p["Design"], p["Revision"])
-            if m is not None and "Id" in m:
-                if m["State"] not in L.Gone and p.get("State") in L.States and p.get("Place") in L.Places:
-                    new = {k: p.get(k) for k in ("State", "Place", "Slot") if p.get(k) != m.get(k)}
+            if m is not None:
+                if p.get("State") in L.States and p.get("Place") in L.Places:
+                    known = ("Place", "Slot") if m["State"] in L.Gone else ("State", "Place", "Slot")      # void and retired are final
+                    new = {k: p.get(k) for k in known if p.get(k) != m.get(k)}
                     if new:
                         updates.append(("Masks", p["EntryId"], new, "mask as on the Pi"))
             elif p["Id"] in used:
                 ids.add(p["Id"])
-                tell.append((TwoMasks(p["Id"]), used[p["Id"]], p))
+                if used[p["Id"]]["State"] not in L.Gone:   # else it was replaced already
+                    tell.append((TwoMasks(p["Id"]), used[p["Id"]], p))
             elif key not in entry or entry[key] != theirs.get(key) or not Sound(p, "mask"):
                 ids.add(p["Id"])                           # its design could not be copied, and that was said
             else:
@@ -305,6 +358,7 @@ class PiLibrary:
         self.There = {r["EntryId"] for r in self.Designs + self.Masks}
         self.Names, self.Numbers, self.Ids, self.Others = names, numbers, ids, others
         self.Drawn = [d for d in self.Designs if d.get("Outlines") and Sound(d, "design")]
+        SaveHeld(self.Library, names, numbers, ids)
         if designs or masks:
             ui.Say("Copied from the library on the Pi: %s that this PC did not have." % Amount(designs + masks))
         for why, own, p in tell:
@@ -317,12 +371,17 @@ class PiLibrary:
 
     def Clash(self, r):
         """Whether the Pi will refuse this PC's design, because it has another record in its place."""
-        return r["EntryId"] not in self.There and r["Design"].lower() in self.Names
+        there = r["EntryId"] in self.There if self.Change is not None else r["SentToPi"]       # no answer in this run
+        return not there and r["Design"].lower() in self.Names
 
     # ---- what to send
     def Lacks(self):
         """Whether this PC has a record that was not on the Pi when it was last seen."""
-        return any(r["EntryId"] not in self.There for r in self.Library.Designs() + self.Library.Masks())
+        return any(r["EntryId"] not in self.There and not self._Replaced(r) for r in self.Library.Designs() + self.Library.Masks())
+
+    def _Replaced(self, r):
+        """Whether r is a void or retired mask whose ID is another mask's on the Pi. It can never go there, and need not."""
+        return r.get("State") in L.Gone and any(m["Id"] == r["Id"] and m["EntryId"] != r["EntryId"] for m in self.Masks)
 
     def _Bytes(self, relative):
         """The content of a library file, or None when it is not on this PC."""
@@ -396,7 +455,7 @@ class PiLibrary:
         ids = {m["Id"]: m for m in self.Masks}
         for r in lib.Masks():
             design = lib.Design(r["Design"], r["Revision"])
-            if r["EntryId"] in self.There or design is None or design["EntryId"] not in ready:
+            if r["EntryId"] in self.There or self._Replaced(r) or design is None or design["EntryId"] not in ready:
                 continue
             if r["Id"] in ids:
                 self.ShowBoth(ui, TwoMasks(r["Id"]), r, ids[r["Id"]])
@@ -429,7 +488,7 @@ class PiLibrary:
             return self._Send(ui, asked)
         except LinkError as e:
             ui.Say("The library on the Pi does not answer (%s). What it does not have stays on this PC, and the tool offers it again "
-                   "the next time." % e, "warn")
+                   "the next time. Do not enter it by hand on the Masks tab." % e, "warn")
             return False
         finally:
             self.Close()
@@ -449,7 +508,7 @@ class PiLibrary:
         if not real and not asked:
             ui.Say("On a trial frame, and only on this PC: %s." % ids)
             return False
-        when = " Only while no run is under way."
+        when = " Only while no run is under way. Until they are there, another PC can take the same name, number or ID."
         if trial:
             note = "\nOn a trial frame, which is not for the machine: %s. On the Pi their IDs and their designs' names and numbers can never be " \
                    "used again." % ids
@@ -459,8 +518,9 @@ class PiLibrary:
             note, options = "", [("send", "Send"), ("no", "Not now")]
         answer = self.Question(ui, "send", "Send %s to the library on the Pi?%s%s" % (Amount(items), when, note), options)
         if answer == "no":
-            ui.Say("Nothing was sent. The tool offers it again the next time.")
+            ui.Say("Nothing was sent. The tool offers it again the next time. Do not enter these by hand on the Masks tab.")
             return False
+        self._Newest(ui)                                   # a person may take long: the Pi could be another one by now
         return self._Go(ui, items if answer == "all" else real)
 
     def _Go(self, ui, items):
@@ -480,7 +540,7 @@ class PiLibrary:
                 elif self._One(ui, item):
                     sent.append(item)
         finally:
-            ui.Say("On the Pi now: %s of %s." % (Amount(sent), Amount(items)))
+            ui.Say("Confirmed by the Pi: %s of %s." % (Amount(sent), Amount(items)))
             if any("Id" in i for i in sent):
                 ui.Say("The records of these masks are on the Pi, so nobody enters them there. Once a mask is printed and assembled, put it "
                        "into a slot of the machine and say so on the Masks tab, with its ID.")
@@ -493,6 +553,10 @@ class PiLibrary:
         while True:
             if item["EntryId"] in self.There:
                 return True
+            if item.Kind == "design" and not self._Follows(item):
+                ui.Say("%s was not sent, because the revision before it is not on the Pi any more. The tool offers both again the next time."
+                       % title, "warn")
+                return False
             if item.Kind == "design" and not self._Compared(ui, item):
                 return False
             answer = self.Ask("add_" + item.Kind, **dict(item.Fields, change=self.Change, **({"confirm": True} if confirm else {})))
@@ -518,11 +582,17 @@ class PiLibrary:
                     ui.Say("%s stays on this PC." % title)
                     return False
             elif answer.get("confirm"):
-                if self.Question(ui, "piasks", "%s: the Pi asks before it takes this. %s" % (title, answer["confirm"]), [
-                        ("leave", "No, leave it on this PC"), ("send", "Yes, send it anyway")]) == "leave":
+                options, why = [("leave", "No, leave it on this PC"), ("send", "Yes, send it anyway")], ""
+                own = item.Kind == "design" and self._Moved(item)
+                if own:
+                    options = [("send", "Yes, send it"), options[0]]
+                    why = " That is this design itself, %s, at another place on the mask. The Pi needs the new revision for its masks." % Name(own)
+                if self.Question(ui, "piasks", "%s: the Pi asks before it takes this. %s%s" % (title, answer["confirm"], why), options) == "leave":
                     ui.Say("%s stays on this PC." % title)
                     return False
-                confirm = True
+                before = self.Change, set(self.There)
+                self._Newest(ui)
+                confirm = before == (self.Change, self.There)      # the answer was about the library as it was
             else:
                 both, why = answer.get("conflict"), str(answer.get("error") or "This tool does not understand the Pi's answer.")
                 if isinstance(both, dict) and all(isinstance(both.get(k), dict) and both[k].get("Design") and both[k].get("Revision")
@@ -531,6 +601,16 @@ class PiLibrary:
                 else:
                     ui.Say("The Pi refused %s: %s" % (title, why), "warn")
                 return False
+
+    def _Follows(self, item):
+        """Whether the revision before this one is on the Pi. Another PC's design of the same name is no substitute."""
+        before = self.Library.Design(item["Design"], item["Revision"] - 1) if item["Revision"] > 1 else None
+        return before is None or before["EntryId"] in self.There
+
+    def _Moved(self, item):
+        """The Pi's earlier revision of the same design with the same shapes: only their place on the mask is another one."""
+        return next((d for d in self.Designs if d["Design"] == item["Design"] and d.get("Outlines") and d.get("Shift") != item["Shift"]
+                     and Exactly(d, item)), None)
 
     def _Compared(self, ui, item):
         """Whether a design may go although the Pi has its shapes under another name. The Pi itself finds only exact copies."""

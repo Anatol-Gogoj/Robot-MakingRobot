@@ -332,6 +332,17 @@ class Answers(PiCase):
         self.assertEqual(len(asked), 3)                                # nobody but the operator answers, however often it comes
         self.Same(designs=2, masks=3)
 
+    def test_the_same_design_at_another_place(self):
+        """A set that is centered again: the same shapes with another shift. The Pi asks, but its first answer must not split the set."""
+        self.Make(k=3), self.Make("demo-N", k=4)
+        self.Send(Send)
+        self.Make(revision=2, k=3, Shift=[1.0, 0.0]), self.Make("demo-N", 2, k=5)
+        ui, done = self.Send(Send, ("piasks", "send"))
+        self.assertTrue(done)
+        self.assertEqual(ui.Offered["piasks"][0][0], "send")
+        self.assertIn("That is this design itself, demo-P r1, at another place on the mask", ui.Asked[-1][1])
+        self.Same(designs=4, masks=4)
+
     def test_same_shapes_that_only_this_tool_finds(self):
         other = self.Pc()
         self.Make("first-P", library=other, k=3)
@@ -456,6 +467,52 @@ class Restored(PiCase):
         self.assertEqual((ui.Said, self.Files(self.Library.Folder)), ([], before))
         self.assertFalse(self.Pi().Lacks() and self.Send()[1] is False)
 
+    def test_another_first_revision_came_during_the_question(self):
+        """The Pi was exchanged and has another PC's demo-P r1. Our r2 must not become the second revision of that one."""
+        test = self
+        self.Make()
+        self.Send(Send)
+        self.Make(revision=2)
+
+        class Slow(Script):
+            def _Next(self, key, question):
+                test.Server.Exchange()
+                other = test.Pc()
+                test.Make(library=other, k=60)
+                P.PiLibrary(test.Server.Address, other).Send(Script(Send))
+                return super()._Next(key, question)
+        with unittest.mock.patch.object(self, "Ui", Slow):
+            ui, done = self.Send(Send)
+        self.assertFalse(done)
+        self.assertIn("the revision before it is not on the Pi any more", ui.Text("warn"))
+        self.assertIn("cannot stand side by side", ui.Text("warn"))
+        self.assertEqual((len(self.Server.Data()["Designs"]), len(self.Server.Data()["Masks"])), (1, 1))
+
+    def test_the_place_of_a_retired_mask(self):
+        m = self.Make()
+        self.Send(Send)
+        self.Server.Do("add", id=m["Id"], slot="B3")
+        self.Pi().Start(self.Ui())
+        self.Library.Save([], [], [(m["Id"], "retired", "worn")])
+        self.Server.Do("retired", id=m["Id"])
+        self.Server.Do("remove", id=m["Id"])
+        self.Pi().Start(self.Ui())
+        here, there = self.Library.Masks()[0], self.Server.Data()["Masks"][0]
+        self.assertNotEqual(there["Slot"], "B3")
+        self.assertEqual([here[k] for k in ("State", "Place", "Slot")], ["retired", there["Place"], there["Slot"]])
+
+    def test_the_same_change_number_after_a_restore(self):
+        self.Make()
+        pi = self.Pi()
+        self.Send(Send, pi=pi)
+        self.Server.Exchange()
+        other = self.Pc()
+        self.Make("other-N", library=other)
+        self.Send(Send, library=other)
+        self.assertEqual(self.Server.Data()["Change"], pi.Change)
+        self.assertTrue(pi._Look(self.Ui()))
+        self.assertTrue(pi.Lacks())
+
     def test_places_and_states_come_from_the_pi(self):
         a, b, c = self.Make(), self.Make(), self.Make()
         self.Send(Send)
@@ -521,17 +578,65 @@ class TwoPcs(PiCase):
         before = self.Files(self.Library.Folder), self.Files(self.Server.Folder)
         ui, done = self.Send()
         self.assertFalse(done)
+        os.remove(os.path.join(self.Library.Folder, P.HeldName))       # the only new thing: the name is held back, also without the Pi
         self.assertEqual((self.Files(self.Library.Folder), self.Files(self.Server.Folder)), before)
         self.assertEqual(ui.Text("warn").count("demo-P r1, number 1"), 2)
         self.assertEqual(ui.Text("warn").count("Nothing was changed"), 1)
         ui, made = self.Set(("name", "demo"), ("name", "demo2"))
-        self.assertIn("belongs to two different designs", ui.Asked[0][1])
+        self.assertIn("do not agree about", ui.Asked[0][1])
         self.assertEqual([(m["Design"], m["Revision"]) for m in made], [("demo2-P", 1), ("demo2-N", 1)])
         self.assertEqual([self.Library.Design(d, 1)["Number"] for d in ("demo2-P", "demo2-N")], [2, 3])
         self.assertTrue(theirs["Id"] != mine["Id"])
         ui, done = self.Send(("send", "all"))
         self.assertFalse(done)
         self.assertEqual(sorted(d["Design"] for d in self.Server.Data()["Designs"]), ["demo-P", "demo2-N", "demo2-P"])
+
+    def test_a_known_clash_when_the_pi_is_away(self):
+        """What the Pi holds is kept, so the next run without the Pi does not give it out again."""
+        self.Make(k=1)
+        self.Theirs(n=90)
+        self.Pi().Start(self.Ui())
+        self.Server.Stop()
+        ui, made = self.Set(("name", "demo"), ("name", "demo2"))
+        self.assertIn("does not answer", ui.Text("warn"))
+        self.assertEqual([m["Design"] for m in made], ["demo2-P", "demo2-N"])
+        pi = self.Pi()
+        self.assertEqual((pi.Names, pi.Numbers, pi.Ids), ({"demo-p"}, {1}, {MaskId("20260106", 90)}))
+        self.assertTrue(pi.Clash(self.Library.Design("demo-P", 1)))
+        self.assertFalse(pi.Clash(dict(self.Library.Design("demo-P", 1), SentToPi="2026-01-01T00:00:00Z")))
+        self.assertEqual(P.PiLibrary("", self.Library).Names, set())   # without an address there is no Pi
+        with open(os.path.join(self.Library.Folder, P.HeldName), "w") as f:
+            f.write("{")
+        self.assertEqual(self.Pi().Names, set())
+        with unittest.mock.patch.object(P.os, "replace", side_effect=PermissionError("read only")):
+            P.SaveHeld(self.Library, {"x-p"}, set(), set())            # no reason to stop a set
+
+    def test_a_replaced_mask_with_a_double_id(self):
+        """The remedy of the guide: the print is marked as failed, and the design gets a mask with a new ID."""
+        mine = self.Make("mine-P", k=1, n=5, number=20)
+        self.Theirs("theirs-P", n=5)
+        ui, done = self.Send(Send)
+        self.assertFalse(done)
+        self.assertIn("Two different masks have the ID", ui.Text("warn"))
+        self.Library.Save([], [], [(mine["Id"], "void", "double ID")])
+        self.Make("mine-P", n=6)
+        ui, done = self.Send(Send)
+        self.assertTrue(done)
+        self.assertNotIn("Two different", ui.Text())
+        self.assertIn("has everything", self.Send()[0].Text())
+
+    def test_names(self):
+        """A name that the Pi would refuse, and a set with several P."""
+        pi, p, n = self.Pi(), M.Stencil("x", "P"), M.Stencil("y", "N")
+        self.assertEqual(M.FreeName(pi, [p, n])("a" * 22)[1], "")
+        self.assertIn("up to 22", M.FreeName(pi, [p, n])("a" * 23)[1])
+        self.assertIn("up to 20", M.FreeName(pi, [p, p, n])("a" * 21)[1])
+        self.assertEqual(M.FreeName(pi, [p, p, n])("a" * 20)[1], "")
+        named = M.Stencil("z", "P")
+        named.Design = "demo-P1"
+        pi.Names = {"demo-p"}
+        self.assertEqual(M.FreeName(pi, [named, p, n])("demo")[1], "")  # it will be demo-P2
+        self.assertIn("demo-P cannot be used", M.FreeName(pi, [p, n])("demo")[1])
 
     def test_a_clash_of_numbers(self):
         self.Make("mine-P", k=1)                                       # number 1 here and on the Pi
@@ -543,8 +648,21 @@ class TwoPcs(PiCase):
             ui = self.Ui(("name", "cancel me"))
             pi = self.Pi()
             pi.Start(ui)
-            self.assertIn("belongs to two", M.FreeName(pi, [M.Stencil("x", "P")])(name)[1])
+            self.assertIn("do not agree about", M.FreeName(pi, [M.Stencil("x", "P")])(name)[1])
         self.assertEqual(M.FreeName(pi, [M.Stencil("x", "N")])("mine")[1], "")
+
+    def test_two_designs_with_one_record_in_the_way(self):
+        """The Pi's a-N is in the way of a-N here by its name, and of demo-N by its number. No new mask may carry that number."""
+        self.Make("a-N", k=1), self.Make("demo-N", k=2)                # numbers 1 and 2
+        other = self.Pc()
+        self.Make("x-P", library=other, k=50, n=90), self.Make("a-N", library=other, k=51, n=91)
+        self.Send(Send, library=other)
+        ui, pi = self.Ui(), self.Pi()
+        pi.Start(ui)
+        self.assertEqual(pi.Names, {"a-n", "demo-n", "x-p"})
+        self.assertTrue(pi.Clash(self.Library.Design("demo-N", 1)))
+        self.assertIn("a-N r1 on the Pi and demo-N r1 on this PC", ui.Text("warn"))
+        self.assertIn("do not agree about", M.FreeName(pi, [M.Stencil("x", "N")])("demo")[1])
 
     def test_numbers_that_could_not_be_copied_are_skipped(self):
         self.Make("mine-P", k=1, number=3)
@@ -637,7 +755,8 @@ class TwoPcs(PiCase):
         real = self.Server.Service.State
 
         for bad in (dict(Design="../../x-P"), dict(Outlines=[[[0, 0, 0]]]), dict(Outlines="no"), dict(Outlines=[["a"]]), dict(Shift=None),
-                    dict(MadeWith=[1]), dict(Polarity="X")):
+                    dict(MadeWith=[1]), dict(Polarity="X"), dict(Design="demo"), dict(Marks=[[[10 ** 400, 0, 0], [1, 1, 0]]]),
+                    dict(Outlines=[[[0, 0, 0], [1e9, 0, 0], [0, 1e9, 0]]])):
             with self.subTest(bad):
                 def State(full=False):
                     s = real(full)
@@ -654,6 +773,19 @@ class TwoPcs(PiCase):
                 ui = self.Ui()
                 self.assertFalse(self.Pi().Start(ui))
                 self.assertIn("one of them needs an update", ui.Text("warn"))
+        mine = self.Make("mine-P")
+        for field, entry in (("Designs", mine["EntryId"]), ("Masks", real()["Designs"][0]["EntryId"])):
+            with self.subTest(field):
+                self.Server.Service.State = lambda full=False: dict(real(full), **{field: [dict(r, EntryId=entry) for r in real(full)[field]]})
+                ui = self.Ui()
+                self.assertFalse(self.Pi().Start(ui))
+                self.assertIn("same entry number", ui.Text("warn"))
+        self.Server.Service.State = real
+        for fault in (KeyError("x"), StopIteration(), OverflowError("y"), L.LibraryError("z")):
+            with self.subTest(fault), unittest.mock.patch.object(P.PiLibrary, "TakeOver", side_effect=fault):
+                ui = self.Ui()
+                self.assertFalse(self.Pi().Start(ui))
+                self.assertIn("could not be taken over", ui.Text("warn"))
 
 
 class Limits(PiCase):
@@ -824,7 +956,7 @@ class Address(PiCase):
         with unittest.mock.patch.object(P.PiLibrary, "Send", side_effect=KeyError("x")):
             self.assertFalse(M.SendToPi(ui, self.Library, self.Pi())[1])
         self.assertIn("is saved on this PC", ui.Text("refuse"))
-        self.assertNotIn("Nothing was saved", ui.Text())
+        self.assertNotIn("No new mask was saved", ui.Text())
 
 
 if __name__ == "__main__":

@@ -2,11 +2,13 @@
 # the end of a run appear. Needs a desktop session; skipped without one.
 
 import argparse
+import gc
 import os
 import threading
 import time
 import tkinter as tk
 import unittest
+import unittest.mock
 
 from helpers import FlowCase, L, MaskId, W
 import mask_window
@@ -27,12 +29,16 @@ class Windowed:
         return self.W
 
     def Shut(self):
+        if self.W is None:
+            return
         try:
             self.W.Waiting = True
             self.W.Close()
             self.W.Thread.join(10)
         except tk.TclError:
             pass
+        self.W = None
+        gc.collect()                                          # here, because Tk ends the process when another thread deletes a window
 
     def Buttons(self):
         return {b.cget("text"): b for b in self.W.Asking.winfo_children() if b.winfo_class() == "TButton"}
@@ -80,7 +86,7 @@ class Shown(Windowed, FlowCase):
         w = self.Open()
         self.Until("Stop").invoke()
         self.Until("Another set")
-        self.assertIn("Nothing was saved", w.Log.get("1.0", "end"))
+        self.assertIn("No new mask was saved", w.Log.get("1.0", "end"))
         self.Shut()
         bad = W.Write(os.path.join(self.Dir, "P.dxf"), {"OPENINGS": [W.Box(0, 0, 9, 9)] * 2})
         w = self.Open(p=[bad], n=[bad + "x"], name="demo")
@@ -126,15 +132,27 @@ class WithPi(Windowed, test_pi.PiCase):
         self.Buttons()[next(t for t in self.Buttons() if t.startswith("Send everything"))].invoke()
         self.Until("Another set")
         self.assertIn("offers it again the next time", self.Log())
-        self.assertNotIn("Nothing was saved", self.Log())
+        self.assertNotIn("No new mask was saved", self.Log())
         self.assertEqual(pi_library.ReadAddress(self.Library), self.Server.Address)
         self.assertIn("Open the folder of the mask", self.Buttons())
+
+    def test_a_library_that_is_away(self):
+        """The buttons come back, whatever stops the sending."""
+        self.Open()
+        self.Until("Choose files")
+        self.Buttons()["Stop"].invoke()
+        self.Until("Another set")
+        with unittest.mock.patch.object(L, "MaskLibrary", side_effect=FileNotFoundError("the drive is away")):
+            self.Buttons()["Send to the Pi"].invoke()
+            self.Until("Another set")
+        self.assertIn("The sending failed", self.Log())
+        self.assertIn("the drive is away", self.Log())
 
     def test_close_while_sending(self):
         self.Make()
         waits = threading.Event()
         self.addCleanup(waits.set)
-        self.Server.Before = lambda m: waits.wait(20) and None if m["op"] == "add_design" else None
+        self.Server.Before = lambda m: {"ok": False, "error": "late", "waited": waits.wait(20)} if m["op"] == "add_design" else None
         w = self.Open(pi=self.Server.Address)
         self.Until("Send").invoke()
         test_pi.WaitFor(lambda: any('"add_design"' in t for t in self.Server.Texts))

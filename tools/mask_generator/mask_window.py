@@ -108,12 +108,12 @@ class Window:
                 M.SendToPi(ui, library, pi, False)
             M.Generate(ui, library, M.OpenFrame(library, self.Options.frame), pFiles, nFiles, name, pi, saved)
         except M.Cancelled:
-            ui.Say("Stopped. Nothing was saved, and no ID was used.", "warn")
+            ui.Say("Stopped. No new mask was saved, and no ID was used.", "warn")
         except (M.Refused, L.LibraryError, mask_frame.FrameError) as e:
-            ui.Say("%s\nNothing was saved." % e, "refuse")
+            ui.Say("%s\nNo new mask was saved." % e, "refuse")
         except Exception:
             ui.Say("The tool itself failed. %s Please report this text:\n%s" % (
-                "The masks WERE saved in the library, with their IDs." if saved else "Nothing was saved.", traceback.format_exc()), "refuse")
+                "The masks WERE saved in the library, with their IDs." if saved else "No new mask was saved.", traceback.format_exc()), "refuse")
         if saved and pi.Address:
             M.SendToPi(ui, library, pi)
         elif saved:
@@ -128,6 +128,8 @@ class Window:
             M.SendToPi(ui, library, M.OpenPi(ui, library, self.Options.pi))
         except (M.Refused, L.LibraryError) as e:
             ui.Say(str(e), "refuse")
+        except Exception:                                            # a library on a network drive that is away, for example
+            ui.Say("The sending failed. Please report this text:\n%s" % traceback.format_exc(), "refuse")
         self.Inbox.put(("done", folder, True))
 
     # ---- the window's side

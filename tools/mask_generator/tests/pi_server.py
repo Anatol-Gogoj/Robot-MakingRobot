@@ -44,6 +44,13 @@ class PiServer:
         """As after a new start of the bridge."""
         self.Service = S.MaskService(self.Folder, None, self._Changed)
 
+    def Exchange(self):
+        """Another Pi at the same address, with an empty library."""
+        for name in set(os.listdir(self.Folder)) - {"settings.json"}:
+            path = os.path.join(self.Folder, name)
+            shutil.rmtree(path) if os.path.isdir(path) else os.remove(path)
+        self.Restart()
+
     def Stop(self):
         self.Socket.close()
         for c in list(self.Clients):
