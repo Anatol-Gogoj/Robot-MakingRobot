@@ -40,12 +40,12 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <circle cx="28.34" cy="96.58" r="2.54" fill="none" stroke="#000" stroke-width="0.15"/>
 <circle cx="95.06" cy="32" r="2.54" fill="none" stroke="#000" stroke-width="0.15"/>
 <circle cx="95.06" cy="96.58" r="2.54" fill="none" stroke="#000" stroke-width="0.15"/>
-<rect x="71.3" y="47.69" width="14.6" height="2.22" fill="#fff" stroke="#000" stroke-width="0.18" stroke-dasharray="1.2 .7"/>
-<circle cx="75.4" cy="48.8" r="0.37" fill="#fff" stroke="#000" stroke-width="0.15"/>
-<circle cx="81.8" cy="48.8" r="0.37" fill="#fff" stroke="#000" stroke-width="0.15"/>
-<rect x="71.3" y="54.89" width="14.6" height="2.22" fill="#fff" stroke="#000" stroke-width="0.18" stroke-dasharray="1.2 .7"/>
-<circle cx="75.4" cy="56" r="0.37" fill="#fff" stroke="#000" stroke-width="0.15"/>
-<circle cx="81.8" cy="56" r="0.37" fill="#fff" stroke="#000" stroke-width="0.15"/>
+<rect x="83.4" y="49.5" width="2.22" height="14.6" fill="#fff" stroke="#000" stroke-width="0.18" stroke-dasharray="1.2 .7"/>
+<circle cx="84.51" cy="53.6" r="0.37" fill="#fff" stroke="#000" stroke-width="0.15"/>
+<circle cx="84.51" cy="60" r="0.37" fill="#fff" stroke="#000" stroke-width="0.15"/>
+<rect x="71.8" y="68.78" width="14.6" height="2.22" fill="#fff" stroke="#000" stroke-width="0.18" stroke-dasharray="1.2 .7"/>
+<circle cx="75.9" cy="69.89" r="0.37" fill="#fff" stroke="#000" stroke-width="0.15"/>
+<circle cx="82.3" cy="69.89" r="0.37" fill="#fff" stroke="#000" stroke-width="0.15"/>
 <circle cx="28.34" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <circle cx="45.02" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
 <circle cx="61.7" cy="32" r="0.55" fill="#fff" stroke="#000" stroke-width="0.18"/>
@@ -291,8 +291,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="8" y="15.4" font-size="2.1">2020 frame 457 x 342.9 x 279.4 mm (inside 18 x 13.5 x 11 in) in two modules, on two 1/16 in 5052 deck plates, with 1/8 in acrylic walls. Views 1:5, detail E 2:1, printed at 100 %. Millimetres.</text>
 <text x="16" y="28.4" font-size="2.2" font-weight="bold">A  Base plate, lower deck</text>
 <text x="107.4" y="28.4" font-size="1.4" text-anchor="end">deck_base_plate.dxf</text>
-<text x="78.6" y="49.25" font-size="1.2" text-anchor="middle" font-weight="bold">GB1</text>
-<text x="78.6" y="56.45" font-size="1.2" text-anchor="middle" font-weight="bold">GB2</text>
+<text x="84.96" y="56.8" font-size="1.2" text-anchor="middle" font-weight="bold" transform="rotate(-90 84.96 56.8)">GB1</text>
+<text x="79.1" y="70.34" font-size="1.2" text-anchor="middle" font-weight="bold">GB2</text>
 <text x="80.8" y="60.45" font-size="1.2" text-anchor="end" font-weight="bold">PE</text>
 <text x="61.7" y="80.43" font-size="1.6" text-anchor="middle" font-weight="bold">5052-H32, 1/16 in: sheared and drilled</text>
 <text x="61.7" y="82.83" font-size="1.3" text-anchor="middle">seen from above, front on the left; the DXF (y up) shows it from below</text>
@@ -316,18 +316,19 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="14.1" y="96.97" font-size="1.1" text-anchor="end">332.9</text>
 <text x="14.1" y="98.97" font-size="1.1" text-anchor="end">342.9</text>
 <text x="110.6" y="64.29" font-size="1.35" stroke="#fff" stroke-width="0.61" paint-order="stroke" text-anchor="middle" transform="rotate(-90 110.6 64.29)">342.9</text>
-<text x="16" y="106.78" font-size="1.3">16 x Ø5.5: 12 take M5 x 6 into kit sliding T-nuts in the bottom ring, from below; slide them in before the ring closes</text>
-<text x="16" y="108.63" font-size="1.3">The 4 under the feet (circles) take the foot screw instead, M5 (length owed), into the same kit T-nuts. No foot holes of their own since rev D;</text>
-<text x="16" y="110.48" font-size="1.3">a plate already drilled with them, or with rev A's corner holes, is fine</text>
-<text x="16" y="112.33" font-size="1.3">Ø5.5 at (330, 150): PE stud, M5 and a ring lug on bare metal, wired to GB2</text>
-<text x="16" y="114.18" font-size="1.3">Drill through the acrylic template (sheet B's DXF plus this PE stud).</text>
-<text x="16" y="116.03" font-size="1.3">DIN rail and duct holes from the final layout, Ø5.5: M5 x 12, plain nut below; the tails end 2.5 mm or more over the floor with the plate's sag (NutFits)</text>
-<text x="16" y="117.88" font-size="1.3">Rail and duct nuts, both plates: no washer; blue threadlocker on the threads below the plate just before the nut, kept off</text>
-<text x="16" y="119.73" font-size="1.3">the duct's plastic base. Duct screws only snug. Let it cure (time on its label) before the box is moved.</text>
-<text x="16" y="121.58" font-size="1.3">OWED before drilling: the DIN rails' slot width (an M5 needs 5.2 or more) and the duct base's holes. An M5 head stands 1.5 under a rail's top face: check a clipped part's latch clears it</text>
-<text x="16" y="123.43" font-size="1.3">DRILL AT ASSEMBLY, Ø3.7 (#26), the bar as the template (spacing about 32, not measured): GB1 (297, 94) (329, 94); GB2 (297, 130) (329, 130)</text>
-<text x="16" y="125.28" font-size="1.3">Ground bars, both plates (Square D PK7GTA): the kit's #8-32 x 0.68 in screws from above, tooth washer under the bar, bare metal, a #8-32 nut below, 30 lb-in;</text>
-<text x="16" y="127.13" font-size="1.3">wires 20 lb-in for one wire, 25 for two, two of one size at most (sheet 2C); GB1 and GB2 take theirs between them</text>
+<text x="16" y="106.78" font-size="1.3">16 x Ø5.5: 12 take M5 x 6 into kit sliding T-nuts in the bottom ring, from below; slide them in before the ring closes. The 4 under the feet (circles) take the</text>
+<text x="16" y="108.63" font-size="1.3">foot screw instead, M5 (length owed), into the same kit T-nuts. A plate with rev A's corner holes or older foot holes is fine. Ø5.5 at (330, 150): PE stud, M5</text>
+<text x="16" y="110.48" font-size="1.3">and a ring lug on bare metal, wired to GB2. Drill through the acrylic template (sheet B's DXF plus this PE stud). DIN rail and duct holes from the final layout,</text>
+<text x="16" y="112.33" font-size="1.3">Ø5.5: M5 x 12, plain nut below; the tails end 2.5 mm or more over the floor with the plate's sag (NutFits). Rail and duct nuts, both plates: no washer; blue</text>
+<text x="16" y="114.18" font-size="1.3">threadlocker on the threads below the plate just before the nut, kept off the duct's plastic base. Duct screws only snug. Let it cure (time on its label) before</text>
+<text x="16" y="116.03" font-size="1.3">the box is moved. OWED before drilling: the DIN rails' slot width (an M5 needs 5.2 or more) and the duct base's holes. An M5 head stands 1.5 under a rail's top</text>
+<text x="16" y="117.88" font-size="1.3">face: check a clipped part's latch clears it. DRILL AT ASSEMBLY, Ø3.7 (#26), the bar as the template (spacing about 32, not measured): GB1 (342.6, 118) (342.6,</text>
+<text x="16" y="119.73" font-size="1.3">150); GB2 (299.5, 199.4) (331.5, 199.4). Ground bars, both plates (Square D PK7GTA): the kit's #8-32 x 0.68 in screws from above, tooth washer under the bar,</text>
+<text x="16" y="121.58" font-size="1.3">bare metal, a #8-32 nut below, 30 lb-in; wires 20 lb-in for one wire, 25 for two, two of one size at most (sheet 2C); GB1 takes its wires from the front, GB2</text>
+<text x="16" y="123.43" font-size="1.3">from the left. Before drilling GB1, check on the real bar that its wires clear the PE stud. GB2: no screw or wire tail points into the mains duct beside it, and</text>
+<text x="16" y="125.28" font-size="1.3">the duct's cover is on. The 24 V supply's standoffs and its cover's screws are not in this DXF: #581 gives them once the board is measured.</text>
+<text x="16" y="127.13" font-size="1.3">THE PLATE IS ALREADY DRILLED for older rail places. Lay the rail in place first and reuse an old hole where a slot lands on it. Otherwise keep 7.5 or more</text>
+<text x="16" y="128.98" font-size="1.3">between hole centres, on another slot if needed. Never open an old hole into a slot to make it meet: pick another rail slot. The same goes for GB1 and GB2.</text>
 <text x="130" y="28.4" font-size="2.2" font-weight="bold">B  Upper plate</text>
 <text x="221.4" y="28.4" font-size="1.4" text-anchor="end">deck_upper_plate.dxf</text>
 <text x="142.4" y="89.45" font-size="1.2" text-anchor="middle" font-weight="bold">GB3</text>
@@ -363,11 +364,11 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="130" y="108.63" font-size="1.3">8 slots 5.5 wide, 25 to 39 from the edges: upper-post bracket screws, M5 x 10 into the brackets' second kit nuts, also in the mid ring. PE stud at (425, 280)</text>
 <text x="130" y="110.48" font-size="1.3">Template: cut this DXF from 1/8 in acrylic; drill, then nibble the slots to it.</text>
 <text x="130" y="112.33" font-size="1.3">DIN rail and duct holes from the final layout (OWED first: see A), Ø5.5: M5 x 12, plain nut and threadlocker below as in A, 15 mm or more from each end</text>
-<text x="130" y="114.18" font-size="1.3">of the run; the tails end 13.1 mm or more over what stands below (HangGaps)</text>
+<text x="130" y="114.18" font-size="1.3">of the run; the tails end 13.6 mm or more over what stands below (HangGaps)</text>
 <text x="130" y="116.03" font-size="1.3">FIELD rail: first screw 21.7 or more from its front end (x 23), so its nut clears the mid ring's corner bracket (RunScrewEnds)</text>
-<text x="130" y="117.88" font-size="1.3">Shield bar (not measured): M5, plain nut, tooth washer, the bar's foot + 8.5 to + 21.7 long (OpenScrews)</text>
+<text x="130" y="117.88" font-size="1.3">Shield bar (not measured): M5, plain nut, tooth washer, the bar's foot + 8.5 to + 29.2 long (OpenScrews)</text>
 <text x="130" y="119.73" font-size="1.3">DRILL AT ASSEMBLY, Ø3.7 (#26), the bar as the template: GB3 (46, 295) (78, 295); GB4 (425, 125) (425, 157); GB5 (425, 202) (425, 234)</text>
-<text x="130" y="121.58" font-size="1.3">Drill them with the plate off the box. GB3 stands over the 24 V PSU: first check for 11 or more from the plate's underside to the PSU</text>
+<text x="130" y="121.58" font-size="1.3">Drill them with the plate off the box. GB3 stands over the 24 V supply's cover: first check for 11 or more from the plate's underside to the cover</text>
 <text x="130" y="123.43" font-size="1.3">Cable slots, round ends, edge trim:  1: x 300-313, y 156-178;  2: x 290-350, y 136-149;  3: x 23-36, y 90-106.  None over the 110 VAC compartment (y 183.9 up)</text>
 <text x="130" y="125.28" font-size="1.3">1: driver 24 V feeds, 0V-P returns.  2: SSR feeds and returns, servo 5.4 V.  3: X2, the E-stop latch, pin 43 sense.</text>
 <text x="18" y="131.4" font-size="2.2" font-weight="bold">C  Frame from the right side</text>
@@ -463,7 +464,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="300" y="105.2" font-size="1.35">side; from an end: sheet 6. The screw blocks its</text>
 <text x="300" y="107" font-size="1.35">slot: slide the kit T-nuts in first.</text>
 <text x="300" y="108.8" font-size="1.35">One 12 AWG home run per part to its</text>
-<text x="300" y="110.6" font-size="1.35">module's bar: lower 18 parts, 2 bars; upper 28, 3 bars.</text>
+<text x="300" y="110.6" font-size="1.35">module's bar: lower 17 parts, 2 bars; upper 28, 3 bars.</text>
 <text x="300" y="112.4" font-size="1.35">Terminals: sheet 2C. DIN rails by their PE blocks,</text>
 <text x="300" y="114.2" font-size="1.35">TB6600s under an ear screw. Measure each to PE</text>
 <text x="300" y="116" font-size="1.35">at 0.2 to 10 A (IEC 60204-1 18.2.2).</text>
@@ -552,19 +553,20 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="241.7" y="179.1" font-size="1.3">acrylic 2</text>
 <text x="255.7" y="179.1" font-size="1.3">Ø64, bore 49.8</text>
 <text x="271.7" y="179.1" font-size="1.3">acrylic, 1/8 in</text>
-<text x="216" y="181.7" font-size="1.2">Acrylic panels on 3 sheets of 24 x 18 in, each inside the 813 x 457 laser bed: one DXF per sheet, panels_acrylic_1.dxf</text>
-<text x="216" y="183.35" font-size="1.2">to _3.dxf. The aluminum lower back panel carries the inlet and the door cable's M20 gland (every mains part sits on</text>
-<text x="216" y="185" font-size="1.2">metal); drill and nibble it through panel_lower_back_template.dxf, cut from the spare sheet. Each part is drawn from</text>
-<text x="216" y="186.65" font-size="1.2">outside: u along x (front at 0) or y (left at 0), v up; turn it over to match. Screws Ø5.5 on the slot centre lines,</text>
-<text x="216" y="188.3" font-size="1.2">10 from each post end, ring screws at an even pitch, except the lower front and back panels: they start at z 11, clear</text>
-<text x="216" y="189.95" font-size="1.2">of the gantry's lower members, with their bottom post screws at z 16 and no ring screw; the upper right panel's bottom</text>
-<text x="216" y="191.6" font-size="1.2">post screws pass the gantry mount brackets in 5.5 x 12 vertical slots, and the 8 screws beside the right gantry member</text>
-<text x="216" y="193.25" font-size="1.2">are ISO 7380 button heads (sheet 5); the top has 8 into the lid ring and Ø11.5 over each lid screw. Vents: 24 slots 4</text>
-<text x="216" y="194.9" font-size="1.2">x 88 on 8 over the TB6600s. Cable entries: 7 desk grommets in Ø50 holes (two upper left, upper front, upper right,</text>
-<text x="216" y="196.55" font-size="1.2">upper back, lower front, lower back), each held by a Ø64 acrylic ring pressed onto its sleeve behind the wall; caliper</text>
-<text x="216" y="198.2" font-size="1.2">one grommet before cutting. Q0 is the inlet's own 2-pole breaker (Schurter DF11). Read back from the DXFs: least web</text>
-<text x="216" y="199.85" font-size="1.2">2.2 mm (2 needed). Order list: bom_frame.csv. NOT CUT YET, placeholders until the owner's data: the PSU fan vent (its</text>
-<text x="216" y="201.5" font-size="1.2">diameter). Hold the lower side, right (acrylic 3) until then.</text>
+<text x="216" y="181.7" font-size="1.2">CUT NO PANEL YET: the 24 V board's sizes are ASSUMED (tools/psu_board.py). Acrylic panels on 3 sheets of 24 x 18 in,</text>
+<text x="216" y="183.35" font-size="1.2">each inside the 813 x 457 laser bed: one DXF per sheet, panels_acrylic_1.dxf to _3.dxf. The aluminum lower back panel</text>
+<text x="216" y="185" font-size="1.2">carries the inlet and the door cable's M20 gland (every mains part sits on metal); drill and nibble it through</text>
+<text x="216" y="186.65" font-size="1.2">panel_lower_back_template.dxf, cut from the spare sheet. Each part is drawn from outside: u along x (front at 0) or y</text>
+<text x="216" y="188.3" font-size="1.2">(left at 0), v up; turn it over to match. Screws Ø5.5 on the slot centre lines, 10 from each post end, ring screws at</text>
+<text x="216" y="189.95" font-size="1.2">an even pitch, except the lower front and back panels: they start at z 11, clear of the gantry's lower members, with</text>
+<text x="216" y="191.6" font-size="1.2">their bottom post screws at z 16 and no ring screw; the upper right panel's bottom post screws pass the gantry mount</text>
+<text x="216" y="193.25" font-size="1.2">brackets in 5.5 x 12 vertical slots, and the 8 screws beside the right gantry member are ISO 7380 button heads (sheet</text>
+<text x="216" y="194.9" font-size="1.2">5); the top has 8 into the lid ring and Ø11.5 over each lid screw. Vents: 30 slots 4 x 88 on 8 over the TB6600s and</text>
+<text x="216" y="196.55" font-size="1.2">drivers 9 and 10's places. The left panels' slots and a fan in each right panel make the rest of the air path</text>
+<text x="216" y="198.2" font-size="1.2">(ADR-0044). Cable entries: 7 desk grommets in Ø50 holes (two upper left, upper front, upper right, upper back, lower</text>
+<text x="216" y="199.85" font-size="1.2">front, lower back), each held by a Ø64 acrylic ring pressed onto its sleeve behind the wall; caliper one grommet</text>
+<text x="216" y="201.5" font-size="1.2">before cutting. Q0 is the inlet's own 2-pole breaker (Schurter DF11). Read back from the DXFs: least web 2 mm (2</text>
+<text x="216" y="203.15" font-size="1.2">needed). Order list: bom_frame.csv.</text>
 <text x="296" y="126" font-size="1.7" font-weight="bold">Assembly</text>
 <text x="296" y="128.6" font-size="1.3" font-weight="bold">1</text>
 <text x="298.6" y="128.6" font-size="1.3">Caliper a grommet before cutting:</text>
@@ -596,7 +598,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="298.6" y="168.9" font-size="1.3">the PE link; measure; panels last.</text>
 <text x="290" y="190.6" font-size="3" font-weight="bold">Frame and deck plates</text>
 <text x="290" y="194.4" font-size="2">Sheet 4. Legal, landscape, 100 %.</text>
-<text x="290" y="197.15" font-size="2">Views 1:5, detail E 2:1. Revised 2026-12-17.</text>
+<text x="290" y="197.15" font-size="2">Views 1:5, detail E 2:1. Revised 2026-12-23.</text>
 <text x="290" y="199.9" font-size="2">Two modules. Design, not yet built.</text>
 <text x="290" y="202.65" font-size="2">DXFs: both deck plates, panel sheets, template.</text>
 </svg>

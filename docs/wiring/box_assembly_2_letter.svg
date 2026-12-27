@@ -97,7 +97,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path class="sg" d="M162 145.6 L266 145.6"/>
 <path class="zl" d="M162 151.5 L266 151.5"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR control box assembly: parts and fasteners</text>
-<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-17, issues #408, #350, #527 and #546, from tools/draw_box_assembly.py (numbers from draw_wiring.py and build_box_model.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 7, box assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets where the shop works in inches. Drawn 2026-12-23, issues #408, #350, #527, #546 and #571, from tools/draw_box_assembly.py (numbers: draw_wiring.py, build_box_model.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 2 of 6</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">A  Parts</text>
 <text x="15.2" y="30.24" font-size="2.15" text-anchor="end" font-weight="bold">Item</text>
@@ -198,7 +198,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="15.2" y="100.45" font-size="2.15" text-anchor="end">19</text>
 <text x="16.8" y="100.45" font-size="2.15">DIN rail, as cut</text>
 <text x="56.8" y="100.45" font-size="2.15">pages 3 and 4</text>
-<text x="92.2" y="100.45" font-size="2.15" text-anchor="end">12</text>
+<text x="92.2" y="100.45" font-size="2.15" text-anchor="end">11</text>
 <text x="93.8" y="100.45" font-size="2.15">aluminum TS35 x 7.5; sheet 6, section R</text>
 <text x="15.2" y="104.14" font-size="2.15" text-anchor="end">20</text>
 <text x="16.8" y="104.14" font-size="2.15">Spacer, right mount bracket</text>
@@ -226,13 +226,13 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="8.8" y="144.11" font-size="2.15">M5 flat washer, mount screws</text>
 <text x="74.2" y="144.11" font-size="2.15" text-anchor="end">4</text>
 <text x="8.8" y="147.81" font-size="2.15">M5 plain nut</text>
-<text x="74.2" y="147.81" font-size="2.15" text-anchor="end">33</text>
+<text x="74.2" y="147.81" font-size="2.15" text-anchor="end">30</text>
 <text x="8.8" y="151.5" font-size="2.15">M5 roll-in T-nut</text>
 <text x="74.2" y="151.5" font-size="2.15" text-anchor="end">52</text>
 <text x="8.8" y="155.2" font-size="2.15">M5 x 10</text>
 <text x="74.2" y="155.2" font-size="2.15" text-anchor="end">8</text>
 <text x="8.8" y="158.89" font-size="2.15">M5 x 12</text>
-<text x="74.2" y="158.89" font-size="2.15" text-anchor="end">33</text>
+<text x="74.2" y="158.89" font-size="2.15" text-anchor="end">30</text>
 <text x="83.8" y="125.64" font-size="2.15" font-weight="bold">Hardware</text>
 <text x="149.2" y="125.64" font-size="2.15" text-anchor="end" font-weight="bold">Qty</text>
 <text x="83.8" y="129.33" font-size="2.15">M5 x 20</text>
@@ -295,7 +295,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="206.8" y="58.55" font-size="2">blue threadlocker</text>
 <text x="257.8" y="56.05" font-size="2">2</text>
 <text x="162.8" y="61.95" font-size="2">DIN rails, lower deck</text>
-<text x="205.2" y="61.95" font-size="2" text-anchor="end">19</text>
+<text x="205.2" y="61.95" font-size="2" text-anchor="end">16</text>
 <text x="206.8" y="61.95" font-size="2">M5 x 12 down through the plate,</text>
 <text x="206.8" y="64.45" font-size="2">M5 plain nut under it, blue threadlocker</text>
 <text x="257.8" y="61.95" font-size="2">3</text>
