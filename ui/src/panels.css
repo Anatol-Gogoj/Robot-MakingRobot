@@ -1,4 +1,4 @@
-/* The panels that both control pages share (issue #564). tools/sync_panels.py pastes this file and panels.js into the
+/* The panels that both control pages share (issues #564 and #566). tools/sync_panels.py pastes this file and panels.js into the
    pages. Edit it here, never in a page. Colors only from the theme tokens; new pairs go into tools/contrast_check.py. */
 
 /* While a tab of this file is open, the header with the E-STOP stays at the top, above every dialog (z-index 25), and
@@ -117,7 +117,54 @@ body:not(:has(.tab-content)) .pn-side { top: calc(var(--pn-head, 64px) + 10px); 
 .pn-facts.big { font-size: 20px; gap: 8px 20px; margin-top: 0; }
 .pn-facts.big dd { font-size: 22px; font-weight: 700; }
 
+/* the Plan tab */
+#tab-plan .pn-root { padding: 10px; }
+.pn-two { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 10px; align-items: start; }
+.pn-two.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pn-verdict { display: flex; align-items: center; gap: 16px; border: 3px solid var(--yellow); border-radius: 12px; padding: 12px 16px; background: var(--surface); margin-bottom: 10px; }
+.pn-verdict .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pn-verdict .txt b { display: block; font-size: 22px; line-height: 1.25; }
+.pn-verdict .pn-tick { width: 52px; height: 52px; font-size: 28px; }
+.pn-btn.go { min-height: 64px; font-size: 18px; }
+.pn-row.still { cursor: default; }
+.pn-row.wrap { flex-wrap: wrap; }
+.pn-row.still .pn-btn { flex-shrink: 0; max-width: 45%; }
+.pn-row[aria-pressed="true"] { border-width: 4px; padding: 6px 10px; }
+.pn-pair { display: flex; align-items: center; gap: 8px; }
+.pn-pair > .pn-row { flex: 1; min-width: 0; }
+.pn-pair > .pn-btn { flex-shrink: 0; min-height: 60px; }
+.pn-count { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.pn-step { display: flex; align-items: center; gap: 6px; }
+.pn-step .pn-btn { width: 60px; min-height: 56px; padding: 0; font-size: 19px; flex-shrink: 0; }
+.pn-step output { flex: 1; min-width: 62px; text-align: center; font-size: 22px; font-weight: 800; }
+.pn-step output small { font-size: 14px; font-weight: 400; }
+.pn-count output { font-size: 32px; }
+.pn-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.pn-line > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.pn-line > span:first-child small { display: block; color: var(--text-dim); font-size: 13px; }
+.pn-text { flex: 0 1 300px; min-width: 0; box-sizing: border-box; min-height: 52px; padding: 8px 12px; border: 2px solid var(--border-strong); border-radius: 10px; background: var(--surface2); color: var(--text); font: 600 16px 'Segoe UI', system-ui, sans-serif; }
+.pn-seg button:disabled { color: var(--text-dim); cursor: not-allowed; }
+.pn-list { margin: 8px 0 10px; padding-left: 22px; }
+.pn-list li { margin-bottom: 5px; }
+.pn-when { list-style: none; margin: 0; padding: 0; }
+.pn-when li { display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.pn-when li b { min-width: 210px; }
+.pn-sub { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.pn-sub p { min-width: 0; }
+.pn-mid { display: flex; justify-content: center; margin-bottom: 8px; }
+.pn-draw { width: 170px; height: 170px; flex-shrink: 0; }
+.pn-draw .edge { fill: none; stroke: var(--border-strong); stroke-width: 2; }
+.pn-draw circle { stroke: var(--border-strong); stroke-width: 2; }
+.pn-draw text { font: 800 14px 'Segoe UI', system-ui, sans-serif; text-anchor: middle; }
+.pn-draw .on circle:not(.edge) { fill: var(--control); }
+.pn-draw .on text { fill: var(--on-control); }
+.pn-draw .free circle { fill: none; stroke-dasharray: 4 3; }
+.pn-draw .free text { fill: var(--text-dim); }
+.pn-draw .now circle { stroke: var(--focus); stroke-width: 4; }
+
 @media (max-width: 1000px) {
+  .pn-two, .pn-two.even { grid-template-columns: minmax(0, 1fr); }
+  .pn-verdict { flex-wrap: wrap; }
   .pn-cols { grid-template-columns: minmax(0, 1fr); }
   .pn-side { position: static; max-height: none; overflow: visible; }
 }

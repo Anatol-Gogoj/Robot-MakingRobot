@@ -44,8 +44,8 @@ for (const FILE of process.argv.slice(2)) {
   ok('any other key is left alone', !r.sent.length && !r.kept, r);
   ok('Escape sends M112', stops());
 
-  const tabs = touch ? ev('tabNames').filter(t => t !== 'jog') : ['sequencer', 'runlog', 'masks'];
-  ok('the Masks tab is one of them', tabs.includes('masks'), tabs);
+  const tabs = touch ? ev('tabNames').filter(t => t !== 'jog') : ['sequencer', 'runlog', 'plan', 'masks'];
+  ok('the Plan and the Masks tab are among them', tabs.includes('plan') && tabs.includes('masks'), tabs);
   for (const t of tabs) state(`tab ${t}`, () => ev('switchTab')(t), () => ev('switchTab')(home));
 
   for (const tag of ['INPUT', 'TEXTAREA', 'SELECT']) {
@@ -76,11 +76,11 @@ for (const FILE of process.argv.slice(2)) {
       return ev('tabNames[currentTabIndex]');
     };
     const dialog = on => ev(`panelsCall = (n) => (n === "dialogOpen" ? ${on} : undefined)`);
-    ok('a swipe opens the next tab', swipe(-100) === 'masks', ev('tabNames[currentTabIndex]'));
+    ok('a swipe opens the next tab', swipe(-100) === 'plan', ev('tabNames[currentTabIndex]'));
     dialog(true);
-    ok('no swipe while a dialog is open', swipe(100) === 'masks' && swipe(-100) === 'masks');
-    ok('nor one that began under a dialog', swipe(100, () => dialog(false)) === 'masks');
-    ok('nor one that a dialog interrupts', swipe(100, () => dialog(true)) === 'masks');
+    ok('no swipe while a dialog is open', swipe(100) === 'plan' && swipe(-100) === 'plan');
+    ok('nor one that began under a dialog', swipe(100, () => dialog(false)) === 'plan');
+    ok('nor one that a dialog interrupts', swipe(100, () => dialog(true)) === 'plan');
     dialog(false);
     ok('afterwards a swipe works again', swipe(100) === 'jog', ev('tabNames[currentTabIndex]'));
     ev('activeServoSheet = 0');

@@ -230,6 +230,31 @@ console.log('\n=== electrode order ===');
   eq('electrode layers default to one less than the dielectric layers', plan({ electrodeLayers: null }).electrodeLayers, 30);
 }
 
+// 6b -- a spot is a press place and a chuck turn (the values are those of a calculated layout for an invented stencil)
+console.log('\n=== stamp spots by press place and chuck turn ===');
+const SEVEN = [[0, 0, 30, 0, 0], [45, 42, 0, 45, 42], [45, 42, 60, 58.87, -17.97], [45, 42, 120, 13.87, -59.97], [45, 42, 180, -45, -42], [45, 42, 240, -58.87, 17.97], [45, 42, 300, -13.87, 59.97]];
+{
+  SEVEN.forEach(([px, py, turn, x, y], i) => eq(`spot ${i + 1}: ${px}, ${py} turned by ${turn}`, R.spot(px, py, turn), { x, y, pressX: px, pressY: py, chuckTurn: turn }));
+  ok('no place is -0', [R.spot(0, 0, 180), R.spot(0, 5, 180), R.spot(5, 0, 90)].every(q => !Object.is(q.x, -0) && !Object.is(q.y, -0)));
+  const spots = SEVEN.map(q => R.spot(q[0], q[1], q[2])), many = { spots, filter: { spares: 0 } }, turned = /cannot turn the chuck or change the press place/;
+  eq('such spots pass the check', R.check(preset(many)), []);
+  const r = plan(many, 14);
+  eq('7 stamps make 14 devices, on one substrate', [r.stamps.stampsPerLayer, r.stamps.devicesMade, r.stamps.extraDevices, r.stamps.emptySpots], [[7], 14, 0, 0]);
+  eq('30 electrode layers: 210 filters, refills after 5, 10, 15, 20 and 25', [r.filters.total, layersOf(r.filters.refills)], [210, [5, 10, 15, 20, 25]]);
+  ok('the plan says that the sequencer cannot turn the chuck, and stops nothing', r.notices.filter(n => turned.test(n)).length === 1 && r.canStart, r.notices);
+  ok('one press place without a turn: no such notice', !plan({ spots: [R.spot(10, 0, 0)] }, 2).notices.some(n => turned.test(n)) && !plan({ spots: [{ x: 10, y: 0 }] }, 2).notices.some(n => turned.test(n)));
+  ok('a turn alone, or a second press place alone, is enough for it', plan({ spots: [R.spot(10, 0, 90)] }, 2).notices.some(n => turned.test(n)) && plan({ spots: [R.spot(10, 0, 0), R.spot(-10, 0, 0)] }, 4).notices.some(n => turned.test(n)));
+  const fault = q => R.check(preset({ spots: [q] })).join(' ');
+  for (const [name, q, text] of [
+    ['one of the three fields missing', { x: 10, y: 0, pressX: 10, pressY: 0 }, /all three of pressX, pressY and chuckTurn/], ['one of them null', { x: 10, y: 0, pressX: 10, pressY: 0, chuckTurn: null }, /all three/],
+    ['a press place as text', { x: 10, y: 0, pressX: '10', pressY: 0, chuckTurn: 0 }, /press place in mm/], ['a turn of 360', Object.assign(R.spot(10, 0, 0), { chuckTurn: 360 }), /from 0 to below 360 degrees, not 360/],
+    ['a turn below 0', Object.assign(R.spot(10, 0, 0), { chuckTurn: -1 }), /below 360/], ['x and y that do not fit', { x: 10, y: 0.06, pressX: 10, pressY: 0, chuckTurn: 0 }, /give 10, 0\./],
+    ['a center outside the substrate', { x: 0, y: 101.7 }, /101\.7 mm from the center\. The substrate ends at 101\.6 mm/], ['the same, by press place', R.spot(80, 70, 45), /The substrate ends/]]) ok(`${name}: refused`, text.test(fault(q)), fault(q));
+  eq('within 0.05 it fits, and so does a center on the edge', [fault({ x: 10, y: 0.05, pressX: 10, pressY: 0, chuckTurn: 0 }), fault({ x: 101.6, y: 0 })], ['', '']);
+  ok('the largest substrate is 8 in', R.SUBSTRATE_MAX_MM === 203.2);
+  eq('a preset with x and y only gives the plan that it gave before', [plan().stamps.stampsPerLayer, plan().filters.total, plan().prepareMl, R.check(EXAMPLE)], [[4], 126, 240.9, []]);
+}
+
 // 7 -- may the run start
 console.log('\n=== start ===');
 {

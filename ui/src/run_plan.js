@@ -1,8 +1,8 @@
 // Device presets and the run plan (issue #566): what a run of N devices needs before it starts.
 //
 // A plain script: no import, no export, no DOM, no storage, and it never sends G-code. Both pages must
-// work the plan out with the same code and must stay single files, so this text gets pasted into them
-// between markers, as tools/sync_runlog.py does for the Run Log. It defines one global, rmrPlan.
+// work the plan out with the same code and must stay single files, so tools/sync_panels.py pastes this text
+// into them, in front of the Run Log, which takes its P and N order from here. It defines one global, rmrPlan.
 //
 // PRESET, format 'rmr-device-preset', version 1. Today's Run Log preset with more fields: material,
 // thicknessUm, targetLayers, firstElectrode, dispenseMl and the rest keep their names and meaning, and
@@ -16,7 +16,11 @@
 //                           after odd layers, the other one after even layers. polarity ('P' or 'N') is
 //                           optional; it lets a page without the library know the order.
 //   devicesPerMask          one press makes this many devices
-//   spots                   [{x, y}], mm from the substrate's center, one stamp each
+//   spots                   [{x, y}], mm from the substrate's center, one stamp each. X is to the right and Y to
+//                           the rear, seen from above. Optional, all three or none: pressX, pressY (where the head
+//                           presses, mm from the chuck's center) and chuckTurn (degrees, counter-clockwise). x and y
+//                           are then the place on the substrate at chuck turn 0, as spot() works it out. Without
+//                           them the head presses at x, y with chuck turn 0
 //   filter                  {cntBlend, concentration, volumeMl, spares}: two texts, mL per filter, count
 //   purge                   {each, primeMl}. each: 'start' (once per syringe) or 'layer' (before every
 //                           dose). primeMl: total to prime one syringe. A purge is sequencer.syrPurgeVol
@@ -38,6 +42,8 @@ const rmrPlan = (function () {
   const FORMAT = 'rmr-device-preset', FORMAT_VERSION = 1;
   const LIBRARY_FORMAT = 'rmr-mask-library', LIBRARY_VERSION = 1;
   const MAX_DEVICES = 1000;
+  const SUBSTRATE_MAX_MM = 203.2;     // the largest substrate, 8 in across
+  const SPOT_PLAY_MM = 0.05;          // x and y of a spot may differ by this much from its press place and turn
   const PLAY_MM = 0.02;     // kept free at the end of the stroke: the page reads the plunger's place to 0.01 mm
   const NEW_FIELDS = ['electrodeLayers', 'maskOrder', 'devicesPerMask', 'spots', 'filter', 'purge', 'margin'];
 
@@ -138,6 +144,33 @@ const rmrPlan = (function () {
     return after;
   }
 
+  // ---- stamp spots ----
+  // The spot that a press at pressX, pressY makes with the chuck turned by chuckTurn. x and y: its place on the substrate.
+  function spot(pressX, pressY, chuckTurn) {
+    const t = chuckTurn * Math.PI / 180, cent = v => Math.round(v * 100) / 100 + 0;      // + 0: never -0
+    return { x: cent(pressX * Math.cos(t) + pressY * Math.sin(t)), y: cent(-pressX * Math.sin(t) + pressY * Math.cos(t)), pressX, pressY, chuckTurn };
+  }
+  const isNumber = v => typeof v === 'number' && isFinite(v);
+  // What is wrong with one spot, or ''. Typed numbers only: a spot is a place to press, so nothing is read into a text.
+  function spotFault(s) {
+    if (!isObj(s) || !isNumber(s.x) || !isNumber(s.y)) return 'needs x and y in mm.';
+    const three = [s.pressX, s.pressY, s.chuckTurn], given = three.filter(v => !unset(v)).length;
+    if (given) {
+      if (given < 3) return 'needs all three of pressX, pressY and chuckTurn, or none of them.';
+      if (!three.every(isNumber)) return 'needs its press place in mm and its chuck turn in degrees.';
+      if (s.chuckTurn < 0 || s.chuckTurn >= 360) return 'needs a chuck turn from 0 to below 360 degrees, not ' + fmt(s.chuckTurn) + '.';
+      const at = spot(s.pressX, s.pressY, s.chuckTurn);
+      if (Math.abs(at.x - s.x) > SPOT_PLAY_MM + 1e-9 || Math.abs(at.y - s.y) > SPOT_PLAY_MM + 1e-9) return 'is at ' + fmt(s.x) + ', ' + fmt(s.y) + ', but its press place and chuck turn give ' + fmt(at.x) + ', ' + fmt(at.y) + '.';
+    }
+    const far = Math.sqrt(s.x * s.x + s.y * s.y);
+    return far > SUBSTRATE_MAX_MM / 2 + 1e-9 ? 'is ' + fmt(far) + ' mm from the center. The substrate ends at ' + fmt(SUBSTRATE_MAX_MM / 2) + ' mm.' : '';
+  }
+  // Whether the stamps need a chuck turn or a second press place, which the sequencer does not have.
+  function manyPlaces(spots) {
+    const places = spots.map(s => (unset(s.pressX) ? { x: s.x, y: s.y, turn: 0 } : { x: s.pressX, y: s.pressY, turn: s.chuckTurn }));
+    return places.some(p => p.turn !== 0 || p.x !== places[0].x || p.y !== places[0].y);
+  }
+
   // ---- check: every problem of the preset itself, in plain words. An empty list means that it is fine ----
   function check(preset) {
     if (!isObj(preset)) return ['This is not a device preset.'];
@@ -171,8 +204,8 @@ const rmrPlan = (function () {
       else {
         const seen = {};
         p.spots.forEach((s, i) => {
-          // typed numbers only: a spot is a place to press, so nothing is read into a text
-          if (!isObj(s) || typeof s.x !== 'number' || typeof s.y !== 'number' || !isFinite(s.x) || !isFinite(s.y)) { out.push('Stamp spot ' + (i + 1) + ' needs x and y in mm.'); return; }
+          const fault = spotFault(s);
+          if (fault) { out.push('Stamp spot ' + (i + 1) + ' ' + fault); return; }
           const at = fmt(s.x) + ', ' + fmt(s.y);
           if (seen[at]) out.push('Stamp spots ' + seen[at] + ' and ' + (i + 1) + ' are the same place (' + at + ').');
           else seen[at] = i + 1;
@@ -387,6 +420,7 @@ const rmrPlan = (function () {
     if (!read(p, 'targetLayers').set) { notSet.push('The number of dielectric layers'); stop('layers', 'The number of dielectric layers is not set, so there is nothing to plan.'); }
     if (!read(p, 'devicesPerMask').set) notSet.push('The number of devices per mask');
     if (unset(p.spots) || (Array.isArray(p.spots) && !p.spots.length)) notSet.push('The stamp spots');
+    else if (Array.isArray(p.spots) && !p.spots.some(spotFault) && manyPlaces(p.spots)) notices.push('The sequencer cannot turn the chuck or change the press place between stamps. Do this by hand.');
     const stamps = spread(p, wanted), perMask = val(p, 'devicesPerMask');
     const stampsPerLayer = perMask && wanted ? Math.ceil(wanted / perMask) : null;      // over all substrates; does not need the spots
 
@@ -512,5 +546,5 @@ const rmrPlan = (function () {
     return out;
   }
 
-  return { FORMAT, FORMAT_VERSION, MAX_DEVICES, load, revise, freeze, check, electrode, plan };
+  return { FORMAT, FORMAT_VERSION, MAX_DEVICES, SUBSTRATE_MAX_MM, load, revise, freeze, check, spot, electrode, plan };
 })();
