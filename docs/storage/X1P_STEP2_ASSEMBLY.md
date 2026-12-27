@@ -2,7 +2,7 @@
 
 This guide builds the hand-moved prototype of the [X1P storage tower](X1P_TOWER.md) and tests it. The prototype has the full deck and fork, three slots in each rack, and rack B as the lift-out cassette with its draw latch. It stands on an acrylic base plate over two 2020 rails and two printed bridges. It has no motor and is not connected to the machine.
 
-**State on 2026-12-25:** most parts are printed, but the prototype is not put together. None of the tests below has been run, so the order of work is not tried either.
+**State on 2026-12-26:** most parts are printed, but the deck 19-91 v03 is not, and the acrylic sheet 19-69 is not cut. The prototype is not put together. None of the tests below has been run, so the order of work is not tried either.
 
 All sizes are in mm. "Front" is the end with rack B. Left and right are as seen from the front.
 
@@ -17,7 +17,7 @@ The sizes that step 1 settled, and the two that are chosen but not tried, are in
 The files are in [`CAD/19_x1p_tower/parts/`](../../CAD/19_x1p_tower/parts/). Each one lies in its print pose, and none needs supports. The parts were released for a 0.4 nozzle and a bed of 256 x 256.
 
 - PLA: layers of 0.2, 4 walls, 25 % fill.
-- PET-CF: the same settings, a dried spool and a hardened nozzle.
+- PET-CF: the same settings, a dried spool and a 0.4 hardened steel nozzle. Watch the print: the nozzle can clog.
 
 | File | Count | Material | What to know |
 |---|---|---|---|
