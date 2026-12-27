@@ -1420,6 +1420,7 @@ def BuildMount():
     yc = A.Table(sh, x2, y + 1.6, [20.0, 6.0, 48.0], MountScrewRows(), size=1.95, lead=2.5, aligns=["l", "r", "l"])
     NoteBox(sh, x2, yc + 2.0, 74.0, "TO SLIDE THE PANEL: one 4 mm hex key", [
         "Machine off. Head parked at the rear. A second person holds the panel.",
+        "Use a long 4 mm hex key, no screwdriver with a thick shank: the plugs are just above it at screws 3 and 4.",
         "Loosen screws 1 to 4 by one turn. Take none out: the panel then still hangs on the top member and leans a "
         "little forward.",
         "Slide. D is the way from the right end. Tighten all four to %s Nm." % Mm(M.A("Torque")),
