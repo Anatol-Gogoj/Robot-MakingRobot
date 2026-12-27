@@ -68,11 +68,37 @@ PASS  left stop: Hanger_left touches Stop_washer at D = 225 (0.00)
 PASS  counter-test, must be caught: D = 226, past the left stop
 PASS  the uprights pass 2.0 over the carrier's shelf
 PASS  with the gap of 45 between the front members off by 0.75, all that the foot screws' holes allow, the uprights still clear the shelf
-PASS  at the left end the tilt mount stands over the plugs: 32.4 for the bend of a cable 7.5 thick, 4 times its thickness is 30.0
 PASS  pads and foot screws pass 2.0 from the carrier
       least gap of anything that slides to the carrier or its plugs: 1.4 (Upright_left to Plug_carrier at D = 0)
 PASS  counter-test, must be caught: a plug carrier 10 higher, at D = 50
 PASS  counter-test, must be caught: plugs in front of a carrier plate at Y -82
+
+Cables between the plugs and the tie on the high crossbar (X 700 at D = 0)
+PASS  every 12.5 mm of the slide they meet nothing, and not each other: none
+PASS  the lengths on page 7 of the drawing are the ones of the solids
+PASS  each keeps its length over the slide (0.000)
+PASS  D = 0: 0.5 to the parts (Ref_loop_7 to Plug_carrier), 0.5 between cables (Ref_loop_5 to Ref_loop_6)
+      5.2 to what slides (Ref_loop_4 to Upright_left)
+      outer box 496.4 to 700.0, -80.5 to -42.5, 350.0 to 541.1
+PASS  D = 125: 0.5 to the parts (Ref_loop_7 to Plug_carrier), 0.5 between cables (Ref_loop_5 to Ref_loop_6)
+      5.2 to what slides (Ref_loop_4 to Upright_left)
+      outer box 433.9 to 651.9, -80.5 to -42.5, 350.0 to 541.1
+PASS  D = 225: 0.5 to the parts (Ref_loop_7 to Plug_carrier), 0.5 between cables (Ref_loop_5 to Ref_loop_6)
+      2.3 to what slides (Ref_loop_4 to PT630_wall_plate)
+      outer box 383.9 to 651.9, -80.5 to -42.5, 350.0 to 541.1
+PASS  status light, 24 V, 7.5 thick: least bend radius 30.0, lanes at Y -75.1, h 444 and 504, 295 long from plug or shelf to tie
+PASS  status light, signals, 7.5 thick: least bend radius 30.0, lanes at Y -66.0, h 444 and 504, 328 long from plug or shelf to tie
+PASS  E-stop loop, 7.5 thick: least bend radius 30.0, lanes at Y -57.5, h 444 and 504, 287 long from plug or shelf to tie
+PASS  5 V feed, 7.5 thick: least bend radius 30.0, lanes at Y -49.0, h 444 and 504, 313 long from plug or shelf to tie
+PASS  Mega USB, 8.0 thick: least bend radius 32.0, lanes at Y -52.5, h 392 and 531, 405 long from plug or shelf to tie
+PASS  sensor hub USB, 8.0 thick: least bend radius 32.0, lanes at Y -52.5, h 401 and 522, 394 long from plug or shelf to tie
+PASS  screen 12 V, 8.0 thick: least bend radius 32.0, lanes at Y -52.5, h 410 and 513, 384 long from plug or shelf to tie
+PASS  counter-test, must be caught: the first plan of cable 1, straight to the low crossbar at D = 225
+PASS  counter-test, must be caught: the first plan of cable 2, straight to the low crossbar at D = 225
+PASS  counter-test, must be caught: the first plan of cable 3, straight to the low crossbar at D = 225
+PASS  counter-test, must be caught: the first plan of cable 4, straight to the low crossbar at D = 225
+PASS  counter-test, must be caught: the first plan's cables against each other
+      The lines are ideal: sag, twist and the straps that keep the cables apart are not calculated.
 
 The box's way out (it needs h 321)
 PASS  lowest point of mount and panel: h 329.0 (Plug_carrier)
@@ -123,4 +149,4 @@ Outer boxes at D = 0 (X, Y, h)
   panel 13-10            612.0 to 1020.0, -200.7 to -78.5, 379.4 to 613.9
   tilt mount's handle    848.0 to 897.3, -84.0 to -67.9, 464.2 to 518.9
 
-66 checks and counter-tests, 0 failed
+83 checks and counter-tests, 0 failed

@@ -72,7 +72,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="8" y="142.16" width="160" height="30.58" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <rect x="172" y="126.55" width="95" height="17.94" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR operator panel assembly: parts and fasteners</text>
-<text x="8" y="207.5" font-size="2">Sheet 8, operator panel assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets for the shop. Drawn 2026-12-07, issue #437, from tools/draw_operator_panel_assembly.py (numbers from draw_wiring.py's Op* layout and build_operator_panel.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 8, operator panel assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets for the shop. Drawn 2026-12-27, issue #437 and #438, from tools/draw_operator_panel_assembly.py (numbers from draw_wiring.py's Op* layout and build_operator_panel.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 2 of 7</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">A  Parts</text>
 <text x="15.2" y="30.05" font-size="2.15" text-anchor="end" font-weight="bold">Item</text>
@@ -279,6 +279,6 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="176" y="134.55" font-size="2">The print files are named _PLA, but build_operator_panel.py prints all three parts in</text>
 <text x="176" y="137.11" font-size="2">PETG.</text>
 <text x="174" y="140.27" font-size="2">-</text>
-<text x="176" y="140.27" font-size="2">#438: the sliding mount (page 7) waits for its readings; the cables' service loop is not</text>
-<text x="176" y="142.83" font-size="2">designed yet.</text>
+<text x="176" y="140.27" font-size="2">#438: the sliding mount (page 7) waits for its readings, and the cut lengths of the</text>
+<text x="176" y="142.83" font-size="2">cables wait for docs/wiring/ROUTES.md.</text>
 </svg>

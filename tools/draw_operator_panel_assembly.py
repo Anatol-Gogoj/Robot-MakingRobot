@@ -80,6 +80,7 @@ Margin = A.Margin
 Pages = 7
 SheetNo = 8                        # sheet 7 is the control box assembly
 Drawn = "2026-12-07"
+Changed = ("#437 and #438", "2026-12-27")      # the pages that the sliding mount changed
 TextS, SmallS, TitleS = A.TextS, A.SmallS, A.TitleS
 NewFill, OldFill = A.NewFill, A.OldFill
 AcrylicOpacity = A.AcrylicOpacity
@@ -765,12 +766,12 @@ Assumed = [
 
 OpenItems = [
     "The print files are named _PLA, but build_operator_panel.py prints all three parts in PETG.",
-    "#438: the sliding mount (page 7) waits for its readings; the cables' service loop is not designed yet.",
+    "#438: the sliding mount (page 7) waits for its readings, and the cut lengths of the cables wait for docs/wiring/ROUTES.md.",
 ]
 
 
 def BuildTables():
-    sh = NewSheet(2, "parts and fasteners")
+    sh = NewSheet(2, "parts and fasteners", *Changed)
     x = Margin
     sh.Text(x, 26.0, "A  Parts", size=TitleS, weight="bold")
     y = A.Table(sh, x, 27.8, [8.0, 34.0, 32.0, 8.0, 80.0], PartRows(), size=SmallS, lead=2.6,
@@ -1009,7 +1010,7 @@ def BuildStep3():
 
 
 def BuildSteps456():
-    sh = NewSheet(5, "frame, controls and mount (steps 4 to 6)")
+    sh = NewSheet(5, "frame, controls and mount (steps 4 to 6)", *Changed)
     scale = A.FitScale(StepScene(Step6 + ("arm",), (), {"arm": (0, 40, 0)}), 80.0, 72.0)
     posts = dict((nm, (n, L)) for nm, n, L in FrameCuts)
     w = 87.0
@@ -1050,8 +1051,8 @@ def BuildSteps456():
                 Mm(M.P("AdapterT"))),
              "The plate is the front plate of the tilt mount (PT630). The mount and how it goes on the gantry: page 7. "
              "Two people hang the panel.",
-             "Leave a service loop in every cable between the box and the panel, for the slide of %s and for a future "
-             "gas spring arm (#438)." % Mm(M.Travel)],
+             "The cables' loops for the slide of %s: page 7. Leave spare length behind the tie there for a future gas spring "
+             "arm (#438)." % Mm(M.Travel)],
             scale, width=46, lift={"arm": (0, 40, 0)})
     return sh
 
@@ -1123,7 +1124,7 @@ def RearView(sh, cx, cy, s):
 
 
 def BuildFinal():
-    sh = NewSheet(6, "final check")
+    sh = NewSheet(6, "final check", *Changed)
     s = 3.4
     sh.Text(Margin, 26.0, "Front, as the operator sees it (1:%s)" % A.Mm3(s), size=TitleS, weight="bold")
     FrontView(sh, Margin + 4.0 + PW / 2 / s, 33.0 + PH / 2 / s, s)
@@ -1176,6 +1177,28 @@ MountFill = {"cut": O.Fill["cradle"], "steel": "#EE6677", "print": "#228833", "t
              "screw": "#555555"}                 # Paul Tol's bright scheme
 
 
+def LoopSpan(a, b):
+    """Shortest and longest free length of cables a to b, to 5 mm."""
+    got = [M.LoopLength(i) for i in range(a, b)]
+    return "%d to %d" % (5 * math.floor(min(got) / 5), 5 * math.ceil(max(got) / 5))
+
+
+def LoopLine(i):
+    """The middle line of cable i from its plug to the tie, seen from the front at D = 0, for MountFront()."""
+    p = [(x - 655, h - 455, r) for x, _, h, r in M.LoopPoints(i, 0.0)]
+    out = [p[0][:2]]
+    for (ax, ah, _), (bx, bh, r), (cx, ch, _) in zip(p, p[1:], p[2:]):
+        a, c = math.hypot(ax - bx, ah - bh), math.hypot(cx - bx, ch - bh)
+        u, v = ((ax - bx) / a, (ah - bh) / a), ((cx - bx) / c, (ch - bh) / c)
+        if abs(u[0] * v[0] + u[1] * v[1]) > 0.5:              # no corner in this view
+            continue
+        for k in range(10):
+            t = math.pi / 2 * k / 9
+            f, g = r * (1 - math.sin(t)), r * (1 - math.cos(t))
+            out.append((bx + u[0] * f + v[0] * g, bh + u[1] * f + v[1] * g))
+    return out + [p[-1][:2]]
+
+
 def MountFront(sh, cx, cy, s):
     """The mount from the front, the panel drawn as a dashed outline. (cx, cy) is X 655, h 455."""
     F = Flat(sh, cx, cy, s)
@@ -1208,6 +1231,12 @@ def MountFront(sh, cx, cy, s):
             sx = -1 if x == M.UpX[0] else 1
             a = x + sx * 10
             Box(min(a, a + sx * 7.6), max(a, a + sx * 7.6), h - 5, h + 5, fill=MountFill["screw"], sw=0.1)
+    def Loops(which):
+        for i in which:
+            line = LoopLine(i)
+            for a, b in zip(line, line[1:]):
+                F.Line(a, b, sw=0.3, color="#AA3377")
+    Loops(range(len(M.Plugs), len(M.Loops)))          # these three pass behind the carrier's plate
     # the plug carrier stands in front of the uprights
     Box(M.CarX[0], M.CarX[1], M.CarLowH, M.CarLowH + M.ShelfT, fill=MountFill["print"], sw=0.15)
     for a, b in M.LegX:
@@ -1234,6 +1263,8 @@ def MountFront(sh, cx, cy, s):
     F.Dim((M.UpX[0] - 655, M.UpH[1] - 455), (M.UpX[1] - 655, M.UpH[1] - 455), 5.0, "%s centers" % Mm(M.UpX[1] - M.UpX[0]))
     F.Dim((M.UpX[1] + M.ExtraHoleX - 655, M.CrossH[0] - 455), (M.UpX[1] - 655, M.CrossH[0] - 455), -8.0,
           Mm(-M.ExtraHoleX), size=1.6)
+    Loops(range(len(M.Plugs)))
+    Leader(sh, At(M.Loops[6][1] - 40, 475), (At(490, 0)[0], At(0, 492)[1]), "cable loops", anchor="end")
     x, y = At(M.UpX[1], M.FootH)
     Leader(sh, At(M.UpX[0], M.FootH), (At(700, 0)[0], y + 7.5), "screw 3", anchor="start")
     Leader(sh, (x, y), (x - 6, y + 7.5), "screw 4", anchor="end")
@@ -1415,8 +1446,10 @@ def BuildMount():
         "Test without the panel: pull %s N straight back at h %s on the left upright. The foot nut must not move." % (Mm(pull), Mm(pullH)),
         "Front plate on the spines (page 5). Two people hang the panel. Tilt it up to its end (%s%s, no reserve), lock the handle."
         % (Mm(M.Tilt), "°"),
-        "Plugs, with straps: 1 light 24 V, 2 light signals, 3 E-stop loop, and 4 for the 5 V feed. USB and the screen's lead go "
-        "through the notch behind them. Try the loops at both ends."]
+        "Plugs, with straps: 1 light 24 V, 2 light signals, 3 E-stop loop, 4 the 5 V feed. USB and the screen's lead go "
+        "through the notch behind them. Lay every cable in a loop as drawn and tie it to the high crossbar, %s right of the left "
+        "upright's middle. Plug to tie %s; shelf to tie, for the three others, %s. Try it at both ends."
+        % (Mm(M.TieX - M.UpX[0]), LoopSpan(0, 4), LoopSpan(4, 7))]
     yy = y + 4.6
     for i, t in enumerate(steps):
         lines = textwrap.wrap(t, 71)

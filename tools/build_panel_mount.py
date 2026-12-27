@@ -142,6 +142,19 @@ Plugs = [("status light, 24 V", "GX16, 8 pins", "Large"), ("status light, signal
 PlugH = PlateH[0] - 5.0                      # lower ends of the plugs: just above the foot screws' key, for the bend over them
 Notch = (606.0, 632.0, -50.0)               # X, X, Y: in the shelf, for the cables without a plug pair here (USB, screen)
 ThroughD = 8.0                              # room for them, between the plate and the foot screws' heads
+
+# The cables from the plugs to a tie on the high crossbar. The plugs stand still and the tie slides, so each cable lies in a
+# rolling loop: to the left on a low lane, round a U and back to the right on a high lane. The U moves half as far as the panel,
+# and the cable keeps its length. X of the U's middle at D 0, lane Y, low lane h, high lane h.
+TieX = 700.0                                # at D 0
+ThroughY = PlateY[1] + ThroughD / 2 + 0.5   # behind the plate, up to the pads' top
+Loops = [("status light, 24 V", 548.0, -75.1, 444.0, 504.0), ("status light, signals", 548.0, -66.0, 444.0, 504.0),
+         ("E-stop loop", 576.0, -57.5, 444.0, 504.0), ("5 V feed", 576.0, -49.0, 444.0, 504.0),
+         ("Mega USB", 576.0, -52.5, 392.0, 531.0), ("sensor hub USB", 576.0, -52.5, 401.0, 522.0),
+         ("screen 12 V", 576.0, -52.5, 410.0, 513.0)]
+LaneAtX = (568.0, 589.0, 611.0)             # where cables 2, 3 and 4 reach their lanes
+BendTimes = 4.0                             # least bend radius of a cable's center line, in cable thicknesses
+ThroughTop = 350.0                          # so far the cables without a plug pair go straight up
 RidgeX, RidgeS = 6.0, 3.0                   # two ridges per plug, 45 degrees
 StrapW, StrapH = 4.0, 12.0
 StrapRowH = (364.0, 384.0)                  # lower edges of the two rows of strap slots
@@ -346,21 +359,96 @@ def Carrier(lift=0.0, plateY=PlateY):
     return s
 
 
+def PlugPlace(i, plateY=PlateY):
+    """Plug pair i: (Y of its middle, diameter, length). It lies on two 45 degree ridges."""
+    size = Plugs[i][2]
+    d, l = A("Plug%sD" % size), A("Plug%sL" % size)
+    r = d / 2
+    return plateY[0] - (max(r, math.sqrt(2) * r + RidgeS - RidgeX) if RidgeX < r else r), d, l
+
+
 def PlugSolids(plateY=PlateY):
     out = {}
-    for i, (what, kind, size) in enumerate(Plugs):
-        d, l = A("Plug%sD" % size), A("Plug%sL" % size)
-        # the plug lies on two 45 degree ridges
-        reach = RidgeX * 1.0
-        r = d / 2
-        off = max(r, math.sqrt(2) * r + RidgeS - reach) if reach < r else r
-        y = plateY[0] - off
+    for i in range(len(Plugs)):
+        y, d, l = PlugPlace(i, plateY)
         out["Ref_plug_%d" % (i + 1)] = Cyl(d, (PlugX[i], y, PlugH), (PlugX[i], y, PlugH + l))
         out["Ref_plug_cable_%d" % (i + 1)] = Cyl(A("PlugCableD"), (PlugX[i], y, BoxOutH), (PlugX[i], y, PlugH))
-    y = plateY[1] + ThroughD / 2 + 0.5              # behind the plate
+    y = plateY[1] + ThroughY - PlateY[1]
     for i, x in enumerate(ThroughX()):
-        out["Ref_plug_through_%d" % (i + 1)] = Cyl(ThroughD, (x, y, BoxOutH), (x, y, PlateH[1]))
+        out["Ref_plug_through_%d" % (i + 1)] = Cyl(ThroughD, (x, y, BoxOutH), (x, y, ThroughTop))
     return out
+
+
+def CableD(i):
+    return A("PlugCableD") if i < len(Plugs) else ThroughD
+
+
+def Bent(points, d):
+    """A cable along `points` = [(x, y, h, bend radius)]: (pieces, length). It stops when a bend does not fit its two sides."""
+    p = [V(*q[:3]) for q in points]
+    out, length, at = [], 0.0, p[0]
+    for i in range(1, len(p) - 1):
+        a, b, r = (p[i] - p[i - 1]).normalize(), (p[i + 1] - p[i]).normalize(), points[i][3]
+        turn = a.getAngle(b)
+        if turn < 1e-6:
+            continue
+        cut = r * math.tan(turn / 2)
+        start, end = p[i] - a * cut, p[i] + b * cut
+        if (start - at).dot(a) < -1e-6 or (p[i + 1] - end).dot(b) < -1e-6:
+            raise RuntimeError("a bend of radius %.1f does not fit at %s" % (r, tuple(p[i])))
+        if (start - at).Length > 1e-6:
+            out.append(Part.makeCylinder(d / 2, (start - at).Length, at, a))
+        axis = a.cross(b)
+        middle = start + axis.cross(a).normalize() * r
+        disk = Part.Face(Part.Wire(Part.makeCircle(d / 2, start, a)))
+        out.append(disk.revolve(middle, axis, math.degrees(turn)))
+        length += (start - at).Length + r * turn
+        at = end
+    if (p[-1] - at).Length > 1e-6:
+        out.append(Part.makeCylinder(d / 2, (p[-1] - at).Length, at, p[-1] - at))
+    return out, length + (p[-1] - at).Length
+
+
+def LoopPoints(i, d):
+    """Corners of cable i from its plug to the tie, with the panel at d."""
+    what, u, lane, low, high = Loops[i]
+    r, half = BendTimes * CableD(i), (high - low) / 2
+    u -= d / 2
+    if i < len(Plugs):
+        x, (y, _, l) = PlugX[i], PlugPlace(i)
+        pts = [(x, y, PlugH + l, 0), (x, y, low, r)] + ([(LaneAtX[i - 1], lane, low, r)] if i else [])
+    else:
+        x = ThroughX()[i - len(Plugs)]
+        pts = [(x, ThroughY, ThroughTop, 0), (x, ThroughY, ThroughTop + 4.0, r), (x, lane, low, r)]
+    return pts + [(u - half, lane, low, half), (u - half, lane, high, half), (TieX - d, lane, high, 0)]
+
+
+def LoopLength(i, d=0.0):
+    """Length of cable i from its plug (or the shelf) to the tie, by plain sums. The drawing uses it without FreeCAD."""
+    pts = LoopPoints(i, d)
+    total = sum(math.dist(a[:3], b[:3]) for a, b in zip(pts, pts[1:]))
+    for a, b, c in zip(pts, pts[1:], pts[2:]):
+        u, v = ([(q[k] - p[k]) / math.dist(p[:3], q[:3]) for k in range(3)] for p, q in ((a, b), (b, c)))
+        turn = math.acos(max(-1.0, min(1.0, sum(x * y for x, y in zip(u, v)))))
+        total -= b[3] * (2 * math.tan(turn / 2) - turn)
+    return total
+
+
+def CableLoops(d):
+    """(name -> solid, name -> length) of the seven cables between plug and tie, with the panel at d."""
+    solids, lengths = {}, {}
+    for i in range(len(Loops)):
+        pieces, length = Bent(LoopPoints(i, d), CableD(i))
+        solids["Ref_loop_%d" % (i + 1)] = Part.makeCompound(pieces)
+        lengths["Ref_loop_%d" % (i + 1)] = length
+    return solids, lengths
+
+
+def FirstLine(i, d):
+    """The first plan of the cables, for the counter-test: up beside the plugs and across to the middle of the low crossbar."""
+    pts = LoopPoints(i, d)[:2]
+    x, y, h = pts[0][:3]
+    return Part.makeCompound(Bent([(x, y, h, 0), (x, y, 445.0, 5.0), (737.0 - d, -49.0, HoleH, 0)], CableD(i))[0])
 
 
 def TiltWall():
@@ -546,6 +634,44 @@ def Refs():
     r["Ref_post"] = Box(x1, x1 + S20, FrontY, 0, 0, TopH)
     r.update(PlugSolids())
     return r
+
+
+def CheckCables(everything, still):
+    """The seven cables between the plugs and the tie, with real bends."""
+    Say("Cables between the plugs and the tie on the high crossbar (X %.0f at D = 0)" % TieX)
+    long0 = CableLoops(0.0)[1]
+    worst, change, d = [], 0.0, 0.0
+    while d <= Travel + 1e-6:
+        loops, lengths = CableLoops(d)
+        worst += Meet(loops, dict(Shift(everything, d), **still)) + Within(loops)
+        change = max(change, max(abs(lengths[n] - long0[n]) for n in long0))
+        d += 12.5
+    Check(not worst, "every 12.5 mm of the slide they meet nothing, and not each other: " + Tell(worst))
+    Check(max(abs(LoopLength(i) - long0["Ref_loop_%d" % (i + 1)]) for i in range(len(Loops))) < 0.01,
+          "the lengths on page 7 of the drawing are the ones of the solids")
+    Check(change < 0.01, "each keeps its length over the slide (%.3f)" % change)
+    for d in Stations:
+        loops = CableLoops(d)[0]
+        a = (1e9, "", "")
+        for i, n in enumerate(sorted(loops)):          # a cable touches its own plug, or its own piece below
+            rest = {k: v for k, v in dict(Shift(everything, d), **still).items()
+                    if k != "Ref_plug_%d" % (i + 1) and not k.startswith("Ref_plug_through")}
+            a = min(a, Gap({n: loops[n]}, rest), key=lambda g: g[0])
+        b = min((Gap({n: loops[n]}, {k: loops[k] for k in loops if k > n}) for n in sorted(loops)[:-1]), key=lambda g: g[0])
+        Check(min(a[0], b[0]) >= 0.5, "D = %.0f: %.1f to the parts (%s to %s), %.1f between cables (%s to %s)" % ((d,) + a + b))
+        Say("      %.1f to what slides (%s to %s)" % Gap(loops, Shift(everything, d)))
+        Say("      outer box %.1f to %.1f, %.1f to %.1f, %.1f to %.1f" % Bound(loops))
+    for i, (what, u, lane, low, high) in enumerate(Loops):
+        least = min(q[3] for q in LoopPoints(i, 0.0)[1:-1])
+        Check(least >= BendTimes * CableD(i) - 1e-6, "%s, %.1f thick: least bend radius %.1f, lanes at Y %.1f, h %.0f and %.0f, "
+              "%.0f long from plug or shelf to tie" % (what, CableD(i), least, lane, low, high, long0["Ref_loop_%d" % (i + 1)]))
+    moved = {k: v for k, v in Shift(everything, Travel).items() if k == "PT630_wall_plate"}
+    first = {"First_%d" % (i + 1): FirstLine(i, Travel) for i in range(len(Plugs))}
+    for n in first:
+        Control(bool(Meet({n: first[n]}, moved)), "the first plan of cable %s, straight to the low crossbar at D = %.0f" % (n[-1], Travel))
+    Control(bool(Within(first)), "the first plan's cables against each other")
+    Say("      The lines are ideal: sag, twist and the straps that keep the cables apart are not calculated.")
+    Say()
 
 
 def Light():
@@ -788,10 +914,6 @@ def RunChecks():
     Check(under[0] >= 1.5, "the uprights pass %.1f over the carrier's shelf" % under[0])
     Check(under[0] - GapPlay >= 1.0, "with the gap of %.0f between the front members off by %.2f, all that the foot screws' holes allow, "
           "the uprights still clear the shelf" % (MemberGap, GapPlay))
-    under = PivotH + P("WallTopW") - P("WallH")
-    top, d = PlugH + A("PlugLargeL"), A("PlugCableD")
-    Check(under - top - d / 2 >= 4 * d, "at the left end the tilt mount stands over the plugs: %.1f for the bend of a cable %.1f "
-          "thick, 4 times its thickness is %.1f" % (under - top - d / 2, d, 4 * d))
     behind = min(Gap(Shift({k: v for k, v in own.items() if k.startswith(("Pad", "Lock_screw"))}, dd),
                      {"Plug_carrier": fixed["Plug_carrier"]})[0] for dd in range(0, 226, 5))
     Check(behind >= 1.5, "pads and foot screws pass %.1f from the carrier" % behind)
@@ -804,6 +926,8 @@ def RunChecks():
     Control(bool(Meet(Shift(panel, 225.0), old)), "plugs in front of a carrier plate at Y -82")
     Say()
 
+    CheckCables(everything, still)
+
     Say("The box's way out (it needs h %.0f)" % BoxOutH)
     low = min((s.BoundBox.ZMin, n) for n, s in dict(own, **fixed, **panel).items())
     Check(low[0] >= CarLowH - 1e-6, "lowest point of mount and panel: h %.1f (%s)" % low)
@@ -814,7 +938,7 @@ def RunChecks():
         keys = KeyRooms(d)
         moved = Shift(everything, d)
         for n, s in keys.items():
-            found = Meet({n: s}, dict(moved, **still))
+            found = Meet({n: s}, dict(moved, **dict(still, **CableLoops(d)[0])))
             Check(not found, "D = %.0f, %s: %s" % (d, n, Tell(found)))
     at = (UpX[0], FrontY, TopH + HangerUpHole)
     Control(bool(Meet({"k": KeyRooms(0.0)["Key_1_short_arm"]}, {"s": Screw(at, (0, -1, 0), 8, "M5", AngleT)})),
@@ -849,11 +973,12 @@ def RunChecks():
     Say("Tilt (the PT630 goes %.0f up and %.0f down)" % (P("TiltUp"), P("TiltDown")))
     rest = {k: v for k, v in mount.items() if k != "PT630_front_plate"}
     for d in Stations:
+        loops = CableLoops(d)[0]
         free = Tilt
         t = Tilt
         while t > -P("TiltDown") - 1e-6:
             swing = dict(PanelSolids(t), PT630_front_plate=TiltFront(t))
-            if Meet(swing, rest) or Meet(Shift(dict(swing, **PanelBolts(t)), d), still):
+            if Meet(swing, rest) or Meet(Shift(dict(swing, **PanelBolts(t)), d), dict(still, **loops)):
                 break
             free = t
             t -= 2.5
@@ -944,7 +1069,7 @@ def Write(mount, bolts, panel, fixed, refs, light):
     objs = Fill(doc, parts)
     step = os.path.join(OutDir, Stem + ".step")
     Import.export(objs, step)
-    Fill(doc, refs)
+    Fill(doc, dict(refs, **CableLoops(0.0)[0]))
     SaveDoc(doc, os.path.join(OutDir, Stem + ".FCStd"))
     s = PrintPose()
     path = os.path.join(OutDir, CarrierFile)
@@ -964,7 +1089,7 @@ def WriteScenes(where, mount, bolts, panel, fixed, refs, light):
     slides = dict(mount, **bolts, **panel, **light)
     for d in Stations:
         doc = FreeCAD.newDocument("Scene%d" % d)
-        Fill(doc, dict(Shift(slides, d), **fixed, **refs))
+        Fill(doc, dict(Shift(slides, d), **fixed, **refs, **CableLoops(d)[0]))
         SaveDoc(doc, os.path.join(where, "scene_D%d.FCStd" % d))
     print("scenes in " + where)
 

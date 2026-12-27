@@ -123,7 +123,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="9.7" y="146.91" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
 <rect x="9.7" y="150.41" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR operator panel assembly: final check</text>
-<text x="8" y="207.5" font-size="2">Sheet 8, operator panel assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets for the shop. Drawn 2026-12-07, issue #437, from tools/draw_operator_panel_assembly.py (numbers from draw_wiring.py's Op* layout and build_operator_panel.py).</text>
+<text x="8" y="207.5" font-size="2">Sheet 8, operator panel assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets for the shop. Drawn 2026-12-27, issue #437 and #438, from tools/draw_operator_panel_assembly.py (numbers from draw_wiring.py's Op* layout and build_operator_panel.py).</text>
 <text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 6 of 7</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">Front, as the operator sees it (1:3.4)</text>
 <text x="25.53" y="47.82" font-size="1.9" text-anchor="middle" font-weight="bold">S2</text>
