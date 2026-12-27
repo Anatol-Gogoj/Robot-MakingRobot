@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="11in" height="8.5in" viewBox="0 0 279.4 215.9">
-<title>RMR operator panel assembly, page 6 of 6</title>
+<title>RMR operator panel assembly, page 6 of 7</title>
 <style>
 text{font-family:Arial,Helvetica,sans-serif;fill:#000}
 path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
@@ -124,7 +124,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="9.7" y="150.41" width="2.6" height="2.6" fill="#fff" stroke="#000" stroke-width="0.3"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR operator panel assembly: final check</text>
 <text x="8" y="207.5" font-size="2">Sheet 8, operator panel assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets for the shop. Drawn 2026-12-07, issue #437, from tools/draw_operator_panel_assembly.py (numbers from draw_wiring.py's Op* layout and build_operator_panel.py).</text>
-<text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 6 of 6</text>
+<text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 6 of 7</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">Front, as the operator sees it (1:3.4)</text>
 <text x="25.53" y="47.82" font-size="1.9" text-anchor="middle" font-weight="bold">S2</text>
 <text x="25.53" y="67.23" font-size="1.9" text-anchor="middle" font-weight="bold">S3</text>
@@ -190,8 +190,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="152.8" y="145.21" font-size="2">shim, never force</text>
 <text x="8.8" y="148.71" font-size="2"></text>
 <text x="14.8" y="148.71" font-size="2">Service loop in every cable between box and panel</text>
-<text x="78.8" y="148.71" font-size="2">not designed yet</text>
-<text x="152.8" y="148.71" font-size="2">#438</text>
+<text x="78.8" y="148.71" font-size="2">free at both ends of the slide, page 7</text>
+<text x="152.8" y="148.71" font-size="2">length: #438</text>
 <text x="8.8" y="152.21" font-size="2"></text>
 <text x="14.8" y="152.21" font-size="2">Every screw snug; no tape or label under S2's base</text>
 <text x="78.8" y="152.21" font-size="2"></text>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="11in" height="8.5in" viewBox="0 0 279.4 215.9">
-<title>RMR operator panel assembly, page 2 of 6</title>
+<title>RMR operator panel assembly, page 2 of 7</title>
 <style>
 text{font-family:Arial,Helvetica,sans-serif;fill:#000}
 path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
@@ -73,7 +73,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <rect x="172" y="126.55" width="95" height="17.94" fill="#fff" stroke="#000" stroke-width="0.4"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR operator panel assembly: parts and fasteners</text>
 <text x="8" y="207.5" font-size="2">Sheet 8, operator panel assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets for the shop. Drawn 2026-12-07, issue #437, from tools/draw_operator_panel_assembly.py (numbers from draw_wiring.py's Op* layout and build_operator_panel.py).</text>
-<text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 2 of 6</text>
+<text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 2 of 7</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">A  Parts</text>
 <text x="15.2" y="30.05" font-size="2.15" text-anchor="end" font-weight="bold">Item</text>
 <text x="16.8" y="30.05" font-size="2.15" font-weight="bold">Part</text>
@@ -149,8 +149,8 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="16.8" y="94.55" font-size="2.15">VESA 100 mount plate</text>
 <text x="50.8" y="94.55" font-size="2.15">120 square, 3 thick ASSUMED</text>
 <text x="89.2" y="94.55" font-size="2.15" text-anchor="end">1</text>
-<text x="90.8" y="94.55" font-size="2.15">the panel's mount: the tilt bracket bolts to it;</text>
-<text x="90.8" y="97.15" font-size="2.15">bracket not designed yet (#438)</text>
+<text x="90.8" y="94.55" font-size="2.15">the front plate of the tilt mount, Peerless PT630;</text>
+<text x="90.8" y="97.15" font-size="2.15">the mount: page 7</text>
 <text x="15.2" y="100.65" font-size="2.15" text-anchor="end">12</text>
 <text x="16.8" y="100.65" font-size="2.15">S2 E-stop</text>
 <text x="50.8" y="100.65" font-size="2.15">Ø22.3 hole</text>
@@ -279,6 +279,6 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <text x="176" y="134.55" font-size="2">The print files are named _PLA, but build_operator_panel.py prints all three parts in</text>
 <text x="176" y="137.11" font-size="2">PETG.</text>
 <text x="174" y="140.27" font-size="2">-</text>
-<text x="176" y="140.27" font-size="2">#438: the tilt bracket that holds the panel, its 2020 to the RMR frame, the panel's</text>
-<text x="176" y="142.83" font-size="2">position and the cables' service loop are not designed yet.</text>
+<text x="176" y="140.27" font-size="2">#438: the sliding mount (page 7) waits for its readings; the cables' service loop is not</text>
+<text x="176" y="142.83" font-size="2">designed yet.</text>
 </svg>
