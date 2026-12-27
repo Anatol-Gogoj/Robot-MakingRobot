@@ -23,6 +23,7 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `build_lid_diffuser.py` | argon diffuser in the lid | `CAD/11_spin_coater/` |
 | `build_box_model.py` | control box block model | `CAD/13_control_box/` |
 | `build_operator_panel.py` | operator panel | `CAD/13_control_box/` |
+| `build_panel_mount.py` | the operator panel's sliding mount (13-30) and its plug carrier (13-31) | `CAD/13_control_box/` |
 | `build_mask_stowage.py` | layout of the belt towers (parked) | `CAD/15_storage_towers/` |
 | `build_belt_elevator.py` | belt towers and their shop files (parked) | `CAD/15_storage_towers/` |
 | `build_camera_holder.py` | head camera holder and light | `CAD/16_head_interface/` |
