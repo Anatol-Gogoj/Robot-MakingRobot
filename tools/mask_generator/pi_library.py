@@ -405,6 +405,8 @@ class PiLibrary:
         files = {"FrameFile": self._Bytes(r.get("FrameFile"))}
         if "FrameFile" in r and not r["FrameFile"]:
             return None, "it is a copy without its frame file. It must come from the PC that made it"
+        if r.get("FrameFile") and files["FrameFile"] is None:
+            return None, "its frame file is missing: %s" % self.Library.Path(r["FrameFile"])
         return self._Item("mask", r, {"design_entry": self.Library.Design(r["Design"], r["Revision"])["EntryId"]}, files)
 
     @staticmethod
@@ -504,7 +506,9 @@ class PiLibrary:
                 ui.Say("The library on the Pi has everything from this PC." if not self.Lacks() else
                        "There is nothing to send. The rest stays on this PC, for the reasons above.")
             return not self.Lacks()
-        ids = ", ".join(i["Id"] for i in items if "Id" in i and i["EntryId"] in left)
+        masks = [i for i in trial if "Id" in i]
+        # a design whose mask cannot go is named itself
+        ids = ", ".join([i["Id"] for i in masks] + [Name(i) for i in trial if "Id" not in i and Name(i) not in map(Name, masks)])
         if not real and not asked:
             ui.Say("On a trial frame, and only on this PC: %s." % ids)
             return False

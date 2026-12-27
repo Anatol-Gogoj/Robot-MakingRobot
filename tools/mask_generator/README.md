@@ -121,6 +121,7 @@ never gets there.
 | "The Pi asks before it takes this", and "That is this design itself" | A new revision has the same openings at another place on the mask, for example after a set was centered again. Send it |
 | "The Pi asks before it takes this" without that, or "The Pi has the shapes ... already" | The same drawing is there under another name. Leave it on this PC, unless you want both |
 | "The Pi refused ..." | The reason follows. Nothing was changed, and the record stays on this PC |
+| "... its frame file is missing" | `frame.json` is gone from the mask's folder in the library. Put it back, from your backup for example |
 | "... its drawing file was changed after the masks were built" | Somebody edited `drawing.dxf` in the library folder. Put the old file back |
 | "... larger than the Pi takes" | The drawing has too many points for one message, 4 MB. It stays on this PC |
 | "... one of them needs an update" | The tool and the Pi's software do not fit together. Update both from this repository |

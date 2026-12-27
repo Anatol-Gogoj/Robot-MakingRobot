@@ -845,6 +845,17 @@ class Limits(PiCase):
         self.assertTrue(self.Send(("send", "all"))[1])
         self.Same(designs=4, masks=5)
 
+    def test_a_frame_file_that_is_missing(self):
+        """The mask stays here, and the question names its design."""
+        m = self.Make(trial=True)
+        step = "masks/%s/%s_NOT_FOR_PRINT.step" % (m["Id"], m["Id"])
+        self.Library.Update("mask", m["Id"], {"Step": step}, "a trial")
+        os.remove(self.Library.Path(m["FrameFile"]))
+        ui, done = self.Send(("send", "no"))
+        self.assertFalse(done)
+        self.assertIn("Mask %s is not sent: its frame file is missing" % m["Id"], ui.Text("warn"))
+        self.assertIn("On a trial frame, which is not for the machine: demo-P r1.", ui.Asked[0][1])
+
 
 class Address(PiCase):
     def test_parse(self):
