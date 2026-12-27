@@ -224,6 +224,8 @@ console.log('\n=== electrode order ===');
   eq('without a design record, the mask\'s own record tells it', R.electrode({ maskOrder: [{ design: 'demo-N', revision: 1 }] }, 1, library([mask(N1, 'demo-N', 'N', 'B4')], [])).polarity, 'N');
   eq('a layer that cannot be, or no preset: null', [R.electrode(EXAMPLE, 0), R.electrode(EXAMPLE, null), R.electrode(EXAMPLE, 1.5), R.electrode(null, 1)], [null, null, null, null]);
   ok('two of the same polarity in a row are pointed out', plan({ maskOrder: [{ design: 'demo-P', revision: 1 }] }).notices.some(t => /1 and 2 are both P/.test(t)));
+  const stamping = (order, side) => plan({ maskOrder: order.map(design => ({ design, revision: 1 })), sequencer: { 'enable.stamp': true, stampSide: side } }).notices.some(t => /alternates left and right/.test(t));
+  ok('a Stamp block that alternates, with an order that does not, is pointed out', stamping(['demo-P'], 'alt') && !stamping(['demo-P'], 'left') && !stamping(['demo-P', 'demo-N'], 'alt'));
   ok('an order that starts against firstElectrode is pointed out', plan({ firstElectrode: 'N' }).notices.some(t => /starts with P.*first electrode is N/.test(t)));
   const shortRun = plan({ targetLayers: 2, electrodeLayers: 1 });
   ok('a design that no layer uses is not asked for', shortRun.masks.length === 1 && shortRun.notices.some(t => /2 entries, but there are only 1 electrode layer\b/.test(t)), shortRun.notices);
@@ -354,8 +356,8 @@ for (const page of PAGES) {
   const big = R.plan(R.load(old[names.find(n => /150 mL/.test(n))]), 1, null, {}, null).elastomer.ways;
   eq('the 150 mL preset: 160 mL and a change after layer 29, or 218 mL and after 21', big.map(w => [w.ml, layersOf(w.changes)]), [[160, [29]], [218, [21]]]);
   // the sequencer ids that the module reads are inputs of the page
-  const ids = [...source.matchAll(/seq\(p\)\.(\w+)/g)].map(m => m[1]), html = readFileSync(page, 'utf8');
-  ok('every sequencer id the module reads is an input of the page', ids.length > 10 && ids.every(id => html.includes(`id="${id}"`)), ids.filter(id => !html.includes(`id="${id}"`)));
+  const ids = [...source.matchAll(/seq\(p\)\.(\w+)/g)].map(m => m[1]), html = readFileSync(page, 'utf8'), input = id => html.includes(`id="${id}"`) || html.includes(`type="radio" name="${id}"`);
+  ok('every sequencer id the module reads is an input of the page', ids.length > 10 && ids.every(input), ids.filter(id => !input(id)));
   ok('the page has no other rmrPlan', !/\b(const|let|var|function)\s+rmrPlan\b/.test(html) || html.includes('RMR-RUNPLAN:BEGIN'));
 }
 

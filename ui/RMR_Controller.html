@@ -5922,6 +5922,7 @@ const rmrPlan = (function () {
     if (electrodeLayers && order.length > electrodeLayers) notices.push('The mask order has ' + order.length + ' entries, but there are only ' + count(electrodeLayers, 'electrode layer') + '. The last ones are not used.');
     const twice = electrodes.find((e, i) => i && e.polarity && e.polarity === electrodes[i - 1].polarity);
     if (twice) notices.push('Electrode layers ' + (twice.layer - 1) + ' and ' + twice.layer + ' are both ' + twice.polarity + '. The dielectric between them will not be driven.');
+    if (twice && seq(p)['enable.stamp'] === true && (seq(p).stampSide || 'alt') === 'alt') notices.push('The Stamp block of the sequencer settings alternates left and right, but the mask order does not alternate P and N.');
     if (order.length && electrodes.length && electrodes[0].polarity && (p.firstElectrode === 'P' || p.firstElectrode === 'N') && electrodes[0].polarity !== p.firstElectrode) {
       notices.push('The mask order starts with ' + electrodes[0].polarity + ', but the preset\'s first electrode is ' + p.firstElectrode + '. The mask order counts.');
     }
@@ -6265,15 +6266,17 @@ const rmrLog = (function () {
     }, f.presetCopy ? { preset: f.presetCopy, plan: f.plan || null } : {});     // only a device from the Plan tab has these two (#566)
   }
   function sanitizeId(s) { return String(s || '').trim().replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').slice(0, 60); }
+  // Another tab of this browser can have made a log after this page read the index, so the storage itself is asked too.
+  function taken(id) { let there = null; try { there = localStorage.getItem(LS_DEV + id); } catch (e) {} return !!idx.devices[id] || !!there; }
   function defaultId() {
     const d = new Date(), base = d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate());
-    let suffix = 0; const names = Object.keys(idx.devices);
-    while (names.includes(base + '-' + String.fromCharCode(65 + suffix))) suffix++;
+    let suffix = 0;
+    while (suffix < 26 && taken(base + '-' + String.fromCharCode(65 + suffix))) suffix++;
     return base + '-' + String.fromCharCode(65 + Math.min(suffix, 25));
   }
   function createDevice(f) {
     const id = sanitizeId(f.id) || defaultId();
-    if (idx.devices[id] && !confirm('A device log named "' + id + '" already exists. Replace it?')) return false;
+    if (taken(id) && !confirm('A device log named "' + id + '" already exists. Replace it?')) return false;
     closeCapture('device changed');
     dev = blankDevice(Object.assign({}, f, { id }));
     journal('device created: ' + id + (f.presetName ? ' (preset ' + f.presetName + ')' : ''));
@@ -6289,10 +6292,12 @@ const rmrLog = (function () {
     if (!p || typeof rmrPlan === 'undefined' || H().isRunning() || (dev && (dev.state.hold || dev.state.holdReq))) return '';
     const first = rmrPlan.electrode(p, 1), base = defaultId();
     let id = base;
-    for (let n = 2; idx.devices[id]; n++) id = base + '-' + n;        // never in the place of another log
+    for (let n = 2; taken(id); n++) id = base + '-' + n;        // never in the place of another log
+    const now = lsGet(LS_INDEX, null);
+    if (now && now.devices) Object.keys(now.devices).forEach(k => { if (!idx.devices[k]) idx.devices[k] = now.devices[k]; });      // and the list keeps the logs of the other tab
     if (editing) commitEdit(true);
     const settings = {};
-    Object.keys(p.sequencer || {}).forEach(k => { if (p.sequencer[k] != null) settings[k] = p.sequencer[k]; });      // null is "not set": the page keeps what it holds
+    Object.keys(p.sequencer || {}).forEach(k => { if (p.sequencer[k] != null && p.sequencer[k] !== '') settings[k] = p.sequencer[k]; });      // null or empty is "not set": the page keeps what it holds
     const has = Object.keys(settings).length > 0;
     if (!createDevice(Object.assign({}, p, { id, operator: '', presetName: p.name + ' r' + p.revision, presetCopy: p, sequencer: has ? settings : null,
       firstElectrode: (first && first.polarity) || p.firstElectrode, plan: { devices: run.devices, masks: run.masks || [], missing: run.missing || [] } }))) return '';
@@ -6327,14 +6332,19 @@ const rmrLog = (function () {
   const openLayerRow = () => (dev && dev.state.openLayer) ? rowById(dev.state.openLayer) : null;
   function nextLayerNumber() { return layerRows().reduce((m, r) => Math.max(m, +r.layer || 0), 0) + 1; }
   // P or N of electrode n. A device from the Plan tab carries a copy of its preset, and the order in it counts (#566); '?' when
-  // the copy does not say it, never a guess. Every other device has the old rule, and so has a page without rmrPlan.
+  // the copy does not say it, never a guess. If the calculation fails, the letters in the copy still count. Every other device has the old rule.
   function polarityByRule(n) {
-    if (dev.preset && typeof rmrPlan !== 'undefined') { const e = rmrPlan.electrode(dev.preset, n); return (e && e.polarity) || '?'; }
-    return alternating(n);
+    if (!dev.preset) return alternating(n);
+    try { const e = rmrPlan.electrode(dev.preset, n); return (e && e.polarity) || '?'; } catch (err) {}
+    const order = orderOfCopy(), m = order.length ? order[(n - 1) % order.length] : null;
+    return m ? (m.polarity === 'P' || m.polarity === 'N' ? m.polarity : '?') : alternating(n);
   }
+  const orderOfCopy = () => (dev.preset && Array.isArray(dev.preset.maskOrder) ? dev.preset.maskOrder : []);
+  // Whether layer n gets an electrode at all: a preset can have fewer electrode layers than layers.
+  const hasElectrode = n => !dev.preset || !(+dev.preset.electrodeLayers > 0) || n <= +dev.preset.electrodeLayers;
   // The order as text, such as "P, P, N, then again".
   function orderText() {
-    const order = dev.preset && typeof rmrPlan !== 'undefined' && Array.isArray(dev.preset.maskOrder) ? dev.preset.maskOrder : [];
+    const order = orderOfCopy();
     return order.length ? order.map((m, i) => polarityByRule(i + 1)).join(', ') + (order.length > 1 ? ', then again' : ' only') : polarityByRule(1) + '/' + polarityByRule(2);
   }
   function alternating(n) { const first = dev.device.firstElectrode || 'P', other = first === 'P' ? 'N' : 'P'; return (n % 2 === 1) ? first : other; }
@@ -6842,7 +6852,7 @@ const rmrLog = (function () {
     if (!r.dispense.at) next = 'dispense';
     else if (!r.spin.result && !cap) next = 'spin';
     else if (!r.cure.offAt) next = 'UV cure';
-    else if (!el || !el.stamp.at) next = polarityByRule(r.layer) + ' electrode' + (dev.device.feederPolarity && polarityByRule(r.layer) !== '?' ? ' (feeder ' + (polarityBySide('L') === polarityByRule(r.layer) ? 'L' : 'R') + ')' : '');
+    else if ((!el || !el.stamp.at) && hasElectrode(r.layer)) next = polarityByRule(r.layer) + ' electrode' + (dev.device.feederPolarity && polarityByRule(r.layer) !== '?' ? ' (feeder ' + (polarityBySide('L') === polarityByRule(r.layer) ? 'L' : 'R') + ')' : '');
     else next = 'layer ' + (r.layer + 1) + ' dispense';
     return { now, next };
   }
@@ -7269,6 +7279,14 @@ const rmrLog = (function () {
     const specs = [['Layer Thickness (µm)', +d.thicknessUm || null, d.thicknessTolUm ? '+/- ' + d.thicknessTolUm : ''], ['Material', d.material || ''], ['Material Type', d.materialType || ''], ['RPM', +d.rpm || null], ['RPM Hold Time (s)', +d.holdS || null], ['UV cure (s)', +d.cureS || null], ['Dispense (mL)', +d.dispenseMl || null], ['Device', dev.id], ['Operator', d.operator || ''], ['Target layers', +d.targetLayers || null], ['Layers logged', L.length], ['Started', dev.state.startedAt ? { v: dev.state.startedAt, t: 'dt' } : ''], ['Exported', { v: isoLocal(), t: 'dt' }], ['Notes', d.notes || '']];
     specs.forEach((s, i) => { put(3 + i, 8, { v: s[0], s: B }); put(3 + i, 9, (s[1] && typeof s[1] === 'object') ? s[1] : { v: s[1] }); if (s[2]) put(3 + i, 10, { v: s[2] }); });
     let r = 3;
+    const putElectrode = k => {
+      const er = byElectrode[k] || null;
+      put(r, 2, { v: er ? er.polarity : hasElectrode(k) ? polarityByRule(k) : '' });
+      put(r, 5, { f: 'E' + (r + 1) });
+      if (er) { const st = er.stamp || {}; put(r, 6, { v: er.notes || '' }); put(r, 7, { v: st.at, t: 'time' }); put(r, 21, { v: st.holdS != null ? st.holdS : null }); put(r, 22, { v: st.side || '' }); put(r, 23, { v: resultOf(er)[1] }); put(r, 25, { v: (er.flags || []).join('; ') }); }
+      r++;
+    };
+    if (dev.preset && +dev.preset.electrodeLayers >= maxLayer) putElectrode(maxLayer);      // the preset has an electrode on the last layer too
     for (let n = maxLayer; n >= 1; n--) {
       const lr = byLayer[n] || null;
       put(r, 2, { v: n });
@@ -7281,13 +7299,7 @@ const rmrLog = (function () {
       }
       put(r, 5, { f: n === 1 ? '$I$3' : ('E' + (r + 1) + '+$I$3') });
       r++;
-      if (n > 1) {   // the electrode that sits on layer n-1
-        const k = n - 1, er = byElectrode[k] || null;
-        put(r, 2, { v: er ? er.polarity : polarityByRule(k) });
-        put(r, 5, { f: 'E' + (r + 1) });
-        if (er) { const st = er.stamp || {}; put(r, 6, { v: er.notes || '' }); put(r, 7, { v: st.at, t: 'time' }); put(r, 21, { v: st.holdS != null ? st.holdS : null }); put(r, 22, { v: st.side || '' }); put(r, 23, { v: resultOf(er)[1] }); put(r, 25, { v: (er.flags || []).join('; ') }); }
-        r++;
-      }
+      if (n > 1) putElectrode(n - 1);   // the electrode that sits on layer n-1
     }
     // flat chronological log (every row, every field) + the journal
     const LOG = { name: 'Log', cols: { 1: 14, 5: 20, 10: 20, 20: 20, 21: 20, 25: 20, 34: 20, 35: 20, 39: 20 }, rows: {} };
@@ -7414,6 +7426,7 @@ const rmrLog = (function () {
         break;
       }
       case 'preset-save': {
+        if (formOpen === 'edit' && dev && dev.preset) { toast('This device comes from the Plan tab. Change its preset there: a preset saved here would lose the mask order.', 'warn'); break; }
         const f = readForm(); const name = prompt('Preset name (the current Process Sequencer settings are saved with it):', f.material || '');
         if (name && name.trim()) { delete f.id; delete f.operator; f.sequencer = seqSnapshot(); presets[name.trim()] = f; lsSet(LS_PRESETS, presets); say('preset saved with ' + Object.keys(f.sequencer).length + ' sequencer settings: ' + name.trim()); toast('Preset saved: ' + name.trim(), 'success'); render(); }
         break;
@@ -7927,8 +7940,8 @@ const rmrPanels = (() => {
   }
 
   // ---------------------------------------------------------------- the Plan tab: what is chosen, and what rmrPlan says about it
-  // view: { link, offered, why, state (the presets), ui, waiting, noList, library, hasLibrary, browser }
-  const canPlan = () => typeof rmrPlan !== 'undefined';
+  // view: { link, offered, why, state (the presets), ui, waiting, sent (the preset of a save that waits), noList, library, hasLibrary, browser }
+  const canPlan = () => { try { return !!rmrPlan; } catch (e) { return false; } };
   const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
   const onPi = (s, name) => list(s && s.Presets).find(p => same(p.Name, name)) || null;
   const titleOf = m => m.design + ' r' + m.revision;
@@ -8058,7 +8071,7 @@ const rmrPanels = (() => {
     else open.push('The refills of the cartridge stack are not worked out.');
     if (!e || e.each === null || !e.strokeMm || !e.mmPerMl || !e.ways[0].fits) open.push('The syringe changes are not worked out.');
     else e.ways[0].changes.forEach((c, i) => at.push({ c, late: 0, where: place(c, 'After dielectric layer'), text: 'Change the syringe: ' + (i + 2) + ' of ' + e.ways[0].syringes.length }));
-    at.sort((a, b) => a.c.substrate - b.c.substrate || a.c.layer - b.c.layer || a.late - b.late || (a.c.afterStamp || 0) - (b.c.afterStamp || 0));
+    at.sort((a, b) => a.c.substrate - b.c.substrate || a.c.layer - b.c.layer || a.late - b.late);      // rmrPlan has the refills in their order
     return (at.length ? '<ul class="pn-when">' + at.slice(0, most).map(a => '<li><b>' + esc(a.where) + '</b><span>' + esc(a.text) + '</span></li>').join('') + (at.length > most ? '<li>and ' + (at.length - most) + ' more</li>' : '') + '</ul>' : open.length ? '' : '<p class="pn-dim">Nothing. One cartridge stack and one syringe are enough.</p>') +
       (open.length ? '<p class="pn-dim">' + open.map(esc).join(' ') + ' See the notes.</p>' : '');
   }
@@ -8112,9 +8125,12 @@ const rmrPanels = (() => {
   const editedName = e => String((e.base || e.draft).name || '').trim();
   const isSaved = (e, preset) => rmrPlan.revise(preset, Object.assign(tidy(e), { revision: preset.revision, name: preset.name })).revision === preset.revision;
 
+  // The very preset that this page sent: the same name, the same revision, the same content.
+  const isSent = (sent, preset) => !!sent && !!preset && String(sent.name) === String(preset.name) && sent.revision === preset.revision && rmrPlan.revise(preset, sent).revision === preset.revision;
+
   // What the bar above the editor says. { next, bad (texts), changed, newer (the preset on the Pi that somebody else saved) }
   function draftState(v) {
-    const e = v.ui.editing, next = nextOf(e), bad = rmrPlan.check(next), now = onPi(v.state, editedName(e));
+    const e = v.ui.editing, next = nextOf(e), bad = rmrPlan.check(next), there = onPi(v.state, editedName(e)), now = there && isSent(v.sent, there.Preset) ? null : there;      // the Pi shows a save before it answers it
     if (!e.base && now) bad.push('The Pi has a preset with this name already. Choose another name.');
     return { next, bad, changed: isChanged(e), newer: e.base && now && now.Revision > e.base.revision ? now : null };
   }
@@ -8141,7 +8157,7 @@ const rmrPanels = (() => {
     const layersOf = i => 'electrode layers ' + [i + 1, i + 1 + order.length, i + 1 + 2 * order.length].join(', ') + ' ...';
     const masks = order.map((m, i) => {
       const e = rmrPlan.electrode({ maskOrder: [m] }, 1, v.library), known = e && rmrPlan.electrode({ maskOrder: [{ design: m && m.design, revision: m && m.revision }] }, 1, v.library).polarity;
-      return '<div class="pn-row still wrap">' + (e && e.polarity ? sign({ Polarity: e.polarity }) : '<i class="pn-mark">?</i>') + '<span class="pn-main">' + esc(m ? titleOf(m) : '?') + '<small>' + layersOf(i) + '</small></span>' + (known ? '' : seg('P or N of ' + (m ? titleOf(m) : ''), 'p-pol-' + i, [['P', 'P'], ['N', 'N']], m && m.polarity, off)) + button('Change', 'p-mask', i, 'quiet', off) + button('Remove', 'p-mask-del', i, 'quiet', off) + '</div>';
+      return '<div class="pn-row still wrap">' + (e && e.polarity ? sign({ Polarity: e.polarity }) : '<i class="pn-mark">?</i>') + '<span class="pn-main">' + esc(m ? titleOf(m) : '?') + '<small>' + layersOf(i) + '</small></span>' + (known ? (m.polarity && m.polarity !== known ? '<span class="pn-mark">The preset says ' + esc(m.polarity) + '</span>' + button('Use ' + known, 'p-pol-' + i, known, '', off) : '') : seg('P or N of ' + (m ? titleOf(m) : ''), 'p-pol-' + i, [['P', 'P'], ['N', 'N']], m && m.polarity, off)) + button('Change', 'p-mask', i, 'quiet', off) + button('Remove', 'p-mask-del', i, 'quiet', off) + '</div>';
     }).join('');
     const spotRows = places.map((q, i) => '<div class="pn-row still"><span class="pn-main">' + (i + 1) + ': x ' + esc(q && q.x) + ', y ' + esc(q && q.y) + '<small>' + (q && isSet(q.pressX) ? 'pressed at ' + esc(q.pressX) + ', ' + esc(q.pressY) + ' with the chuck turned by ' + esc(q.chuckTurn) + ' degrees' : 'pressed there, chuck not turned') + '</small></span>' + button('Change', 'p-spot', i, 'quiet', off) + button('Remove', 'p-spot-del', i, 'quiet', off) + '</div>').join('');
     const each = getAt(p, 'purge.each');
@@ -8328,18 +8344,20 @@ const rmrPanels = (() => {
     done(p, m) {
       const op = p.message.op, name = op === 'save' ? p.message.preset.name : p.message.name;
       if (op === 'save') {
-        const e = pu.editing;
+        const e = pu.editing, here = !p.at || (!!e && same(editedName(e), name));      // a late answer must not take the operator away from another device
         if (e && same(editedName(e), name)) { if (isSaved(e, p.message.preset)) pu.editing = pu.dialog = null; else e.base = rmrPlan.load(p.message.preset); }      // changed again since then: that is the next revision
-        pu.from = 'pi'; pu.name = name;
-        if (m.hidden) pu.dialog = shownAgain(name);
-      } else if (op === 'show') { pu.from = 'pi'; pu.name = name; }
+        if (here) { pu.from = 'pi'; pu.name = name; }
+        if (here && m.hidden) pu.dialog = shownAgain(name);
+      } else if (op === 'show' && !p.at) { pu.from = 'pi'; pu.name = name; }
       else if (op === 'hide') { if (pu.editing && same(editedName(pu.editing), name)) pu.editing = pu.dialog = null; if (pu.from === 'pi' && same(pu.name, name)) pu.name = ''; }
     },
     // A save whose answer got lost can still have landed: then the Pi has exactly what is in the editor.
     overtaken() {
-      const e = pu.editing, now = e && onPi(pre.state, editedName(e));
-      if (!now || !pre.late || !isSaved(e, now.Preset)) return;
-      pu.editing = pu.dialog = pu.notice = null; pu.from = 'pi'; pu.name = now.Name;
+      const e = pu.editing, m = pre.late && pre.late.message, now = e && m && m.op === 'save' && same(m.preset.name, editedName(e)) ? onPi(pre.state, m.preset.name) : null;
+      if (!now || !isSent(m.preset, now.Preset)) return;
+      pre.late = pu.notice = null;
+      if (!isSaved(e, now.Preset)) { e.base = rmrPlan.load(now.Preset); host.toast('Revision ' + now.Revision + ' is saved. What you changed after it is not saved yet.', 'info'); return; }
+      pu.editing = pu.dialog = null; pu.from = 'pi'; pu.name = now.Name;
       host.toast('The Pi has it: revision ' + now.Revision + ' is saved.', 'success');
       if (now.Hidden) pu.dialog = shownAgain(now.Name);
     },
@@ -8352,10 +8370,17 @@ const rmrPanels = (() => {
   const planView = () => {
     const link = host ? host.link() : 'usb', on = link === 'on';
     return { link, offered: pre.offered(), why: on ? host.why('presets') : '', state: pre.state, ui: pu, waiting: !!pre.pending, noList: pre.noList,
-             library: lib.state, hasLibrary: lib.offered(), browser: (host && host.browserPresets && host.browserPresets()) || {} };
+             sent: pre.pending && pre.pending.message.op === 'save' ? pre.pending.message.preset : null, library: lib.state, hasLibrary: lib.offered(), browser: (host && host.browserPresets && host.browserPresets()) || {} };
   };
 
-  function message(m) { (m && m._rmr === 'presets' ? pre : lib).message(m); }
+  function message(m) {
+    if (m && m._rmr === 'presets') { pre.message(m); return; }
+    lib.message(m);
+    // The library can tell about the masks again: what somebody checked by hand before does not count any more.
+    if (!pu.conf || !pu.conf.masks || !lib.state || !canPlan()) return;
+    let w = null; try { w = planOf(planView()); } catch (e) {}
+    if (!w || !w.bare.reasons.some(x => x.code === 'masksNotChecked')) { pu.conf = Object.assign({}, pu.conf, { masks: undefined }); draw(); }
+  }
   // The bridge said hello, or told of its serial port. fresh: a new greeting, which says what this bridge offers.
   function greeted(fresh) { if (fresh) { pre.ask(); lib.ask(); } draw(); }
   function linkChanged() { lib.linkChanged(); pre.linkChanged(); draw(); }
@@ -8424,7 +8449,7 @@ const rmrPanels = (() => {
     pu.dialog = { kind: 'hand', head: 'Set up a run by hand?', sign: handSign(w), missing: w.r.reasons.map(x => x.text),
       lines: (changed ? ['The plan has changed since the question. Look at it again.'] : []).concat([many(w.r.devices, 'device') + ' of ' + p.name + ', revision ' + p.revision + '.',
         has ? 'The settings of the Recipe tab are replaced by those of the preset.' : 'The preset has no settings of the sequencer. The Recipe tab stays as it is: check it before you run.',
-        'A new Run Log opens. The one that is open now is kept.', 'Nothing moves until you press a Run button yourself.']) };
+        'A new Run Log opens. The one that is open now is kept. It records nothing until you press Start logging there.', 'Nothing moves until you press a Run button yourself.']) };
   }
   const PlanActs = {
     'p-ask-again'() { pre.ask(); lib.ask(); },
@@ -8447,7 +8472,8 @@ const rmrPanels = (() => {
       if (host.busy() || handSign(w) !== d.sign) { askByHand(true); return; }
       const id = host.setUp(handRun(v, w));
       if (!id) { pre.notice('Nothing was set up', 'The Run Log did not take it. Look at the Run Log before you try again.'); return; }
-      host.toast('Run Log ' + id + ' is open. Check the settings here before you run.', 'success');
+      pu.conf = null;      // these filters and this elastomer belong to that run
+      host.toast('Run Log ' + id + ' is open and not logging yet. Check the settings here, then press Start logging in the Run Log.', 'success');
       host.openTab('recipe');
     },
     'p-send'(a) {
@@ -8474,7 +8500,7 @@ const rmrPanels = (() => {
       p.maskOrder[Math.min(d.at, p.maskOrder.length)] = { design: k.Design, revision: k.Revision, polarity: k.Polarity };
       firstByMask(); pu.dialog = null;
     },
-    'p-mask-del'(a) { list(draft().maskOrder).splice(+a, 1); firstByMask(); },
+    'p-mask-del'(a) { const p = draft(), was = pu.editing.base; list(p.maskOrder).splice(+a, 1); if (list(p.maskOrder).length) firstByMask(); else if (was) p.firstElectrode = was.firstElectrode; },
     'p-spot'(a) {
       const all = list(draft().spots), q = all[+a], last = all[all.length - 1] || {}, at = s => (isSet(s.pressX) ? [s.pressX, s.pressY, s.chuckTurn] : [s.x || 0, s.y || 0, 0]);
       const from = at(q || last).map(n => (typeof n === 'number' && isFinite(n) ? n : 0));
@@ -8492,7 +8518,8 @@ const rmrPanels = (() => {
       const now = host.recipe(), p = draft(), was = isGroup(p.sequencer) ? p.sequencer : {};
       if (!now) { pre.notice('Nothing was taken', 'The settings of the Recipe tab cannot be read.'); return; }
       p.sequencer = Object.assign({}, was);
-      Object.keys(now).forEach(k => { if (!(k in was) || String(was[k]) !== String(now[k])) p.sequencer[k] = now[k]; });      // the page gives texts: 5 and "5" are the same
+      const shown = x => (isSet(x) ? String(x) : '');
+      Object.keys(now).forEach(k => { if (!(k in was) || shown(was[k]) !== shown(now[k])) p.sequencer[k] = isSet(now[k]) ? now[k] : null; });      // the page gives texts: 5 and "5" are the same
       [['dispenseMl', 'syrVol'], ['rpm', 'seqSpinRPM'], ['holdS', 'seqSpinDur'], ['cureS', 'uvTime']].forEach(([k, from]) => { const n = parseFloat(now[from]); if (n > 0 && +p[k] !== n) p[k] = n; });
       host.toast('The preset has the settings of the Recipe tab now. It is not saved yet.', 'info');
     },

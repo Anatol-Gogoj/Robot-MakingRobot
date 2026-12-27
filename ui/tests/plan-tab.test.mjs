@@ -75,6 +75,9 @@ for (const FILE of process.argv.slice(2)) {
   has('without the library the masks are not checked, never "missing"', text(h), 'Check the masks by hand', 'Not checked');
   ok('and there is no way to a list that is not here', !buttons(h).some(b => b.act === 'p-masks'));
 
+  h = said([row(preset({ filter: Object.assign({}, EXAMPLE.filter, { spares: 0 }), spots: Array.from({ length: 8 }, (_, i) => ({ x: i, y: 0 })) }))], library(both().Masks, { Machine: { StackSize: 5, StrokeMm: 120 } }), {}, { devices: 16 });
+  ok('refills inside a layer stand before the one after that layer', h.indexOf('After stamp 5 of electrode layer 1 Refill') > 0 && [...h.matchAll(/After (?:stamp (\d+) of )?electrode layer (\d+) Refill/g)].every((m, i, all) => !i || +m[2] > +all[i - 1][2] || (+m[2] === +all[i - 1][2] && !!all[i - 1][1] && (!m[1] || +m[1] > +all[i - 1][1]))), [...h.matchAll(/After [^A]*?Refill/g)].slice(0, 12).map(m => m[0]));
+
   // What the preset does not say
   h = page([row(preset({ spots: null, filter: null, purge: null, maskOrder: null, margin: null, firstElectrode: null }))], both());
   has('a preset with gaps: said, and not guessed', text(h), 'does not say where to stamp', 'The preset does not name them.', 'names no masks, and it does not say whether the first electrode is P or N');
@@ -147,6 +150,7 @@ for (const FILE of process.argv.slice(2)) {
   ok('Yes: a new log with the preset, the settings copied, the sequencer open', log.device && log.device.preset.name === EXAMPLE.name && log.device.plan.devices === 8 && String(el('syrVol').value) === '5' && tab() === (touch ? 'recipe' : 'sequencer'), [tab(), log.device && log.device.plan]);
   ok('   the masks that the plan missed are in it', /still missed: .*demo-P r1/.test(log.device.journal.map(j => j.text).join('\n')));
   ok('   and nothing went to the machine', gcode.length === 0, gcode);
+  ev('switchTab')('plan'); ok('what was confirmed belongs to that run: the next one asks again', pu.conf === null && !shown().includes('You said'), pu.conf);
   pi.rows[0] = row(preset({ maskOrder: PPN.map(m => ({ design: m.design, revision: 1 })) })); pi.change++; ev('switchTab')('plan'); push();
   act('p-hand'); act('p-hand-yes'); same('P, P, N in the Run Log, also when only the library knows it', [1, 2, 3, 4].map(k => log.polarityByRule(k)), ['P', 'P', 'N', 'P']);
   const logged = JSON.stringify(log.device.preset);
@@ -194,6 +198,34 @@ for (const FILE of process.argv.slice(2)) {
   act('p-edit'); act('p-num', 'filter.spares 1'); ev('setConnected(false)'); has('the link goes: the draft stays', shown(), 'Not connected to the Pi.', 'Your changes stay on this page.'); ok('   and cannot be saved', buttons(el('pnPlan').innerHTML).find(b => b.act === 'p-save').off);
   connect(); rx(Greeting); answerAll(); act('p-notice-ok'); act('p-save'); same('back again: it goes out', last() && [last().op, last().preset.revision], ['save', 5]); answerAll();
 
+  // ---- answers that come late, or never
+  const landed = m => { const i = pi.rows.findIndex(r => r.Name.toLowerCase() === m.preset.name.toLowerCase()), r = row(copy(m.preset)); if (i < 0) pi.rows.push(r); else pi.rows[i] = r; pi.change++; };
+  const again = () => { for (const m of wire.splice(0)) if (m.op === 'get') rx({ _rmr: m._rmr, op: 'get', req: m.req, ok: true, change: m._rmr === 'library' ? pi.lib.Change : pi.change, state: m._rmr === 'library' ? pi.lib : state() }); };
+  act('p-edit'); act('p-hide'); act('p-yes'); noAnswer(); toasts.length = 0; again();
+  ok('taking it off the list gets no answer: that stays said, and nothing claims to be saved', box().includes('No answer from the Pi') && !!pu.editing && !toasts.some(t => /saved/.test(t)), [box(), toasts]); act('p-notice-ok');
+  act('p-num', 'filter.spares 1'); act('p-save'); landed(last()); push(); ok('the Pi shows my own save before it answers: nobody else is named', !shown().includes('Somebody else') && shown().includes('Waiting for the Pi'), shown().slice(0, 300));
+  noAnswer(); again(); ok('no answer, but it landed: the editor closes', !pu.editing);
+  act('p-edit'); act('p-mask', '0'); push(); ok('   once: the next one that is opened stays open', !!pu.editing && P.dialogOpen()); act('p-close'); act('p-leave');
+  act('p-choose'); act('p-new'); type('name', 'Lost answer'); act('p-num', 'targetLayers 10'); act('p-num', 'devicesPerMask 1'); act('p-save'); landed(last()); ev('setConnected(false)'); act('p-notice-ok'); act('p-num', 'devicesPerMask 1');
+  connect(); rx(Greeting); again(); ok('a new preset that landed, and was changed after that: it goes on as its revision 2', !!pu.editing && !!pu.editing.base && buttons(el('pnPlan').innerHTML).find(b => b.act === 'p-save').text === 'Save as revision 2' && !shown().includes('with this name already'), shown().slice(0, 300));
+  act('p-save'); const slow = last(); noAnswer(); again(); act('p-notice-ok'); act('p-leave'); act('p-yes'); act('p-choose'); act('p-take-pi', EXAMPLE.name); act('p-confirm', 'elastomerMl');
+  landed(slow); rx({ _rmr: 'presets', op: 'save', req: slow.req, ok: true, change: pi.change, state: state() }); ok('a very late answer does not choose another device', pu.name === EXAMPLE.name && !shown().includes('The preset has changed'), pu.name);
+  act('p-choose'); act('p-take-pi', 'Made here'); again();
+
+  act('p-edit'); toasts.length = 0; act('p-num', 'filter.spares 1'); act('p-save'); noAnswer(); again(); act('p-notice-ok'); act('p-num', 'filter.spares -1'); push();
+  ok('a save that did not land, stepped back by hand: nothing claims to be saved', !!pu.editing && !toasts.some(t => /saved/.test(t)), toasts); act('p-leave');
+
+  // ---- the editor's own traps
+  pi.rows.push(row(preset({ name: 'Wrong side', maskOrder: [{ design: 'demo-P', revision: 1, polarity: 'N' }, { design: 'demo-N', revision: 1, polarity: 'N' }], firstElectrode: 'P' }))); pi.change++; push();
+  act('p-choose'); act('p-take-pi', 'Wrong side'); act('p-edit'); has('P or N against the library: said in the editor', shown(), 'The preset says N', 'Use P'); act('p-pol-0', 'P'); ok('   and one tap corrects it', pu.editing.draft.maskOrder[0].polarity === 'P' && !shown().includes('The preset says'));
+  act('p-mask-del', '0'); act('p-mask-del', '0'); ok('all masks removed: the first electrode is that of the preset again', pu.editing.draft.firstElectrode === 'P', pu.editing.draft.firstElectrode);
+  el('syrVol').value = ''; act('p-capture'); ok('an empty field of the Recipe tab is "not set", not an empty text', pu.editing.draft.sequencer.syrVol === null, pu.editing.draft.sequencer.syrVol); el('syrVol').value = '5';
+  act('p-leave'); act('p-yes');
+  rx({ _rmr: 'library', op: 'state', change: 20, state: Object.assign(copy(pi.lib), { Frames: undefined, Change: 20 }) }); act('p-choose'); act('p-take-pi', EXAMPLE.name); act('p-confirm', 'masks'); has('checked by hand', shown(), 'Masks checked by hand');
+  rx({ _rmr: 'library', op: 'state', change: 21, state: Object.assign(copy(pi.lib), { Change: 21 }) }); rx({ _rmr: 'library', op: 'state', change: 22, state: Object.assign(copy(pi.lib), { Frames: undefined, Change: 22 }) });
+  ok('the library could tell in between: the masks must be checked again', shown().includes('Check the masks by hand') && !shown().includes('Masks checked by hand'));
+  rx({ _rmr: 'library', op: 'state', change: 23, state: Object.assign(pi.lib, { Change: 23 }) }); act('p-choose'); act('p-take-pi', 'Made here'); wire.length = 0;
+
   // ---- the list
   act('p-edit'); act('p-hide'); has('off the list asks first', box(), 'Take Made here off the list?', 'It is not deleted'); act('p-yes'); same('hide', [last().op, last().name], ['hide', 'Made here']); answerAll();
   act('p-choose'); ok('it is under "Off the list"', box().indexOf('Made here') > box().indexOf('Off the list')); act('p-show', 'Made here'); same('and can come back', [last().op, last().name], ['show', 'Made here']); answerAll(); act('p-close');
@@ -201,7 +233,7 @@ for (const FILE of process.argv.slice(2)) {
   same('sent as revision 1, under its name', [last().op, last().preset.name, last().preset.revision], ['save', 'My device', 1]); answerAll(); act('p-choose'); has('and then the Pi has the name', box(), 'The Pi has this name'); act('p-close');
   same('the Run Log that was set up before has the old copy still', JSON.stringify(log.device.preset), logged);
 
-  ok('no G-code in all of this, except the page\'s own two questions after the reconnect', gcode.join() === 'M756,M757', gcode);
+  ok('no G-code in all of this, except the page\'s own two questions after the reconnect', gcode.filter(c => !['M756', 'M757'].includes(c)).length === 0, gcode);
 
   // ---- the way out of the page
   wire.length = gcode.length = 0;

@@ -433,6 +433,7 @@ const rmrPlan = (function () {
     if (electrodeLayers && order.length > electrodeLayers) notices.push('The mask order has ' + order.length + ' entries, but there are only ' + count(electrodeLayers, 'electrode layer') + '. The last ones are not used.');
     const twice = electrodes.find((e, i) => i && e.polarity && e.polarity === electrodes[i - 1].polarity);
     if (twice) notices.push('Electrode layers ' + (twice.layer - 1) + ' and ' + twice.layer + ' are both ' + twice.polarity + '. The dielectric between them will not be driven.');
+    if (twice && seq(p)['enable.stamp'] === true && (seq(p).stampSide || 'alt') === 'alt') notices.push('The Stamp block of the sequencer settings alternates left and right, but the mask order does not alternate P and N.');
     if (order.length && electrodes.length && electrodes[0].polarity && (p.firstElectrode === 'P' || p.firstElectrode === 'N') && electrodes[0].polarity !== p.firstElectrode) {
       notices.push('The mask order starts with ' + electrodes[0].polarity + ', but the preset\'s first electrode is ' + p.firstElectrode + '. The mask order counts.');
     }

@@ -289,8 +289,8 @@ const rmrPanels = (() => {
   }
 
   // ---------------------------------------------------------------- the Plan tab: what is chosen, and what rmrPlan says about it
-  // view: { link, offered, why, state (the presets), ui, waiting, noList, library, hasLibrary, browser }
-  const canPlan = () => typeof rmrPlan !== 'undefined';
+  // view: { link, offered, why, state (the presets), ui, waiting, sent (the preset of a save that waits), noList, library, hasLibrary, browser }
+  const canPlan = () => { try { return !!rmrPlan; } catch (e) { return false; } };
   const same = (a, b) => String(a).trim().toLowerCase() === String(b).trim().toLowerCase();
   const onPi = (s, name) => list(s && s.Presets).find(p => same(p.Name, name)) || null;
   const titleOf = m => m.design + ' r' + m.revision;
@@ -420,7 +420,7 @@ const rmrPanels = (() => {
     else open.push('The refills of the cartridge stack are not worked out.');
     if (!e || e.each === null || !e.strokeMm || !e.mmPerMl || !e.ways[0].fits) open.push('The syringe changes are not worked out.');
     else e.ways[0].changes.forEach((c, i) => at.push({ c, late: 0, where: place(c, 'After dielectric layer'), text: 'Change the syringe: ' + (i + 2) + ' of ' + e.ways[0].syringes.length }));
-    at.sort((a, b) => a.c.substrate - b.c.substrate || a.c.layer - b.c.layer || a.late - b.late || (a.c.afterStamp || 0) - (b.c.afterStamp || 0));
+    at.sort((a, b) => a.c.substrate - b.c.substrate || a.c.layer - b.c.layer || a.late - b.late);      // rmrPlan has the refills in their order
     return (at.length ? '<ul class="pn-when">' + at.slice(0, most).map(a => '<li><b>' + esc(a.where) + '</b><span>' + esc(a.text) + '</span></li>').join('') + (at.length > most ? '<li>and ' + (at.length - most) + ' more</li>' : '') + '</ul>' : open.length ? '' : '<p class="pn-dim">Nothing. One cartridge stack and one syringe are enough.</p>') +
       (open.length ? '<p class="pn-dim">' + open.map(esc).join(' ') + ' See the notes.</p>' : '');
   }
@@ -474,9 +474,12 @@ const rmrPanels = (() => {
   const editedName = e => String((e.base || e.draft).name || '').trim();
   const isSaved = (e, preset) => rmrPlan.revise(preset, Object.assign(tidy(e), { revision: preset.revision, name: preset.name })).revision === preset.revision;
 
+  // The very preset that this page sent: the same name, the same revision, the same content.
+  const isSent = (sent, preset) => !!sent && !!preset && String(sent.name) === String(preset.name) && sent.revision === preset.revision && rmrPlan.revise(preset, sent).revision === preset.revision;
+
   // What the bar above the editor says. { next, bad (texts), changed, newer (the preset on the Pi that somebody else saved) }
   function draftState(v) {
-    const e = v.ui.editing, next = nextOf(e), bad = rmrPlan.check(next), now = onPi(v.state, editedName(e));
+    const e = v.ui.editing, next = nextOf(e), bad = rmrPlan.check(next), there = onPi(v.state, editedName(e)), now = there && isSent(v.sent, there.Preset) ? null : there;      // the Pi shows a save before it answers it
     if (!e.base && now) bad.push('The Pi has a preset with this name already. Choose another name.');
     return { next, bad, changed: isChanged(e), newer: e.base && now && now.Revision > e.base.revision ? now : null };
   }
@@ -503,7 +506,7 @@ const rmrPanels = (() => {
     const layersOf = i => 'electrode layers ' + [i + 1, i + 1 + order.length, i + 1 + 2 * order.length].join(', ') + ' ...';
     const masks = order.map((m, i) => {
       const e = rmrPlan.electrode({ maskOrder: [m] }, 1, v.library), known = e && rmrPlan.electrode({ maskOrder: [{ design: m && m.design, revision: m && m.revision }] }, 1, v.library).polarity;
-      return '<div class="pn-row still wrap">' + (e && e.polarity ? sign({ Polarity: e.polarity }) : '<i class="pn-mark">?</i>') + '<span class="pn-main">' + esc(m ? titleOf(m) : '?') + '<small>' + layersOf(i) + '</small></span>' + (known ? '' : seg('P or N of ' + (m ? titleOf(m) : ''), 'p-pol-' + i, [['P', 'P'], ['N', 'N']], m && m.polarity, off)) + button('Change', 'p-mask', i, 'quiet', off) + button('Remove', 'p-mask-del', i, 'quiet', off) + '</div>';
+      return '<div class="pn-row still wrap">' + (e && e.polarity ? sign({ Polarity: e.polarity }) : '<i class="pn-mark">?</i>') + '<span class="pn-main">' + esc(m ? titleOf(m) : '?') + '<small>' + layersOf(i) + '</small></span>' + (known ? (m.polarity && m.polarity !== known ? '<span class="pn-mark">The preset says ' + esc(m.polarity) + '</span>' + button('Use ' + known, 'p-pol-' + i, known, '', off) : '') : seg('P or N of ' + (m ? titleOf(m) : ''), 'p-pol-' + i, [['P', 'P'], ['N', 'N']], m && m.polarity, off)) + button('Change', 'p-mask', i, 'quiet', off) + button('Remove', 'p-mask-del', i, 'quiet', off) + '</div>';
     }).join('');
     const spotRows = places.map((q, i) => '<div class="pn-row still"><span class="pn-main">' + (i + 1) + ': x ' + esc(q && q.x) + ', y ' + esc(q && q.y) + '<small>' + (q && isSet(q.pressX) ? 'pressed at ' + esc(q.pressX) + ', ' + esc(q.pressY) + ' with the chuck turned by ' + esc(q.chuckTurn) + ' degrees' : 'pressed there, chuck not turned') + '</small></span>' + button('Change', 'p-spot', i, 'quiet', off) + button('Remove', 'p-spot-del', i, 'quiet', off) + '</div>').join('');
     const each = getAt(p, 'purge.each');
@@ -690,18 +693,20 @@ const rmrPanels = (() => {
     done(p, m) {
       const op = p.message.op, name = op === 'save' ? p.message.preset.name : p.message.name;
       if (op === 'save') {
-        const e = pu.editing;
+        const e = pu.editing, here = !p.at || (!!e && same(editedName(e), name));      // a late answer must not take the operator away from another device
         if (e && same(editedName(e), name)) { if (isSaved(e, p.message.preset)) pu.editing = pu.dialog = null; else e.base = rmrPlan.load(p.message.preset); }      // changed again since then: that is the next revision
-        pu.from = 'pi'; pu.name = name;
-        if (m.hidden) pu.dialog = shownAgain(name);
-      } else if (op === 'show') { pu.from = 'pi'; pu.name = name; }
+        if (here) { pu.from = 'pi'; pu.name = name; }
+        if (here && m.hidden) pu.dialog = shownAgain(name);
+      } else if (op === 'show' && !p.at) { pu.from = 'pi'; pu.name = name; }
       else if (op === 'hide') { if (pu.editing && same(editedName(pu.editing), name)) pu.editing = pu.dialog = null; if (pu.from === 'pi' && same(pu.name, name)) pu.name = ''; }
     },
     // A save whose answer got lost can still have landed: then the Pi has exactly what is in the editor.
     overtaken() {
-      const e = pu.editing, now = e && onPi(pre.state, editedName(e));
-      if (!now || !pre.late || !isSaved(e, now.Preset)) return;
-      pu.editing = pu.dialog = pu.notice = null; pu.from = 'pi'; pu.name = now.Name;
+      const e = pu.editing, m = pre.late && pre.late.message, now = e && m && m.op === 'save' && same(m.preset.name, editedName(e)) ? onPi(pre.state, m.preset.name) : null;
+      if (!now || !isSent(m.preset, now.Preset)) return;
+      pre.late = pu.notice = null;
+      if (!isSaved(e, now.Preset)) { e.base = rmrPlan.load(now.Preset); host.toast('Revision ' + now.Revision + ' is saved. What you changed after it is not saved yet.', 'info'); return; }
+      pu.editing = pu.dialog = null; pu.from = 'pi'; pu.name = now.Name;
       host.toast('The Pi has it: revision ' + now.Revision + ' is saved.', 'success');
       if (now.Hidden) pu.dialog = shownAgain(now.Name);
     },
@@ -714,10 +719,17 @@ const rmrPanels = (() => {
   const planView = () => {
     const link = host ? host.link() : 'usb', on = link === 'on';
     return { link, offered: pre.offered(), why: on ? host.why('presets') : '', state: pre.state, ui: pu, waiting: !!pre.pending, noList: pre.noList,
-             library: lib.state, hasLibrary: lib.offered(), browser: (host && host.browserPresets && host.browserPresets()) || {} };
+             sent: pre.pending && pre.pending.message.op === 'save' ? pre.pending.message.preset : null, library: lib.state, hasLibrary: lib.offered(), browser: (host && host.browserPresets && host.browserPresets()) || {} };
   };
 
-  function message(m) { (m && m._rmr === 'presets' ? pre : lib).message(m); }
+  function message(m) {
+    if (m && m._rmr === 'presets') { pre.message(m); return; }
+    lib.message(m);
+    // The library can tell about the masks again: what somebody checked by hand before does not count any more.
+    if (!pu.conf || !pu.conf.masks || !lib.state || !canPlan()) return;
+    let w = null; try { w = planOf(planView()); } catch (e) {}
+    if (!w || !w.bare.reasons.some(x => x.code === 'masksNotChecked')) { pu.conf = Object.assign({}, pu.conf, { masks: undefined }); draw(); }
+  }
   // The bridge said hello, or told of its serial port. fresh: a new greeting, which says what this bridge offers.
   function greeted(fresh) { if (fresh) { pre.ask(); lib.ask(); } draw(); }
   function linkChanged() { lib.linkChanged(); pre.linkChanged(); draw(); }
@@ -786,7 +798,7 @@ const rmrPanels = (() => {
     pu.dialog = { kind: 'hand', head: 'Set up a run by hand?', sign: handSign(w), missing: w.r.reasons.map(x => x.text),
       lines: (changed ? ['The plan has changed since the question. Look at it again.'] : []).concat([many(w.r.devices, 'device') + ' of ' + p.name + ', revision ' + p.revision + '.',
         has ? 'The settings of the Recipe tab are replaced by those of the preset.' : 'The preset has no settings of the sequencer. The Recipe tab stays as it is: check it before you run.',
-        'A new Run Log opens. The one that is open now is kept.', 'Nothing moves until you press a Run button yourself.']) };
+        'A new Run Log opens. The one that is open now is kept. It records nothing until you press Start logging there.', 'Nothing moves until you press a Run button yourself.']) };
   }
   const PlanActs = {
     'p-ask-again'() { pre.ask(); lib.ask(); },
@@ -809,7 +821,8 @@ const rmrPanels = (() => {
       if (host.busy() || handSign(w) !== d.sign) { askByHand(true); return; }
       const id = host.setUp(handRun(v, w));
       if (!id) { pre.notice('Nothing was set up', 'The Run Log did not take it. Look at the Run Log before you try again.'); return; }
-      host.toast('Run Log ' + id + ' is open. Check the settings here before you run.', 'success');
+      pu.conf = null;      // these filters and this elastomer belong to that run
+      host.toast('Run Log ' + id + ' is open and not logging yet. Check the settings here, then press Start logging in the Run Log.', 'success');
       host.openTab('recipe');
     },
     'p-send'(a) {
@@ -836,7 +849,7 @@ const rmrPanels = (() => {
       p.maskOrder[Math.min(d.at, p.maskOrder.length)] = { design: k.Design, revision: k.Revision, polarity: k.Polarity };
       firstByMask(); pu.dialog = null;
     },
-    'p-mask-del'(a) { list(draft().maskOrder).splice(+a, 1); firstByMask(); },
+    'p-mask-del'(a) { const p = draft(), was = pu.editing.base; list(p.maskOrder).splice(+a, 1); if (list(p.maskOrder).length) firstByMask(); else if (was) p.firstElectrode = was.firstElectrode; },
     'p-spot'(a) {
       const all = list(draft().spots), q = all[+a], last = all[all.length - 1] || {}, at = s => (isSet(s.pressX) ? [s.pressX, s.pressY, s.chuckTurn] : [s.x || 0, s.y || 0, 0]);
       const from = at(q || last).map(n => (typeof n === 'number' && isFinite(n) ? n : 0));
@@ -854,7 +867,8 @@ const rmrPanels = (() => {
       const now = host.recipe(), p = draft(), was = isGroup(p.sequencer) ? p.sequencer : {};
       if (!now) { pre.notice('Nothing was taken', 'The settings of the Recipe tab cannot be read.'); return; }
       p.sequencer = Object.assign({}, was);
-      Object.keys(now).forEach(k => { if (!(k in was) || String(was[k]) !== String(now[k])) p.sequencer[k] = now[k]; });      // the page gives texts: 5 and "5" are the same
+      const shown = x => (isSet(x) ? String(x) : '');
+      Object.keys(now).forEach(k => { if (!(k in was) || shown(was[k]) !== shown(now[k])) p.sequencer[k] = isSet(now[k]) ? now[k] : null; });      // the page gives texts: 5 and "5" are the same
       [['dispenseMl', 'syrVol'], ['rpm', 'seqSpinRPM'], ['holdS', 'seqSpinDur'], ['cureS', 'uvTime']].forEach(([k, from]) => { const n = parseFloat(now[from]); if (n > 0 && +p[k] !== n) p[k] = n; });
       host.toast('The preset has the settings of the Recipe tab now. It is not saved yet.', 'info');
     },
