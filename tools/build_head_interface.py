@@ -98,7 +98,7 @@ G["Margin"] = N("Margin", SL["HeadMargin"], "CAD", "build_mask_stowage.py HeadMa
 # (2026-11-16), published with the designer's OK (2026-11-28), per solid: each solid's largest radius
 # about the head axis applied over its whole height, so the steps are conservative. Heights below the head top, which
 # is the top of the servo jig. These radii are what the zones use. The head's CAD is in the repo too, with the designer's
-# agreement: CAD/R210_redesign (#519); these numbers stay as measured until the head lead re-measures them from it.
+# agreement: CAD/20_gripper_b/R210_redesign (#519); these numbers stay as measured until the head lead re-measures them from it.
 G["BTopToRingSeated"] = N("BTopToRingSeated", 113.4, "CAD", "assembly model: ring underside 113.4 below the head top, "
                           "ring seated on the legs")
 G["BRingFloat"] = N("BRingFloat", 2.1, "CAD", "the ring sits 2.1 higher on the head in the designer's stacking "

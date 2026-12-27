@@ -78,7 +78,7 @@ Robot-MakingRobot/
 │   ├── 18_machine_assembly/         # The whole machine
 │   ├── 19_x1_tower/                 # X1 forklift tower, the plan for storage (concept)
 │   ├── 20_gripper_b/                # Gripper-B, the next head
-│   ├── R210_redesign/               # Gripper-B's source files, by Wonjin Kim
+│   │   └── R210_redesign/           # Gripper-B's source files, by Wonjin Kim
 │   └── 90_superseded/               # Old versions, do not use
 ├── tools/                        # Scripts that make and check the CAD files, drawings and lists. See tools/README.md
 ├── docs/                         # Documents, one folder per subject. Start with docs/README.md

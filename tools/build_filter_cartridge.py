@@ -143,7 +143,7 @@ P = dict(
                            # the ring face instead of 1.93 (bench, 2026-11-23)
     BallSeatDeg=120.0,     # included angle of the conical seat at the bottom of every mask ball pocket. The cone, not
                            # the floor, sets the ball's height and centres it in the looser bore. Seat the ball first,
-                           # then glue at the rim. The head proposal's ring pockets (CAD/R210_redesign/
+                           # then glue at the rim. The head proposal's ring pockets (CAD/20_gripper_b/R210_redesign/
                            # 09_head_proposal/tools/build_head_proposal.py) use the same shape with a 90 deg seat; 90 here would leave only 0.31 mm
                            # of floor under the cone tip
     MaskBallSink=0.4,      # mask ball centre below the ear top
@@ -221,7 +221,7 @@ P = dict(
 
 # Azimuths, deg, in this frame: x to the right, y toward the back of the machine, so the front is -y = 270.
 # The head as mounted (owner, 2026-12-03): Gripper-B's CAD +x points to machine -X and its +y to the front, so its CAD
-# frame is this one turned HeadMountDeg about z. Its ball lobes and ring legs are read from CAD/R210_redesign
+# frame is this one turned HeadMountDeg about z. Its ball lobes and ring legs are read from CAD/20_gripper_b/R210_redesign
 # (09_head_proposal/tools/build_head_proposal.py EarAngles; Leg_0 to Leg_2 in 09_head_proposal/HeadProposal_LobeHold.FCStd).
 HeadMountDeg = 180.0
 FrontDeg = 270.0           # the label ear's side (owner, 2026-12-04)

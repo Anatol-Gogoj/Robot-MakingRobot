@@ -1,6 +1,6 @@
 # Geometry of the X1 forklift storage tower's concept (issue 534, ADR-0040). Every number comes from
 # tools/x1_tower_interface.py; the mask and the cartridge are built by tools/build_filter_cartridge.py, and the low
-# parts of the head come from CAD/R210_redesign/09_head_proposal/. tools/build_x1_tower.py and
+# parts of the head come from CAD/20_gripper_b/R210_redesign/09_head_proposal/. tools/build_x1_tower.py and
 # tools/check_x1_tower_motion.py import this module inside FreeCAD. It writes nothing.
 #
 # The fork side that carries the nubs stands under the mask's lobe ear at the left. The fork, the combs and the deck's
@@ -19,7 +19,7 @@ V = FreeCAD.Vector
 X = I.X1
 Here = os.path.dirname(os.path.abspath(__file__))
 Root = os.path.dirname(Here)
-HeadDir = os.path.join(Root, "CAD", "R210_redesign", "09_head_proposal")
+HeadDir = os.path.join(Root, "CAD", "20_gripper_b", "R210_redesign", "09_head_proposal")
 LiftsFile = os.path.join(Root, "CAD", "19_x1_tower", "19-60_Cartridge_lifts_v01_ref.FCStd")
 SaddleFile = "2-13P_LobeSaddle_ear_lead-in_30deg_proposal_3pcs_SLA_ClearV5.step"
 LobeTrim = dict(R=66.0, Below=1.5)     # the trim the concept counts on: on the lobe beside the fork, no finger or saddle
