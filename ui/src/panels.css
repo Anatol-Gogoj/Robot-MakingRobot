@@ -140,6 +140,8 @@ body:not(:has(.tab-content)) .pn-side { top: calc(var(--pn-head, 64px) + 10px); 
 .pn-step output small { font-size: 14px; font-weight: 400; }
 .pn-count output { font-size: 32px; }
 .pn-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.pn-line.tall { flex-direction: column; align-items: stretch; }
+.pn-line.tall .pn-text { flex: none; width: 100%; }
 .pn-line > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .pn-line > span:first-child small { display: block; color: var(--text-dim); font-size: 13px; }
 .pn-text { flex: 0 1 300px; min-width: 0; box-sizing: border-box; min-height: 52px; padding: 8px 12px; border: 2px solid var(--border-strong); border-radius: 10px; background: var(--surface2); color: var(--text); font: 600 16px 'Segoe UI', system-ui, sans-serif; }

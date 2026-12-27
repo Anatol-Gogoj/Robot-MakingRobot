@@ -415,7 +415,7 @@ bridge's library thread.
 ## The device presets
 
 They are in the same folder, in `presets.json` and `presets-history.jsonl` (issue #566), so that every screen has the same presets.
-The rules are in `preset_service.py`. **No page uses them yet.** Today's pages keep their own presets in the browser.
+The rules are in `preset_service.py`. The Plan tab of both pages lists, changes and saves them. The Run Log's own presets stay in each browser; the Plan tab can send them here.
 
 - **A saved revision never changes, and nothing is deleted.** A changed preset is a new revision: the newest one plus 1. A new name
   starts at 1. `hide` takes a preset off the list, and `show` brings it back.

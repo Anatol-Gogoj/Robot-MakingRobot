@@ -7119,6 +7119,8 @@ body:not(:has(.tab-content)) .pn-side { top: calc(var(--pn-head, 64px) + 10px); 
 .pn-step output small { font-size: 14px; font-weight: 400; }
 .pn-count output { font-size: 32px; }
 .pn-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); }
+.pn-line.tall { flex-direction: column; align-items: stretch; }
+.pn-line.tall .pn-text { flex: none; width: 100%; }
 .pn-line > :first-child { min-width: 0; overflow-wrap: anywhere; }
 .pn-line > span:first-child small { display: block; color: var(--text-dim); font-size: 13px; }
 .pn-text { flex: 0 1 300px; min-width: 0; box-sizing: border-box; min-height: 52px; padding: 8px 12px; border: 2px solid var(--border-strong); border-radius: 10px; background: var(--surface2); color: var(--text); font: 600 16px 'Segoe UI', system-ui, sans-serif; }
@@ -7644,8 +7646,9 @@ const rmrPanels = (() => {
     if (v.waiting) h += '<p class="pn-dim pn-gap" role="status"><b>Waiting for the Pi</b></p>';
     if (!v.state) h += say('no', 'Not connected to the Pi.', 'Your changes stay on this page. They can be saved when the Pi is back.');
     if (d.newer) h += say('no', 'Somebody else saved revision ' + d.newer.Revision + ' of this preset.', 'Your changes began with revision ' + e.base.revision + '. Nothing is lost: every revision stays on the Pi.', '<div class="pn-bar">' + button('Open revision ' + d.newer.Revision, 'p-newest', '', '', v.waiting) + button('Keep mine as the next one', 'p-mine', '', 'quiet', v.waiting) + '</div>');
+    else if (d.changed && d.bad.length === 1) h += say('no', 'This cannot be saved yet.', d.bad[0]);      // as high as the note below, so that nothing jumps
     else if (d.changed && d.bad.length) h += '<div class="pn-say no"><b>This cannot be saved yet.</b><ul class="pn-list">' + d.bad.map(b => '<li>' + esc(b) + '</li>').join('') + '</ul></div>';
-    else if (d.changed) h += say('ok', e.base ? 'Saving makes a new revision.' : 'Saving makes revision 1.', 'Run Logs keep the revision that they were set up with.');
+    else h += say(d.changed ? 'ok' : '', e.base ? 'Saving makes a new revision.' : 'Saving makes revision 1.', 'Run Logs keep the revision that they were set up with.');
     return h;
   }
 
@@ -7655,7 +7658,7 @@ const rmrPanels = (() => {
       const [label, small, large, least] = Numbers[k], n = numberAt(p, k), step = by => button((by > 0 ? '+' : '&minus;') + Math.abs(by), 'p-num', k + ' ' + by, 'quiet', off || (by < 0 && n === null));
       return '<div class="pn-line"><span id="pn-' + k + '">' + label + (k === 'electrodeLayers' && n === null ? '<small>not set: one less than the dielectric layers</small>' : '') + '</span><span class="pn-step" role="group" aria-labelledby="pn-' + k + '">' + step(-large) + step(-small) + '<output>' + (n === null ? '-' : esc(isNaN(n) ? getAt(p, k) : n)) + '</output>' + step(small) + step(large) + '</span></div>';
     };
-    const text = k => '<div class="pn-line"><label for="pn-' + k + '">' + Texts[k][0] + '</label><input type="text" class="pn-text" id="pn-' + k + '" data-live="p-' + k + '" maxlength="' + Texts[k][1] + '" autocomplete="off" spellcheck="false" value="' + esc(getAt(p, k)) + '"' + (off ? ' disabled' : '') + '></div>';
+    const text = k => '<div class="pn-line' + (k === 'description' ? ' tall' : '') + '"><label for="pn-' + k + '">' + Texts[k][0] + '</label><input type="text" class="pn-text" id="pn-' + k + '" data-live="p-' + k + '" maxlength="' + Texts[k][1] + '" autocomplete="off" spellcheck="false" value="' + esc(getAt(p, k)) + '"' + (off ? ' disabled' : '') + '></div>';
     const layersOf = i => 'electrode layers ' + [i + 1, i + 1 + order.length, i + 1 + 2 * order.length].join(', ') + ' ...';
     const masks = order.map((m, i) => {
       const e = rmrPlan.electrode({ maskOrder: [m] }, 1, v.library), known = e && rmrPlan.electrode({ maskOrder: [{ design: m && m.design, revision: m && m.revision }] }, 1, v.library).polarity;
@@ -8056,7 +8059,8 @@ const rmrPanels = (() => {
       if (!pu.editing || !Object.prototype.hasOwnProperty.call(Texts, live.slice(2))) return;
       setAt(draft(), live.slice(2), e.value);
       const v = planView(), bar = roots.plan.querySelector('[data-part="save"]');
-      if (bar) bar.innerHTML = saveBar(v);
+      const top = e.getBoundingClientRect ? e.getBoundingClientRect().top : null;
+      if (bar) { bar.innerHTML = saveBar(v); steady(e, top); }
       drawn.set(roots.plan, planPage(v));     // the page shows this now: drawing it again would take the field away under the fingers
       return;
     }
@@ -8075,17 +8079,24 @@ const rmrPanels = (() => {
   const isRoot = e => e === roots.masks || e === roots.plan;
   const inPanels = e => [roots.masks, roots.plan, box].some(k => !!(k && k.contains && k.contains(e)));
 
+  // A line that appears above a button must not move it away from under the finger that taps it: scroll by what it moved.
+  function steady(e, before) {
+    if (!e || before === null || !e.getBoundingClientRect || typeof getComputedStyle !== 'function') return;
+    let by = Math.round(e.getBoundingClientRect().top - before), k = e.parentElement;
+    for (; k && by; k = k.parentElement) if (k.scrollHeight > k.clientHeight + 1 && (k === document.scrollingElement || /auto|scroll/.test(getComputedStyle(k).overflowY))) { const at = k.scrollTop; k.scrollTop += by; by -= Math.round(k.scrollTop - at); }
+  }
+
   // Replace an element's content only when it is another one, and keep the scroll positions, the focus and the caret.
   function fill(e, html) {
     if (!e || drawn.get(e) === html) return;
     const kept = {}, had = typeof document !== 'undefined' && document.activeElement, name = had && e.contains && e.contains(had) && had.dataset ? had.dataset : null;
     e.querySelectorAll('[data-keep]').forEach(k => { kept[k.dataset.keep] = k.scrollTop; });
-    const at = name && name.pn !== undefined ? [name.pn, name.arg] : null, field = name && name.live ? [name.live, had.selectionStart, had.selectionEnd] : null;
+    const at = name && name.pn !== undefined ? [name.pn, name.arg] : null, field = name && name.live ? [name.live, had.selectionStart, had.selectionEnd] : null, top = name ? had.getBoundingClientRect().top : null;
     drawn.set(e, html);
     e.innerHTML = html;
     e.querySelectorAll('[data-keep]').forEach(k => { if (kept[k.dataset.keep]) k.scrollTop = kept[k.dataset.keep]; });
-    if (field) { const again = e.querySelector('[data-live="' + field[0] + '"]'); if (again) { again.focus({ preventScroll: true }); again.setSelectionRange(field[1], field[2]); } }
-    if (at) { const again = [...e.querySelectorAll('[data-pn]')].find(b => b.dataset.pn === at[0] && b.dataset.arg === at[1] && !b.disabled); if (again) again.focus({ preventScroll: true }); else if (isRoot(e) && e.focus) e.focus({ preventScroll: true }); }
+    if (field) { const again = e.querySelector('[data-live="' + field[0] + '"]'); if (again) { again.focus({ preventScroll: true }); again.setSelectionRange(field[1], field[2]); steady(again, top); } }
+    if (at) { const again = [...e.querySelectorAll('[data-pn]')].find(b => b.dataset.pn === at[0] && b.dataset.arg === at[1] && !b.disabled); if (again) { again.focus({ preventScroll: true }); steady(again, top); } else if (isRoot(e) && e.focus) e.focus({ preventScroll: true }); }
   }
   // Everything behind a dialog is out of reach, except the header with the E-STOP.
   function cover(on) {
