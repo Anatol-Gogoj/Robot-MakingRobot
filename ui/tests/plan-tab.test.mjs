@@ -243,7 +243,7 @@ for (const FILE of process.argv.slice(2)) {
   same('sent as revision 1, under its name', [last().op, last().preset.name, last().preset.revision], ['save', 'My device', 1]); answerAll(); act('p-choose'); has('and then the Pi has the name', box(), 'The Pi has this name'); act('p-close');
   same('the Run Log that was set up before has the old copy still', JSON.stringify(log.device.preset), logged);
 
-  ok('no G-code in all of this, except the page\'s own two questions after the reconnect', gcode.filter(c => !['M756', 'M757'].includes(c)).length === 0, gcode);
+  ok('no G-code in all of this, except the page\'s own three questions after the reconnect', gcode.filter(c => !['M756', 'M211', 'M757'].includes(c)).length === 0, gcode);
 
   // ---- the way out of the page
   wire.length = gcode.length = 0;

@@ -65,11 +65,11 @@ const cfg = adv.replace(/^#if RMR_HEAD == RMR_HEAD_GRIPPER_B\n([\s\S]*?)^#elif R
 const src = f => readFileSync(join(root, 'firmware', 'Marlin-2.1.2.7', 'Marlin', 'src', f), 'utf8').replace(/\r\n/g, '\n');
 const raw = n => { const m = new RegExp('^[ \\t]*#define[ \\t]+' + n + '[ \\t]+([^\\n]*?)[ \\t]*(?://.*)?$', 'm').exec(cfg); return m ? m[1] : null; };
 const val = n => { const t = raw(n); return t === null ? null : t.replace(/[()]/g, ' ').split('+').reduce((s, w) => s + (/^\s*-?[\d.]+\s*$/.test(w) ? +w : val(w.trim())), 0); };
-const SYR = ev('SYRINGE');
+const SYR = loadUI(FILE, undefined, null).ev('SYRINGE');   // the page as it ships; the rest of this test runs it for Gripper-A
 const fwPlace = { RMR_SYRINGE_PLACE_TODAY: 'today', RMR_SYRINGE_PLACE_NEW: 'new' }[raw('RMR_SYRINGE_PLACE')];
 ok('enabled = RMR_SYRINGE_GUARD, and the firmware ships with it on', SYR.enabled === true && /^#define RMR_SYRINGE_GUARD$/m.test(cfg), SYR.enabled);
 ok('place = RMR_SYRINGE_PLACE', !!fwPlace && SYR.place === fwPlace, [SYR.place, raw('RMR_SYRINGE_PLACE')]);
-ok('the four limits', same([SYR.beamY, SYR.columnY, SYR.sideX, SYR.bUp], ['BEAM_Y', 'COLUMN_Y', 'SIDE_X', 'B_UP'].map(n => val('RMR_SYRINGE_' + n))) && SYR.beamY === 50,
+ok('the four limits', same([SYR.beamY, SYR.columnY, SYR.sideX, SYR.bUp], ['BEAM_Y', 'COLUMN_Y', 'SIDE_X', 'B_UP'].map(n => val('RMR_SYRINGE_' + n))) && SYR.beamY === (fwHead === 'RMR_HEAD_GRIPPER_B' ? 80 : 50),
    [SYR, ['BEAM_Y', 'COLUMN_Y', 'SIDE_X', 'B_UP'].map(n => val('RMR_SYRINGE_' + n))]);
 ok('the same tolerance as syringe_guard_core.h', new RegExp('constexpr float Tol = ' + ev('SYRINGE_TOL') + 'f;').test(src('feature/syringe_guard_core.h')), ev('SYRINGE_TOL'));
 // Nothing here compiles the two hooks (pio run does), so hold their place and order in the source.
@@ -208,7 +208,7 @@ fresh({ homed: false });
 jog('X', 1); await waitFor(() => answered >= 3); await sleep(5);
 ok('X right before the first G28 passes', !fw.refused.length && toast.length === 0, [fw.refused, toast]);
 
-fresh(); answering = false;
+fresh({ place: 'today' }); answering = false;   // at the new place the page itself would not send this move
 {
   let err = null, done = false;
   ev('seqBegin')();

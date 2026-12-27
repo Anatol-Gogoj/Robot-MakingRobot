@@ -306,6 +306,17 @@ The values for Gripper-B change when the machine is measured. The owner then giv
 **Step 24.3** — The head of Step 24.1 and the firmware of Step 24.2 must agree. If they do not, or if the values are not
 in the table, stop. Do not send `G28`. Tell the owner.
 
+**Step 24.4** — Open each control page and connect it. The page asks for the same values itself. If they are not the
+values of the page, a red bar at the top says:
+`This page is for Gripper-A, the board is built for other limits. Open the page that belongs to the firmware.`
+(or `Gripper-B`). The page then starts no run and no program. Jog, console, Stop and E-stop continue to operate. There
+must be no red bar.
+
+> **CAUTION — DAMAGE TO EQUIPMENT**
+> No red bar does not mean that the head is correct. The page compares itself with the firmware only. If the page and the
+> firmware are both for Gripper-A and Gripper-B is on the machine, there is no red bar. Step 24.1 is the only check of
+> the head.
+
 > **NOTE**
 > Firmware from before issue #542 shows the values of Gripper-A for each head.
 
@@ -641,9 +652,9 @@ be at the E-stop.
 Before you start, make sure that all of these are correct. If one is not, stop and tell the owner.
 - The work of issue #583 is complete: the syringe is at its new place. The firmware for Gripper-B does not build with
   `RMR_SYRINGE_PLACE_TODAY`.
-- The part of issue #542 for the pages is in `main`, and both pages have the new head, its limits and the new place too
-  (`KEEPOUT.head`, `KEEPOUT.limits`, `SYRINGE.place`). Without them the pages send the positions of Gripper-A, and the
-  firmware cuts these to its own limits with no message.
+- Both pages have `HEAD = 'B'`, the same limits as the firmware in `HEADS.B`, and `SYRINGE.place` `'new'`. Open the pages
+  from the same branch as the firmware. Without this the pages send the positions of Gripper-A, and the firmware cuts
+  these to its own limits with no message.
 - The Z crash switch of Gripper-B is connected to pin 66 and is closed. If it is open, `G28` stops after Z with
   `Home refused: Z crash switch open`.
 

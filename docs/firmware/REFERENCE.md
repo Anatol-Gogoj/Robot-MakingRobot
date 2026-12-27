@@ -162,6 +162,7 @@ ENDSTOP_NOISE_THRESHOLD  7     (max — required for EMI rejection on Z)
 - Gripper-A's limits stand in `Configuration.h`. Gripper-B's stand in the block after `RMR_HEAD` in `Configuration_adv.h`, which replaces them: `Configuration.h` is read before `RMR_HEAD` exists.
 - Gripper-B's numbers are assumed until the adapter, the X switch and the head are on the machine and taped.
 - A move beyond a limit is cut to the limit with no message. Before an axis has homed, no limit works on it.
+- Both control pages have the same table and one setting, `HEAD`, that must match `RMR_HEAD` ([UI reference](../../ui/UI_REFERENCE.md), "Which head").
 - `M211` prints the limits of the firmware on the board. It does not show which head is mounted ([run sheet](../bench/RUN_SHEET.md), Task 24).
 
 ### Patched Marlin Source Files
