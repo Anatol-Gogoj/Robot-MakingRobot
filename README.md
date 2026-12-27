@@ -158,6 +158,8 @@ Steps/mm formula: `(motor_steps_per_rev × microstepping) ÷ linear_travel_per_r
 | Travel limit (mm) | 770 | 200 | 186 | 195.242 | 295 | 125 | 225.877 |
 
 > Y travel reaches 200 mm only on the right half (X ≥ 350); on the left half keep Y ≤ 150 mm to clear the syringe tower. The firmware does not enforce this: its Y limit is 200 mm everywhere.
+>
+> These limits are for Gripper-A, the head on the machine. A Gripper-B build has its own: [docs/firmware/REFERENCE.md](docs/firmware/REFERENCE.md#motion-parameters).
 
 ### End Effectors and Peripherals
 
@@ -229,7 +231,7 @@ A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 
 | `Marlin/src/module/temperature.cpp` | An `M410` also asks a running `M750` to stop the rotor (`Spincoater::requestAbort()`). Polls the Z crash input in the Gripper-B build |
 | `Marlin/src/MarlinCore.cpp` | Spincoater `safeStop()` and `emergencyStop()` in `kill()`, startup safety disarm in `setup()`, UV interlock and motor-power idle tasks |
 | `Marlin/src/inc/SanityCheck.h` | DEACTIVATE_SERVOS_AFTER_MOVE check bypassed |
-| `Marlin/Configuration_adv.h` | `SPINCOATER` flag + defaults; `DIRECT_PIN_CONTROL` for M42 relays; `EMERGENCY_PARSER` so M112 bypasses the queue during a blocking M750; `UV_LID_INTERLOCK` (disabled), `MOTOR_POWER_SENSE` (enabled), the head on the machine (`RMR_HEAD`), and the limits of the guards and the storage towers |
+| `Marlin/Configuration_adv.h` | `SPINCOATER` flag + defaults; `DIRECT_PIN_CONTROL` for M42 relays; `EMERGENCY_PARSER` so M112 bypasses the queue during a blocking M750; `UV_LID_INTERLOCK` (disabled), `MOTOR_POWER_SENSE` (enabled), the head on the machine (`RMR_HEAD`) with its offsets and axis limits, and the limits of the guards and the storage towers |
 | `ini/features.ini` | Build registration for these source files |
 
 Several stock RAMPS pins are reassigned to free GPIOs for the auxiliary motors (for example, pin 2 is repurposed from X_MAX to I_STEP and pin 9 from FAN to I_DIR). Pins 16/17 are occupied by Serial2 (the ODrive link). Pins 19/20/21 conflict with Serial1 and I2C, so those peripherals cannot be used without rewiring.

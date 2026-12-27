@@ -141,12 +141,28 @@ Max Feedrate (mm/s):     X=400  Y=333  Z=50  I(A)=20  J(B)=50  K(C)=8  U=20
   (mm/min equivalents):  X=24000 Y=20000 Z=3000 A=1200 B=3000 C=480 U=1200 (UI slider caps)
 Max Acceleration (mm/s²): X=500  Y=200  Z=100  I(A)=50  J(B)=50  K(C)=500  U=50   (towers: the storage lead's layer-time model, provisional)
 Steps/mm:                X=57.14 Y=57.14 Z=320 I=666.667 J=320 K=1600 U=666.667
-Travel limits (mm):      X=770  Y=200  Z=186  I=195.242  J=295  K=125  U=225.877   (Y max 200 only at X>=350, else 150)
+Travel limits (mm):      X=770  Y=200  Z=186  I=195.242  J=295  K=125  U=225.877   (Gripper-A; Y max 200 only at X>=350, else 150)
 Homing feedrates (mm/s): X=50  Y=50  Z=15  I(A)=10  J(B)=25  K(C)=5  U=10
 Homing bump (mm):        X=5   Y=5   Z=10  I=0     J=2   K=2   U=0   (towers: one approach, no bump, gotcha 31)
 Homing bump divisor:     X=2   Y=2   Z=4   I=4     J=4   K=4   U=4
 ENDSTOP_NOISE_THRESHOLD  7     (max — required for EMI rejection on Z)
 ```
+
+**Limits per head (#542).** `RMR_HEAD` in `Configuration_adv.h` selects them. G-code X and Y mean the head's vertical axis; the carriage is where Gripper-A's axis reads today.
+
+| | Gripper-A (selected) | Gripper-B |
+|---|---|---|
+| X (mm) | 0 to 770 | 16 to 760 |
+| Y (mm) | 0 to 200 | 30 to 200 |
+| Z (mm) | 0 to 186 | 0 to 40, first day only (#222) |
+| G-code less carriage (`RMR_HEAD_X_OFFSET`, `RMR_HEAD_Y_OFFSET`) | X 0, Y 0 | X -10, Y +30 |
+| X and Y after `G28` | 0, 0 | 16, 30 |
+| Lid, spin and index search need Z at most (`RMR_LID_CLEAR_Z`) | 0.5 | 0.5, first day only (#222) |
+
+- Gripper-A's limits stand in `Configuration.h`. Gripper-B's stand in the block after `RMR_HEAD` in `Configuration_adv.h`, which replaces them: `Configuration.h` is read before `RMR_HEAD` exists.
+- Gripper-B's numbers are assumed until the adapter, the X switch and the head are on the machine and taped.
+- A move beyond a limit is cut to the limit with no message. Before an axis has homed, no limit works on it.
+- `M211` prints the limits of the firmware on the board. It does not show which head is mounted ([run sheet](../bench/RUN_SHEET.md), Task 24).
 
 ### Patched Marlin Source Files
 
@@ -281,7 +297,7 @@ The files that RMR added or changed. Locations that start with `Marlin/` are rel
 | File | Location | Purpose |
 |------|----------|---------|
 | Configuration.h | `Marlin/` | Main firmware config |
-| Configuration_adv.h | `Marlin/` | Advanced config + `SPINCOATER` flag and its five defaults (`:3506-3516`) + the relay pins and OFF levels (`UV_LAMP_PIN`, `SOLENOID_VALVE_PIN`, `*_OFF_LEVEL`, issue #131) + `EMERGENCY_PARSER` (`:2454`) + DIRECT_PIN_CONTROL (relays) + `RMR_HEAD` (the head on Z) and the keep-out gate block (`//#define KEEPOUT_GATE`, gotcha 30) + `ARC_SUPPORT` off (#285) + `RMR_HOME_REPORT` (M756, #290) + `RMR_STORAGE_TOWERS` and the storage numbers (M757, M758, #393) + `Z_CRASH_SENSE` under `RMR_HEAD` (#447) + `LID_CLOSED_MIN_ANGLE`, `SPINCOATER_MAX_RPM` and the `RMR_GUARDS` block (`RMR_LID_CLEAR_Z` per head, `UV_LAMP_MAX_ON_S`, #567) + `RMR_SYRINGE_PLACE` and the `RMR_SYRINGE_GUARD` block (#568) + `RMR_MOTOR_POWER_REQUIRED` with its debounce values in the `MOTOR_POWER_SENSE` block (#569, off) + `RMR_X_SWITCH_MOVED` under `RMR_HEAD` (#545, off) |
+| Configuration_adv.h | `Marlin/` | Advanced config + `SPINCOATER` flag and its five defaults (`:3506-3516`) + the relay pins and OFF levels (`UV_LAMP_PIN`, `SOLENOID_VALVE_PIN`, `*_OFF_LEVEL`, issue #131) + `EMERGENCY_PARSER` (`:2454`) + DIRECT_PIN_CONTROL (relays) + `RMR_HEAD` (the head on Z) and the keep-out gate block (`//#define KEEPOUT_GATE`, gotcha 30) + `ARC_SUPPORT` off (#285) + `RMR_HOME_REPORT` (M756, #290) + `RMR_STORAGE_TOWERS` and the storage numbers (M757, M758, #393) + `Z_CRASH_SENSE` under `RMR_HEAD` (#447) + `LID_CLOSED_MIN_ANGLE`, `SPINCOATER_MAX_RPM` and the `RMR_GUARDS` block (`RMR_LID_CLEAR_Z` per head, `UV_LAMP_MAX_ON_S`, #567) + `RMR_SYRINGE_PLACE` and the `RMR_SYRINGE_GUARD` block (#568) + `RMR_MOTOR_POWER_REQUIRED` with its debounce values in the `MOTOR_POWER_SENSE` block (#569, off) + `RMR_X_SWITCH_MOVED` under `RMR_HEAD` (#545, off) + the head's offsets, and Gripper-B's X, Y and Z limits and `RMR_LID_CLEAR_Z`, in the block after it (#542) |
 | pins_RAMPS_14_RMR.h | `Marlin/src/pins/ramps/` | Custom pin mapping (J_MIN_PIN=23, K_MIN_PIN=63, K_MAX_PIN=64, U pins 37/41/49, U_MAX_PIN=57, U_MIN_PIN=58, RMR_BEAM_C2_PIN=47, RMR_Z_CRASH_PIN=66 (A12), relay pin reservations D4/D42) |
 | boards.h | `Marlin/src/core/boards.h` | Board ID registration — needs 1 line added |
 | pins.h | `Marlin/src/pins/pins.h` | Board routing — needs 2 lines added |

@@ -3724,8 +3724,9 @@
 /**
  * Head fitted to the Z axis (RMR)
  *
- * Selects the keep-out zone set below (and, with #222, Gripper-B's Z_MAX_POS).
- * RMR_HEAD_GRIPPER_A is the gripper on the machine today.
+ * Selects the head's offsets and axis limits, the Z crash input and the keep-out zone set below.
+ * RMR_HEAD_GRIPPER_A is the gripper on the machine today. Never flash a Gripper-A build with
+ * Gripper-B mounted, or the other way round: the firmware cannot see which head hangs there.
  */
 #define RMR_HEAD_GRIPPER_A 1
 #define RMR_HEAD_GRIPPER_B 2
@@ -3751,6 +3752,74 @@
 #endif
 
 /**
+ * Where the head hangs and how far its axis may go (RMR, issue #542)
+ *
+ * G-code X and Y mean the head's vertical axis, for both heads. An offset is G-code less carriage,
+ * where "carriage" is what Gripper-A's axis reads today: +X right, +Y to the front. Gripper-B's adapter
+ * hangs it 10 mm further left and 30 mm further forward, so the same place on the bench keeps its
+ * G-code X and Y and only the reachable range moves. A rule about the carriage or the X beam
+ * has to add the offset (the syringe guard below does).
+ *
+ * The limits stand here and not in Configuration.h, because that file is read before RMR_HEAD
+ * exists: an #if on it there would be wrong without any error. Gripper-A keeps Configuration.h's
+ * (X 0 to 770, Y 0 to 200, Z 0 to 186). Gripper-B gets X 16 to 760, Y 30 to 200, Z 0 to 40.
+ * X and Y home to their minimum, so G28 sets X 16 and Y 30 by itself.
+ *
+ * Every Gripper-B number is ASSUMED or for the first day only. Nothing is taped with that head:
+ *   X_OFFSET, Y_OFFSET  the planned adapter. Replace them with the taped place of the head.
+ *   X_SWITCH_SHIFT      how far the X switch moves to the right (issue #545). Replace it with the taped value.
+ *   CARRIAGE_X_MAX      today's right end, not tried with this head.
+ *   CARRIAGE_Y_MAX      the head with its camera meets the front top rail at 176, with the camera's
+ *                       size assumed. The fresh cartridge pick needs 168.7. Both stand at a fixed
+ *                       place, G-code Y 206 and 198.7; the carriage values are for an offset of 30.
+ *                       If the taped Y_OFFSET is larger, lower CARRIAGE_Y_MAX by the same amount.
+ *   Z_MAX_POS 40        first day: the pad (h 390.8 at Z 0, not taped) stays at about h 351, over
+ *                       the closed lid (h 338). With the pushers fully down their feet reach 9.95
+ *                       lower, about h 341: less than 3 over the lid, so keep them up there.
+ *                       Issue #222 replaces the 40 with a limit for real work.
+ *   RMR_LID_CLEAR_Z     first day: the lid and the chuck move only with the head at the top. It must
+ *                       stay below Z_MAX_POS. Issue #222 sets it too (46 by calculation, see RMR_GUARDS).
+ * If a gap measured on the machine is too small, lower CARRIAGE_X_MAX or CARRIAGE_Y_MAX. At the X
+ * switch no number helps: the switch itself has to move.
+ *
+ * What to know with Gripper-B:
+ *   - A move beyond a limit is cut to it, with no message: G1 Y25 goes to Y 30, G1 Z150 to Z 40.
+ *   - No limit works on an axis before it has homed.
+ *   - A home searches 1.5 times the axis length, so the Z home searches only 60 mm: the head has to
+ *     stand less than that below its switch, or the home fails and the board needs a reset.
+ *   - Both pages must have the same limits (KEEPOUT.limits, SYRINGE).
+ * Check a build with M211: it prints the limits.
+ */
+#if RMR_HEAD == RMR_HEAD_GRIPPER_B
+  #define RMR_HEAD_X_OFFSET      -10.0  // (mm) ASSUMED: G-code X less carriage X
+  #define RMR_HEAD_Y_OFFSET       30.0  // (mm) ASSUMED: G-code Y less carriage Y
+  #define RMR_X_SWITCH_SHIFT      26.0  // (mm) ASSUMED: X switch, to the right of its place for Gripper-A
+  #define RMR_CARRIAGE_X_MAX     770.0  // (mm) carriage X, ASSUMED for this head
+  #define RMR_CARRIAGE_Y_MAX     170.0  // (mm) carriage Y, ASSUMED: 6 less than the contact at 176
+
+  #undef X_MIN_POS
+  #undef X_MAX_POS
+  #undef X_BED_SIZE
+  #undef Y_MIN_POS
+  #undef Y_MAX_POS
+  #undef Y_BED_SIZE
+  #undef Z_MAX_POS
+  #define X_MIN_POS  ((RMR_X_SWITCH_SHIFT) + (RMR_HEAD_X_OFFSET))   // 16, where the X home ends
+  #define X_MAX_POS  ((RMR_CARRIAGE_X_MAX) + (RMR_HEAD_X_OFFSET))   // 760
+  #define X_BED_SIZE ((X_MAX_POS) - (X_MIN_POS))                    // SanityCheck.h: not above max less min
+  #define Y_MIN_POS  (RMR_HEAD_Y_OFFSET)                            // 30, where the Y home ends
+  #define Y_MAX_POS  ((RMR_CARRIAGE_Y_MAX) + (RMR_HEAD_Y_OFFSET))   // 200
+  #define Y_BED_SIZE ((Y_MAX_POS) - (Y_MIN_POS))
+  #define Z_MAX_POS 40                  // (mm) FIRST DAY, issue #222
+  #define RMR_LID_CLEAR_Z          0.5  // (mm) FIRST DAY, issue #222: the top of travel only
+#elif RMR_HEAD == RMR_HEAD_GRIPPER_A
+  #define RMR_HEAD_X_OFFSET        0.0  // (mm)
+  #define RMR_HEAD_Y_OFFSET        0.0  // (mm)
+#else
+  #error "RMR_HEAD must be RMR_HEAD_GRIPPER_A or RMR_HEAD_GRIPPER_B."
+#endif
+
+/**
  * Syringe guard (RMR, issue #568)
  *
  * G0/G1 refuse a move whose straight path, from where the move starts to the soft-endstop-clamped
@@ -3764,8 +3833,9 @@
  *   head     X below RMR_SYRINGE_SIDE_X, B above RMR_SYRINGE_B_UP    the head under or beside the lowered syringe
  * A move that does not lower X, raise Y or raise B is always allowed: it can never enter a region or go
  * deeper into one, so it is the way out of all three. Until X, Y and B have all homed since the reset
- * (or a motor-power loss) every other move that changes X, Y or B is refused, since all three read 0
- * wherever they stand. Homed is enough: X and Y lose trust after 120 s of idle.
+ * (or a motor-power loss) every other move that changes X, Y or B is refused, since what they read
+ * then says nothing: after a reset X and Y read their minimum and B reads 0, wherever they
+ * stand. Homed is enough: X and Y lose trust after 120 s of idle.
  * The lines, each still answered with 'ok':
  *   echo:Move refused: syringe guard, <beam|column|head> (look first; then B to 0, Y back, X right)
  *   echo:Move refused: syringe guard, X, Y or B not homed (G28; until then no X-, Y+ or B+)
@@ -3784,8 +3854,8 @@
  *   COLUMN_Y 50  the column has 13 mm to the raised shelf at the new place, with its wires tied
  *                back to within 3 mm of its front face.
  *   SIDE_X 300   Gripper-B has about 50 mm to the lowered shelf, Gripper-A with open fingers about 30.
- * The Y limits are positions of the carriage. RMR_HEAD_Y_OFFSET turns them into G-code Y: it is 0
- * until issue #542 gives Gripper-B its forward offset (+30).
+ * The Y limits are positions of the carriage. RMR_HEAD_Y_OFFSET (above, issue #542) turns them into
+ * G-code Y: 50 with Gripper-A, 80 with Gripper-B. SIDE_X is the head's axis, the same for both.
  * Both pages mirror this block (SYRINGE in ui/); ui/tests/syringe-guard.test.mjs compares them.
  */
 #define RMR_SYRINGE_PLACE_TODAY 1
@@ -3800,7 +3870,6 @@
   #if RMR_HEAD == RMR_HEAD_GRIPPER_B && RMR_SYRINGE_PLACE != RMR_SYRINGE_PLACE_NEW
     #error "RMR_HEAD_GRIPPER_B needs the syringe at its new place (issue #583): set RMR_SYRINGE_PLACE to RMR_SYRINGE_PLACE_NEW once it stands there."
   #endif
-  #define RMR_HEAD_Y_OFFSET        0.0  // (mm) G-code Y less carriage Y (issue #542)
   #define RMR_SYRINGE_BEAM_Y     (50.0 + (RMR_HEAD_Y_OFFSET))  // (mm)
   #define RMR_SYRINGE_COLUMN_Y   (50.0 + (RMR_HEAD_Y_OFFSET))  // (mm)
   #define RMR_SYRINGE_SIDE_X     300.0  // (mm)
@@ -3852,8 +3921,10 @@
  * RMR_LID_CLEAR_Z, one value per head. The lid sweeps flat, its top at h 338 above the bench:
  * chuck top 235.0 (MEASURED, tape) + 60.3 to the lid's bottom (MEASURED) + a 42.9 mm stack, of
  * which 3.2 mm of top plate is ASSUMED. Whether anything stands on the lid is not measured.
- *   Gripper-B: 46. The pad's bottom is at h 390.8 - Z (head top 508.0 MEASURED, less 117.2 from
- *     CAD) and a held mask reaches 1.7 lower, so h 343.1 at Z 46: 5 mm over the lid.
+ *   Gripper-B: 0.5 on the first day, set with its Z_MAX_POS at RMR_HEAD above. By calculation it
+ *     can be 46 once issue #222 has raised Z_MAX_POS: the pad's bottom is at h 390.8 - Z (head top
+ *     508.0 MEASURED, less 117.2 from CAD) and a held mask reaches 1.7 lower, so h 343.1 at Z 46:
+ *     5 mm over the lid. Tape the pad's height first.
  *   Gripper-A: 0.5, the top of travel. Its lowest point at Z 0 is NOT MEASURED. The 2026-12-05
  *     scan gives h 332 or more for the pad's bottom, which does not prove that it clears the lid
  *     at any Z, so the guard allows only the highest place there is. The 0.5 covers rounding.
@@ -3861,10 +3932,8 @@
  */
 #define RMR_GUARDS
 #if ENABLED(RMR_GUARDS)
-  #if RMR_HEAD == RMR_HEAD_GRIPPER_B
-    #define RMR_LID_CLEAR_Z     46.0    // (mm) the lid and the chuck may move with the head at or above this
-  #else
-    #define RMR_LID_CLEAR_Z      0.5    // (mm) Gripper-A: the top of travel only, see above
+  #if RMR_HEAD != RMR_HEAD_GRIPPER_B    // Gripper-B's stands at RMR_HEAD
+    #define RMR_LID_CLEAR_Z      0.5    // (mm) the lid and the chuck may move with the head at or above this
   #endif
   #define UV_LAMP_MAX_ON_S       600    // (s) longest time the UV lamp may stay on; both pages mirror it
 #endif
