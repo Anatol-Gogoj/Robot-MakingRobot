@@ -152,6 +152,11 @@ for (const FILE of process.argv.slice(2)) {
   ok('   and nothing went to the machine', gcode.length === 0, gcode);
   ev('switchTab')('plan'); ok('what was confirmed belongs to that run: the next one asks again', pu.conf === null && !shown().includes('You said'), pu.conf);
   pi.rows[0] = row(preset({ maskOrder: PPN.map(m => ({ design: m.design, revision: 1 })) })); pi.change++; ev('switchTab')('plan'); push();
+  // A preset without a thickness: the run can be set up, but the question and the journal say what is lost.
+  { const kept = pi.rows[0], NoHeight = 'The layer thickness is not set, so the Run Log cannot work out heights.'; act('p-hand'); ok('with a thickness, the question does not speak of it', !box().includes('layer thickness'), box()); act('p-close');
+    pi.rows[0] = row(preset({ thicknessUm: null })); pi.change++; push(); const off = buttons(el('pnPlan').innerHTML).find(b => b.act === 'p-hand').off;
+    act('p-hand'); has('no thickness: the question says it', box(), NoHeight, 'The new one records nothing until you press Start logging there.'); act('p-hand-yes');
+    ok('   and so does the journal, and the run is set up', !off && log.device.device.thicknessUm === 0 && log.device.journal.some(j => j.text.includes(NoHeight)), log.device.journal.map(j => j.text)); ev('switchTab')('plan'); pi.rows[0] = kept; pi.change++; push(); }
   act('p-hand'); act('p-hand-yes'); same('P, P, N in the Run Log, also when only the library knows it', [1, 2, 3, 4].map(k => log.polarityByRule(k)), ['P', 'P', 'N', 'P']);
   const logged = JSON.stringify(log.device.preset);
 
@@ -160,7 +165,9 @@ for (const FILE of process.argv.slice(2)) {
   const type = (k, value) => { el('pnPlan').querySelector = () => null; P.typed({ target: { dataset: { live: 'p-' + k }, value } }); };
   ok('empty: it cannot be saved', buttons(P.planPage(P.planView())).find(b => b.act === 'p-save').off);
   type('name', '  Made here '); type('description', 'Seven turned spots'); type('filter.cntBlend', 'Example blend'); type('filter.concentration', '1 in 1000');
-  const tap = (k, ...by) => by.forEach(n => act('p-num', k + ' ' + n));
+  type('material', ' Example elastomer '); const tap = (k, ...by) => by.forEach(n => act('p-num', k + ' ' + n));
+  tap('electrodeLayers', 1, -1); ok('electrode layers: one tap below 1 is "not set", never 0', pu.editing.draft.electrodeLayers === null, pu.editing.draft.electrodeLayers);
+  has('the thickness and the material can be entered', shown(), 'Material', 'Layer thickness'); tap('thicknessUm', 10, 10, 10, 10, 10, 10, 10, 1, -1);
   tap('targetLayers', 10, 10, 10, 1); tap('electrodeLayers', 10, 10, 10); tap('devicesPerMask', 1, 1); tap('filter.volumeMl', 5, 5); tap('filter.spares', 1, 1); tap('purge.primeMl', 1); tap('margin.elastomerPct', 10); act('p-purge', 'layer');
   for (const [i, name] of ['1 demo-P', '1 wide-P', '1 demo-N'].entries()) { act('p-mask', String(i)); act('p-design', name); }
   act('p-spot', '0'); act('p-spot-by', 'chuckTurn 10'); act('p-spot-by', 'chuckTurn 10'); act('p-spot-by', 'chuckTurn 10'); act('p-spot-ok');
@@ -171,8 +178,8 @@ for (const FILE of process.argv.slice(2)) {
   same('one save goes out, with the revision that the page showed', [of('presets').length, sent.op, sent.preset.revision, sent.preset.name, sent.change], [1, 'save', 1, 'Made here', pi.change]);
   same('the seven spots', sent.preset.spots, spots);
   same('the masks, with what the library says of them', sent.preset.maskOrder, PPN);
-  same('the numbers and the texts', [sent.preset.targetLayers, sent.preset.electrodeLayers, sent.preset.devicesPerMask, sent.preset.filter, sent.preset.purge, sent.preset.margin, sent.preset.firstElectrode, sent.preset.description],
-    [31, 30, 2, { cntBlend: 'Example blend', concentration: '1 in 1000', volumeMl: 10, spares: 2 }, { primeMl: 1, each: 'layer' }, { elastomerPct: 10 }, 'P', 'Seven turned spots']);
+  same('the numbers and the texts', [sent.preset.targetLayers, sent.preset.electrodeLayers, sent.preset.devicesPerMask, sent.preset.filter, sent.preset.purge, sent.preset.margin, sent.preset.firstElectrode, sent.preset.description, sent.preset.thicknessUm, sent.preset.material],
+    [31, 30, 2, { cntBlend: 'Example blend', concentration: '1 in 1000', volumeMl: 10, spares: 2 }, { primeMl: 1, each: 'layer' }, { elastomerPct: 10 }, 'P', 'Seven turned spots', 70, 'Example elastomer']);
   same('it passes the check', R.check(sent.preset), []);
   ok('nothing on the screen changes before the answer', shown().includes('Waiting for the Pi') && !!pu.editing);
   act('p-num', 'targetLayers 1'); ok('and nothing can be changed while it waits', pu.editing.draft.targetLayers === 31);
@@ -216,6 +223,9 @@ for (const FILE of process.argv.slice(2)) {
   ok('a save that did not land, stepped back by hand: nothing claims to be saved', !!pu.editing && !toasts.some(t => /saved/.test(t)), toasts); act('p-leave');
 
   // ---- the editor's own traps
+  { const bare = preset({ name: 'Bare' }); delete bare.material; delete bare.thicknessUm; delete bare.description; pi.rows.push(row(bare)); pi.change++; push(); act('p-choose'); act('p-take-pi', 'Bare'); act('p-edit');
+    for (const k of ['material', 'description']) { type(k, 'x'); type(k, ''); } act('p-num', 'thicknessUm 1'); ok('a thickness is a change', shown().includes('Save as revision')); act('p-num', 'thicknessUm -1');
+    has('typed and taken back, in fields that the preset does not have: no change', shown(), 'Nothing changed'); act('p-leave'); }
   pi.rows.push(row(preset({ name: 'Wrong side', maskOrder: [{ design: 'demo-P', revision: 1, polarity: 'N' }, { design: 'demo-N', revision: 1, polarity: 'N' }], firstElectrode: 'P' }))); pi.change++; push();
   act('p-choose'); act('p-take-pi', 'Wrong side'); act('p-edit'); has('P or N against the library: said in the editor', shown(), 'The preset says N', 'Use P'); act('p-pol-0', 'P'); ok('   and one tap corrects it', pu.editing.draft.maskOrder[0].polarity === 'P' && !shown().includes('The preset says'));
   act('p-mask-del', '0'); act('p-mask-del', '0'); ok('all masks removed: the first electrode is that of the preset again', pu.editing.draft.firstElectrode === 'P', pu.editing.draft.firstElectrode);

@@ -5,7 +5,7 @@ The sources are in ui/src. Each page carries a copy of them in two blocks:
     <!-- RMR-RUNPLAN:BEGIN -->  ...  <!-- RMR-RUNPLAN:END -->     run_plan.js
     <!-- RMR-PANELS:BEGIN -->  ...  <!-- RMR-PANELS:END -->       panels.css and panels.js
 The first one stands in front of the Run Log's block: the Run Log draws an open device while the page loads, and takes its
-P and N order from run_plan.js. Both are copies a page must also work as a single file, opened from disk.
+P and N order from run_plan.js. Both are copies, because a page must also work as a single file, opened from disk.
 
     python tools/sync_panels.py            write the sources into both pages
     python tools/sync_panels.py --check    exit 1 if a page does not carry them (used by the tests)

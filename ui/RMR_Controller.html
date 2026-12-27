@@ -6340,8 +6340,13 @@ const rmrLog = (function () {
     return m ? (m.polarity === 'P' || m.polarity === 'N' ? m.polarity : '?') : alternating(n);
   }
   const orderOfCopy = () => (dev.preset && Array.isArray(dev.preset.maskOrder) ? dev.preset.maskOrder : []);
-  // Whether layer n gets an electrode at all: a preset can have fewer electrode layers than layers.
-  const hasElectrode = n => !dev.preset || !(+dev.preset.electrodeLayers > 0) || n <= +dev.preset.electrodeLayers;
+  // Whether layer n gets an electrode at all. A preset that does not say how many it has means one less than the layers,
+  // as in the plan. Without a number of layers either, there is no limit.
+  function hasElectrode(n) {
+    if (!dev.preset) return true;
+    const own = +dev.preset.electrodeLayers, layers = +dev.device.targetLayers;
+    return own > 0 ? n <= own : !(layers > 0) || n < layers;
+  }
   // The order as text, such as "P, P, N, then again".
   function orderText() {
     const order = orderOfCopy();
@@ -7984,10 +7989,12 @@ const rmrPanels = (() => {
     return '';
   }
   // What the Run Log gets: a frozen copy of the preset. It has no library, so P and N are written into the mask order here.
+  // What a run by hand still misses. The thickness stops nothing, but without it every height in the Run Log is 0.
+  const missingByHand = w => w.r.reasons.map(x => x.text).concat(numberAt(w.c.preset, 'thicknessUm') > 0 ? [] : ['The layer thickness is not set, so the Run Log cannot work out heights.']);
   function handRun(v, w) {
     const p = copyOf(w.c.preset);
     if (Array.isArray(p.maskOrder)) p.maskOrder.forEach((m, i) => { const e = rmrPlan.electrode(p, i + 1, v.library); if (e && e.polarity) m.polarity = e.polarity; });
-    return { preset: rmrPlan.freeze(p), devices: w.r.devices, missing: w.r.reasons.map(x => x.text),
+    return { preset: rmrPlan.freeze(p), devices: w.r.devices, missing: missingByHand(w),
              masks: w.r.masks.map(m => ({ design: m.design, revision: m.revision, polarity: m.polarity, id: m.status === 'loaded' ? m.id : null, slot: m.status === 'loaded' ? m.slot : null })) };
   }
 
@@ -8099,14 +8106,14 @@ const rmrPanels = (() => {
   // ---------------------------------------------------------------- the Plan tab: the editor of a preset
   // The numbers of a preset: [field, name, small step, large step, smallest value]. Below the smallest one it is "not set".
   const Numbers = {
-    targetLayers: ['Dielectric layers', 1, 10, 1], electrodeLayers: ['Electrode layers', 1, 10, 0], devicesPerMask: ['Devices per mask', 1, 10, 1],
+    targetLayers: ['Dielectric layers', 1, 10, 1], electrodeLayers: ['Electrode layers', 1, 10, 1], devicesPerMask: ['Devices per mask', 1, 10, 1], thicknessUm: ['Layer thickness, &micro;m', 1, 10, 1],
     'filter.spares': ['Spare filters', 1, 10, 0], 'filter.volumeMl': ['CNT per filter, mL', 0.5, 5, 0.5], 'purge.primeMl': ['Prime per syringe, mL', 0.1, 1, 0], 'margin.elastomerPct': ['Extra elastomer, %', 1, 10, 0],
   };
-  const Texts = { name: ['Name', 80], description: ['Description', 200], 'filter.cntBlend': ['CNT blend', 80], 'filter.concentration': ['CNT concentration', 80] };
+  const Texts = { name: ['Name', 80], description: ['Description', 200], material: ['Material', 80], 'filter.cntBlend': ['CNT blend', 80], 'filter.concentration': ['CNT concentration', 80] };
   const isGroup = v => !!v && typeof v === 'object' && !Array.isArray(v);
   function getAt(p, path) { const k = path.split('.'); return k.length === 1 ? p[path] : isGroup(p[k[0]]) ? p[k[0]][k[1]] : null; }
   function setAt(p, path, value) { const k = path.split('.'); if (k.length === 1) p[path] = value; else { if (!isGroup(p[k[0]])) p[k[0]] = {}; p[k[0]][k[1]] = value; } }
-  const numberAt = (p, path) => { const v = getAt(p, path); return !isSet(v) || (path === 'targetLayers' && +v === 0) ? null : +v; };
+  const numberAt = (p, path) => { const v = getAt(p, path); return !isSet(v) || ((path === 'targetLayers' || path === 'thicknessUm') && +v === 0) ? null : +v; };
 
   // The draft as it is saved: texts without spaces around them, and nothing that only looks like a change.
   function tidy(e) {
@@ -8117,6 +8124,8 @@ const rmrPanels = (() => {
       Object.keys(p[g]).forEach(k => { if (p[g][k] === null && !(isGroup(was[g]) && k in was[g])) delete p[g][k]; });
       if (!Object.keys(p[g]).length && !isGroup(was[g])) p[g] = null;
     });
+    const empty = (o, k) => (k === 'thicknessUm' ? numberAt(o, k) === null : !isSet(o[k]));
+    ['description', 'material', 'thicknessUm'].forEach(k => { if (!empty(p, k) || !empty(was, k)) return; if (k in was) p[k] = was[k]; else delete p[k]; });
     ['maskOrder', 'spots'].forEach(k => { if (Array.isArray(p[k]) && !p[k].length && !Array.isArray(was[k])) p[k] = null; });
     return p;
   }
@@ -8162,7 +8171,7 @@ const rmrPanels = (() => {
     const spotRows = places.map((q, i) => '<div class="pn-row still"><span class="pn-main">' + (i + 1) + ': x ' + esc(q && q.x) + ', y ' + esc(q && q.y) + '<small>' + (q && isSet(q.pressX) ? 'pressed at ' + esc(q.pressX) + ', ' + esc(q.pressY) + ' with the chuck turned by ' + esc(q.chuckTurn) + ' degrees' : 'pressed there, chuck not turned') + '</small></span>' + button('Change', 'p-spot', i, 'quiet', off) + button('Remove', 'p-spot-del', i, 'quiet', off) + '</div>').join('');
     const each = getAt(p, 'purge.each');
     return '<div data-part="save">' + saveBar(v) + '</div><div class="pn-two even"><div>' +
-      panel('Device', (v.ui.editing.base ? '' : text('name')) + text('description') + ['targetLayers', 'electrodeLayers', 'devicesPerMask'].map(number).join('') + (isSet(p.material) ? '<p class="pn-dim pn-gap">Material: ' + esc(p.material) + '</p>' : '')) +
+      panel('Device', (v.ui.editing.base ? '' : text('name')) + text('description') + text('material') + ['thicknessUm', 'targetLayers', 'electrodeLayers', 'devicesPerMask'].map(number).join('')) +
       panel('Masks, in the order of the electrode layers', '<div class="pn-rows">' + masks + button('Add a mask', 'p-mask', order.length, 'quiet wide', off) + '</div>' + (order.length ? '' : '<div class="pn-line"><span>First electrode, when no mask is named</span>' + seg('First electrode', 'p-first', [['P', 'P'], ['N', 'N']], p.firstElectrode, off) + '</div>')) +
       panel('Stamp spots, mm from the center', '<p class="pn-dim pn-gap">This page does not check the space between devices. Use a calculated layout.</p>' + (places.length ? '<div class="pn-mid">' + drawing(places, places.length) + '</div>' : '') + '<div class="pn-rows">' + spotRows + button('Add a spot', 'p-spot', places.length, 'quiet wide', off) + '</div>') + '</div><div>' +
       panel('Filters', text('filter.cntBlend') + text('filter.concentration') + number('filter.volumeMl') + number('filter.spares')) +
@@ -8446,10 +8455,10 @@ const rmrPanels = (() => {
     if (!w || noHand(w)) return;
     if (host.busy()) { pre.notice('Not now', 'A run, a program or a hold of the Run Log is open in this page. End it first.'); return; }
     const p = w.c.preset, has = isGroup(p.sequencer) && Object.keys(p.sequencer).some(k => p.sequencer[k] !== null);
-    pu.dialog = { kind: 'hand', head: 'Set up a run by hand?', sign: handSign(w), missing: w.r.reasons.map(x => x.text),
+    pu.dialog = { kind: 'hand', head: 'Set up a run by hand?', sign: handSign(w), missing: missingByHand(w),
       lines: (changed ? ['The plan has changed since the question. Look at it again.'] : []).concat([many(w.r.devices, 'device') + ' of ' + p.name + ', revision ' + p.revision + '.',
         has ? 'The settings of the Recipe tab are replaced by those of the preset.' : 'The preset has no settings of the sequencer. The Recipe tab stays as it is: check it before you run.',
-        'A new Run Log opens. The one that is open now is kept. It records nothing until you press Start logging there.', 'Nothing moves until you press a Run button yourself.']) };
+        'A new Run Log opens. The one that is open now is kept. The new one records nothing until you press Start logging there.', 'Nothing moves until you press a Run button yourself.']) };
   }
   const PlanActs = {
     'p-ask-again'() { pre.ask(); lib.ask(); },

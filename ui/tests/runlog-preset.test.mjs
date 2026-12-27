@@ -76,6 +76,13 @@ for (const FILE of process.argv.slice(2)) {
   log.setUpRun(Object.assign({}, run, { preset: preset({ electrodeLayers: 2 }) })); log.device.device.feederPolarity = true; log.device.device.feederLeft = 'P'; log.setLogging(true);
   const said = [1, 2, 3].map(i => { const t = cured(i); log.event('stamp.press', { side: 'L', holdS: 2, pressZ: 1 }); return t; });
   same('"next" names P for layer 2, with its feeder, and no electrode after the last one', said, ['P electrode (feeder L)', 'P electrode (feeder L)', 'layer 4 dispense']);
+  // The preset does not say how many electrodes it has: one less than its layers, as in the plan.
+  for (const [layers, want] of [[3, ['P', 'P', null]], [1, [null]], [null, ['P', 'P', 'N', 'P']]]) {
+    const p = preset({ targetLayers: layers, electrodeLayers: null }); log.setUpRun(Object.assign({}, run, { preset: p })); log.setLogging(true);
+    const got = want.map((w, i) => { const m = /^([PN?]) electrode/.exec(cured(i + 1)); log.event('stamp.press', { side: 'L', holdS: 2, pressZ: 1 }); return m && m[1]; });
+    same(`electrode layers not set, ${layers || 'no number of'} layers: "next" asks for as many as the plan has`, got, want);
+    if (layers) { log.setUpRun(Object.assign({}, run, { preset: p })); same('   and so does the XLSX', [letters(xlsx(), 9).length, R.plan(p, 2, null, {}, null).electrodeLayers], [layers - 1, layers - 1]); }
+  }
   // "Save as preset" in the edit form would lose the mask order.
   const press = a => el('rlRoot').fire('click', { preventDefault() {}, target: { closest: () => ({ dataset: { act: a } }) } }), names = () => JSON.stringify(ev("localStorage.getItem('rmr.runlog.presets')"));
   { const before = names(); let asked = 0; ctx.prompt = () => { asked++; return 'Lost order'; }; press('edit-dev'); press('preset-save'); ok('its edit form saves no preset without the mask order', asked === 0 && names() === before, asked); press('cancel-form');
