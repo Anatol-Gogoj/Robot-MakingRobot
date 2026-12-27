@@ -1,8 +1,8 @@
 """Draw the operator panel assembly drawing (issue #437): the front plate, the printed cradle and bracket, the
 display, the 2020 ring and spines, the controls and the VESA 100 plate the panel is mounted by, step by step,
 in the style of sheet 7 (tools/draw_box_assembly.py, #408). The panel hangs on a locking tilt bracket bolted to
-the RMR frame (owner, 2026-12-07); the bracket, its 2020 to the frame, the panel's position and the cables'
-service loop are #438's and are drawn as not designed yet.
+the RMR frame (owner, 2026-12-07). Page 7 draws the sliding mount that holds it (#438) from the numbers of
+tools/build_panel_mount.py, imported without FreeCAD.
 
 Every number comes from the operator panel layout in tools/draw_wiring.py (the Op* constants and functions:
 OpDisplay, OpHousing, OpWindow, OpPlate, OpControls, OpFrameCuts(), OpFrameEnds(), OpFans, OpCradleLap,
@@ -14,8 +14,8 @@ built from the same constants the model uses; the bracket's true side profile (L
 section A-A. The scene, balloon, table and PDF helpers are tools/draw_box_assembly.py's, so its own checks
 run on import and a failure there stops this generator too.
 
-Writes six US Letter landscape pages to docs/wiring (operator_panel_assembly_1_letter.svg to
-operator_panel_assembly_6_letter.svg) and, with --pdf, prints them through headless Edge into
+Writes seven US Letter landscape pages to docs/wiring (operator_panel_assembly_1_letter.svg to
+operator_panel_assembly_7_letter.svg) and, with --pdf, prints them through headless Edge into
 operator_panel_assembly_letter.pdf and reads the PDF's text back with PyMuPDF (CheckPdf).
 
     python tools/draw_operator_panel_assembly.py --pdf
@@ -36,6 +36,7 @@ if Here not in sys.path:
     sys.path.insert(0, Here)
 import draw_wiring as W  # noqa: E402
 import draw_box_assembly as A  # noqa: E402
+import build_panel_mount as M  # noqa: E402
 
 
 def LoadPanelModel():
@@ -76,9 +77,10 @@ O = LoadPanelModel()
 
 PaperW, PaperH = A.PaperW, A.PaperH
 Margin = A.Margin
-Pages = 6
+Pages = 7
 SheetNo = 8                        # sheet 7 is the control box assembly
 Drawn = "2026-12-07"
+Changed = ("#437 and #438", "2026-12-27")      # the pages that the sliding mount changed
 TextS, SmallS, TitleS = A.TextS, A.SmallS, A.TitleS
 NewFill, OldFill = A.NewFill, A.OldFill
 AcrylicOpacity = A.AcrylicOpacity
@@ -500,15 +502,14 @@ def Balloons(sc, P, order, scale, want):
 
 # ---------------------------------------------------------------- page furniture
 
-def NewSheet(page, title):
+def NewSheet(page, title, issue="#437", drawn=Drawn, source="draw_wiring.py's Op* layout and build_operator_panel.py"):
     sh = W.Sheet("RMR operator panel assembly, page %d of %d" % (page, Pages), size=(PaperW, PaperH))
     sh.Rect(Margin / 2, Margin / 2, PaperW - Margin, PaperH - Margin, "frame")
     sh.Text(Margin, Margin + 6.2, "RMR operator panel assembly: " + title, size=4.4, weight="bold")
     sh.Wire([(Margin / 2, PaperH - 13.5), (PaperW - Margin / 2, PaperH - 13.5)], "zl")
     sh.Text(Margin, PaperH - 8.4, "Sheet %d, operator panel assembly. US Letter, landscape, print at 100 %%. "
-            "Millimetres, inches in brackets for the shop. Drawn %s, issue #437, from "
-            "tools/draw_operator_panel_assembly.py (numbers from draw_wiring.py's Op* layout and "
-            "build_operator_panel.py)." % (SheetNo, Drawn), size=2.0)
+            "Millimetres, inches in brackets for the shop. Drawn %s, issue %s, from "
+            "tools/draw_operator_panel_assembly.py (numbers from %s)." % (SheetNo, drawn, issue, source), size=2.0)
     sh.Text(PaperW - Margin, PaperH - 8.2, "Page %d of %d" % (page, Pages), size=3.2, anchor="end", weight="bold")
     return sh
 
@@ -695,9 +696,9 @@ def PartRows():
                          "%d per riser; the frame's bracket kit, %d screws and %d sliding T-nuts each"
                          % (W.OpRiserBrackets, KitScrews, KitNuts)])
         elif kind == "arm":
-            rows.append([str(i), lab, "%s square, %s thick ASSUMED" % (Mm(W.OpArmPlate[0]), Mm(W.OpArmPlate[1])),
-                         "1", ["the panel's mount: the tilt bracket bolts to it;",
-                               "bracket not designed yet (#438)"]])
+            rows.append([str(i), lab, "%s square, about %s thick" % (Mm(M.P("AdapterS")), Mm(M.P("AdapterT"))),
+                         "1", ["the front plate of the tilt mount, Peerless PT630;",
+                               "the mount: page 7"]])
         else:
             _, k, _, _ = [c for c in W.OpControls if c[0] == nm][0]
             extra = ["Collar nut with it."]
@@ -713,7 +714,7 @@ def FastenerRows():
     tipF = W.OpCradleScrewL - T
     legtip = Depth + W.OpLegFoot - W.OpLegScrewL
     m5 = SlotTip("M5", W.OpFrameScrewL, T)
-    m4 = SlotTip("M4", W.OpArmScrewL, W.OpArmPlate[1])
+    m4 = SlotTip("M4", W.OpArmScrewL, M.P("AdapterT") + M.WasherM4)
     nIns = len(CradleScrews) + len(LegScrews)
     posts = dict((nm, n) for nm, n, _ in FrameCuts)
     return [["Fastener", "Qty", "Where", "Fit", "Step"],
@@ -740,10 +741,10 @@ def FastenerRows():
             [["Kit screw and sliding T-nut"], "%d + %d" % (KitScrews * Use["brackets"], KitNuts * Use["brackets"]),
              ["%d per corner bracket: the riser's side slot" % KitScrews, "and the rail's back slot"],
              ["slide the nuts in before the joint closes"], "4"],
-            [["M4 x %s socket head," % Mm(W.OpArmScrewL), "M4 roll-in T-nut"], str(Use["m4 x 8"]),
+            [["M4 x %s, %s mm washer," % (Mm(W.OpArmScrewL), Mm(M.WasherM4)), "M4 roll-in T-nut"], str(Use["m4 x 8"]),
              ["the VESA %s mount plate to the spines'" % Mm(W.OpArmVesa), "back slots, %d per spine" % PerSpine()],
-             ["tip %s past the slot face" % A.Mm3(round(m4[0], 2)), "(%s to %s), plate ASSUMED" % (A.Mm3(m4[1]),
-                                                                                       A.Mm3(m4[2]))], "6"],
+             ["tip %s past the slot face" % A.Mm3(round(m4[0], 2)), "(%s to %s), plate about %s" % (A.Mm3(m4[1]), A.Mm3(m4[2]),
+                                                                                      Mm(M.P("AdapterT")))], "6"],
             [["Collar nut"], str(len(W.OpControls)), ["one with each control"],
              ["clamps %s at most (measured)" % Mm(W.OpPlateMaxT)], "5"]]
 
@@ -754,8 +755,8 @@ Assumed = [
     "clamps, %s (owner, 2026-11-11)." % (W.Dia, Mm(W.OpCollarD), Mm(W.OpPlateMaxT)),
     "The %s%s control hole is the usual 22 mm device hole, not read off these parts' listings: cut one test "
     "hole first." % (W.Dia, Mm(W.OpHoleD)),
-    "S2's legend plate (%s%s x %s) and the VESA mount plate (%s square, %s thick): assumed."
-    % (W.Dia, Mm(W.OpLegendPlate[0]), Mm(W.OpLegendPlate[1]), Mm(W.OpArmPlate[0]), Mm(W.OpArmPlate[1])),
+    "S2's legend plate (%s%s x %s): assumed. The VESA mount plate's thickness (about %s) is scaled off the PT630's sheet."
+    % (W.Dia, Mm(W.OpLegendPlate[0]), Mm(W.OpLegendPlate[1]), Mm(M.P("AdapterT"))),
     "The corner bracket's size is the kit's listing; the 2020 slot's depth and lip, which set the screw tips, are "
     "the brand's table: measure them on the first piece.",
     "The room the display's HDMI and USB plugs need at the housing's left end is assumed in the model.",
@@ -765,13 +766,12 @@ Assumed = [
 
 OpenItems = [
     "The print files are named _PLA, but build_operator_panel.py prints all three parts in PETG.",
-    "#438: the tilt bracket that holds the panel, its 2020 to the RMR frame, the panel's position and the cables' "
-    "service loop are not designed yet.",
+    "#438: the sliding mount (page 7) waits for its readings, and the cut lengths of the cables wait for docs/wiring/ROUTES.md.",
 ]
 
 
 def BuildTables():
-    sh = NewSheet(2, "parts and fasteners")
+    sh = NewSheet(2, "parts and fasteners", *Changed)
     x = Margin
     sh.Text(x, 26.0, "A  Parts", size=TitleS, weight="bold")
     y = A.Table(sh, x, 27.8, [8.0, 34.0, 32.0, 8.0, 80.0], PartRows(), size=SmallS, lead=2.6,
@@ -1010,7 +1010,7 @@ def BuildStep3():
 
 
 def BuildSteps456():
-    sh = NewSheet(5, "frame, controls and mount (steps 4 to 6)")
+    sh = NewSheet(5, "frame, controls and mount (steps 4 to 6)", *Changed)
     scale = A.FitScale(StepScene(Step6 + ("arm",), (), {"arm": (0, 40, 0)}), 80.0, 72.0)
     posts = dict((nm, (n, L)) for nm, n, L in FrameCuts)
     w = 87.0
@@ -1041,18 +1041,18 @@ def BuildSteps456():
              "plate's back: that face stays bare round its hole, no tape or label there.",
              "Wiring: sheet 2D's list. Sizes behind the plate ASSUMED."],
             scale, width=46, lift={"ctl_front": (0, -40, 0)})
-    tip = SlotTip("M4", W.OpArmScrewL, W.OpArmPlate[1])
+    tip = SlotTip("M4", W.OpArmScrewL, M.P("AdapterT") + M.WasherM4)
     IsoCell(sh, Margin + 2 * w, 26.0, w, 76.0, "arm", "Fit the VESA plate and tilt bracket", Step6, ("arm",),
             ["Drop %d M4 roll-in T-nuts into the spines' back slots, %d per spine, about %s apart." % (
                 Use["m4 nuts"], PerSpine(), Mm(W.OpArmVesa)),
-             "The VESA %s mount plate (%s) on %d M4 x %s: an M4 x 10 to 16 would bottom on the slot floor. Tip %s "
-             "past the slot face with the plate's %s ASSUMED: check it on the real plate."
-             % (Mm(W.OpArmVesa), ItemNo("arm"), Use["m4 x 8"], Mm(W.OpArmScrewL), A.Mm3(tip[0]),
-                Mm(W.OpArmPlate[1])),
-             "The tilt bracket on the VESA plate, bolted to the RMR frame. NOT DESIGNED YET (#438): the bracket, "
-             "its 2020 to the frame and the panel's position. A second person holds the panel until it is bolted.",
-             "Leave a service loop in every cable between the box and the panel, sized for a future gas spring "
-             "arm (#438)."],
+             "The VESA %s mount plate (%s) on %d M4 x %s, a %s mm washer under each: an M4 x 10 to 16 would bottom on the "
+             "slot floor. Tip %s past the slot face with a plate %s thick: check it on the real plate."
+             % (Mm(W.OpArmVesa), ItemNo("arm"), Use["m4 x 8"], Mm(W.OpArmScrewL), Mm(M.WasherM4), A.Mm3(round(tip[0], 2)),
+                Mm(M.P("AdapterT"))),
+             "The plate is the front plate of the tilt mount (PT630). The mount and how it goes on the gantry: page 7. "
+             "Two people hang the panel.",
+             "The cables' loops for the slide of %s: page 7. Leave spare length behind the tie there for a future gas spring "
+             "arm (#438)." % Mm(M.Travel)],
             scale, width=46, lift={"arm": (0, 40, 0)})
     return sh
 
@@ -1124,7 +1124,7 @@ def RearView(sh, cx, cy, s):
 
 
 def BuildFinal():
-    sh = NewSheet(6, "final check")
+    sh = NewSheet(6, "final check", *Changed)
     s = 3.4
     sh.Text(Margin, 26.0, "Front, as the operator sees it (1:%s)" % A.Mm3(s), size=TitleS, weight="bold")
     FrontView(sh, Margin + 4.0 + PW / 2 / s, 33.0 + PH / 2 / s, s)
@@ -1154,7 +1154,7 @@ def BuildFinal():
                  "%s or more" % Mm(W.OpFrameGap)])
     rows.append(["", "Display held: no rattle when the panel is tapped", PressShort(),
                  "shim, never force"])
-    rows.append(["", "Service loop in every cable between box and panel", "not designed yet", "#438"])
+    rows.append(["", "Service loop in every cable between box and panel", "free at both ends of the slide, page 7", "length: #438"])
     rows.append(["", "Every screw snug; no tape or label under S2's base", "", ""])
     y0 = y + 1.4
     lead = 2.6
@@ -1171,9 +1171,299 @@ def BuildFinal():
     return sh
 
 
+# ---------------------------------------------------------------- page 7: the sliding mount (#438)
+
+MountFill = {"cut": O.Fill["cradle"], "steel": "#EE6677", "print": "#228833", "tilt": "#CCBB44", "old": OldFill,
+             "screw": "#555555"}                 # Paul Tol's bright scheme
+
+
+def LoopSpan(a, b):
+    """Shortest and longest free length of cables a to b, to 5 mm."""
+    got = [M.LoopLength(i) for i in range(a, b)]
+    return "%d to %d" % (5 * math.floor(min(got) / 5), 5 * math.ceil(max(got) / 5))
+
+
+def LoopLine(i):
+    """The middle line of cable i from its plug to the tie, seen from the front at D = 0, for MountFront()."""
+    p = [(x - 655, h - 455, r) for x, _, h, r in M.LoopPoints(i, 0.0)]
+    out = [p[0][:2]]
+    for (ax, ah, _), (bx, bh, r), (cx, ch, _) in zip(p, p[1:], p[2:]):
+        a, c = math.hypot(ax - bx, ah - bh), math.hypot(cx - bx, ch - bh)
+        u, v = ((ax - bx) / a, (ah - bh) / a), ((cx - bx) / c, (ch - bh) / c)
+        if abs(u[0] * v[0] + u[1] * v[1]) > 0.5:              # no corner in this view
+            continue
+        for k in range(10):
+            t = math.pi / 2 * k / 9
+            f, g = r * (1 - math.sin(t)), r * (1 - math.cos(t))
+            out.append((bx + u[0] * f + v[0] * g, bh + u[1] * f + v[1] * g))
+    return out + [p[-1][:2]]
+
+
+def MountFront(sh, cx, cy, s):
+    """The mount from the front, the panel drawn as a dashed outline. (cx, cy) is X 655, h 455."""
+    F = Flat(sh, cx, cy, s)
+
+    def Box(x0, x1, h0, h1, **kw):
+        F.Box(x0 - 655, h0 - 455, x1 - 655, h1 - 455, **kw)
+
+    def At(x, h):
+        return F.P(x - 655, h - 455)
+    lo, hi = 400.0, 905.0
+    post = M.A("MemberX")[1]
+    Box(post, post + P20, 322, M.TopH, fill=MountFill["old"], sw=0.15)
+    Box(lo, post, M.TopH - P20, M.TopH, fill=MountFill["old"], sw=0.15)
+    Box(lo, post, M.MidH[0], M.MidH[1], fill=MountFill["old"], sw=0.15)
+    cpx = M.A("CornerPlateX")
+    F.Poly([(x - 655, h - 455) for x, h in ((cpx + 62, 330), (cpx + 40, 330), (cpx, 386), (cpx, 420), (cpx + 62, 420))],
+           fill="#fff", sw=0.15)
+    Box(M.StopX - 5, M.StopX + 5, M.TopH, M.TopH + 6, fill=MountFill["screw"], sw=0.1)
+    # the left end, dashed
+    for x in M.UpX:
+        Box(x - 10 - M.Travel, x + 10 - M.Travel, M.UpH[0], M.UpH[1], dash=True, sw=0.12)
+    # the mount
+    for h in M.CrossH:
+        Box(M.UpX[0] + 10, M.UpX[1] - 10, h - 10, h + 10, fill=MountFill["cut"], sw=0.2)
+    for x in M.UpX:
+        Box(x - 10, x + 10, M.UpH[0], M.UpH[1], fill=MountFill["cut"], sw=0.2)
+        Box(x - M.PadS / 2, x + M.PadS / 2, M.FootH - M.PadHt / 2, M.FootH + M.PadHt / 2, fill=MountFill["steel"], sw=0.15)
+        F.Circle(x - 655, M.FootH - 455, 8.5, fill=MountFill["screw"], sw=0.1)
+        for h in M.CrossH:
+            sx = -1 if x == M.UpX[0] else 1
+            a = x + sx * 10
+            Box(min(a, a + sx * 7.6), max(a, a + sx * 7.6), h - 5, h + 5, fill=MountFill["screw"], sw=0.1)
+    def Loops(which):
+        for i in which:
+            line = LoopLine(i)
+            for a, b in zip(line, line[1:]):
+                F.Line(a, b, sw=0.3, color="#AA3377")
+    Loops(range(len(M.Plugs), len(M.Loops)))          # these three pass behind the carrier's plate
+    # the plug carrier stands in front of the uprights
+    Box(M.CarX[0], M.CarX[1], M.CarLowH, M.CarLowH + M.ShelfT, fill=MountFill["print"], sw=0.15)
+    for a, b in M.LegX:
+        Box(a, b, M.CarLowH + M.ShelfT, M.PlateH[0], fill=MountFill["print"], sw=0.15)
+    Box(M.CarX[0], M.CarX[1], M.PlateH[0], M.PlateH[1], fill=MountFill["print"], sw=0.15)
+    for i, (_, _, size) in enumerate(M.Plugs):
+        d, l = M.A("Plug%sD" % size), M.A("Plug%sL" % size)
+        Box(M.PlugX[i] - d / 2, M.PlugX[i] + d / 2, M.PlugH, M.PlugH + l, fill="#66CCEE", sw=0.15)
+        F.Text(M.PlugX[i] - 655, M.PlateH[0] + 25 - 455, str(i + 1), size=1.8)
+    w = M.P("WallW") / 2
+    top = M.PivotH + M.P("WallTopW")
+    Box(M.PanelX - w, M.PanelX + w, top - M.P("WallH"), top, fill=MountFill["tilt"], sw=0.2, opacity=0.8)
+    for h in M.CrossH:
+        F.Circle(M.PanelX - 655, h - 455, 15, fill="#fff", sw=0.1)
+        F.Circle(M.PanelX - 655, h - 455, 8.5, fill=MountFill["screw"], sw=0.1)
+        F.Circle(M.PanelX + M.ExtraHoleX - 655, h - 455, 8.5, fill=MountFill["screw"], sw=0.1)
+    c = M.PanelPoint(0, 0, 0)
+    x0, h0, h1 = c[0] - PW / 2 - 655, c[2] - PH / 2 - 455, c[2] + PH / 2 - 455
+    for a, b in (((x0, h0), (x0, h1)), ((x0, h0), (hi + 12 - 655, h0)), ((x0, h1), (hi + 12 - 655, h1))):
+        F.Line(a, b, dash=True)
+    F.Text(hi + 12 - 655, h1 - 8, "panel, to X %s" % Mm(M.PanelX + PW / 2), size=1.7, anchor="end")
+    F.Dim((M.UpX[0] - M.Travel - 655, M.UpH[1] - 455), (M.UpX[0] - 655, M.UpH[1] - 455), 5.0,
+          "slide %s" % Mm(M.Travel))
+    F.Dim((M.UpX[0] - 655, M.UpH[1] - 455), (M.UpX[1] - 655, M.UpH[1] - 455), 5.0, "%s centers" % Mm(M.UpX[1] - M.UpX[0]))
+    F.Dim((M.UpX[1] + M.ExtraHoleX - 655, M.CrossH[0] - 455), (M.UpX[1] - 655, M.CrossH[0] - 455), -8.0,
+          Mm(-M.ExtraHoleX), size=1.6)
+    Loops(range(len(M.Plugs)))
+    Leader(sh, At(M.Loops[6][1] - 40, 475), (At(490, 0)[0], At(0, 492)[1]), "cable loops", anchor="end")
+    x, y = At(M.UpX[1], M.FootH)
+    Leader(sh, At(M.UpX[0], M.FootH), (At(700, 0)[0], y + 7.5), "screw 3", anchor="start")
+    Leader(sh, (x, y), (x - 6, y + 7.5), "screw 4", anchor="end")
+    Leader(sh, At(M.StopX, M.TopH + 5), (At(M.StopX, 0)[0] + 3, At(0, 470)[1]), "left stop, X %s" % Mm(M.StopX), anchor="start")
+    Leader(sh, At(M.CarX[0], M.CarLowH + 2), (At(545, 0)[0], y + 7.5), "plug carrier, fixed; X %s to %s" % (
+        Mm(M.CarX[0]), Mm(M.CarX[1])))
+    F.Text(405 - 655, M.TopH - 14 - 455, "front top member", size=1.7, anchor="start")
+    F.Text(405 - 655, M.MidH[0] + 6 - 455, "front middle member", size=1.7, anchor="start")
+
+
+def MountSide(sh, cx, cy, s):
+    """The mount from the right, its front at the left. u is Y, (cx, cy) is Y -100, h 460."""
+    F = Flat(sh, cx, cy, s)
+
+    def Box(y0, y1, h0, h1, **kw):
+        F.Box(y0 + 100, h0 - 460, y1 + 100, h1 - 460, **kw)
+
+    def At(y, h):
+        return F.P(y + 100, h - 460)
+
+    def Tilted(y0, y1, z0, z1, **kw):
+        q = [M.PanelPoint(0, y, z) for y, z in ((y0, z0), (y1, z0), (y1, z1), (y0, z1))]
+        F.Poly([(p[1] + 100, p[2] - 460) for p in q], **kw)
+    for h in (M.TopH - P20, M.MidH[0]):
+        Box(-P20, 0, h, h + P20, fill=MountFill["old"], sw=0.15)
+    y0 = M.UpY[0]
+    Box(M.PlateY[0], M.SeatY, M.CarLowH, M.CarLowH + M.ShelfT, fill=MountFill["print"], sw=0.15)
+    Box(M.SeatY, 0, M.CarLowH, M.CarLowH + M.SeatT, fill=MountFill["print"], sw=0.15)
+    Box(M.LegY[0], M.LegY[1], M.CarLowH + M.ShelfT, M.PlateH[0], fill=MountFill["print"], sw=0.15)
+    Box(M.PlateY[0], M.PlateY[1], M.PlateH[0], M.PlateH[1], fill=MountFill["print"], sw=0.15)
+    Box(M.PlateY[0] - 21, M.PlateY[0] - 1, M.PlugH, M.PlugH + M.A("PlugLargeL"), fill="#66CCEE", sw=0.15)
+    Box(*M.UpY, *M.UpH, fill=MountFill["cut"], sw=0.2)
+    for h in M.CrossH:
+        Box(*M.UpY, h - 10, h + 10, sw=0.12, dash=True)
+    top = M.PivotH + M.P("WallTopW")
+    Box(y0 - 44, y0, top - M.P("WallH"), top, fill=MountFill["tilt"], sw=0.2, opacity=0.8)
+    Tilted(82, 82 + M.P("AdapterT"), -57, 57, fill=MountFill["tilt"], sw=0.2)
+    Box(M.FrontY, 0, M.TopH, M.TopH + M.AngleT, fill=MountFill["steel"], sw=0.15)
+    Box(M.FrontY, M.FrontY + M.AngleT, M.TopH, M.TopH + M.AngleLeg, fill=MountFill["steel"], sw=0.15)
+    Box(M.FrontY / 2 - 4.25, M.FrontY / 2 + 4.25, M.TopH + M.AngleT, M.TopH + M.AngleT + 5, fill=MountFill["screw"], sw=0.1)
+    Box(y0 - M.PadT, y0, M.FootH - 9, M.FootH + 9, fill=MountFill["steel"], sw=0.15)
+    Box(y0 - M.PadT - 5, y0 - M.PadT, M.FootH - 4.25, M.FootH + 4.25, fill=MountFill["screw"], sw=0.1)
+    # the panel
+    Tilted(-T, 0, -PH / 2, PH / 2, fill="#fff", sw=0.2)
+    for z in (-1, 1):
+        Tilted(0, P20, z * RailZ - P20 / 2, z * RailZ + P20 / 2, fill="#fff", sw=0.15)
+        Tilted(P20, W.OpSpineY, z * RailZ - P20 / 2, z * RailZ + P20 / 2, fill="#fff", sw=0.15)
+    Tilted(W.OpSpineY, W.OpSpineY + P20, -PH / 2, PH / 2, fill="#fff", sw=0.15)
+    Tilted(0, HT, -OH / 2, OH / 2, sw=0.12, dash=True)
+    sz = [z for n, _, x, z in W.OpControls if n == "S2"][0]
+    Tilted(-34.7, -T, sz - 20, sz + 20, fill=MountFill["steel"], sw=0.15)
+    F.Dim((100, M.MidH[1] - 460), (100, M.TopH - P20 - 460), 2.5, "%s" % Mm(M.MemberGap), horizontal=False, size=1.7)
+    F.Dim((M.UpY[1] + 100, M.UpH[0] - 460), (M.UpY[1] + 100, M.UpH[1] - 460), 14.0, "%s" % Mm(M.UpH[1] - M.UpH[0]),
+          horizontal=False, size=1.7)
+    F.Text(-185 + 100, 606 - 460, "%s up" % (Mm(M.Tilt) + "°"), size=1.8)
+    Leader(sh, At(M.FrontY / 2, M.TopH + 8), (At(4, 0)[0], At(0, 452)[1]), "1, 2", anchor="start")
+    Leader(sh, At(y0 - 8, M.FootH), (At(-88, 0)[0], At(0, 338)[1]), "3, 4")
+    Leader(sh, At(y0 - 12, 530), (At(-52, 0)[0], At(0, 590)[1]), "PT630", anchor="start")
+
+
+def MountDetails(sh, x, y):
+    """Sections through a hanger and through the left foot, 1:1.25."""
+    s = 1.25
+    # hanger: u is Y from -45 to 6, v is h from 400
+    F = Flat(sh, x + 36, y + 42, s)
+    F.Box(-40, 6, -20, 46, fill=MountFill["cut"], sw=0.2)
+    F.Box(-20 - W.SlotDepth, 6, -20 - W.SlotLip, 46, fill="#fff", sw=0.12)
+    F.Box(-20, 0, 0, 20, fill=MountFill["old"], sw=0.2)
+    F.Box(-13, 20 - W.SlotDepth, -7, 20, fill="#fff", sw=0.0)
+    F.Box(-15.5, 20 - W.SlotDepth, -4.5, 20 - W.SlotLip, fill="#fff", sw=0.12)
+    F.Box(-20, 20, 0, 20 + M.AngleT, fill=MountFill["steel"], sw=0.2)
+    F.Box(-20, 20, -20 + M.AngleT, 20 + M.AngleLeg, fill=MountFill["steel"], sw=0.2)
+    kw, _, kt = M.A("KitNut")
+    F.Box(-10 - kw / 2, 20 - W.SlotLip - kt, -10 + kw / 2, 20 - W.SlotLip, fill="#ddd", sw=0.15)
+    F.Box(-20 - W.SlotLip - kt, 32, -20 - W.SlotLip, 42, fill="#ddd", sw=0.15)
+    F.Box(-12.5, 20 + M.AngleT - 8, -7.5, 20 + M.AngleT, fill=MountFill["screw"], sw=0.1)
+    F.Box(-14.25, 20 + M.AngleT, -5.75, 25 + M.AngleT, fill=MountFill["screw"], sw=0.1)
+    v = 20 + M.HangerUpHole
+    F.Box(-20 + M.AngleT - 8, v - 2.5, -20 + M.AngleT, v + 2.5, fill=MountFill["screw"], sw=0.1)
+    F.Box(-20 + M.AngleT, v - 4.75, -20 + M.AngleT + 2.75, v + 4.75, fill=MountFill["screw"], sw=0.1)
+    sh.Text(x, y, "Hanger (1:1.25)", size=2.2, weight="bold")
+    F.Dim((-20, 0), (-10, 0), -3.5, "10", size=1.6)
+    F.Dim((0, 20), (0, v), 3.0, Mm(M.HangerUpHole), size=1.6, horizontal=False)
+    F.Text(-33, 3, "upright", size=1.5)
+    F.Text(-10, 3, "top member", size=1.5)
+    G = Flat(sh, x + 36, y + 71, s)
+    G.Box(-20, -10, 0, 10, fill=MountFill["old"], sw=0.2)
+    G.Box(-20 + W.SlotLip, -5.5, -20 + W.SlotDepth, 5.5, fill="#fff", sw=0.12)
+    G.Box(-20, -3, -20 + W.SlotLip, 3, fill="#fff", sw=0.0)
+    G.Box(-40, -9, -20, 14, fill=MountFill["cut"], sw=0.2)
+    G.Box(-40 - M.PadT, -9, -40, 9, fill=MountFill["steel"], sw=0.2)
+    lw, ll, lt = M.LongNut
+    G.Box(-20 + W.SlotLip, -lw / 2, -20 + W.SlotLip + lt, lw / 2, fill=MountFill["steel"], sw=0.15)
+    G.Box(-40 - M.PadT, -2.5, -15, 2.5, fill=MountFill["screw"], sw=0.1)
+    G.Box(-50 , -4.25, -40 - M.PadT, 4.25, fill=MountFill["screw"], sw=0.1)
+    sh.Text(x, y + 53, "Foot, left (1:1.25)", size=2.2, weight="bold")
+    G.Text(-22, -14, "pad, upright, middle member with long nut", size=1.6)
+
+
+def MountRows():
+    where = {"Upright": "2020; %s5.5 through at %s from the bottom end; %s6.6 across at %s and %s: take both from the drilled PT630"
+             % (W.Dia, Mm(M.FootH - M.UpH[0]), W.Dia, Mm(M.CrossH[0] - M.UpH[0]), Mm(round(M.CrossH[1] - M.UpH[0], 1))),
+             "Crossbar": "2020; both ends tapped M6, 20 deep",
+             "Hanger": "aluminum angle 1 x 1 x 1/8 in, sharp corners; one leg cut to %s; %s%s hole in it, %s5.5 in the other"
+             % (Mm(M.HangerFlat), W.Dia, Mm(M.LockHole), W.Dia),
+             "Pad": "steel bar %s x %s; %s5.5 in the middle" % (Mm(M.PadS), Mm(M.PadT), W.Dia),
+             "Long nut": "steel bar %s x %s; tapped M5 in the middle" % (Mm(M.LongNut[0]), Mm(M.LongNut[2]))}
+    rows = [["Part", "Qty", "Cut length, mm (in)", "Made from"]]
+    for n, _, q, L in M.CutList:
+        rows.append([n, str(q), MmIn(L), textwrap.wrap(where[n], 52)])
+    rows.append(["Tilt mount", "1", "bought", ["Peerless PT630, sheet LIT-1284 (2019); drill two",
+                                              "%s5.5 holes %s to the left of its own two" % (W.Dia, Mm(-M.ExtraHoleX))]])
+    rows.append(["Plug carrier", "1", "print, PETG", ["13-31, lying on its left end; no supports"]])
+    return rows
+
+
+def MountScrewRows():
+    return [["Screw or nut", "Qty", "Where"],
+            ["M5 x 8", "2", "lock screws 1, 2: hanger to the top member"],
+            ["M5 x 30", "2", "lock screws 3, 4: pad, upright, middle member"],
+            ["M5 x 8 button", "2", "hanger to upright (3 mm key)"],
+            ["M6 x 40", "4", "uprights to crossbars; washer 12 x 1.6"],
+            ["M5 x 8", "2", "PT630's own holes; washer 15 x 1.2"],
+            ["M5 x 8", "2", "PT630's drilled holes; washer 10 x 1"],
+            ["M4 x 8, nut", "4", "PT630 to the spines (page 5); its 1 mm washer"],
+            ["M5 x 10 flat", "2", "plug carrier, from below"],
+            ["M5 x 6", "1", "left stop; washer 10 x 1"],
+            ["M5 kit nut", "9", "slid in from the ends: steps 1 and 3"],
+            ["M5 drop-in nut", "3", "top member's top slot: step 2"],
+            ["Strap", "4", "plugs; slots %s x %s" % (Mm(M.StrapW), Mm(M.StrapH))]]
+
+
+def BuildMount():
+    sh = NewSheet(7, "sliding mount", "#438", "2026-12-27", "build_panel_mount.py")
+    s = 3.7
+    sh.Text(Margin, 25.0, "Front, panel at the right end, D = 0 (1:%s)" % s, size=TitleS, weight="bold")
+    MountFront(sh, Margin + 70.0, 71.0, s)
+    sh.Text(157.0, 25.0, "From the right (1:%s)" % s, size=TitleS, weight="bold")
+    MountSide(sh, 185.0, 71.0, s)
+    MountDetails(sh, 224.0, 27.0)
+    y = 116.0
+    sh.Text(Margin, y, "Parts: NOT FOR CUTTING yet", size=TitleS, weight="bold")
+    yb = A.Table(sh, Margin, y + 1.6, [17.0, 7.0, 21.0, 57.0], MountRows(), size=1.95, lead=2.5, aligns=["l", "r", "l", "l"])
+    yb = NoteBox(sh, Margin, yb + 2.0, 102.0, "READ BEFORE CUTTING", [
+        "Front middle member raised to h %s to %s: today it is lower. Set the gap between the two front members to %s, "
+        "%s%s, with a block." % (Mm(M.MidH[0]), Mm(M.MidH[1]), Mm(M.MemberGap), "±", M.GapPlay),
+        "Anything on the front top member between X 420 and 830. Bench height above the floor.",
+        "ASSUMED: PT630 sizes scaled from its sheet, plugs, light, corner plate, nuts, torques. All in the _checks.txt "
+        "file of 13-30.",
+        "Tighten M5 to %s Nm, M4 to 1, M6 to 5 (ASSUMED)." % Mm(M.A("Torque"))], size=2.0)
+    x2 = 115.0
+    sh.Text(x2, y, "Screws (socket head if not named)", size=TitleS, weight="bold")
+    yc = A.Table(sh, x2, y + 1.6, [20.0, 6.0, 48.0], MountScrewRows(), size=1.95, lead=2.5, aligns=["l", "r", "l"])
+    NoteBox(sh, x2, yc + 2.0, 74.0, "TO SLIDE THE PANEL: one 4 mm hex key", [
+        "Machine off, head at the rear. A second person holds the panel.",
+        "Use a long 4 mm hex key, no screwdriver with a thick shank: the plugs are just above it at screws 3 and 4.",
+        "Loosen screws 1 to 4 by one turn. Take none out: the panel then still hangs on the top member and leans a "
+        "little forward.",
+        "Slide. D is the way from the right end. Tighten all four to %s Nm." % Mm(M.A("Torque")),
+        "The key reaches screws 3 and 4 at D = %s. Elsewhere push the cable "
+        "aside or slide on." % ", ".join("%d to %d" % f for f in M.KeyFree()),
+        "Tilt the panel only at the right end.",
+        "Back to the right end before a storage tower is swapped."], size=2.0)
+    x3 = 192.0
+    sh.Text(x3, y, "Order of assembly", size=TitleS, weight="bold")
+    face = M.UpX[0] - P20 / 2                    # the left upright's left face at D = 0
+    pull, pullH = M.TestPull()
+    steps = [
+        "Middle member off. Slide in from its end: the long nut and one kit nut (front slot), two kit nuts (bottom slot). Refit "
+        "it, gap %s." % Mm(M.MemberGap),
+        "Three drop-in nuts into the top member's top slot. They sit loose until tight: hold them in line through the hole.",
+        "Drill the PT630's wall plate first. Its real holes set the uprights' cross holes. Kit nuts: back slot of each upright 1, "
+        "front slot of the right upright 2, of each crossbar 1. Join and square it.",
+        "Hangers on the uprights' backs, underside %s above the bottom end." % Mm(M.TopH - M.UpH[0]),
+        "PT630's wall plate, without its front plate, on the right upright and the crossbars.",
+        "Hang the frame on the top member. Push screws 1 and 2 back to pass the button heads. Pads under 3 and 4.",
+        "D = 0: right upright %s from the frame's corner plate. From the left upright's left face there: middle of the left stop "
+        "%s to the left, left end of the plug carrier %s to the left. Carrier screws stay sunk."
+        % (Mm(round(M.A("CornerPlateX") - M.UpX[1] - P20 / 2, 1)), Mm(face - M.StopX), Mm(face - M.CarX[0])),
+        "Test without the panel: pull %s N straight back at h %s on the left upright. The foot nut must not move." % (Mm(pull), Mm(pullH)),
+        "Front plate on the spines (page 5). Two people hang the panel. Tilt it up to its end (%s%s, no reserve), lock the handle."
+        % (Mm(M.Tilt), "°"),
+        "Plugs, with straps: 1 light 24 V, 2 light signals, 3 E-stop loop, 4 the 5 V feed. USB and the screen's lead go "
+        "through the notch behind them. Lay every cable in a loop as drawn and tie it to the high crossbar, %s right of the left "
+        "upright's middle. Plug to tie %s; shelf to tie, for the three others, %s. The clip for the tie is not designed. No cable may move forward. Try it at both ends."
+        % (Mm(M.TieX - M.UpX[0]), LoopSpan(0, 4), LoopSpan(4, 7))]
+    yy = y + 4.6
+    for i, t in enumerate(steps):
+        lines = textwrap.wrap(t, 71)
+        sh.Text(x3, yy, "%d" % (i + 1), size=2.0, weight="bold")
+        sh.Lines(x3 + 4.0, yy, lines, size=2.0, lead=2.6)
+        yy += len(lines) * 2.6 + 0.9
+    return sh
+
+
 def Build():
     with PanelView():
-        return [BuildExploded(), BuildTables(), BuildSteps12(), BuildStep3(), BuildSteps456(), BuildFinal()]
+        return [BuildExploded(), BuildTables(), BuildSteps12(), BuildStep3(), BuildSteps456(), BuildFinal(),
+                BuildMount()]
 
 
 def SvgName(page):
@@ -1181,7 +1471,7 @@ def SvgName(page):
 
 
 Titles = ["exploded view", "parts and fasteners", "cradle and display", "bracket (step 3)", "frame, controls and mount",
-          "final check"]
+          "final check", "sliding mount"]
 
 
 def CheckPdf(pdf):
@@ -1215,7 +1505,14 @@ def CheckPdf(pdf):
         if "%s (display" % Mm(o) not in t6:
             raise ValueError("page 6 does not read back the bezel overlap %s" % Mm(o))
     if "#438" not in doc[4].get_text() or "#438" not in t6 or "#438" not in t2:
-        raise ValueError("pages 2, 5 and 6 do not read back the tilt bracket's issue, #438")
+        raise ValueError("pages 2, 5 and 6 do not read back the mount's issue, #438")
+    t7 = doc[6].get_text()
+    for n, _, _, L in M.CutList:
+        if "%s (%s)" % (Mm(L), W.Inch32(L)) not in t7:
+            raise ValueError("page 7 does not read back the %s's %s mm" % (n, Mm(L)))
+    for want in ("NOT FOR CUTTING", "Machine off", "one turn", "right end before", "%s Nm" % Mm(M.A("Torque"))):
+        if want not in t7:
+            raise ValueError("page 7 does not read back %r" % want)
     return doc.page_count
 
 

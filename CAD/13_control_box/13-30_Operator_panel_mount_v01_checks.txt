@@ -1,0 +1,152 @@
+Checks of 13-30_Operator_panel_mount_v01
+NOT FOR CUTTING: these numbers are ASSUMED
+  BracketHoleIn  10.0               hole of the kit's cast bracket from its inside corner; only for the test that rules it out. To do: not used
+  CornerPlateX   831.6              left edge of the frame's right front corner plate, from photos. To do: measure
+  DropNut        (8.0, 12.0, 3.8)   drop-in M5 nut for the top member's top slot, whose ends are closed: width, length, thickness. Such nuts sit loose in this rail until they are tight. To do: try one first, then measure it
+  Friction       0.2                friction of screw threads and of aluminum on aluminum. To do: bench test
+  KitNut         (10.0, 10.0, 3.2)  the bracket kit's slide-in M5 nut: width, length, thickness. To do: measure one
+  LightD         70.0               the status light's foot, larger than the usual 50 to 60. To do: measure the light
+  LightH         334.0              the status light's height. To do: measure the light
+  MassKg         4.8                panel, mount and status light. To do: weigh the panel
+  MemberX        (-168.2, 873.6)    the front members' ends, from the scan (18-01). To do: not critical
+  MiddleTopH     355.0              front middle member raised to h 335 to 355 (ADR-0015); today it is lower. To do: raise it, then measure
+  PlugCableD     7.5                the thickest cable at the plugs, 5 x 22 AWG continuous flex. To do: measure them
+  PlugLargeD     20.0               GX16 inline pair, outside. To do: measure the first pair
+  PlugLargeL     65.0               GX16 inline pair, mated, without strain reliefs. To do: measure the first pair
+  PlugSmallD     16.0               GX12 inline pair, outside. To do: measure the first pair
+  PlugSmallL     55.0               GX12 inline pair, mated, without strain reliefs. To do: measure the first pair
+  PushN          200.0              a hard hit on the E-stop, N. To do: -
+  Torque         2.0                tightening torque of the four lock screws, Nm. To do: bench test
+The tilt mount (Peerless PT630) is the version of sheet LIT-1284 rev 1. Scaled off its drawing: AdapterT 2.1, AdapterW 29.1, FlangeT 1.9, FlangeX 41.8, HandleX 81.3, HeadD 11.0, HeadX 51.8, HoleD 7.3, HoleLowW 0.2, HoleTopW 63.6, HubD 16.1, LeverL 46.6, LeverW 10.5, NutX 34.0, PivotV 38.1, SlotL 18.3, UpperV 35.9, UpperW 48.0, WallT 2.2, WallTopW 76.3, WallW 82.0
+
+Loads (calculated, no test):
+  E-stop S2 stands at X 658, Y -197, h 569. A push of 200 N on it pulls 488 N on the left foot's nut.
+  2 Nm on an M5 clamps about 2000 N. A maker of 6 mm slot nuts allows 2.5 Nm on M4, about 3125 N
+  (Bosch Rexroth, catalog 8981 500 201, 12/09, page 4-1). No maker's load for an M5 nut in this rail was found.
+  Four screws hold 1600 N against sliding (friction 0.2).
+  200 N sideways on S2 turns the tilt mount with 31 Nm. Its two own screws alone would carry 1574 N each, with the two
+  drilled holes the left pair carries about 426 N each.
+PASS  the push on S2 pulls less than the foot screw clamps: 488 of 2000 N
+PASS  a sideways push of 200 N cannot slide the mount: 1600 N held
+  All four lock screws loose: 47 N, 160 in front of the hangers at most, pull 101 N forward on lock screws 1 and 2 and press
+  the feet against the middle member. The screws' play in hole and slot lets the panel lean forward by 0.8 degrees.
+  The hangers' two button screws carry the weight by friction: 800 N hold 47 N.
+PASS  loose, the two top lock screws hold the panel by a tenth of what they take in shear, or less
+PASS  the hangers cannot slip down the uprights: 10 times the weight or more
+  Bench test: 330 N straight back at h 556 on the left upright turns the mount as 300 N at S2 does.
+PASS  the tilt mount's screws keep half of their clamping force
+
+Screws into slot nuts: past the slot face, 3 threads or more in the nut, 0.5 short of the slot's floor
+PASS  M5 x 8, 2 pieces, lock screw 1, 2: hanger to top member: 4.83 (4.20 to 5.50)
+PASS  M5 x 30, 2 pieces, lock screw 3, 4: pad, upright, middle member: 5.00 (4.20 to 5.50)
+PASS  M5 x 8, 2 pieces, hanger to upright (button head): 4.83 (4.20 to 5.50)
+PASS  M5 x 8, 2 pieces, tilt mount's own holes to right upright: 4.60 (4.20 to 5.50)
+PASS  M5 x 8, 2 pieces, tilt mount's drilled holes to crossbars: 4.80 (4.20 to 5.50)
+PASS  M4 x 8, 4 pieces, tilt mount's front plate to panel spines: 4.90 (3.90 to 5.50)
+PASS  M5 x 10, 2 pieces, plug carrier (countersunk): 4.70 (4.20 to 5.50)
+PASS  M5 x 6, 1 pieces, left stop: 5.00 (4.20 to 5.50)
+PASS  M6 x 40, 4 pieces, upright to crossbar end: 18.4 deep in the M6 thread
+PASS  the long nut (3 thick) holds 3.8 threads
+PASS  one turn back, a top lock screw still holds its nut
+PASS  counter-test, must be caught: a pad 3 thick under the M5 x 30
+
+Overlaps
+PASS  the mount's own parts: none
+PASS  plug carrier, stop and their screws, with the members and plugs: none
+PASS  mount and panel 13-10 (tilt 5 up): none
+PASS  mount and the room for the display's plugs: none
+PASS  status light: none
+PASS  at D = 0, all that slides with all that stays: none
+PASS  at D = 125, all that slides with all that stays: none
+PASS  at D = 225, all that slides with all that stays: none
+
+Slide
+PASS  every 2.5 mm from D = -5 to 225: none
+PASS  right stop: 5.6 from the Hanger_right to the corner plate at D = 0
+PASS  counter-test, must be caught: D = -6.1, past the right stop
+PASS  left stop: Hanger_left touches Stop_washer at D = 225 (0.00)
+PASS  counter-test, must be caught: D = 226, past the left stop
+PASS  the uprights pass 2.0 over the carrier's shelf
+PASS  with the gap of 45 between the front members off by 0.75, all that the foot screws' holes allow, the uprights still clear the shelf
+PASS  pads and foot screws pass 2.0 from the carrier
+      least gap of anything that slides to the carrier or its plugs: 1.4 (Upright_left to Plug_carrier at D = 0)
+PASS  counter-test, must be caught: a plug carrier 10 higher, at D = 50
+PASS  counter-test, must be caught: plugs in front of a carrier plate at Y -82
+
+Cables between the plugs and the tie on the high crossbar (X 700 at D = 0)
+PASS  every 12.5 mm of the slide they meet nothing, and not each other: none
+PASS  the lengths on page 7 of the drawing are the ones of the solids
+PASS  each keeps its length over the slide (0.000)
+PASS  D = 0: 0.5 to the parts (Ref_loop_7 to Plug_carrier), 0.5 between cables (Ref_loop_5 to Ref_loop_6)
+      5.2 to what slides (Ref_loop_4 to Upright_left)
+      outer box 496.4 to 700.0, -80.5 to -42.5, 350.0 to 541.1
+PASS  D = 125: 0.5 to the parts (Ref_loop_7 to Plug_carrier), 0.5 between cables (Ref_loop_5 to Ref_loop_6)
+      5.2 to what slides (Ref_loop_4 to Upright_left)
+      outer box 433.9 to 651.9, -80.5 to -42.5, 350.0 to 541.1
+PASS  D = 225: 0.5 to the parts (Ref_loop_7 to Plug_carrier), 0.5 between cables (Ref_loop_5 to Ref_loop_6)
+      2.3 to what slides (Ref_loop_4 to PT630_wall_plate)
+      outer box 383.9 to 651.9, -80.5 to -42.5, 350.0 to 541.1
+PASS  status light, 24 V, 7.5 thick: least bend radius 30.0, lanes at Y -75.1, h 444 and 504, 295 long from plug or shelf to tie
+PASS  status light, signals, 7.5 thick: least bend radius 30.0, lanes at Y -66.0, h 444 and 504, 328 long from plug or shelf to tie
+PASS  E-stop loop, 7.5 thick: least bend radius 30.0, lanes at Y -57.5, h 444 and 504, 287 long from plug or shelf to tie
+PASS  5 V feed, 7.5 thick: least bend radius 30.0, lanes at Y -49.0, h 444 and 504, 313 long from plug or shelf to tie
+PASS  Mega USB, 8.0 thick: least bend radius 32.0, lanes at Y -52.5, h 392 and 531, 405 long from plug or shelf to tie
+PASS  sensor hub USB, 8.0 thick: least bend radius 32.0, lanes at Y -52.5, h 401 and 522, 394 long from plug or shelf to tie
+PASS  screen 12 V, 8.0 thick: least bend radius 32.0, lanes at Y -52.5, h 410 and 513, 384 long from plug or shelf to tie
+PASS  counter-test, must be caught: the first plan of cable 1, straight to the low crossbar at D = 225
+PASS  counter-test, must be caught: the first plan of cable 2, straight to the low crossbar at D = 225
+PASS  counter-test, must be caught: the first plan of cable 3, straight to the low crossbar at D = 225
+PASS  counter-test, must be caught: the first plan of cable 4, straight to the low crossbar at D = 225
+PASS  counter-test, must be caught: the first plan's cables against each other
+      The lines are ideal: sag, twist and the straps that keep the cables apart are not calculated.
+
+The box's way out (it needs h 321)
+PASS  lowest point of mount and panel: h 329.0 (Plug_carrier)
+
+Key room: 4 mm hex key, panel on, status light on
+PASS  D = 0, Key_1_short_arm: none
+PASS  D = 0, Key_1_long_arm: none
+PASS  D = 0, Key_2_short_arm: none
+PASS  D = 0, Key_2_long_arm: none
+PASS  D = 0, Key_3_front: none
+PASS  D = 0, Key_4_front: none
+PASS  D = 125, Key_1_short_arm: none
+PASS  D = 125, Key_1_long_arm: none
+PASS  D = 125, Key_2_short_arm: none
+PASS  D = 125, Key_2_long_arm: none
+PASS  D = 125, Key_3_front: none
+PASS  D = 125, Key_4_front: none
+PASS  D = 225, Key_1_short_arm: none
+PASS  D = 225, Key_1_long_arm: none
+PASS  D = 225, Key_2_short_arm: none
+PASS  D = 225, Key_2_long_arm: none
+PASS  D = 225, Key_3_front: none
+PASS  D = 225, Key_4_front: none
+PASS  counter-test, must be caught: a socket head on the upright's leg of the hanger, in the way of the key for lock screw 1
+PASS  key for the drilled holes' screws, front plate off: 3.7 from the PT630_screw_left_low, with 1 of air in the key
+PASS  the handle can turn a full circle: 2.9 to the Panel_Display
+      a leg or a cable stands in front of a foot screw, except at D = 0 to 4, 64 to 70, 95 to 162, 222 to 225
+PASS  both foot screws can be reached at D = 0, 125 and 225
+PASS  lock screw 1 can go in past the hanger's button head, pushed 0.5 back in its 6 hole: none
+PASS  counter-test, must be caught: the same screw held in the middle of its hole
+PASS  counter-test, must be caught: the kit's cast bracket with holes 10 from the corner, two socket heads
+PASS  counter-test, must be caught: the same with a button head on the upright
+
+Tilt (the PT630 goes 5 up and 15 down)
+PASS  D = 0: the panel can tilt from 5 up to 15.0 down, the mount's end
+      D = 125: the panel can tilt from 5 up to 2.5 down
+      D = 225: the panel can tilt from 5 up to 2.5 down
+PASS  at 5 up the tilt mount stands at its end, and S2 (h 569) is above the pivot (h 462.8): a push on S2 goes into that end, not into the handle's clamp
+      ASSUMED, from sizes scaled off the sheet: the middle of the front plate stands 38.1 + 12.9 cos 5 - 29.1 sin 5 = 48.5
+      in front of the uprights. The first plan had 56 (a block 53 deep and ArmPlate, 3), so the panel is 7.5 closer.
+      5 up is the end of the PT630's travel. There is no reserve.
+PASS  the panel's middle: X 816.0, Y -170.2, h 500.1
+
+Outer boxes at D = 0 (X, Y, h)
+  mount with tilt mount  640.4 to 897.3, -98.2 to 0.0, 336.0 to 566.0
+  plug carrier           567.0 to 659.0, -67.0 to 0.0, 329.0 to 404.0
+  plugs                  570.0 to 656.0, -85.1 to -51.5, 321.0 to 414.0
+  panel 13-10            612.0 to 1020.0, -200.7 to -78.5, 379.4 to 613.9
+  tilt mount's handle    848.0 to 897.3, -84.0 to -67.9, 464.2 to 518.9
+
+83 checks and counter-tests, 0 failed

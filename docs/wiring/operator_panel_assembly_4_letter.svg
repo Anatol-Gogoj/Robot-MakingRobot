@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="11in" height="8.5in" viewBox="0 0 279.4 215.9">
-<title>RMR operator panel assembly, page 4 of 6</title>
+<title>RMR operator panel assembly, page 4 of 7</title>
 <style>
 text{font-family:Arial,Helvetica,sans-serif;fill:#000}
 path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
@@ -191,7 +191,7 @@ path,line{fill:none;stroke-linecap:butt;stroke-linejoin:miter}
 <path d="M214.18 147.64 L212.98 148.06 L212.98 147.22 Z" style="fill:#000" stroke="none"/>
 <text x="8" y="14.2" font-size="4.4" font-weight="bold">RMR operator panel assembly: bracket (step 3) and section A-A</text>
 <text x="8" y="207.5" font-size="2">Sheet 8, operator panel assembly. US Letter, landscape, print at 100 %. Millimetres, inches in brackets for the shop. Drawn 2026-12-07, issue #437, from tools/draw_operator_panel_assembly.py (numbers from draw_wiring.py's Op* layout and build_operator_panel.py).</text>
-<text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 4 of 6</text>
+<text x="271.4" y="207.7" font-size="3.2" text-anchor="end" font-weight="bold">Page 4 of 7</text>
 <text x="8" y="26" font-size="2.9" font-weight="bold">3  Fit the bracket over the display</text>
 <text x="10.7" y="56.76" font-size="2.6" text-anchor="middle" font-weight="bold">5</text>
 <text x="8" y="124.5" font-size="2.15">-</text>
