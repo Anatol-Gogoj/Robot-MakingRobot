@@ -1,6 +1,6 @@
 # Belt storage towers (CAD group 15)
 
-**State: PARKED since 2026-12-11.** Do not print, cut or order anything here. The plan for storage is the X1 tower in [`19_x1_tower/`](../19_x1_tower/).
+**State: PARKED since 2026-12-11.** Do not print, cut or order anything here. The plan for storage is the X1P tower in [`19_x1p_tower/`](../19_x1p_tower/).
 
 These are two belt-driven towers that would store the masks and the filter cartridges. They stay here as the fallback ([ADR-0040](../../docs/adr/0040-x1-forklift-tower-replaces-the-belt-towers.md)).
 

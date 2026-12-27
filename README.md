@@ -25,7 +25,7 @@ Start there. It holds only the open tasks.
 | an old CAD file, by its old name | [`CAD/90_superseded/README.md`](CAD/90_superseded/README.md) |
 | to control the machine | [`ui/RMR_Touch.html`](ui/RMR_Touch.html) (operation) or [`ui/RMR_Controller.html`](ui/RMR_Controller.html) (tuning), in Chrome or Edge. See [Using the Machine](#using-the-machine) |
 | the wiring diagram | [`docs/wiring/wiring_schematic_legal.pdf`](docs/wiring/wiring_schematic_legal.pdf). It shows the planned control box. The pins are in [`PIN_MAP.md`](docs/wiring/PIN_MAP.md) |
-| how masks and cartridges will be stored | [`docs/storage/X1_TOWER.md`](docs/storage/X1_TOWER.md) |
+| how masks and cartridges will be stored | [`docs/storage/X1P_TOWER.md`](docs/storage/X1P_TOWER.md) |
 | to build and flash the firmware | [Building and Uploading](#building-and-uploading) |
 | what to buy | [`docs/BOM_PURCHASE_2026-12-08.xlsx`](docs/BOM_PURCHASE_2026-12-08.xlsx). Order only the lines with the status `to buy`. [`docs/README.md`](docs/README.md) explains the others |
 | any other document | [`docs/README.md`](docs/README.md), one line per document |
@@ -37,11 +37,12 @@ Start there. It holds only the open tasks.
 |---|---|
 | **On the machine** | gantry, Gripper-A, syringe with its adapter, spin coater, UV lamp, solenoid valve |
 | **Built, not in service** | operator panel |
-| **Being built or tested** | control box, filter cartridge and stamping mask |
+| **Being built or tested** | control box, filter cartridge and stamping mask, hand-moved prototype of the X1P storage tower (not put together yet) |
 | **Designed, not built** | Gripper-B, new catch basin and lid argon diffuser, syringe tip cap, head camera |
-| **Concept** | X1 forklift tower, which will store the masks |
+| **Concept** | powered X1P forklift tower, which will store the masks and cartridges |
+| **Earlier concept** | X1 forklift tower. Do not print or cut it |
 | **Paused** | enclosure |
-| **Parked** | the two belt storage towers, the fallback for X1. Do not print or order them |
+| **Parked** | the two belt storage towers, the fallback for X1P. Do not print or order them |
 
 ## Repository Structure
 
@@ -76,7 +77,8 @@ Robot-MakingRobot/
 │   ├── 16_head_interface/           # The space each head needs, and the head camera holder
 │   ├── 17_enclosure/                # Acrylic skin and tent around the machine
 │   ├── 18_machine_assembly/         # The whole machine
-│   ├── 19_x1_tower/                 # X1 forklift tower, the plan for storage (concept)
+│   ├── 19_x1p_tower/                # X1P, the printable forklift tower, the plan for storage (prototype)
+│   ├── 19_x1_tower/                 # X1 forklift tower, the earlier concept
 │   ├── 20_gripper_b/                # Gripper-B, the next head
 │   │   └── R210_redesign/           # Gripper-B's source files, by Wonjin Kim
 │   └── 90_superseded/               # Old versions, do not use
@@ -90,7 +92,7 @@ Robot-MakingRobot/
 │   ├── layout/                      # Plan for the folders of this repository, and the CAD naming rules
 │   ├── sensors/                     # USB sensor hub and head camera (not built)
 │   ├── spincoater/                  # Spin coater contract, ODrive settings, connector pinout
-│   ├── storage/                     # X1 tower (the plan) and the belt towers (parked)
+│   ├── storage/                     # X1P tower (the plan), X1 (earlier concept) and the belt towers (parked)
 │   ├── wiring/                      # Wiring diagrams, cut files, parts list, PIN_MAP.md
 │   └── BOM_*                        # Purchase lists
 ├── archive/
