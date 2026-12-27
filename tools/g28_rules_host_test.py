@@ -303,6 +303,22 @@ def Limits(head):
     return {"X": One("RMR_CARRIAGE_X_MAX") + PerHead("RMR_HEAD_X_OFFSET", 2), "Y": One("RMR_CARRIAGE_Y_MAX") + PerHead("RMR_HEAD_Y_OFFSET", 2), "Z": One("Z_MAX_POS")}
 
 
+def CheckGripperB():
+    """Gripper-B's own numbers against the machine. The cases take the limits from the same lines, so they cannot see a wrong one."""
+    adv = Read("Configuration_adv.h")
+    One = lambda name: float(re.search(r"^ *#define %s +([\d.]+)" % name, adv, re.M)[1])
+    rules = [("RMR_HEAD_X_OFFSET", PerHead("RMR_HEAD_X_OFFSET", 2), -20, -1, "the adapter hangs the head to the left"),
+             ("RMR_HEAD_Y_OFFSET", PerHead("RMR_HEAD_Y_OFFSET", 2), 20, 40, "the adapter hangs the head about 30 forward"),
+             ("RMR_X_SWITCH_SHIFT", One("RMR_X_SWITCH_SHIFT"), 20, 40, "less, and the head meets the frame's left side (#545)"),
+             ("RMR_CARRIAGE_X_MAX", One("RMR_CARRIAGE_X_MAX"), 700, 770, "770 is the right end"),
+             ("RMR_CARRIAGE_Y_MAX", One("RMR_CARRIAGE_Y_MAX"), 140, 175, "the head meets the front rail at 176"),
+             ("Z_MAX_POS", One("Z_MAX_POS"), 10, 40, "deeper, and the pad comes near the closed lid. #222 changes this line"),
+             ("RMR_LID_CLEAR_Z", PerHead("RMR_LID_CLEAR_Z", 2), 0.1, 0.5, "the top of travel only. #222 changes this line")]
+    for name, value, low, high, why in rules:
+        if not low <= value <= high:
+            sys.exit("FAIL: Gripper-B: %s is %g, not %g to %g: %s" % (name, value, low, high, why))
+
+
 def Native(line, off):
     """A line of a case with its carriage Y as the head reads it."""
     at = re.match(r"AT (\S+) (\S+) (.*)", line)
@@ -320,7 +336,11 @@ def Program(build):
     if not (off == 0 if head == 1 else 20 <= off <= 40):
         sys.exit("FAIL: %s: RMR_HEAD_Y_OFFSET is %g" % (build, off))
     out = Head.replace("@CONFIG@", Config(head, switch, place))
-    out += "".join('static_assert(float(%s) == float(%r), "%s is another head\'s");\n' % (n, v, n) for n, v in (("RMR_HEAD_Y_OFFSET", off), ("RMR_LID_CLEAR_Z", clear)))
+    must = {"RMR_HEAD_Y_OFFSET": off, "RMR_LID_CLEAR_Z": clear, "X_MIN_POS": 0, "Y_MIN_POS": off, "Z_MIN_POS": 0}
+    if head == 2:   # X homes to its switch, so its minimum is where the switch stands, as the head reads it
+        CheckGripperB()
+        must["X_MIN_POS"] = float(re.search(r"^ *#define RMR_X_SWITCH_SHIFT +([\d.]+)", Read("Configuration_adv.h"), re.M)[1]) + PerHead("RMR_HEAD_X_OFFSET", 2)
+    out += "".join('static_assert(float(%s) == float(%r), "%s is not this head\'s");\n' % (n, v, n) for n, v in must.items())
     out += "namespace syringe_guard {" + guard.split("namespace syringe_guard {")[1].split("#endif // RMR_SYRINGE_GUARD")[0]
     out += "namespace rmr_guards {\nenum class Block : uint8_t { None, Stopped, ZCrash, ZNotHomed, HeadLow };\n"
     for f in ("  static float headZ(", "  Block check(", "  static void printWhy(", "  bool lidMayOpenForHoming(", "  bool refusesXYHome("):
