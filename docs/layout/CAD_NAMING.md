@@ -16,12 +16,13 @@ The partner head-CAD repo that shares the ID space names its print files `ID_Par
 
 ### Process tokens
 
-Every FFF print is on the 0.4 mm nozzle except PET-CF, which is printed on the 0.6 mm nozzle (owner, 2026-11-28). That includes the stencil masks of groups 7 and 8: their 0.1 mm first layer prints on the 0.4 mm nozzle.
+Every FFF print is on the 0.4 mm nozzle except PET-CF, which is printed on the 0.6 mm nozzle (owner, 2026-11-28). That includes the stencil masks of groups 7 and 8: their 0.1 mm first layer prints on the 0.4 mm nozzle. X1P's PET-CF parts are the exception: 0.4 mm hardened steel nozzle (owner, 2026-12-26).
 
 | Token | Use |
 | --- | --- |
 | `N0.4_PLA`, `N0.4_PETG`, `N0.4_ASA` | FFF prints on the 0.4 mm nozzle |
 | `N0.6_PET-CF` | PET-CF prints |
+| `N0.4_PET-CF` | X1P's PET-CF prints |
 | `N0.4` alone | FFF on the 0.4 mm nozzle, material open |
 | `cast_Ecoflex-00-10` | silicone cast in a printed mold (the Gripper-B pad, group 14) |
 | `laser` (`laser_engrave` for an engrave layer) | laser-cut parts, and every profile-cut sheet part, SendCutSend metal included |

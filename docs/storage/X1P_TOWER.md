@@ -52,7 +52,7 @@ State on 2026-12-26.
 | Printed and tried | the step 1 test pieces in PLA, and the groove gauge 19-90 and one fit block 19-86 also in PET-CF. They set the fits. The hold-down wires and the link plate of step 1 were not fitted, and the row of insert holes in the fit block was not tried |
 | Tried, one step 2 fit | the PET-CF fork rail slides well on the printed deck's rib (by feel, with a little wobble) |
 | Printed, not put together | the step 2 parts in PLA and PET-CF, except those in the next row |
-| Not made yet | the deck 19-91 v03 is not printed, and the acrylic sheet 19-69 is not cut. The sheet holds the base plate and the racks' combs. An earlier deck, v02, was printed, but no insert goes into its pinion pockets |
+| Released, not made yet | the deck 19-91 v03 is not printed, and the acrylic sheet 19-69 is not cut. The sheet holds the base plate and the racks' combs. An earlier deck, v02, was printed, but no insert goes into its pinion pockets |
 | Not run | all step 2 tests, A to I |
 | Not printed, not tested | masks on the fork or in a rack |
 | Design on paper | step 3. Nothing of it is ordered |
