@@ -1,0 +1,38 @@
+pinion -0.05 per flank: overlap with the rack over one tooth                 0.00000 mm3, gap 0.047         ok
+pinion -0.05: overlap with lane, bearings, screw                             0.0000                         ok
+pinion -0.10 per flank: overlap with the rack over one tooth                 0.00000 mm3, gap 0.094         ok
+pinion -0.10: overlap with lane, bearings, screw                             0.0000                         ok
+pinion -0.15 per flank: overlap with the rack over one tooth                 0.00000 mm3, gap 0.141         ok
+pinion -0.15: overlap with lane, bearings, screw                             0.0000                         ok
+rail on the lane: overlap                                                    0.0000 mm3                     ok
+rail pushed 0.15 left: overlap with the lane                                 0.0000 mm3                     ok
+rail pushed 0.15 right: overlap with the lane                                0.0000 mm3                     ok
+rail lifted 0.35: overlap with the lane                                      0.0000 mm3                     ok
+rail lifted 0.9: a lip stops it                                              0.1425 mm3                     ok
+0.8 wire: force on the ledge, bending stress                                 0.97 N, 407 MPa                ok
+0.8 wire: force if the print is 0.2 off in height                            0.73 to 1.22 N                 ok
+0.8 wire, pressed: overlap with rail and lane                                0.000, 0.000 mm3               ok
+0.8 wire, pressed: its top stays 2.0 under a carried mask                    2.90                           ok
+0.8 wire at rest is over the ramp's low end                                  0.30 over                      ok
+0.6 wire: force on the ledge, bending stress                                 0.98 N, 658 MPa                ok
+0.6 wire: force if the print is 0.2 off in height                            0.73 to 1.22 N                 ok
+0.6 wire, pressed: overlap with rail and lane                                0.000, 0.000 mm3               ok
+0.6 wire, pressed: its top stays 2.0 under a carried mask                    3.10                           ok
+0.6 wire at rest is over the ramp's low end                                  0.30 over                      ok
+link plate in its pocket: overlap with rail, pinion                          0.0000                         ok
+insert pocket depth for a 6 long insert                                      7.00                           ok
+M4 x 16 thread in the insert, insert up against its ledge                    5.0                            ok
+screw tip above the lane's underside                                         2.0                            ok
+fit block: depth of its insert holes                                         8.0                            ok
+screw head under the link plate                                              0.80                           ok
+19-80_X1P_test_lane_v02_1pcs_N0.4                                            1 solid, 44 x 80 x 23.2, 33.8 cm3 ok
+19-81_X1P_test_fork_rail_v01_1pcs_N0.4_PET-CF                                1 solid, 15 x 100 x 5.2, 5.6 cm3 ok
+19-82_X1P_test_link_plate_v01_1pcs_N0.4_PET-CF                               1 solid, 23 x 18 x 1.6, 0.7 cm3 ok
+19-83_X1P_test_pinion_flank0.05_v01_1pcs_N0.4                                1 solid, 22 x 22 x 13.8, 2.5 cm3 ok
+19-84_X1P_test_pinion_flank0.10_v01_1pcs_N0.4                                1 solid, 22 x 22 x 13.8, 2.5 cm3 ok
+19-85_X1P_test_pinion_flank0.15_v01_1pcs_N0.4                                1 solid, 22 x 22 x 13.8, 2.5 cm3 ok
+19-86_X1P_test_fit_block_v01_1pcs_N0.4                                       1 solid, 62 x 42 x 9.0, 19.6 cm3 ok
+19-88_X1P_test_comb_printed_instead_of_acrylic_v01_1pcs_N0.4                 1 solid, 66 x 101 x 3.0, 10.6 cm3 ok
+19-89_X1P_test_groove_gauge_v01_1pcs_N0.4_PET-CF                             1 solid, 45 x 25 x 5.2, 5.5 cm3 ok
+all prints: 83 cm3, at most 106 g solid at 1.27 g/cm3
+ALL OK

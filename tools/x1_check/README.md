@@ -1,6 +1,9 @@
 # X1 storage tower: the checker and the BoM
 
-These tools are for the detailed design of the X1 forklift storage tower (`docs/storage/X1_TOWER.md`, ADR-0040):
+**X1 is an earlier concept.** The plan for storage is X1P (`docs/storage/X1P_TOWER.md`, ADR-0046), and its checks are in
+`tools/x1p/`.
+
+These tools were made for the detailed design of the X1 forklift storage tower (`docs/storage/X1_TOWER.md`, ADR-0040):
 they check its parts and price them. The concept in `CAD/19_x1_tower/` has its own checks. They design nothing. The tower's two
 subassemblies, A (fork, racks, integration) and B (cartridge lifts), build their geometry to `CONTRACT.md`
 and run these tools on it.

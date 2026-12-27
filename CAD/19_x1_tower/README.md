@@ -1,6 +1,6 @@
 # X1 forklift storage tower (CAD group 19)
 
-**State:** concept, and the plan for storage. **Do not print or cut from these files.** **Open first:** `19-00_X1_tower_v01_cycle.gif`, then `19-00_X1_tower_v01_assembly.step`.
+**State:** an earlier concept. The plan for storage is X1P, in [`19_x1p_tower/`](../19_x1p_tower/) ([ADR-0046](../../docs/adr/0046-x1p-printable-forklift-tower-replaces-x1.md)). **Do not print or cut from these files.** **Open first:** `19-00_X1_tower_v01_cycle.gif`, then `19-00_X1_tower_v01_assembly.step`.
 
 The tower stores the masks in two racks. A small fork, like a forklift, brings one mask at a time to the head.
 
