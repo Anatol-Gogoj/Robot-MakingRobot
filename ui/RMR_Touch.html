@@ -1578,7 +1578,8 @@ const GRIPPER_ONLY = ['fabGripOpen', 'fabGripClose', 'servo0Override', 'servo0Ov
 function headUiApply() {
   const lim = HEADS[HEAD].limits;
   ['X', 'Y', 'Z'].forEach(a => { document.getElementById('lim' + a).textContent = lim[a].join('–'); });
-  document.getElementById('limYNote').hidden = HEAD !== 'A';   // a place of the carriage, for the syringe at today's place
+  // The markup's note is for Gripper-A and the syringe at today's place. For Gripper-B the syringe guard's column rule is the limit.
+  if (HEAD === 'B') document.getElementById('limYNote').textContent = 'Left of X ' + SYRINGE.sideX + ' keep Y at ' + SYRINGE.columnY + ' or less (syringe guard).';
   ['stampForce', 'stampLiftZ'].forEach(id => { document.getElementById(id).max = lim.Z[1]; });
   if (gripperLocked()) GRIPPER_ONLY.forEach(id => {
     const el = document.getElementById(id);

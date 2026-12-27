@@ -8,7 +8,7 @@ Until #590 this text was part of `claude.md`. Gotchas are in [`docs/firmware/GOT
 
 ## Which head (#542)
 
-Both pages have one setting, `HEAD` (`'A'` or `'B'`), near the top of the main script. It must match `RMR_HEAD` in `Configuration_adv.h`. The table `HEADS` beside it holds the limits and the Y offset of a build for each head. The keep-out mirror, the syringe guard's Y limits, the place after a `G28`, the limits under the position readout and the maximum of the Stamp fields all come from it. Gripper-B also needs `SYRINGE.place` `'new'`. `ui/tests/keepout.test.mjs` compares all of this with the firmware's files, so the firmware and both pages change in one commit.
+Both pages have one setting, `HEAD` (`'A'` or `'B'`), near the top of the main script. It must match `RMR_HEAD` in `Configuration_adv.h`. The table `HEADS` beside it holds the limits and the Y offset of a build for each head. The keep-out mirror, the syringe guard's Y limits, the place after a `G28`, the limits under the position readout and the maximum of the Stamp fields all come from it. The note about Y beside the syringe there is the head's own: for Gripper-B it is built from the syringe guard's numbers. Gripper-B also needs `SYRINGE.place` `'new'`. `ui/tests/keepout.test.mjs` compares all of this with the firmware's files, so the firmware and both pages change in one commit.
 
 **With `HEAD` `'B'`:**
 

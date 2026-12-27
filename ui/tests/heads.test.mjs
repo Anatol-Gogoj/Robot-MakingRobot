@@ -99,7 +99,7 @@ const A = open('A'), B = open('B');
 
 console.log('\n1  Gripper-A: as before');
 ok('the limits text', same(['limX', 'limY', 'limZ'].map(i => A.el(i).textContent), ['0–770', '0–200', '0–186']), ['limX', 'limY', 'limZ'].map(i => A.el(i).textContent));
-ok('the text about Y above 150 shows', A.el('limYNote').hidden === false);
+ok('the text about Y above 150 stays as in the markup', A.el('limYNote').textContent === '' && /<span id="limYNote"><b>Y above 150 only on the right half/.test(readFileSync(FILE, 'utf8')), A.el('limYNote').textContent);
 ok('the Stamp fields go to 186', +A.el('stampForce').max === 186 && +A.el('stampLiftZ').max === 186, A.el('stampForce').max);
 ok('no control is locked', LOCKED_IDS.every(i => !A.el(i).disabled && !A.el(i).classList.contains('head-locked')));
 A.fresh();
@@ -115,7 +115,7 @@ ok('a program with M280 P0 runs', same(A.gcode(), ['M280 P0 S90', 'G1 Y0']), A.g
 
 console.log('\n2  Gripper-B: limits and sequences');
 ok('the limits text', same(['limX', 'limY', 'limZ'].map(i => B.el(i).textContent), ['16–760', '30–200', '0–40']), ['limX', 'limY', 'limZ'].map(i => B.el(i).textContent));
-ok('no text about Y above 150', B.el('limYNote').hidden === true);
+ok('its own text about Y beside the syringe, in place of the one about Y above 150', B.el('limYNote').textContent === 'Left of X 300 keep Y at 80 or less (syringe guard).', B.el('limYNote').textContent);
 ok('the Stamp fields go to 40', +B.el('stampForce').max === 40 && +B.el('stampLiftZ').max === 40, B.el('stampForce').max);
 ok('the syringe guard: beam and column at Y 80, the side at X 300, the new place', same([B.ev('SYRINGE.beamY'), B.ev('SYRINGE.columnY'), B.ev('SYRINGE.sideX'), B.ev('SYRINGE.place')], [80, 80, 300, 'new']), B.ev('SYRINGE'));
 B.fresh({ at: { X: 400, Y: 100, Z: 20 } });
