@@ -12,7 +12,7 @@
 # Before it draws a movement it compares what moves with everything else in every frame, and stops on any overlap. That
 # guards the pictures; the gaps are proven by tools/build_x1_tower.py and tools/check_x1_tower_motion.py.
 #
-# The head is the published envelope and the low parts of the head proposal (CAD/R210_redesign/09_head_proposal/).
+# The head is the published envelope and the low parts of the head proposal (CAD/20_gripper_b/R210_redesign/09_head_proposal/).
 # Cartridges in a stack are drawn as plain rings with the real outline. Colors are Paul Tol's.
 
 import math

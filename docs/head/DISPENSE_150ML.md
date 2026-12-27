@@ -57,10 +57,26 @@ retract = π·1.9²·2 / 1256.6 = **0.0180 mm of plunger** (29 microsteps at 160
 Strand pinch-off is viscous-dominated (Oh ≈ 100): t_v = η·D / (2σ) ≈ 1.19 s at η = 20 — too slow to
 wait out, hence a mechanical sever.
 
-Air ingestion is structural: the critical bore for buoyant counter-flow is
-D_crit = √(0.84·σ / (ρ·g)) = 1.62 mm, and the 3.8 mm tip is well above it, so air climbs at roughly
-4.5 mm/min. It is self-clearing only because each 5 mL dose flushes the 0.70 mL tip seven times over
-— hence the idle purge guard.
+Air ingestion is structural. In a vertical round tube a long bubble rises by itself only if
+ρ·g·r²/σ is above 0.842, where r is the tube's **radius** (F. P. Bretherton, "The motion of long
+bubbles in tubes", J. Fluid Mech. 10, 166-188, 1961). With σ = 32 mN/m and ρ = 1050 kg/m³, the values
+behind the figures above, r_crit = √(0.842·σ / (ρ·g)) = 1.62 mm, so the critical **diameter** is 3.24 mm.
+
+- **The 3.8 mm exit is only 17 % above it.** Air can climb in, but a resin with a surface tension above
+  about 44 mN/m would already stop it.
+- **A 2.5 mm exit insert is 23 % below it.** It should keep air from climbing in, unless the resin's surface
+  tension is under about 19 mN/m. It does not stop a drip that leftover pressure in the barrel pushes out.
+  This is a calculation, not a test: the insert test of issue #243 should come before the tip cap is built.
+- **What an insert costs.** A 5 mm long one raises R about 3 times, from 4.8 to about 15 × 10¹⁰ Pa·s/m³ at
+  η = 20. A 5 mL dose in 15 s then needs about 64 N instead of 20. The wait after the dose (3τ) rises from
+  0.5 s to about 1.5 s at η = 20, and from 0.7 s to about 2.3 s at η = 30. The default dwell of 2 s covers
+  the first, not the second.
+
+With today's exit, air climbs at roughly 4.5 mm/min (an older estimate, not checked again; surface tension
+would make it slower). The lower bound of the drain test in section 6, 0.05 mL/min, comes from this number.
+By Bretherton's law the climb is some 200 times slower (about 0.02 mm/min, an order of magnitude only), so a
+reading below 0.05 mL/min is not a fault. The air is self-clearing only because each 5 mL dose flushes the
+0.70 mL tip seven times over — hence the idle purge guard.
 
 ## 4. What each item became on this machine
 

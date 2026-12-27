@@ -1,6 +1,6 @@
 # Exports Gripper-B's head as one STEP that opens without unzipping (issue 590), and the meshes for its picture.
 #
-# Source: CAD/R210_redesign/09_head_proposal/HeadProposal_LobeHold.FCStd, Wonjin Kim's RMR 210 head v33 with the lobe
+# Source: CAD/20_gripper_b/R210_redesign/09_head_proposal/HeadProposal_LobeHold.FCStd, Wonjin Kim's RMR 210 head v33 with the lobe
 # ring, the arc feet and the cast press pad. The script takes the head's parts where they stand in that model and leaves
 # out the mask with its cartridge and the parts that the lobe ring and the feet replace. One part is exchanged: the lobe
 # ring is the resin print of 2-05P (sla_ring/), turned from its print frame into the head's frame and checked against
@@ -35,7 +35,7 @@ import cad_mesh as C
 
 V = FreeCAD.Vector
 Repo = os.path.dirname(Here)
-Proposal = os.path.join(Repo, "CAD", "R210_redesign", "09_head_proposal")
+Proposal = os.path.join(Repo, "CAD", "20_gripper_b", "R210_redesign", "09_head_proposal")
 HeadModel = os.path.join(Proposal, "HeadProposal_LobeHold.FCStd")
 RingPrint = os.path.join(Proposal, "sla_ring",
                          "2-05P_Ring_v27_lobes_lead-in_trim0_KC2fill_D6.16_R1_1pcs_SLA_ClearV5.step")

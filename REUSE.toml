@@ -5,7 +5,7 @@
 #   CERN-OHL-S-2.0    hardware design sources and their outputs: CAD, drawings, DXF, PDF, BoMs
 #   CC-BY-SA-4.0      documentation: Markdown files
 # Third-party files keep their own terms and are listed after the project's own mapping.
-# CAD/R210_redesign/ (issue #519) is Wonjin Kim's work under the same split, by the designer's agreement of 2026-12-11.
+# CAD/20_gripper_b/R210_redesign/ (issue #519) is Wonjin Kim's work under the same split, by the designer's agreement of 2026-12-11.
 # When several annotations match a file, the LAST one applies (REUSE 3.2), so the order matters:
 # broad areas first, then file types, then the vendored Marlin tree, then third-party files and exclusions.
 # The license texts are in LICENSES/. LICENSE at the repo root explains the split.
@@ -750,27 +750,27 @@ SPDX-FileCopyrightText = "ODrive Robotics Inc."
 SPDX-License-Identifier = "LicenseRef-NoLicense"
 
 # RMR 210 redesign (issue #519): the Gripper-B head, cassette and magazine CAD by Wonjin Kim, as credited in
-# CAD/R210_redesign/README.md. The designer agreed on 2026-12-11 to a copyleft license for all of that work in RMR (#520),
+# CAD/20_gripper_b/R210_redesign/README.md. The designer agreed on 2026-12-11 to a copyleft license for all of that work in RMR (#520),
 # so it is mapped like the rest of the hardware. The next four blocks set the scripts, the Markdown and the
 # archived BoM, and the head proposal that the project lead built on that head.
 [[annotations]]
-path = "CAD/R210_redesign/**"
+path = "CAD/20_gripper_b/R210_redesign/**"
 SPDX-FileCopyrightText = "2026 Wonjin Kim"
 SPDX-License-Identifier = "CERN-OHL-S-2.0"
 
 # The zipped v33 assembly STEP also contains the project lead's Gripper-A pad parts (Pad_Ecoflex,
 # Pad_base_v04, CAD/14_gripper_a 14-20 and 14-21).
 [[annotations]]
-path = "CAD/R210_redesign/00_assembly/**"
+path = "CAD/20_gripper_b/R210_redesign/00_assembly/**"
 SPDX-FileCopyrightText = [
     "2026 Wonjin Kim",
     "2026 Anatol Gogoj and contributors",
 ]
 SPDX-License-Identifier = "CERN-OHL-S-2.0"
 
-# The project lead's head proposal, built on Wonjin Kim's v33 head (CAD/R210_redesign/README.md).
+# The project lead's head proposal, built on Wonjin Kim's v33 head (CAD/20_gripper_b/R210_redesign/README.md).
 [[annotations]]
-path = "CAD/R210_redesign/09_head_proposal/**"
+path = "CAD/20_gripper_b/R210_redesign/09_head_proposal/**"
 SPDX-FileCopyrightText = [
     "2026 Anatol Gogoj and contributors",
     "2026 Wonjin Kim",
@@ -780,21 +780,21 @@ SPDX-License-Identifier = "CERN-OHL-S-2.0"
 # Scripts in the RMR 210 folder (the head proposal's build and drawing scripts) are code.
 [[annotations]]
 path = [
-    "CAD/R210_redesign/**/*.py",
-    "CAD/R210_redesign/**/*.FCMacro",
+    "CAD/20_gripper_b/R210_redesign/**/*.py",
+    "CAD/20_gripper_b/R210_redesign/**/*.FCMacro",
 ]
 SPDX-FileCopyrightText = "2026 Anatol Gogoj and contributors"
 SPDX-License-Identifier = "GPL-3.0-or-later"
 
 # Markdown in the RMR 210 folder (its README and the superseded interface drafts) is documentation.
 [[annotations]]
-path = "CAD/R210_redesign/**/*.md"
+path = "CAD/20_gripper_b/R210_redesign/**/*.md"
 SPDX-FileCopyrightText = "2026 Anatol Gogoj and contributors"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
 # The RMR 210 redesign's archived bill of materials (2026-11-16 snapshot) is documentation.
 [[annotations]]
-path = "CAD/R210_redesign/archive/*.xlsx"
+path = "CAD/20_gripper_b/R210_redesign/archive/*.xlsx"
 SPDX-FileCopyrightText = "2026 Wonjin Kim"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
 
@@ -809,7 +809,7 @@ SPDX-FileCopyrightText = [
 SPDX-License-Identifier = "CERN-OHL-S-2.0"
 
 # The planned machine (18-01, issue #582), made by tools/build_asbuilt_assembly.py: it holds a copy of Gripper-B's head from
-# CAD/R210_redesign/09_head_proposal/. The Markdown of the folder stays documentation.
+# CAD/20_gripper_b/R210_redesign/09_head_proposal/. The Markdown of the folder stays documentation.
 [[annotations]]
 path = [
     "CAD/18_machine_assembly/18-01_Asbuilt_assembly_v01.FCStd",

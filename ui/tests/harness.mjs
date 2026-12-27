@@ -49,7 +49,10 @@ export function loadUI(file) {
         toggle(c, f) { if (f === undefined) f = !this._s.has(c); if (f) this._s.add(c); else this._s.delete(c); },
         contains(c) { return this._s.has(c); },
       },
-      addEventListener() {}, removeEventListener() {},
+      // Listeners are kept, so that a test can fire an event with el.fire(type, event).
+      listeners: {}, removeEventListener() {},
+      addEventListener(type, f) { (this.listeners[type] = this.listeners[type] || []).push(f); },
+      fire(type, event) { (this.listeners[type] || []).forEach(f => f(event)); },
       appendChild(c) { this.children.push(c); this.childElementCount = this.children.length; return c; },
       append(...c) { c.forEach(x => this.appendChild(x)); },
       removeChild(c) {
@@ -98,7 +101,10 @@ export function loadUI(file) {
     },
     createElement(t) { const e = mkEl(''); e.tag = t; return e; },
     createElementNS(ns, t) { const e = mkEl(''); e.tag = t; return e; },
-    addEventListener() {}, body: mkEl('body'), documentElement: mkEl('html'),
+    listeners: {}, body: mkEl('body'), documentElement: mkEl('html'),
+    addEventListener(type, f) { (this.listeners[type] = this.listeners[type] || []).push(f); },
+    fire(type, event) { (this.listeners[type] || []).forEach(f => f(event)); },
+    activeElement: { tagName: 'BODY' },        // nothing has the focus; a test sets another one
   };
 
   // Seed elements from the markup, so defaults declared as HTML attributes

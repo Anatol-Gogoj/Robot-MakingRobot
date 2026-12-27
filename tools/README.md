@@ -39,8 +39,8 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `x1p/render_x1p_step2.py` | the prototype's pictures | `CAD/19_x1p_tower/` |
 | `export_gripper_b.py` | Gripper-B's assembly STEP | `CAD/20_gripper_b/` |
 | `build_thickness_gauge_fixture.py` | desk fixture of the thickness gauge (not for print yet) | `CAD/21_thickness_gauge/` |
-| `build_sla_ring.py` | Gripper-B's ring for resin printing | `CAD/R210_redesign/09_head_proposal/sla_ring/` |
-| `build_foam_pad.py` | Gripper-B's foam press pad with its gluing jig, and the pusher foot with its step at r 56.2 | `CAD/R210_redesign/09_head_proposal/foam_pad/` and `foot_r56.2/` |
+| `build_sla_ring.py` | Gripper-B's ring for resin printing | `CAD/20_gripper_b/R210_redesign/09_head_proposal/sla_ring/` |
+| `build_foam_pad.py` | Gripper-B's foam press pad with its gluing jig, and the pusher foot with its step at r 56.2 | `CAD/20_gripper_b/R210_redesign/09_head_proposal/foam_pad/` and `foot_r56.2/` |
 
 ## 2. Interfaces: numbers that several parts share
 
@@ -87,6 +87,7 @@ The comment at the top of each script says what it reads, what it writes and wha
 | Script | Does |
 |---|---|
 | `sync_runlog.py` | copies the Run Log code from `RMR_Controller.html` to `RMR_Touch.html` |
+| `sync_panels.py` | copies the shared panels (`ui/src/panels.css` and `panels.js`, the Masks tab) into both pages |
 | `contrast_check.py` | checks the color themes of both pages for readable contrast |
 | `layout_study/` | the study that found the control box layout (ADR-0010) |
 | `thickness_gauge_calc.py` | the numbers of the layer thickness gauge study ([`docs/sensors/THICKNESS_GAUGE.md`](../docs/sensors/THICKNESS_GAUGE.md)) |

@@ -259,8 +259,8 @@ A trimmed `rmr_io.json` (see `rmr_io.example.json` for every example button):
 
 With `--library-dir <folder>` the bridge also keeps the mask library (issue #564): which masks exist, which slot each one lies
 in, and what may be done with it. The rules are in `mask_service.py`. The records are those of the mask generator, and
-`tools/mask_generator/README.md`, "The library folder", describes them. **No page shows the library yet, and neither the
-camera nor the storage tower is connected to it.**
+`tools/mask_generator/README.md`, "The library folder", describes them. The Masks tab of both control
+pages shows it. **Neither the camera nor the storage tower is connected to it yet.**
 
 ### Setting it up
 Tried on Debian 13 on a PC, not on a Pi yet. The user is `pi` and the clone is `/home/pi/Robot-MakingRobot`, as in the unit files. With
@@ -351,7 +351,7 @@ Then compare the list with the masks in the machine: whatever changed after the 
 
 At the top level of `library.json`, `Slots` holds only what no mask record can: a slot that was seen `empty`, or that holds an
 `unknown` mask, with the reason. A slot in neither place was never looked at, which is not the same as empty. `Relearn` is the last
-scan, and `Received` lists the changes that a PC sent.
+scan, and `Received` lists the `change_id` of every change that came with one, from a page or a PC.
 
 ### Messages
 A page sends `{"_rmr":"library","op":...,"req":...,"change":...,"confirm":false, ...}`. `req` is any short text and comes back in the
