@@ -309,8 +309,8 @@ in the table, stop. Do not send `G28`. Tell the owner.
 **Step 24.4** — Open each control page and connect it. The page asks for the same values itself. If they are not the
 values of the page, a red bar at the top says:
 `This page is for Gripper-A, the board is built for other limits. Open the page that belongs to the firmware.`
-(or `Gripper-B`). The page then starts no run and no program. Jog, console, Stop and E-stop continue to operate. There
-must be no red bar.
+(or `Gripper-B`). The page then starts no run, no spin and no program, and the gripper buttons do not operate.
+Jog, console, Stop and E-stop continue to operate. There must be no red bar.
 
 > **CAUTION — DAMAGE TO EQUIPMENT**
 > No red bar does not mean that the head is correct. The page compares itself with the firmware only. If the page and the
@@ -653,8 +653,8 @@ Before you start, make sure that all of these are correct. If one is not, stop a
 - The work of issue #583 is complete: the syringe is at its new place. The firmware for Gripper-B does not build with
   `RMR_SYRINGE_PLACE_TODAY`.
 - Both pages have `HEAD = 'B'`, the same limits as the firmware in `HEADS.B`, and `SYRINGE.place` `'new'`. Open the pages
-  from the same branch as the firmware. Without this the pages send the positions of Gripper-A, and the firmware cuts
-  these to its own limits with no message.
+  from the same branch as the firmware. If a page does not agree with the firmware, it shows a red bar and starts no run
+  (Task 24).
 - The Z crash switch of Gripper-B is connected to pin 66 and is closed. If it is open, `G28` stops after Z with
   `Home refused: Z crash switch open`.
 

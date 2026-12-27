@@ -155,6 +155,15 @@ B.fresh(); await B.ev('sendCmd')('M280 P0 S20'); await B.idle();
 ok('the console stays free', same(B.gcode(), ['M280 P0 S20']), B.gcode());
 B.fresh(); await B.ev('seqRunBlock')('stamp'); await sleep(5);
 ok('Stamp, Run: nothing sent, and it says why', !B.gcode().length && B.toast.some(t => t[0] === 'error' && t[1].includes(STAMP_MSG)), [B.gcode(), B.toast]);
+{ // the Enabled boxes themselves, set by a preset (the stub DOM does not know their selector)
+  const boxes = { homing: { checked: true }, stamp: { checked: false } }, real = B.document.querySelector;
+  B.document.querySelector = sel => { const m = /^\.seq-enable\[data-block="(\w+)"\]$/.exec(sel); return m ? boxes[m[1]] || null : real(sel); };
+  const quiet = console.error; console.error = () => {};   // the stub has no block elements for the page's redraw
+  B.ev('rmrLog').seqApply({ 'enable.homing': true, 'enable.stamp': true }); console.error = quiet;
+  B.fresh(); await B.ev('seqRunAll')(); await sleep(5);
+  ok('a preset that turns Stamp on: Run All sends nothing, and it says why', boxes.stamp.checked && !B.gcode().length && B.toast.some(t => t[0] === 'error' && t[1].includes(STAMP_MSG)), [boxes, B.gcode(), B.toast]);
+  B.document.querySelector = real;
+}
 enable(B, ['homing', 'stamp']);
 B.fresh(); await B.ev('seqRunAll')(); await sleep(5);
 ok('Run All with Stamp on: nothing sent, and it says why', !B.gcode().length && B.toast.some(t => t[0] === 'error' && t[1].includes(STAMP_MSG)), [B.gcode(), B.toast]);
@@ -227,8 +236,13 @@ for (const [head, p] of [['A', A], ['B', B]]) {
     p.toast.length = 0; await start(); await sleep(3);
     ok(`   ${name}: does not start, and it says why`, !p.gcode().length && p.toast.some(t => t[0] === 'error' && t[1].includes('not started')), [p.gcode(), p.toast]);
   }
-  p.ev('syrLower')(); await sleep(3);
-  ok('   Lower: does not start', !p.gcode().length, p.gcode());
+  p.el('servo0Override').value = '170';
+  const others = { Lower: () => p.ev('syrLower')(), Purge: () => p.ev('syrPurgeNow')(), 'Initial purge': () => p.ev('syrPrimeNow')(), 'Start in the spin panel': () => p.ev('spinStart')(),
+                   'the gripper angle field': () => p.ev('servo0OverrideSend')(), 'the gripper buttons': () => (TOUCH ? p.ev('gripOpen')() : p.ev('setServo')(0)) };
+  for (const [name, start] of Object.entries(others)) {
+    p.toast.length = 0; await start(); await sleep(3);
+    ok(`   ${name}: nothing sent, and it says why`, !p.gcode().length && p.toast.some(t => t[1].includes(Msg(head)) || (head === 'B' && t[1] === GRIPPER_MSG)), [p.gcode(), p.toast]);
+  }
   await p.ev('sendCmd')('G1 X100'); p.ev('stepSize = 1'); p.ev(TOUCH ? 'jogOnce' : 'jog')('X', 1); await p.idle(); await sleep(3);
   ok('   the console and the jog buttons stay', p.gcode()[0] === 'G1 X100' && p.gcode().some(c => /^G1 X1 /.test(c)), p.gcode());
   p.rx(report(mine));
@@ -242,6 +256,9 @@ for (const [head, p] of [['A', A], ['B', B]]) {
   ok(`Gripper-${head}: X off by 2 at both ends right after a 'start' (another head offset): the banner`, banner(p) === Msg(head), banner(p));
   await connect(mine, { X: 2 });
   ok(`Gripper-${head}: the same on a bridge connect: only a warning in the log`, banner(p) === null && p.errs.some(e => /Board check: warning/.test(e)), [banner(p), p.errs]);
+  p.ev('seqSetHomed')(true, 'test'); p.ev('kpRel = false'); p.wire.length = p.answered = 0;
+  await p.ev('sendCmd')('G1 X' + (mine.X[1] + 1)); await p.idle();
+  ok(`Gripper-${head}: and X then counts as shifted: a place that the shifted board may take is sent`, p.ev('kpShift').has('X') && !p.ev('kpShift').has('Y') && p.gcode().length === 1, [[...p.ev('kpShift')], p.gcode()]);
   await boot(mine);
   await p.ev('sendCmd')('G92 Y0'); await p.idle(); p.shift = { Y: -50 };
   p.errs.length = 0; await p.ev('sendCmd')('M211'); await p.idle();

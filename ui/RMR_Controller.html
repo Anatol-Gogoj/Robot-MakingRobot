@@ -1615,11 +1615,12 @@ const HEAD = 'A';   // must match RMR_HEAD
 const GRIPPER_LOCK_MSG = 'Gripper-A only: with Gripper-B, servo 0 drives the pushers';
 const STAMP_LOCK_MSG = "Stamp has only Gripper-A's places and heights";   // until #572
 function gripperLocked() { return HEAD === 'B'; }
-// For the gripper controls: true = locked, and says so. The console stays free: the pusher angles are found with a typed M280 P0.
+// For the gripper controls: true = locked, and says so. Also while the board does not fit: its servo 0 can be the pushers'. The console stays free: the pusher angles are found with a typed M280 P0.
 function gripperRefused() {
-  if (!gripperLocked()) return false;
-  logErr('Gripper: nothing sent. ' + GRIPPER_LOCK_MSG);
-  showToast(GRIPPER_LOCK_MSG, 'warn');
+  const why = gripperLocked() ? GRIPPER_LOCK_MSG : boardMisfit ? BOARD_MISFIT_MSG : null;
+  if (!why) return false;
+  logErr('Gripper: nothing sent. ' + why);
+  showToast(why, 'warn');
   return true;
 }
 // For the Stamp block and a Run All with it: true = locked, and says so.
@@ -1682,7 +1683,11 @@ function boardLimitsRx(line) {
   const both = 'the board says ' + text(got) + '; this page has ' + text(want);
   if (span || (ends && kpFrameSure)) boardFitSet(true, both);
   else if (!ends) boardFitSet(false);
-  else logErr('Board check: warning, the limits are shifted: ' + both + '. A G92 or an M206 does that; without one, page and firmware do not belong together.');
+  else {
+    // This page did not see that shift. Known now, so the mirrors and rangeCheck leave these axes to the firmware until they home.
+    ['X', 'Y', 'Z'].forEach(a => { if (off(got[a][0], want[a][0]) || off(got[a][1], want[a][1])) kpShift.add(a); });
+    logErr('Board check: warning, the limits are shifted: ' + both + '. A G92 or an M206 does that; without one, page and firmware do not belong together.');
+  }
 }
 function boardFitSet(misfit, why) {
   if (misfit && !boardMisfit) logErr('Board check: ' + BOARD_MISFIT_MSG + ' No run starts until then. In detail: ' + why + '.');
@@ -2870,6 +2875,7 @@ let spinDialAngle = 0;
 
 async function spinStart() {
   if (!isConnected) { logErr('Not connected'); return; }
+  if (!boardGate('Spin')) return;   // #542
   const rpm  = document.getElementById('spinRPM').value;
   const dur  = document.getElementById('spinDUR').value;
   const rise = document.getElementById('spinRISE').value;

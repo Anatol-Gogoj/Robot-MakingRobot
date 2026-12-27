@@ -15,7 +15,7 @@ Both pages have one setting, `HEAD` (`'A'` or `'B'`), near the top of the main s
 - The gripper controls are off, with the reason as their title: slider, Set, Open, Close and the angle field in the Controller; Grip OPEN and CLOSE, their long-press sheet and the angle field in the Touch page. On that head servo 0 drives the pushers.
 - The Stamp block does not run, and Run All does not start while Stamp is enabled. Its places and heights are Gripper-A's (#572).
 - The Program Runner refuses a program that has an `M280 P0` with an `S`, before its first line. `DemoProgram.gcode` is one.
-- A `G0` or `G1` to an X, Y or Z outside the range is not sent, because the firmware would cut it to the limit without a message. It fails the running step or program. This works only where the page knows that the numbers mean the same to the board: homed, `G90`, no `G92` on that axis, no `M206`, soft endstops on. A relative move goes out as before and stops at the limit.
+- A `G0` or `G1` to an X, Y or Z outside the range is not sent, because the firmware would cut it to the limit without a message. It fails the running step or program. This works only where the page knows that the numbers mean the same to the board: homed, `G90`, no `G92` on that axis, no `M206`, soft endstops on. A shift from before the page connected shows in the board check below. A relative move goes out as before and stops at the limit.
 - The console stays free: a typed `M280 P0 S<angle>` is sent.
 
 **Board check, both heads:** after a bridge connect and after the firmware's `start` the page asks `M211` and compares the limits of X, Y and Z with its own.
@@ -25,7 +25,7 @@ Both pages have one setting, `HEAD` (`'A'` or `'B'`), near the top of the main s
 | the length of an axis (maximum less minimum) | red bar | red bar |
 | only its place (both ends shifted by the same amount) | red bar | a warning in the log: a `G92` or an `M206` does that too |
 
-The red bar says "This page is for Gripper-A, the board is built for other limits. Open the page that belongs to the firmware." While it shows, Run All, the blocks, Lower, the purges and the Program Runner do not start. Stop, E-stop, jog, home, Raise and the console work, and a run or a paused program that has started already goes on. The bar goes when a later report fits, or on a disconnect. No answer, or one that the page cannot read, changes nothing.
+The red bar says "This page is for Gripper-A, the board is built for other limits. Open the page that belongs to the firmware." While it shows, Run All, the blocks (also the Sequencer's "Home all axes" button), Lower, the purges, Start in the spin panel and the Program Runner do not start, and the gripper controls send nothing. Stop, E-stop, jog, the home buttons on the jog tab, Raise and the console work, and a run or a paused program that has started already goes on. The bar goes when a later report fits, or on a disconnect. No answer, or one that the page cannot read, changes nothing.
 
 **What it cannot see:** which head is on the machine. A Gripper-A firmware with a Gripper-A page fits, also with Gripper-B mounted. Look at the head ([run sheet](../docs/bench/RUN_SHEET.md), Task 24).
 
