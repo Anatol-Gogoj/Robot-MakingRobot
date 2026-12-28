@@ -155,7 +155,7 @@ After a Stop, a lock or a power cut the fork can stand in the rack. The tower do
 2. Look at the fork.
    - Out of the rack, or in the rack with nothing on it, or with the set lifted clear of the comb's pins: go on with 4.
    - In the rack at a height between these: do not pull it. Its pegs are in the mask while the comb still holds the mask.
-3. Let the deck down, 5.7 at most, until the set stands on the comb and the pegs are out. That is three turns of the elevator's screw at most, 2.0 per turn. With an ordinary right-hand screw the deck goes down when you turn it counterclockwise, seen from above.
+3. Let the deck down, 5.7 at most, a little less than three turns of the screw (2.0 per turn). Stop as soon as the set stands on the comb and the fork moves freely. With an ordinary right-hand screw the deck goes down when you turn it counterclockwise, seen from above.
    - **Where to hold the screw:** with your fingertips, from the rear or the left side of the screw. There it is open. At its front and right side only 9 is free to the rail and the post.
    - **At slot 1** the free part is above the deck, from h 105 up to the screw's end at h 302. **At slot 16** it is below the deck, from h 60 to 260. Between them take the longer free part.
 4. Push the fork home by hand until both of its switches are closed at the same time. Each of them also clicks once on the way.
