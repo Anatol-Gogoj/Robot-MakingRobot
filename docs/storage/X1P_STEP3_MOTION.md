@@ -166,14 +166,14 @@ A light beam crosses the place of the mask on the fork, outside every opening. R
 
 ## After a Stop or a power cut
 
-The firmware has no elevator jog before a home, and it does not bring the fork out by itself. A Stop (`M410`) during a tower motion locks the tower too. A person clears it:
+The firmware has no elevator jog before a home, and it does not bring the fork out by itself. A Stop (`M410`) during a tower motion locks the tower too.
 
-1. If the head stands over the tower, bring it away with `G28`. A locked tower allows this, and it does not move the tower. After an E-stop or a power cut, first do rules 10 and 13 of the [run sheet](../bench/RUN_SHEET.md#5-rules-for-all-tasks). This needs the tower's own firmware: after its switch, Z goes back down only 1 there, and 10 in other builds.
-2. Press the E-stop and keep it pressed. Turn off the UV lamp and the gas valve as in rule 10.
-3. Turn the elevator's screw by hand until the fork is free, and push the fork home. Where to hold the screw is in section 7 of the [guide](X1P_STEP3_ASSEMBLY.md#7-free-the-fork-by-hand).
-4. Reset the board, then release the E-stop. Home the machine as in rule 13, and send `G28 U A`.
+A person clears the tower in the order of `docs/storage/X1P_FIRMWARE.md`, section "A hand in the tower". **That is the only valid order.** The file comes with the firmware. No motor of the tower gets power before that page is there and read.
 
-The commands and all cases will be in `docs/storage/X1P_FIRMWARE.md`, which comes with the firmware.
+Two facts from the drawing:
+
+- **Never reach under the head.** Look that it has really left before a hand goes in: `G28` can leave it over the tower.
+- Where to hold the elevator's screw is in section 7 of the [guide](X1P_STEP3_ASSEMBLY.md#7-free-the-fork-by-hand).
 
 **E-stop.** The tower firmware refuses every tower motion until pin 43 is wired. Only this pin tells it that motor power was lost.
 

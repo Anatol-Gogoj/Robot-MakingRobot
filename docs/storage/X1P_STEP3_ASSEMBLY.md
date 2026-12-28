@@ -149,9 +149,9 @@ The mask sensor's last check decides whether the print is dark enough for infrar
 
 ## 7. Free the fork by hand
 
-After a Stop, a lock or a power cut the fork can stand in the rack. The tower does not bring it out by itself. The whole order is in [`X1P_STEP3_MOTION.md`](X1P_STEP3_MOTION.md#after-a-stop-or-a-power-cut).
+After a Stop, a lock or a power cut the fork can stand in the rack. The tower does not bring it out by itself. The only valid order for this is in `docs/storage/X1P_FIRMWARE.md`, section "A hand in the tower". That file comes with the firmware. This section only adds how to free the fork.
 
-1. If the head stands over the tower, bring it away first, as that page says. Then press the E-stop and keep it pressed. Never reach under the head: it is not known whether it sinks without motor power.
+1. Begin with that section: it says what to do with the head, the E-stop, the UV lamp and the gas valve before a hand goes in. Never reach under the head: it is not known whether it sinks without motor power. Look that it has really left, because `G28` can leave it over the tower.
 2. Look at the fork.
    - Out of the rack, or in the rack with nothing on it, or with the set lifted clear of the comb's pins: go on with 4.
    - In the rack at a height between these: do not pull it. Its pegs are in the mask while the comb still holds the mask.
