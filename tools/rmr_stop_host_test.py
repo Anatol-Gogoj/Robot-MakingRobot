@@ -79,6 +79,7 @@ Table = [
     ("M42 P4 S1", 1), ("M42 P4 S0", 0), ("M42 P4 S128", 1), ("M42 P4 T2", 1), ("M42 P4 T2 S0", 1), ("M42 P4 T1 S0", 0),
     ("M42 P4 T1", 1), ("M42 P42 S1", 1), ("M42 P42 S0", 0), ("M42 P7 S1", 1), ("M42 P7 S0", 0), ("M42 P7 T0", 1),
     ("M84", 0), ("M84 S0", 0), ("M84 S120", 0), ("M18", 0), ("M17", 0), ("M114", 0), ("M118 RMR:HOMED_ALL", 0), ("M400", 0),
+    ("M760 S3", 1), ("M761 S3", 1), ("M762 E1", 0),    # with RMR_X1P_TOWER, which is off in the repo
     ("M999", 0), ("M108", 0), ("M201 X100", 0), ("T0", 0), ("hello", 0),
 ]
 
@@ -316,7 +317,7 @@ def Run():
         src, exe = os.path.join(d, "rmr_stop.cpp"), os.path.join(d, "rmr_stop.exe")
         with open(src, "w", encoding="utf-8") as f:
             f.write(Program())
-        r = subprocess.run([cxx, "-std=c++17", "-Wall", "-I", os.path.join(Src, "feature"), "-o", exe, src], capture_output=True, text=True)
+        r = subprocess.run([cxx, "-std=c++17", "-Wall", "-DRMR_X1P_TOWER", "-I", os.path.join(Src, "feature"), "-o", exe, src], capture_output=True, text=True)
         if r.returncode:
             sys.exit("the cut firmware code does not compile:\n" + r.stderr)
         if r.stderr:

@@ -72,6 +72,7 @@ const checks = [
   { issue: '#566', name: 'Plan tab: both pages', script: 'plan-tab.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#566', name: 'Run Log with the order of a preset: both pages', script: 'runlog-preset.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#564', name: 'arrow and page keys, Escape, swipe: both pages', script: 'jog-keys.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#638', name: 'a refusal of the X1P storage tower halts a program: both pages', script: 'x1p-lock.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 
 const verbose = process.argv.includes('-v');

@@ -35,7 +35,7 @@ DefineRe = re.compile(r"^\s*#define\s+(\w+)\s+(-?\d+)\b")
 
 
 def Defines(path, firstWins, skipBlock=None):
-    """Numeric #defines of a header; skipBlock names an #if ENABLED(...) block to ignore."""
+    """Numeric #defines of a header; skipBlock names an #if ENABLED(...) block to ignore, up to its #else if it has one."""
     out = {}
     depth = 0
     skipping = 0
@@ -46,6 +46,8 @@ def Defines(path, firstWins, skipBlock=None):
                 depth += 1
                 if skipBlock and skipBlock in s and not skipping:
                     skipping = depth
+            elif s.startswith("#else") and skipping == depth:
+                skipping = 0
             elif s.startswith("#endif"):
                 if skipping == depth:
                     skipping = 0
@@ -66,7 +68,7 @@ def BoardToDigital(label):
 
 def Main():
     ramps = Defines(RampsPins, firstWins=True, skipBlock="FOAMCUTTER_XYUV")
-    rmr = Defines(RmrPins, firstWins=False)
+    rmr = Defines(RmrPins, firstWins=False, skipBlock="ENABLED(RMR_X1P_TOWER)")   # off in the repo (#638)
     adv = Defines(ConfigAdv, firstWins=False)
 
     def Pin(name):

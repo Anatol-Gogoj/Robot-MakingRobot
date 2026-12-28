@@ -148,7 +148,12 @@
 
 // I-axis (cartridge tower) MAX endstop: pin 15 on the RAMPS Y+ header, C's stack-top beam B1 (CB1),
 // an open-collector IR break-beam receiver, broken = LOW = triggered (ADR-0033, #393).
-#define I_MAX_PIN      15
+// With the X1P tower (#638): its elevator's home switch at the MIN end, closed to 0V-S = LOW = home.
+#if ENABLED(RMR_X1P_TOWER)
+  #define I_MIN_PIN    15
+#else
+  #define I_MAX_PIN    15
+#endif
 
 // J-axis (Syringe Height) endstop: moved from pin 17 (TX2) to free Serial2 for ODrive
 // Pin 17 is now Serial2 RX for spincoater ODrive S1 UART link
@@ -189,8 +194,18 @@
 // rising (+U), beam B sees column B's stack top rising (-U).
 #undef  U_MIN_PIN
 #undef  U_MAX_PIN
-#define U_MAX_PIN      57    // A3 (AUX1_05): library beam A
-#define U_MIN_PIN      58    // A4 (AUX1_07): library beam B
+#if ENABLED(RMR_X1P_TOWER)
+  // The X1P tower (#638, ADR-0046) takes the belt towers' U driver and these pins. Fork switches: closed
+  // to 0V-S = LOW = there. Deck: an open-collector beam receiver, LOW = beam cut = a set on the deck.
+  // Read and driven only by src/feature/x1p_tower.cpp, but for the endstop on switch A that M119 shows.
+  #define U_MIN_PIN            57   // A3 (AUX1_05): fork switch A
+  #define RMR_X1P_FORK_B_PIN   69   // A15: fork switch B, on rack B's side
+  #define RMR_X1P_DECK_PIN     58   // A4 (AUX1_07): the deck sensor's receiver
+  #define RMR_X1P_EMITTER_PIN  67   // A13: the deck sensor's light, an OUTPUT. ASSUMED
+#else
+  #define U_MAX_PIN    57    // A3 (AUX1_05): library beam A
+  #define U_MIN_PIN    58    // A4 (AUX1_07): library beam B
+#endif
 
 // C's second stack-top beam B2 (CB2): no endstop, read only by M757 with INPUT_PULLUP (#393, ADR-0033).
 // The host requires it to agree with CB1 (pin 15). Pin 47 is AUX4_04, plain GPIO (PL2).

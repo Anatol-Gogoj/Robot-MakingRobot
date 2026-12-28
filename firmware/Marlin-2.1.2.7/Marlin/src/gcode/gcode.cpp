@@ -993,6 +993,12 @@ void GcodeSuite::process_parsed_command(const bool no_ok/*=false*/) {
         case 758: M758(); break;                                  // M758: RMR storage stack count (#393)
       #endif
 
+      #if ENABLED(RMR_X1P_TOWER)
+        case 760: M760(); break;                                  // M760: RMR X1P tower, take a set to the handover (#638)
+        case 761: M761(); break;                                  // M761: RMR X1P tower, put the set back (#638)
+        case 762: M762(); break;                                  // M762: RMR X1P tower, report, deck check, teach mode (#638)
+      #endif
+
       #if ENABLED(GCODE_MACROS)
         case 810: case 811: case 812: case 813: case 814:
         case 815: case 816: case 817: case 818: case 819:
