@@ -109,9 +109,10 @@ In the report, `up` is the head, `power` is pin 43, `home`, `forkA` and `forkB` 
 A fault stops both axes and locks the tower. Then neither axis is homed, and **every `G0` and `G1` is refused, the gantry's too.** `G28` of X, Y, Z and B still works. Only a full `G28 U A` clears the lock:
 
 1. Read the reason with `M762`.
-2. Get the head up and clear, as in "The head after a reset or a loss of motor power" below.
-3. If the motors kept their power, the deck is empty, the fork is home and nobody has to touch the tower, send `G28 U A`. If the head holds a set, go on after that home as in "A set that the head still holds" below.
-4. In every other case go on as in "A hand in the tower". It ends with the same home.
+2. Look whether the head holds a set. If the set hangs crooked, move nothing, and go on as in "Taking a set off the head by hand" below.
+3. Get the head up and clear, as in "The head after a reset or a loss of motor power" below.
+4. If the motors kept their power, the deck is empty, the fork is home and nobody has to touch the tower, send `G28 U A`. If the head holds a set, go on after that home as in "A set that the head still holds" below.
+5. In every other case go on as in "A hand in the tower". It ends with the same home.
 
 What locks:
 
@@ -125,25 +126,43 @@ A dead light or a broken receiver wire keeps the lock, because the home needs an
 
 **Nobody puts a hand in the tower while its motors have power.** `M84` is not enough: the next command switches them on again. This order holds for every reason: a lock, a set to take off, a slot to load, a fork to push home. It is rule 4 of [claude.md](../../claude.md) with the tower in it.
 
-1. **Look at the head.** Left of X 341 it is clear of the tower: leave it there and do not send `G28 Z`, because left of about X 300 the syringe's rails can be over it. Right of X 341 look that its pushers are up (rule 6), lift it with `G28 Z`, and send it to X 320 if no lock and no missing X home stops that. **If the E-stop is pressed already, or the motors have no power, leave it so and send no home.**
-2. Press the E-stop button **on the machine** and keep it pressed. The page's E-STOP is not enough: it sends `M112`, which stops the board and leaves the motors their supply. `M762` must have shown `power=1` before, and `power=0` now. If it showed 0 before, a broken wire at pin 43 looks the same: then make sure in another way that the motors' supply is off. The head can go down without power: hold it. If it is still right of X 341, turn the Z screw until it is up, and push it by hand to the left, to about X 320.
+1. **Look at the head.** If it holds a set, its pushers stay up until the set is off. If that set hangs crooked, move nothing: see "Taking a set off the head by hand" below. Left of X 341 the head is clear of the tower: leave it there and do not send `G28 Z`, because left of about X 300 the syringe's rails can be over it. Right of X 341 look that its pushers are up (rule 6), lift it with `G28 Z`, and send it to X 320 if no lock and no missing X home stops that. **If the E-stop is pressed already, or the motors have no power, leave it so and send no home.**
+2. Press the E-stop button **on the machine** and keep it pressed. The page's E-STOP is not enough: it sends `M112`, which stops the board and leaves the motors their supply. After an `M112`, also from **Stop** in the spin panel, `G28` and `M42` work only after a reset: press the button on the machine, reset the board, and go on here. `M762` must have shown `power=1` before, and `power=0` now. If it showed 0 before, or nobody looked, a broken wire at pin 43 looks the same: then make sure in another way that the motors' supply is off. The head can go down without power: hold it. If it is still right of X 341, hold it all the time, turn the Z screw until it is up, and push it by hand to the left, to about X 320. A hand goes under its old place only after that: with the pushers down only 3.9 is free there at Z 0.
 3. Send `M42 P4 S0` and `M42 P42 S0`: UV lamp off, gas valve closed.
-4. Now the hand may go in. Take the set off the deck. If the fork is in the rack, turn the elevator's screw until the fork moves freely. As a rule that is *down*, by 6 at most, until the set stands on the comb. Never pull at a fork that holds. Then push the fork home, until `M762` shows `forkA=1 forkB=1`. By calculation the elevator does not sink without power, but nobody has tried it. Remove the cause of the lock, and load or empty slots now.
+4. Now the hand may go in. Take the set off the deck. If the fork is in the rack, turn the elevator's screw until the fork moves freely. As a rule that is *down*, by 5.7 at most, until the set stands on the comb. That is a little less than three turns (2.0 per turn), counterclockwise seen from above. Turn the screw with the fingertips, from its rear or left side. At slot 1 its free part is at h 105 to 302, at slot 16 at h 60 to 260. Never pull at a fork that holds. Then push the fork home, until `M762` shows `forkA=1 forkB=1`. By calculation the elevator does not sink without power, but nobody has tried it. Remove the cause of the lock, and load or empty slots now.
 5. Hands out. Look at the head. Gripper-B left of X 300 is pushed to the rear by hand now, while the motors have no power: rule 13 of the [run sheet](../bench/RUN_SHEET.md) says how. Then reset the board.
 6. Look that the UV lamp and the gas valve are off. Then release the E-stop.
-7. Gripper-A left of X 300 comes free first, as in the next section. Then send `G28`, and then `G28 U A`.
+7. Gripper-A left of X 300 comes free first, as in "The head after a reset or a loss of motor power" below. Then send `G28`, and then `G28 U A`.
 
 - **The reset loses the zero of the spin coater.** In the middle of a device ask the owner before you set a new one.
 - **If the head still holds a set,** go on as in the next section.
 
 ### A set that the head still holds
 
-A lock, a reset, a home of the tower and teach mode forget that a set is out. The next `M760` is not refused then. It would bring a second set up, and the head would come down on it with its own. **So put the held set away before any `M760`,** once the tower is homed:
+A lock, a reset, a home of the tower and teach mode forget that a set is out. The next `M760` is not refused then. It would bring a second set up, and the head would come down on it with its own. **So put the held set away before any `M760`,** once the tower is homed. The set must hang flat on all three ears. If it does not, go on as in [Taking a set off the head by hand](#taking-a-set-off-the-head-by-hand).
 
 1. Send `G1 A327.85 F600`. The elevator goes to the handover.
-2. Let the head give the set back, as in the example above.
+2. Let the head give the set back, as in the example above. If it does not let go, go on as in [Taking a set off the head by hand](#taking-a-set-off-the-head-by-hand).
 3. Send `M762 E0`. Look at the slot: it must be empty.
 4. Send `M761 S<n> L1`.
+
+### Taking a set off the head by hand
+
+If the head does not let go, this is the way, and the set goes into its slot by hand. All of it is calculated. Nobody has tried it. Look first how the set hangs:
+
+- **Flat on all three ears.** The pushers may try once more, but only if nothing is locked and their feet were seen to move. Do it down in the handover, at the same height as before: pushers up, then fully down, and wait 1 s. Never do it in the free air: the set would fall. If the set still hangs, do steps 1 and 2 of "A hand in the tower": the head goes to about X 320 at Z 0, clear of the syringe, and the E-stop button on the machine stays pressed.
+- **Crooked.** The set can hang lower than the gap over the tower. So no second try, no motor move, no Z home, and no push to the left before the set is off. Press the E-stop button on the machine where the head stands, keep it pressed, and take the set off there. **This is the one exception to steps 1 and 2 of "A hand in the tower".**
+
+Then:
+
+1. `M762` must show `power=0`. Send `M42 P4 S0` and `M42 P42 S0`.
+2. A second person holds the coupler of the Z screw. Nobody knows yet whether the head sinks without power, and the set needs both hands.
+3. Act as if the servos still had power: the E-stop may not cut their supply. Send no `M280` while a hand is at the head.
+4. Wear gloves. One hand takes the label ear in front, the other goes under the mask's outer rim at the rear.
+5. Pull the front edge down by 3 to 5, not more. Then pull the rest straight down. Keep the set level for about 20 before it goes sideways.
+6. Do not touch the pad, the filter, the stencil openings, the pusher feet, the racks or the camera. Do not hold the head by its ring: it moves and can pinch. Use no tool as a lever.
+7. Put the set down on its outer rim. Look at the filter and the balls before it is used again.
+8. Go on with "A hand in the tower": after a crooked set with step 2, after a flat one with step 4. The set goes into its slot in step 4 there.
 
 ### The head after a reset or a loss of motor power
 
