@@ -4,6 +4,7 @@
  *   M760 S<slot>        take the set out of slot 1..16 and bring it to the handover
  *   M761 S<slot> [L1]   put the set on the deck into that slot. Refused until an M762 E1 has passed since
  *                       the last M760. L1 skips only that, for runs without the head after a person looked
+ *   A Stop skips M762 E and T that were sent before it, as it skips M760 and M761.
  *   M762                report. It waits for queued moves first, and blinks the deck's light once
  *   M762 E1             the deck must be empty now, or the tower locks: the head took the set
  *   M762 E0             a set must lie on the deck now, or the tower locks: the head gave it back
@@ -28,13 +29,28 @@ static long slotWord() {
   return ABS(v - float(n)) > 0.0001f ? -1 : n;
 }
 
+// An on/off word: 0 or 1, -1 without the word, -2 for anything else.
+static int8_t bitWord(const char c) {
+  if (!parser.seen(c)) return -1;
+  if (!parser.has_value()) return -2;
+  const float v = parser.value_float();
+  return v == 0 ? 0 : v == 1 ? 1 : -2;
+}
+
 void GcodeSuite::M760() { x1p_tower::take(slotWord()); }
 
-void GcodeSuite::M761() { x1p_tower::put(slotWord(), parser.boolval('L')); }
+void GcodeSuite::M761() {
+  const int8_t unseen = bitWord('L');
+  if (unseen == -2) x1p_tower::badWord(); else x1p_tower::put(slotWord(), unseen == 1);
+}
 
 void GcodeSuite::M762() {
-  if (parser.seenval('T')) x1p_tower::teach(parser.value_bool());
-  if (parser.seenval('E')) x1p_tower::expect(parser.value_bool());
+  const int8_t teach = bitWord('T'), empty = bitWord('E');
+  if (teach == -2 || empty == -2) return x1p_tower::badWord();
+  // The moves before them were skipped, so what they ask is no longer true.
+  if ((teach >= 0 || empty >= 0) && skippedAfterStop()) return;
+  if (teach >= 0) x1p_tower::teach(teach);
+  if (empty >= 0) x1p_tower::expect(empty);
   x1p_tower::report();
 }
 

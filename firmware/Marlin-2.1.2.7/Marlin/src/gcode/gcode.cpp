@@ -78,6 +78,10 @@ GcodeSuite gcode;
   #include "../module/servo.h"      // RMR (#594): the lid's angle
 #endif
 
+#if ENABLED(RMR_X1P_TOWER)
+  #include "../feature/x1p_tower.h" // RMR (#638)
+#endif
+
 // Inactivity shutdown
 millis_t GcodeSuite::previous_move_ms = 0,
          GcodeSuite::max_inactive_time = 0;
@@ -1236,6 +1240,8 @@ void GcodeSuite::process_next_command() {
       return;
     }
   #endif
+
+  TERN_(RMR_X1P_TOWER, x1p_tower::nextCommand());   // RMR (#638)
 
   process_parsed_command();
 }

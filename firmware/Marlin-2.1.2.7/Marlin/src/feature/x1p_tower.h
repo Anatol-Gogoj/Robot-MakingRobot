@@ -16,12 +16,18 @@
 
 namespace x1p_tower {
 
-  // quickstop_stepper() (motion.cpp): a Stop. The next line to the tower or to G0/G1 finds the tower locked.
+  // quickstop_stepper() (motion.cpp): a Stop. It locks the tower if it was moving, in teach mode, or with the fork out.
   void stopped();
+
+  // Before every command (gcode.cpp): after a motor-power loss, take the position from the steppers.
+  void nextCommand();
 
   // G0/G1, before any other refusal: true, after the refusal is printed, while the tower is locked. After a
   // motor-power loss the lines that may be a way out from beside the syringe (#404) pass on to the next test.
   bool refusesLine();
+
+  // G0/G1, where the test of #404 refuses such a line after all: true when the tower is locked and has said so.
+  bool saysLocked();
 
   // G0/G1, with the destination read: true when the line ends here. That is a refusal (the head over the
   // tower), or a move of the elevator or the fork, which is done here and has ended.
@@ -34,6 +40,7 @@ namespace x1p_tower {
   void put(const long slot, const bool unseen);     // M761 S [L1]
   void expect(const bool empty);                    // M762 E1, E0
   void teach(const bool on);                        // M762 T1, T0
+  void badWord();                                   // a word that is neither 0 nor 1
   void report();                                    // M762
 
 } // namespace x1p_tower

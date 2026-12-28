@@ -29,12 +29,12 @@ namespace x1p_core {
   enum Why : uint8_t {
     FINE = 0,
     // Refusals: nothing moved and nothing changed
-    LOCKED, NOT_HOMED, HEAD_LOW, NO_POWER, NAME_BOTH, FORK_FIRST, PUSH_FORK, DECK_FULL,
+    LOCKED, NOT_HOMED, HEAD_LOW, NO_POWER, WRONG_SCALE, BAD_WORD, NAME_BOTH, FORK_FIRST, PUSH_FORK, DECK_FULL,
     ONE_AXIS, OUT_OF_RANGE, FORK_IS_OUT, NO_SLOT_HEIGHT, BAD_SLOT, NOT_TAUGHT, NO_SENSOR, NO_PICK_SEEN,
-    DOWN_UNHOMED, RIGHT_UNHOMED, OVER_TOWER, NOT_READY, ONLY_Z,
+    DOWN_UNHOMED, RIGHT_UNHOMED, DOWN_IN_TEACH, OVER_TOWER, NOT_READY, ONLY_Z,
     // Faults: they lock
     STOP, POWER_LOST, MOVED_SHORT, COUNT_CHANGED, HEAD_CAME_DOWN,
-    FORK_NOT_HOME, FORK_DID_NOT_LEAVE, FORK_NOT_BACK, FORK_NOT_IN,
+    FORK_NOT_HOME, FORK_DID_NOT_LEAVE, FORK_LOST, FORK_NOT_BACK, FORK_NOT_IN,
     FORK_NO_EDGE, FORK_B_FIRST, ELEVATOR_NO_SWITCH, ELEVATOR_SWITCH_STUCK, ELEVATOR_TWO_EDGES, ELEVATOR_SWITCH_EARLY,
     RECEIVER_BROKEN, DECK_NOT_EMPTY, NO_SET, SET_STAYED,
     WHY_COUNT
@@ -59,6 +59,7 @@ namespace x1p_core {
   static_assert((X1P_LIFT) > 0 && (X1P_LIFT) < 15, "RMR_X1P_TOWER: the lift must be shorter than the slot pitch of 16.");
   static_assert((X1P_U_EDGE_BACK) > 0 && (X1P_U_EDGE_BACK) < (X1P_U_EDGE_MAX) && (X1P_U_LEAVE) > 0,
                 "RMR_X1P_TOWER: check the fork's home edge.");
+  static_assert((X1P_U_B_OPEN) > 0 && (X1P_U_DEPTH) - 2 * (X1P_U_B_OPEN) > (X1P_U_LEAVE), "RMR_X1P_TOWER: check X1P_U_B_OPEN.");
 
   constexpr uint8_t Slots = 16;
 
@@ -70,21 +71,20 @@ namespace x1p_core {
 
   inline bool near(const float a, const float b, const float tol) { return a - b <= tol && b - a <= tol; }
 
-  // a is a height at which the fork may go into the rack or come out of it.
+  // a is a height at which the empty fork may go into the rack. Not that height plus the lift: there
+  // the fork would run into a set that stands in the slot. Only M761 goes in there, with a set on it.
   inline bool atSlotHeight(const float a) {
-    for (uint8_t n = 1; n <= Slots; ++n) {
-      const float h = slotHeight(n);
-      if (near(a, h, CountTol[ELEVATOR]) || near(a, h + float(X1P_LIFT), CountTol[ELEVATOR])) return true;
-    }
+    for (uint8_t n = 1; n <= Slots; ++n) if (near(a, slotHeight(n), CountTol[ELEVATOR])) return true;
     return false;
   }
 
   // Rule 9: the head over the tower. A move is a straight line from p0 to p1 (X, Y, Z; +Z is down).
   // Right of X1P_HEAD_X the head stays up. The one way down is the handover: straight down in the
   // window, with the fork home and the elevator at the handover (ready). Straight up is always free.
-  // onlyZ: no other axis changes. Before X and Z are homed the numbers mean little: until then nothing
-  // may lower the head, and until Z is homed nothing may move X right, because a low head would run
-  // into the tower. wayOut: G0_G1.cpp let the line through as the way out after a power loss (#404).
+  // onlyZ: no other axis changes. zHomed: homed, and not released since. Before X and Z are homed the
+  // numbers mean little: until then nothing may lower the head, and until Z is homed nothing may move X
+  // right, because a low head would run into the tower. wayOut: G0_G1.cpp let the line through as the
+  // way out after a power loss (#404).
   inline bool inWindow(const float p[3]) {
     return near(p[0], float(X1P_WINDOW_X), float(X1P_WINDOW_TOL) + Tol) && near(p[1], float(X1P_WINDOW_Y), float(X1P_WINDOW_TOL) + Tol);
   }
@@ -124,10 +124,12 @@ namespace x1p_core {
    *   void place(Axis, pos)        sets the count without a move
    *   bool headUp()                Z is homed, trusted and at X1P_HEAD_UP_Z or higher
    *   bool powered()               motor power is seen now
+   *   bool scaled()                both axes have the steps per mm of Configuration.h (no M92 changed them)
    *   bool trusted(Axis)           nobody has released or unhomed the axis since setHomed()
    *   void setHomed(Axis), void unhome()   Marlin's own flags; unhome() clears both axes
-   *   bool stopSeen(), bool lossSeen()     a Stop, a motor-power loss since forget()
-   *   void forget()                clears both
+   *   bool stopSeen()              a Stop since forget(), or one that still waits for its M410 line to come up
+   *   bool lossSeen()              a motor-power loss since forget()
+   *   void forget()                clears what is over. A waiting Stop stays seen, so the command that runs still ends
    */
   template<class Hw> class Tower {
   public:
@@ -146,7 +148,7 @@ namespace x1p_core {
       hw.forget();
       // A power loss also replaces an older reason: it alone opens the way out from beside the syringe.
       if (loss && (live() || locked)) lock(POWER_LOST);
-      else if (stop && (running || teach || (homedU && !near(rest[FORK], 0, AtTol)))) lock(STOP);
+      else if (stop && (running || teach || forkOut())) lock(STOP);
       if ((homedA && !hw.trusted(ELEVATOR)) || (homedU && !hw.trusted(FORK))) {
         homedA = homedU = teach = false;
         hw.unhome();
@@ -158,6 +160,14 @@ namespace x1p_core {
     // The head may come down at the handover.
     bool ready() {
       return !locked && homed() && !running && near(hw.pos(ELEVATOR), float(X1P_HANDOVER), 2 * CountTol[ELEVATOR]) && forkHome();
+    }
+
+    // Rules 8 and 9: a gantry line from p0 to p1 (X, Y, Z). In the lock only the way out of #404 comes this far.
+    // Teach mode, and a fork that is out, keep the head up wherever it is: a Stop locks then.
+    Why gantry(const float p0[3], const float p1[3], const bool xHomed, const bool zHomed, const bool wayOut, const bool onlyZ) {
+      if (locked && !(wayOut && p0[0] <= float(X1P_HEAD_X) + Tol && p1[0] <= float(X1P_HEAD_X) + Tol)) return LOCKED;
+      if (p1[2] > p0[2] + 0.001f && p1[2] > float(X1P_HEAD_UP_Z) + Tol && (teach || forkOut())) return DOWN_IN_TEACH;
+      return headRule(p0, p1, xHomed, zHomed, wayOut, onlyZ, ready());
     }
 
     // G28 U, G28 A, G28 U A. Marlin homes the other axes of the line first.
@@ -177,8 +187,9 @@ namespace x1p_core {
       Why w = FINE;
       if (doU) { homedU = false; w = homeFork(); }
       if (!w && doA) { homedA = false; w = homeElevator(); }
+      w = done(w);
       if (!w && doU && doA) locked = FINE;
-      return done(w);
+      return w;
     }
 
     // M760 S<slot>: the set in that slot goes to the handover.
@@ -270,6 +281,7 @@ namespace x1p_core {
   private:
     float rest[2];    // where each axis stood when its last move here ended
 
+    bool forkOut() const { return homedU && !near(rest[FORK], 0, AtTol); }
     bool live() const { return homedA || homedU || teach || running; }
     bool movedByOthers(const Axis ax) { return !near(hw.pos(ax), rest[ax], CountTol[ax]); }
     bool beamCut() { return hw.level(IN_DECK) == bool(X1P_BEAM_CUT); }
@@ -284,8 +296,10 @@ namespace x1p_core {
       hw.unhome();
     }
 
-    // The end of every command: a fault locks, a refusal does not.
-    Why done(const Why w) {
+    // The end of every command: a fault locks, a refusal does not. A Stop in the last moment of a motion
+    // still counts as one in it.
+    Why done(Why w) {
+      if (!w && running) w = interrupted();
       if (w >= FirstFault) lock(w);
       running = false;
       return w;
@@ -295,7 +309,7 @@ namespace x1p_core {
     Why mayMove() {
       if (!hw.headUp()) return HEAD_LOW;
       if (!hw.powered()) return NO_POWER;
-      return FINE;
+      return hw.scaled() ? FINE : WRONG_SCALE;
     }
 
     Why may() {
@@ -367,12 +381,16 @@ namespace x1p_core {
     }
 
     // Both switches closed is true only close to home. Beyond X1P_U_LEAVE it means that the fork
-    // does not move, or that a switch is stuck.
+    // does not move, or that a switch is stuck. Switch B also closes for a stretch on the way. A fork that
+    // stands there would pass for one at full depth, so B must be open for a while before that depth.
     Why forkWatch() {
+      constexpr float far = float(X1P_U_DEPTH) - float(X1P_U_B_OPEN);
       const float before = hw.pos(FORK);
-      const bool both = bothClosed();
+      const bool b = closed(IN_FORK_B), both = b && closed(IN_FORK_A);
       const float after = hw.pos(FORK);
-      return both && before > float(X1P_U_LEAVE) && after > float(X1P_U_LEAVE) ? FORK_DID_NOT_LEAVE : FINE;
+      const auto inside = [&](const float lo, const float hi) { return before > lo && after > lo && before < hi && after < hi; };
+      if (both && inside(X1P_U_LEAVE, X1P_U_STOP)) return FORK_DID_NOT_LEAVE;
+      return b && inside(far - float(X1P_U_B_OPEN), far) ? FORK_LOST : FINE;
     }
 
     // The switches at the two ends of the fork's way. Between them they say nothing.
@@ -382,16 +400,25 @@ namespace x1p_core {
       return FINE;
     }
 
-    // One move of one axis, checked before, during and after. The other axis must stand still.
-    Why go(const Axis ax, const float target, const float feed) {
+    // The start of every move here. Nothing may have come in between, and the head must still be up.
+    Why begin(const Axis ax, const float target, const float feed) {
       Why w = interrupted();
       if (w) return w;
       if (!hw.headUp()) return HEAD_CAME_DOWN;
+      if (hw.start(ax, target, feed)) return FINE;
+      w = interrupted();
+      return w ? w : MOVED_SHORT;
+    }
+
+    // One move of one axis, checked before, during and after. The other axis must stand still.
+    Why go(const Axis ax, const float target, const float feed) {
+      Why w = interrupted();                                 // first: it is the cause of what else may be wrong
+      if (w) return w;
       if (movedByOthers(ELEVATOR) || movedByOthers(FORK)) return COUNT_CHANGED;
       const bool lifting = ax == ELEVATOR && !near(rest[FORK], 0, AtTol);
       if ((w = ax == ELEVATOR ? elevatorWatch(lifting) : forkEnd())) return w;
 
-      if (!hw.start(ax, target, feed)) { w = interrupted(); return w ? w : MOVED_SHORT; }
+      if ((w = begin(ax, target, feed))) return w;
       while (hw.moving()) {
         if ((w = interrupted()) || (w = ax == ELEVATOR ? elevatorWatch(lifting) : forkWatch())) {
           hw.halt();
@@ -409,9 +436,8 @@ namespace x1p_core {
     // opens, then X1P_U_EDGE_BACK the other way: that is U 0.
     Why homeFork() {
       hw.place(FORK, 0);
-      Why w = interrupted();
+      Why w = begin(FORK, -float(X1P_U_EDGE_MAX), X1P_U_HOME_FEED);
       if (w) return w;
-      if (!hw.start(FORK, -float(X1P_U_EDGE_MAX), X1P_U_HOME_FEED)) { w = interrupted(); return w ? w : MOVED_SHORT; }
       bool edge = false;
       while (!edge && !w && hw.moving()) {
         if ((w = interrupted())) break;
@@ -420,12 +446,11 @@ namespace x1p_core {
         if (!b) w = FORK_B_FIRST;
       }
       hw.halt();
-      if (w) return w;
+      if (w || (w = interrupted())) return w;                // a Stop or a power loss also ends the move
       if (closed(IN_FORK_A)) return FORK_NO_EDGE;            // never opened, or only for a moment: a loose contact
       if (!closed(IN_FORK_B)) return FORK_B_FIRST;
       hw.place(FORK, -float(X1P_U_EDGE_BACK));
-      if ((w = interrupted())) return w;                     // the halt took a second
-      if (!hw.start(FORK, 0, X1P_U_HOME_FEED)) { w = interrupted(); return w ? w : MOVED_SHORT; }
+      if ((w = begin(FORK, 0, X1P_U_HOME_FEED))) return w;   // the halt took a second
       while (hw.moving()) if ((w = interrupted())) { hw.halt(); return w; }
       if ((w = interrupted())) { hw.halt(); return w; }
       hw.settle();
@@ -441,10 +466,8 @@ namespace x1p_core {
     // FINE when it got there; moved is the way it took.
     Why seek(const bool wantClosed, const float way, float &moved, const Why ifNot) {
       hw.place(ELEVATOR, 0);
-      Why w = interrupted();
+      Why w = begin(ELEVATOR, way, X1P_A_HOME_FEED);
       if (w) return w;
-      if (!hw.headUp()) return HEAD_CAME_DOWN;
-      if (!hw.start(ELEVATOR, way, X1P_A_HOME_FEED)) { w = interrupted(); return w ? w : MOVED_SHORT; }
       bool found = false;
       while (!found && !w && hw.moving()) {
         w = interrupted();
@@ -453,7 +476,7 @@ namespace x1p_core {
       }
       hw.halt();
       moved = hw.pos(ELEVATOR);
-      if (w) return w;
+      if (w || (w = interrupted())) return w;
       return found || closed(IN_A_HOME) == wantClosed ? FINE : ifNot;
     }
 

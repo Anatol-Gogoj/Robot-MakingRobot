@@ -3462,7 +3462,7 @@
 
   #define RMR_X1P_SENSOR     true   // the deck's light beam works. false: M760 and M761 are refused, plain moves still work
   #define RMR_X1P_TAUGHT    false   // true once slots 1 and 16 below are taught on the machine. Until then M760 and M761
-                                    // are refused, and every tower move runs at a tenth of its speed
+                                    // are refused, and G1 A and G1 U run at a tenth of the full speed at most
 
   // Elevator: A is the height of the fork's underside over the bench (mm)
   #define X1P_A_HOME         76.6   // ASSUMED. Where the home switch (pin 15) closes on the way down
@@ -3483,6 +3483,7 @@
   #define X1P_U_DEPTH       134.1   // ASSUMED. Fully in the rack
   #define X1P_U_STOP        134.6   // ASSUMED. Hard stop
   #define X1P_U_LEAVE         3.0   // ASSUMED. Beyond this the two switches are not both closed
+  #define X1P_U_B_OPEN       10.0   // ASSUMED. From 20 to 10 before the full depth switch B is open
   #define X1P_U_EDGE_MAX      5.0   // ASSUMED. The home goes back at most this far until switch A opens
   #define X1P_U_EDGE_BACK     2.0   // ASSUMED. From that edge forward to U 0. Taught
 

@@ -25,12 +25,23 @@ const texts = Object.fromEntries([...src.matchAll(/case ([A-Z_]+): *return F\("(
 const refuse = src.slice(src.indexOf('static bool refuse('), src.indexOf('static void said('));
 const [start, locked, end, close] = [...refuse.matchAll(/ECHO(?:LN)?PGM\("([^"]*)"\)/g)].map(m => m[1]);
 const firstFault = names.indexOf('STOP');
+// Each refusal is one line of its own, and each command prints it or its OK, never both
+const flat = src.replace(/\s+/g, ' '), has = s => flat.includes(s);
+const said = src.slice(src.indexOf('static void said('), src.indexOf('void stopped()'));
+const OK = what => 'echo:' + said.match(/ECHOPGM\("([^"]*)"\)/)[1] + what + said.match(/ECHOLNPGM\("([^"]*)"/)[1] + '3';
+const report = src.slice(src.indexOf('void report() {'));
+const parts = [...report.matchAll(/(?:ECHOPGM\(|flag\(F\()"([^"]*)"/g)].map(m => m[1]).filter(s => /=/.test(s));
+const REPORT = 'echo:' + parts.map(s => s + (/deck=/.test(s) ? 'set' : /[AU]=$/.test(s) ? '0.000' : /lock=/.test(s) ? texts.STOP : '1')).join('');
 const lines = names.filter(n => n !== 'FINE' && n !== 'LOCKED')
   .map(n => 'echo:' + start + (names.indexOf(n) >= firstFault ? locked + texts[n] + end : texts[n]) + close);
 const LOCK = lines[lines.length - 1];
 console.log('\n=== the firmware\'s lines ===');
 ok('one text for each reason', names.length > 30 && names.every(n => texts[n]), names.filter(n => !texts[n]));
 ok('every line starts with the refusal that the pages know', lines.every(l => /^echo:Move refused: A not referenced \(X1P .+\)$/.test(l)), lines.filter(l => !/^echo:Move refused: A not referenced \(X1P .+\)$/.test(l)));
+ok('a refusal is printed as one whole line, and says so to its caller', /if \(w == FINE\) return false;\s*SERIAL_ECHO_START\(\);/.test(refuse) && /SERIAL_ECHOLNPGM\("\)"\);\s*return true;/.test(refuse), refuse);
+ok('a take and a put say that they worked only without a refusal', has('if (!refuse(tower.take(slot))) said(F("take"), slot);') && has('if (!refuse(tower.put(slot, unseen))) said(F("put"), slot);'), said);
+ok('every other command prints its refusal', ['refuse(tower.home(doU, doA));', 'refuse(tower.expect(empty));', 'refuse(tower.setTeach(on));', 'refuse(tower.jog(ax, target, feed));', 'return refuse(tower.gantry('].every(has));
+ok('the report is known', parts.length === 12 && OK('take') === 'echo:RMR_X1P_OK: take S3', [parts, OK('take')]);
 ok('no line is longer than 160 characters', lines.every(l => l.length <= 160), lines.filter(l => l.length > 160));
 
 for (const FILE of process.argv.slice(2)) {
@@ -80,15 +91,24 @@ for (const FILE of process.argv.slice(2)) {
   rx(LOCK); rx('ok'); await flush();
   ok('a lock found by the next move halts the program too', !ev('progRunning') && !sent(DOWN), wire.slice());
 
-  // 3: what is no refusal
+  // 3: a refused home of the tower, alone and with the other axes. It is no failed home of the gantry
+  const PUSH = lines.find(l => l.includes(texts.PUSH_FORK));
+  for (const home of ['G28 U A', 'G28 U', 'G28']) {
+    fresh(); const before = state();
+    await program(home, DOWN);
+    rx(PUSH); rx('ok'); await flush();
+    ok(`a refusal in answer to ${home} halts the program`, sent(home) && !ev('progRunning') && !sent(DOWN) && state() === before, [wire.slice(), state()]);
+  }
+
+  // 4: what is no refusal
   fresh(); await program('M760 S3', DOWN);
-  rx('echo:RMR_X1P_OK: take S3'); rx('ok'); await flush();
+  rx(OK('take')); rx('ok'); await flush();
   ok('a take that worked goes on', ev('progRunning') === true && sent(DOWN), wire.slice());
   fresh(); await program('M762', 'G90');
-  rx('echo:RMR_X1P: A=327.850 U=0.000 homed=1 up=1 power=1 home=0 forkA=1 forkB=1 deck=set seen=0 teach=0 lock=' + texts.STOP); rx('ok'); await flush();
+  rx(REPORT); rx('ok'); await flush();
   ok('the report alone halts nothing', ev('progRunning') === true && sent('G90'), wire.slice());
 
-  // 4: a run of the Process Sequencer
+  // 5: a run of the Process Sequencer
   fresh(); ev('seqRunning = true');
   let done = false, err = null;
   ev('seqCmd')('M760 S3').then(() => { done = true; }, e => { err = String(e && e.message || e); });
@@ -96,7 +116,7 @@ for (const FILE of process.argv.slice(2)) {
   ok('a run of the sequencer fails on the line', !done && err !== null && !!ev('seqFaultReason'), [done, err, ev('seqFaultReason')]);
   ev('seqRunning = false');
 
-  // 5: over the bridge, the take of another client
+  // 6: over the bridge, the take of another client
   fresh(true); await program('G4 S5', 'G90');
   ev('okLedger.unshift({ cmd: "M760 S3", own: false })');
   rx(LOCK); await flush();

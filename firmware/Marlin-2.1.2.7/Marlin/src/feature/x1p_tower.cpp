@@ -50,6 +50,9 @@
 #if ENABLED(NO_WORKSPACE_OFFSETS)
   #error "RMR_X1P_TOWER works in native coordinates; with NO_WORKSPACE_OFFSETS a G92 would shift them."
 #endif
+#if DISABLED(RMR_SYRINGE_GUARD)
+  #error "RMR_X1P_TOWER needs RMR_SYRINGE_GUARD: its wait for a free planner block, and the way out of #404, in G0_G1.cpp."
+#endif
 #if I_MIN_PIN != 15 || U_MIN_PIN != 57
   #error "RMR_X1P_TOWER: the elevator's home switch is on pin 15 and fork switch A on pin 57."
 #endif
@@ -62,7 +65,10 @@ namespace x1p_tower {
 
   static bool stopFlag,         // a Stop acted since the last forget()
               halting;          // quickstop_stepper() is called from here
-  static uint16_t lossesKnown;
+  static uint16_t lossesKnown,  // counted by forget()
+                  lossesSynced; // counted by nextCommand()
+  static bool xKnown,           // X was homed once, and no home of it was cut off by a power loss
+              xHoming;          // the command that runs homes X
 
   struct Machine {
 
@@ -142,6 +148,11 @@ namespace x1p_tower {
     }
 
     static bool powered() { return steady([]{ return motor_power::ok(); }); }
+    static bool scaled() {
+      constexpr float want[] = DEFAULT_AXIS_STEPS_PER_UNIT;
+      return near(planner.settings.axis_steps_per_mm[I_AXIS], want[I_AXIS], 0.005f)
+          && near(planner.settings.axis_steps_per_mm[U_AXIS], want[U_AXIS], 0.005f);
+    }
     static bool trusted(const Axis ax) { return axis_was_homed(marlinAxis(ax)) && axis_is_trusted(marlinAxis(ax)); }
     static void setHomed(const Axis ax) { set_axis_homed(marlinAxis(ax)); set_axis_trusted(marlinAxis(ax)); }
     static void unhome() { set_axis_never_homed(I_AXIS); set_axis_never_homed(U_AXIS); }
@@ -166,8 +177,10 @@ namespace x1p_tower {
       case FINE:                 return F("none");
       case LOCKED:               return F("the tower is locked");
       case NOT_HOMED:            return F("the tower is not homed: G28 U A");
-      case HEAD_LOW:             return F("Z is not homed or the head is down: G28 Z");
+      case HEAD_LOW:             return F("Z is not homed, or the head is down");
       case NO_POWER:             return F("pin 43 sees no contactor");
+      case WRONG_SCALE:          return F("M92 changed the steps of A or U: reset the board");
+      case BAD_WORD:             return F("give 0 or 1: M762 E, M762 T, M761 L");
       case NAME_BOTH:            return F("locked: name both, G28 U A");
       case FORK_FIRST:           return F("the fork is not home: G28 U A");
       case PUSH_FORK:            return F("push the fork home by hand until both its switches are closed");
@@ -181,7 +194,8 @@ namespace x1p_tower {
       case NO_SENSOR:            return F("no deck sensor: RMR_X1P_SENSOR");
       case NO_PICK_SEEN:         return F("no M762 E1 since the last M760");
       case DOWN_UNHOMED:         return F("no way down before X and Z are homed");
-      case RIGHT_UNHOMED:        return F("no way right before Z is homed: G28 Z");
+      case RIGHT_UNHOMED:        return F("no way right before Z is homed; near the syringe look first: run sheet, rule 13");
+      case DOWN_IN_TEACH:        return F("no way down in teach mode or with the fork out");
       case OVER_TOWER:           return F("head over the tower: keep Z up");
       case NOT_READY:            return F("no way down: the tower is not at the handover");
       case ONLY_Z:               return F("head down at the handover: only Z may move");
@@ -192,10 +206,11 @@ namespace x1p_tower {
       case HEAD_CAME_DOWN:       return F("Z is no longer up");
       case FORK_NOT_HOME:        return F("fork switches: not at home");
       case FORK_DID_NOT_LEAVE:   return F("fork switches: it did not leave home");
+      case FORK_LOST:            return F("fork switches: B is closed where it must be open");
       case FORK_NOT_BACK:        return F("fork switches: it did not come home");
       case FORK_NOT_IN:          return F("fork switches: not fully in the rack");
       case FORK_NO_EDGE:         return F("fork home: switch A never opened");
-      case FORK_B_FIRST:         return F("fork home: switch B opened");
+      case FORK_B_FIRST:         return F("fork home: switch B opened before switch A");
       case ELEVATOR_NO_SWITCH:   return F("elevator home: its switch never closed");
       case ELEVATOR_SWITCH_STUCK:return F("elevator home: its switch never opened");
       case ELEVATOR_TWO_EDGES:   return F("elevator home: its switch closed at two heights");
@@ -239,17 +254,38 @@ namespace x1p_tower {
     return ABS(planned - cur) > 0.05f ? planned : cur;
   }
 
-  // After a motor-power loss, until G28 has homed Z: the way out of #404 may still be needed, or the
-  // head could only be freed by hand. G0_G1.cpp tests the way itself.
-  static bool wayOutOpen() { return tower.locked == POWER_LOST && motor_power::needs_rehome(); }
+  // After a motor-power loss, until the home that ends it: the way out of #404 may still be needed, or the
+  // head could only be freed by hand. G0_G1.cpp tests the way itself. X must be known: the tower stands
+  // right of X1P_HEAD_X, and a low head must not be driven in there.
+  static bool wayOutOpen() {
+    return motor_power::needs_rehome() && motor_power::ok() && xKnown && lossesSynced == motor_power::loss_count();
+  }
+
+  // The loss dropped the queue, and Marlin still believes in the last target it had queued. Where the axes
+  // stopped is in the steppers' counts. Taken before the next command, because a G28 of any axis would
+  // overwrite them.
+  void nextCommand() {
+    if (lossesSynced != motor_power::loss_count()) {
+      planner.synchronize();                        // about 1 s, until the planner takes moves again
+      lossesSynced = motor_power::loss_count();
+      set_current_from_steppers_for_axis(ALL_AXES_ENUM);
+      sync_plan_position();
+      if (xHoming) xKnown = false;
+    }
+    else if (axis_was_homed(X_AXIS)) xKnown = true;
+    xHoming = parser.is_command('G', 28) && (parser.seen_test('X') || !parser.seen_axis());
+  }
 
   bool refusesLine() {
     tower.refresh();
     if (!tower.locked) return false;
-    if (wayOutOpen() && !parser.seen_test('Z') && !parser.seen_test(AXIS4_NAME) && !parser.seen_test(AXIS6_NAME)
+    if (tower.locked == POWER_LOST && wayOutOpen() && !parser.seen_test('Z') && !parser.seen_test(AXIS4_NAME) && !parser.seen_test(AXIS6_NAME)
         && !parser.seen_test(AXIS7_NAME)) return false;
     return refuse(LOCKED);
   }
+
+  bool saysLocked() { return tower.locked && refuse(LOCKED); }
+  void badWord() { refuse(BAD_WORD); }
 
   bool endsLine() {
     const bool a = parser.seen_test(AXIS4_NAME), u = parser.seen_test(AXIS7_NAME);
@@ -269,11 +305,11 @@ namespace x1p_tower {
     xyz_pos_t to = destination;
     apply_motion_limits(to);                        // what the planner will get
     const float p0[3] = { startPos(X_AXIS), startPos(Y_AXIS), startPos(Z_AXIS) }, p1[3] = { to.x, to.y, to.z };
-    if (tower.locked && (p0[0] > float(X1P_HEAD_X) || p1[0] > float(X1P_HEAD_X))) return refuse(LOCKED);
     bool onlyZ = true;
     LOOP_NUM_AXES(i) if (i != Z_AXIS && ABS(to[i] - startPos(AxisEnum(i))) > 0.001f) onlyZ = false;
     // While needs_rehome() holds, G0_G1.cpp has let only the way out of #404 come this far.
-    return refuse(headRule(p0, p1, axis_was_homed(X_AXIS), axis_was_homed(Z_AXIS), motor_power::needs_rehome(), onlyZ, tower.ready()));
+    // X lets go by itself after a while without a move, so "homed" must do for it.
+    return refuse(tower.gantry(p0, p1, axis_was_homed(X_AXIS), axis_was_homed(Z_AXIS) && axis_is_trusted(Z_AXIS), wayOutOpen(), onlyZ));
   }
 
   void home(const bool doU, const bool doA) {
