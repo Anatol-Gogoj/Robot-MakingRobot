@@ -169,8 +169,8 @@ Cases = [
       ("G1 Y-5", ["move Y55"]), ("G1 B-5", ["move B45"]), ("G1 Y-5 B-5", ["move Y50 B40"]), ("G1 F600", ["feed 600"])]
      + [("G1 " + w, [Locked]) for w in ("X5", "X5 Y-5", "X-5", "Y5", "B5", "Z-5", "Z5", "C1", "A1", "U1", "X5 F99")] + [("FEED", ["feed 600"]),
       ("G28 Z", ["home Z", Left]), ("G1 X5", ["move X105"]), ("G1 X235.9", ["move X340.9"]), ("G1 X5", [Locked]), ("G28", ...), ("G1 X5", [Locked]), ("TOWER", []), ("G1 X5", ["move X21"])]),
-    ("a power loss right behind the G28 that homes X: X may be unknown, so nothing passes until the next home (#638)", "TA,TRX",
-     [("G28", ...), ("TOWER", []), ("LID 115", []), ("AT 100 60 100 200", []), ("LOSS", []), ("G28 B", [Left, "home B"]), ("G1 Y50", [Locked])]),
+    ("a power loss in, or right behind, a G28 that homes X: X may be unknown, so nothing passes until the next home (#638)", "TA,TRX",
+     [("G28", ...), ("TOWER", []), ("G1 X20", ["move X20"]), ("G28 X", ...), ("LID 115", []), ("AT 100 60 100 200", []), ("LOSS", []), ("G28 B", [Left, "home B"]), ("G1 Y50", [Locked])]),
     ("the same with Gripper-A: X right passes at once, up to X 341 (#638)", "TA",
      [("G28", ...), ("TOWER", []), ("LID 115", []), ("G1 X20", ["move X20"]), ("AT 100 60 100 200", []), ("LOSS", []), ("G1 X200", [Locked]), ("G28 B", [Left, "home B"]), ("G1 X200", ["move X200"]), ("G1 Y50", ["move Y50"]),
       ("G1 X345", [Locked]), ("G1 X340", ["move X340"]), ("G1 Z0", [Locked])]),
