@@ -918,7 +918,9 @@ def Main():
                                  ("X1P_U_B_CLOSES", num["U_DEPTH"] - num["U_B_OPEN"] + num["U_CLOSE_TOL"], "check X1P_U_B_CLOSES"),
                                  ("X1P_U_A_CLOSES", num["U_CLOSE_TOL"], "check X1P_U_A_CLOSES"), ("X1P_U_LEAVE", num["U_A_CLOSES"] + 0.8, "too close to X1P_U_LEAVE"), ("X1P_U_A_LAST", num["U_A_CLOSES"] + num["U_CLOSE_TOL"], "check X1P_U_A_CLOSES"),
                                  ("X1P_A_CHECK_TOL", num["A_HOME"] - num["A_STOP_LOW"], "end of M761 needs room"),
-                                 ("X1P_A_CHECK_TOL", 0.25, "0.2 off at most"), ("X1P_A_EDGE_TOL", 0.25, "0.2 off at most"), ("X1P_A_PARK", num["A_HOME"] + num["A_CHECK_TOL"], "end of M761 needs room")):
+                                 ("X1P_A_CHECK_TOL", 0.25, "0.2 off at most"), ("X1P_A_EDGE_TOL", 0.25, "0.2 off at most"), ("X1P_A_PARK", num["A_HOME"] + num["A_CHECK_TOL"], "end of M761 needs room"),
+                                 ("X1P_HEAD_X", 299.9, "Build the rule for the head beside the tower first"), ("X1P_HEAD_X", num["HEAD_X"] - 175, "Build the rule for the head beside the tower first"),
+                                 ("X1P_WINDOW_X", num["WINDOW_X"] - 175, "the handover must lie right of X1P_HEAD_X")):
             value = round(value, 3)
             jobs.append(pool.submit(Refused, cxx, tmp, "%s %s" % (name, value), Text(**{name: value}), why))
         for job in jobs:

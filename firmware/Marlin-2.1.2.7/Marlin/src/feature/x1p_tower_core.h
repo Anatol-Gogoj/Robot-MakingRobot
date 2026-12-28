@@ -77,6 +77,12 @@ namespace x1p_core {
   // With more than that unseen, the fork's pegs can touch the mask above. A switch that needs more gets fixed.
   static_assert((X1P_A_CHECK_TOL) <= 0.2 && (X1P_A_EDGE_TOL) <= 0.2, "RMR_X1P_TOWER: the elevator may be 0.2 off at most.");
 
+  // Farther left the head presses beside the tower, and nothing keeps the elevator low there: docs/storage/X1P_FIRMWARE.md,
+  // "The tower's final place".
+  static_assert((X1P_HEAD_X) >= 300,
+                "RMR_X1P_TOWER: X1P_HEAD_X under 300 is the tower's final place. Build the rule for the head beside the tower first.");
+  static_assert((X1P_WINDOW_X) - (X1P_WINDOW_TOL) > (X1P_HEAD_X), "RMR_X1P_TOWER: the handover must lie right of X1P_HEAD_X.");
+
   constexpr uint8_t Slots = 16;
 
   // The height at which the empty fork goes under a set in slot 1..16. The two taught slots set the line.

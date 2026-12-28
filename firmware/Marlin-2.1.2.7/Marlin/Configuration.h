@@ -3504,7 +3504,7 @@
 
   // The head over the tower (X, Y, Z of the G-code, mm). Right of X1P_HEAD_X it stays at X1P_HEAD_UP_Z
   // or higher, but for the way straight down to the handover
-  #define X1P_HEAD_X        341.0   // ASSUMED
+  #define X1P_HEAD_X        341.0   // ASSUMED. Under 300, for the tower's final place, does not compile: a rule is missing there
   #define X1P_HEAD_UP_Z       0.5   // ASSUMED
   #define X1P_WINDOW_X      506.0   // ASSUMED
   #define X1P_WINDOW_Y       85.0   // ASSUMED

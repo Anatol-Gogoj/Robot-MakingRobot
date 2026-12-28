@@ -229,6 +229,8 @@ They stand in one block at the end of `Configuration.h`. Each is assumed. After 
 | full speed | 10 mm/s (`A`), 50 mm/s (`U`) | chosen |
 | X and Y of the handover | 506 and 85 | from the drawing, then a slow run with the head |
 
+**The tower's final place.** The numbers for X hold for the tower's first place. At its final place the handover is at X 330.78, 175 farther left, and the head must stay up right of X 166. **Do not move the tower by changing these numbers: one rule is missing, and `X1P_HEAD_X` under 300 does not compile.** Left of X 166 the head comes down beside the tower, at the press places to the right of the chuck's center. **Between X 116 and X 166 it may do that only with the fork home and the elevator at `A` 180 or lower.** Higher up, the head's body would pass the deck by only about 3, calculated with the head as a round body. The parking height, 78.1, keeps this rule. The handover, 327.85, does not, and there the elevator stands after a take. The 180 comes from a check on an earlier model of the tower. Check it on the current drawing, then build the rule, and only then move the tower. `X1P_WINDOW_X` and `X1P_HEAD_X` then change together, both by 175, and so does every X 341, X 320 and X 506 on this page.
+
 ## First motions
 
 A person stands at the E-stop. The tower moves only with Z homed, the head up and pin 43 wired. Steps 1 to 5 need no X home. Steps 6 and 7 need one, so with Gripper-B `RMR_X_SWITCH_MOVED` (Task 21 of the run sheet). Do the steps in this order:
