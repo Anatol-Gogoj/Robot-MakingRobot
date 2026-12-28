@@ -196,8 +196,9 @@ namespace x1p_tower {
       case BAD_SLOT:             return F("S1 to S16");
       case NOT_TAUGHT:           return F("slots 1 and 16 are not taught: RMR_X1P_TAUGHT");
       case NO_SENSOR:            return F("no deck sensor: RMR_X1P_SENSOR");
-      case NO_PICK_SEEN:         return F("no M762 E1 since the last M760");
-      case NOT_TAKEN:            return F("no M760 has emptied this slot: look at the deck and at it, then M761 S<n> L1");
+      case NO_PICK_SEEN:         return F("no M762 E1 since the last M760; a set that was never picked up: look, then M761 S<n> L1");
+      case NOT_TAKEN:            return F("no set from this slot is out: look at the deck and at it, then M761 S<n> L1");
+      case SET_OUT:              return F("a set is still out: put it back, or if the head and the deck hold none, G28 U A");
       case DOWN_UNHOMED:         return F("no way down before X and Z are homed");
       case RIGHT_UNHOMED:        return F("no way right before Z is homed; near the syringe look first: run sheet, rule 13");
       case DOWN_IN_TEACH:        return F("no way down in teach mode or with the fork out");
@@ -244,8 +245,10 @@ namespace x1p_tower {
       SERIAL_ECHOF(text(tower.locked));
       SERIAL_ECHOPGM("; look, then G28 U A");
     }
-    else
+    else {
       SERIAL_ECHOF(text(w));
+      if (w == NOT_TAKEN || w == SET_OUT) SERIAL_ECHOPGM("; out=", int(tower.out));
+    }
     SERIAL_ECHOLNPGM(")");
     return true;
   }
@@ -348,7 +351,7 @@ namespace x1p_tower {
 
   void teach(const bool on) { refuse(tower.setTeach(on)); }
 
-  // echo:RMR_X1P: A=327.850 U=0.000 homed=1 up=1 power=1 home=0 forkA=1 forkB=1 inB=130.80 backA=1.60 deck=set seen=0 teach=0 lock=none
+  // echo:RMR_X1P: A=327.850 U=0.000 homed=1 up=1 power=1 home=0 forkA=1 forkB=1 inB=130.80 backA=1.60 deck=set seen=0 out=3 teach=0 lock=none
   void report() {
     Machine::settle();
     tower.refresh();
@@ -375,6 +378,7 @@ namespace x1p_tower {
       default:         SERIAL_ECHOPGM("broken"); break;
     }
     flag(F(" seen="), tower.pickSeen);
+    SERIAL_ECHOPGM(" out=", int(tower.out));
     flag(F(" teach="), tower.teach);
     SERIAL_ECHOPGM(" lock=");
     SERIAL_ECHOF(text(tower.locked));

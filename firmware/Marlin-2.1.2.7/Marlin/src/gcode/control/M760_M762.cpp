@@ -1,9 +1,9 @@
 /**
  * M760_M762.cpp - RMR: the X1P storage tower's commands (issue #638)
  *
- *   M760 S<slot>        take the set out of slot 1..16 and bring it to the handover
+ *   M760 S<slot>        take the set out of slot 1..16 and bring it to the handover. Refused while another set is out
  *   M761 S<slot> [L1]   put the set on the deck into that slot. Refused until an M762 E1 has passed since
- *                       the last M760, and for a slot that no M760 has emptied. L1 skips only these two:
+ *                       the last M760, and for any slot but the one of the last M760. L1 skips only these two:
  *                       a person has looked at the deck and at the slot
  *   A Stop skips M762 E and T that were sent before it, as it skips M760 and M761.
  *   M762                report. It waits for queued moves first, and blinks the deck's light once

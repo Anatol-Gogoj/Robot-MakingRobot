@@ -25,6 +25,8 @@ const texts = Object.fromEntries([...src.matchAll(/case ([A-Z_]+): *return F\("(
 const refuse = src.slice(src.indexOf('static bool refuse('), src.indexOf('static void said('));
 const [start, locked, end, close] = [...refuse.matchAll(/ECHO(?:LN)?PGM\("([^"]*)"\)/g)].map(m => m[1]);
 const firstFault = names.indexOf('STOP');
+// Two refusals name the slot of the set that is out
+const [, slotNames, OUT] = refuse.match(/if \(([^()]*)\) SERIAL_ECHOPGM\("([^"]*)", int\(tower\.out\)\);/), withSlot = slotNames.match(/\b[A-Z][A-Z_]+\b/g);
 // Each refusal is one line of its own, and each command prints it or its OK, never both
 const flat = src.replace(/\s+/g, ' '), has = s => flat.includes(s);
 const said = src.slice(src.indexOf('static void said('), src.indexOf('void stopped()'));
@@ -33,7 +35,7 @@ const report = src.slice(src.indexOf('void report() {'));
 const parts = [...report.matchAll(/(?:ECHOPGM\(|flag\(F\()"([^"]*)"/g)].map(m => m[1]).filter(s => /=/.test(s));
 const REPORT = 'echo:' + parts.map(s => s + (/deck=/.test(s) ? 'set' : /(?: A| U|inB|backA)=$/.test(s) ? '0.000' : /lock=/.test(s) ? texts.STOP : '1')).join('');
 const lines = names.filter(n => n !== 'FINE' && n !== 'LOCKED')
-  .map(n => 'echo:' + start + (names.indexOf(n) >= firstFault ? locked + texts[n] + end : texts[n]) + close);
+  .map(n => 'echo:' + start + (names.indexOf(n) >= firstFault ? locked + texts[n] + end : texts[n] + (withSlot.includes(n) ? OUT + '16' : '')) + close);
 const LOCK = lines[lines.length - 1];
 console.log('\n=== the firmware\'s lines ===');
 ok('one text for each reason', names.length > 30 && names.every(n => texts[n]), names.filter(n => !texts[n]));
@@ -41,7 +43,8 @@ ok('every line starts with the refusal that the pages know', lines.every(l => /^
 ok('a refusal is printed as one whole line, and says so to its caller', /if \(w == FINE\) return false;\s*SERIAL_ECHO_START\(\);/.test(refuse) && /SERIAL_ECHOLNPGM\("\)"\);\s*return true;/.test(refuse), refuse);
 ok('a take and a put say that they worked only without a refusal', has('if (!refuse(tower.take(slot))) said(F("take"), slot);') && has('if (!refuse(tower.put(slot, looked))) said(F("put"), slot);'), said);
 ok('every other command prints its refusal', ['refuse(tower.home(doU, doA));', 'refuse(tower.expect(empty));', 'refuse(tower.setTeach(on));', 'refuse(tower.jog(ax, target, feed));', 'return refuse(tower.gantry('].every(has));
-ok('the report is known', parts.length === 14 && OK('take') === 'echo:RMR_X1P_OK: take S3', [parts, OK('take')]);
+ok('the report is known', parts.length === 15 && OK('take') === 'echo:RMR_X1P_OK: take S3', [parts, OK('take')]);
+ok('the refusals about a set that is out name its slot', withSlot.join() === 'NOT_TAKEN,SET_OUT' && OUT === '; out=' && lines.filter(l => l.endsWith('; out=16)')).length === 2, [withSlot, OUT]);
 ok('no line is longer than 160 characters', lines.every(l => l.length <= 160), lines.filter(l => l.length > 160));
 
 for (const FILE of process.argv.slice(2)) {

@@ -11,7 +11,8 @@ something, move two axes at once, or move at all with the head down or the motor
   take, put and the homes. Then the tower must be locked, for the right reason and with its motors at rest,
   or the end must be what the command promised. What no sensor can see is counted and named.
 - Lost steps: a fork and an elevator that lose some way at every single step, a slow loop that must not be
-  taken for lost steps, two crossed wires, and a set for a slot that nobody has emptied.
+  taken for lost steps, two crossed wires, a set for a slot that the last take did not empty,
+  and a take while a set is still out.
 - The edges of every rule, the head rule against a second opinion, and numbers that must not compile.
 - All expectations come from the numbers in Configuration.h, so the test also holds after the teaching.
   It runs a second time with other numbers.
@@ -292,7 +293,7 @@ static std::string S(const char *f, double a=0, double b=0, double c=0) { char s
 static void ExpectLocked(T &t, const std::string &what) {
   t.refresh();
   Expect(t.locked >= FirstFault, what + ": not locked");
-  Expect(!t.homedA && !t.homedU && !t.hw.flag[0] && !t.hw.flag[1] && !t.teach && !t.pickSeen && !t.taken && !t.ready(), what + ": homed in the lock");
+  Expect(!t.homedA && !t.homedU && !t.hw.flag[0] && !t.hw.flag[1] && !t.teach && !t.pickSeen && !t.out && !t.ready(), what + ": homed in the lock");
   const long moves = t.hw.moves;
   t.hw.power = true; t.hw.zHomed = true; t.hw.headZ = 0;
   Expect(t.take(2) == LOCKED && t.put(2, true) == LOCKED && t.expect(true) == LOCKED && t.expect(false) == LOCKED
@@ -361,7 +362,7 @@ static void Sweep(const Job job, const int n) {
 static void Order(const Job job, const char *want[], const int count) {
   for (int n = 1; n <= 16; n++) {
     T t = job == PUT ? AfterPick(n == 5 ? 4 : n) : Fresh();
-    if (job == PUT && n == 5) { t.hw.slot[4] = true; t.taken = 1 << 4; }    // the set of 4 goes into the empty 5
+    if (job == PUT && n == 5) { t.hw.slot[4] = true; t.out = 5; }    // the set of 4 goes into the empty 5
     if (job == TAKE && n == 5) t.hw.slot[5] = true;
     std::string w, got;
     const auto move = [](const char axis, const float to, const float feed) { return std::string(1, axis) + S(" %.2f @%.1f|", to, feed); };
@@ -693,7 +694,7 @@ static void Lost() {
     Expect(w == FINE && !t.locked && fabsf(t.hw.h - Home) < 0.06f, S("home from the lower stop, %.3f a look: answer %.0f, at %.2f", step, w, t.hw.h)); }
   // The head still holds a set when the board is reset: the elevator goes up by itself, the head gives the set back, L1 puts it away
   { T t = Fresh(); Expect(t.jog(ELEVATOR, Handover, X1P_A_FEED) == FINE && t.ready(), "the handover after a reset"); t.hw.onFork = true;
-    Expect(t.expect(false) == FINE && t.put(5, false) == NOT_TAKEN && t.put(5, true) == FINE && t.hw.slot[5] && !t.hw.crash, "the first put after a reset"); }
+    Expect(t.expect(false) == FINE && t.put(5, false) == NOT_TAKEN && t.put(5, true) == FINE && t.hw.slot[5] && !t.out && !t.hw.crash, "the first put after a reset"); }
   // The places in the report are those of the last way, also when it ended in a lock, and 0 when the switch did not close
   { T t = Fresh(); t.take(3); t.hw.onFork = false; t.expect(true); t.hw.onFork = true; t.expect(false); t.hw.loop = 0.02f; t.hw.shiftB = -2.5f;
     const Why w = t.put(3, false); Expect(w == FORK_STEPS_IN && near(t.shutAt[0], AtB - 2.5f, 0.08f) && near(t.shutAt[1], AtA, 0.6f), S("the report after a lock: %.2f and %.2f, answer %.0f", t.shutAt[0], t.shutAt[1], w)); }
@@ -716,20 +717,35 @@ static void Lost() {
     const Why want = d < float(X1P_U_B_AFTER_MIN) ? FORK_B_TOGETHER : d > float(X1P_U_B_AFTER_MAX) ? FORK_B_STUCK : FINE;
     Expect(w == want && (w || fabsf(t.hw.f) < 0.11f), S("B opens %.1f after A: answer %.0f, the fork at %.2f", d, w, t.hw.f)); }
   { T t = Fresh(); t.hw.crossed = true; Expect(t.take(3) == FORK_DID_NOT_LEAVE && t.locked && fabsf(Lift_(t, 3)) < 0.01f, "wires that cross later"); }
-  // The slots: only one that a take has emptied takes a set
+  // The slots: a set goes back only to the slot of the last take, and only one set is out at a time
   { T t = AfterPick(3); const long moves = t.hw.moves;
     for (int n = 1; n <= 16; n++) if (n != 3) Expect(t.put(n, false) == NOT_TAKEN && !t.locked && t.homed(), S("put into slot %.0f after a take from 3", n));
-    Expect(t.hw.moves == moves && t.taken == 1 << 2 && t.put(3, false) == FINE && t.taken == 0, "put into the slot that the set came from");
+    Expect(t.hw.moves == moves && t.out == 3 && t.put(3, false) == FINE && t.out == 0, "put into the slot that the set came from");
     t.hw.onFork = true; Expect(t.put(3, false) == NOT_TAKEN && !t.locked, "put into it once more"); }
   { T t = AfterTake(3); Expect(t.put(4, false) == NOT_TAKEN && t.put(3, false) == NO_PICK_SEEN && !t.locked, "a wrong slot is named before the missing E1"); }
-  { T t = AfterPick(3); Expect(t.put(5, true) == FINE && t.taken == 1 << 2 && t.hw.slot[5], "L1 into a slot that a person has looked at"); }
-  { T t = AfterTake(1); t.hw.onFork = false; t.expect(true); Expect(t.take(16) == FINE && t.taken == 0x8001 && t.put(1, true) == FINE && t.taken == 0x8000, "two slots emptied"); }
-  { T t = Fresh(); Expect(t.take(5) == NO_SET && t.taken == 0, "a take that failed empties nothing"); }
-  { T t = AfterPick(3); t.hw.onFork = false; Expect(t.home(true, true) == FINE && t.taken == 0, "a home forgets the slots"); }
-  { T t = AfterPick(3); t.hw.onFork = false; Expect(t.home(false, true) == FINE && t.taken == 0, "G28 A forgets the slots"); }
-  { T t = AfterPick(3); t.hw.onFork = false; Expect(t.setTeach(false) == FINE && t.taken == 1 << 2 && t.setTeach(true) == FINE && t.taken == 0, "teach mode forgets the slots"); }
-  { T t = Fresh(); t.setTeach(true); t.hw.teachRun = true; Expect(t.take(3) == FINE && t.taken == 1 << 2, "a take in teach mode"); t.hw.onFork = false; Expect(t.setTeach(false) == FINE && t.taken == 0, "its end forgets the slots too"); }
-  { T t = AfterPick(3); t.hw.loss = true; t.refresh(); Expect(t.locked && t.taken == 0, "a lock forgets the slots"); }
+  { T t = AfterPick(3); Expect(t.put(5, true) == FINE && t.out == 0 && t.hw.slot[5] && t.take(5) == FINE && t.out == 5, "L1 into a slot that a person has looked at: no set is out then"); }
+  // The second take: with the set on the deck, on the head, and back on the deck. It moves nothing, tests no light and locks nothing
+  for (int where = 0; where < 3; where++) for (int n = 1; n <= 16; n++) { T t = AfterTake(8); if (where) { t.hw.onFork = false; t.expect(true); } if (where == 2) t.hw.onFork = true;
+    const bool seen = t.pickSeen; t.hw.moves = 0; t.hw.log.clear();
+    Expect(t.take(n) == SET_OUT && !t.locked && t.homed() && t.out == 8 && t.pickSeen == seen && !t.hw.moves && t.hw.log.empty(), S("take %.0f while the set of 8 is out, place %.0f", n, where)); }
+  { T t = AfterPick(1); t.hw.slot[16] = true; Expect(t.take(16) == SET_OUT, "a second take"); t.hw.onFork = true;
+    Expect(t.put(1, false) == FINE && t.out == 0 && t.take(16) == FINE && t.out == 16, "after the put the next take is free"); }
+  { T t = AfterTake(3); Expect(t.home(true, true) == DECK_FULL && t.out == 3 && t.setTeach(true) == DECK_FULL && t.out == 3 && !t.locked, "a refused home, or teach mode, forgets nothing"); }
+  { T t = AfterTake(3); t.hw.headZ = HeadUp + 1; Expect(t.take(4) == HEAD_LOW && t.put(3, true) == HEAD_LOW && t.out == 3, "a refused put forgets nothing"); }
+  // What stays unseen: a home in the middle of a cycle, while the head holds the set
+  { T t = AfterPick(3); t.hw.onFork = false; const Why h = t.home(true, true), w = t.take(4); Expect(h == FINE && w == FINE && t.out == 4, S("after a home the next take is free: %.0f, %.0f, out %.0f", h, w, t.out)); }
+  { T t = Fresh(); Expect(t.take(5) == NO_SET && t.out == 0, "a take that failed leaves no set out"); }
+  { T t = AfterPick(3); t.hw.onFork = false; Expect(t.home(true, true) == FINE && t.out == 0, "a home forgets the slot"); }
+  { T t = AfterPick(3); t.hw.onFork = false; Expect(t.home(false, true) == FINE && t.out == 0, "G28 A forgets the slot"); }
+  { T t = AfterPick(3); t.hw.onFork = false; Expect(t.home(true, false) == FINE && t.out == 0, "G28 U forgets the slot"); }
+  // A set that came up and that the head never took: L1 is the way out, and nothing before it locks
+  { T t = AfterTake(3); Expect(t.take(4) == SET_OUT && t.put(3, false) == NO_PICK_SEEN && !t.locked && t.put(3, true) == FINE && t.out == 0 && t.hw.slot[3] && t.take(4) == FINE, "a set that was never picked up"); }
+  // A set that the head still holds after a lock: home, back to the deck, L1
+  { T t = AfterPick(3); t.hw.onFork = false; Expect(t.expect(false) == NO_SET && t.locked && t.home(true, true) == FINE && t.jog(ELEVATOR, Handover, X1P_A_FEED) == FINE && t.ready(), "a set that the head does not let go");
+    t.hw.onFork = true; Expect(t.expect(false) == FINE && t.put(3, false) == NOT_TAKEN && t.put(3, true) == FINE && t.hw.slot[3], "it goes away with L1"); }
+  { T t = AfterPick(3); t.hw.onFork = false; Expect(t.setTeach(false) == FINE && t.out == 3 && t.setTeach(true) == FINE && t.out == 0, "teach mode forgets the slot"); }
+  { T t = Fresh(); t.setTeach(true); t.hw.teachRun = true; Expect(t.take(3) == FINE && t.out == 3, "a take in teach mode"); t.hw.onFork = false; Expect(t.setTeach(false) == FINE && t.out == 0, "its end forgets the slot too"); }
+  { T t = AfterPick(3); t.hw.loss = true; t.refresh(); Expect(t.locked && t.out == 0, "a lock forgets the slot"); }
 }
 
 // Way of any size, lost at any place on the way in: what is not found before the lift

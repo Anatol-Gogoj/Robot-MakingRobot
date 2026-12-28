@@ -30,7 +30,7 @@ namespace x1p_core {
     FINE = 0,
     // Refusals: nothing moved and nothing changed
     LOCKED, NOT_HOMED, HEAD_LOW, NO_POWER, WRONG_SCALE, BAD_WORD, NAME_BOTH, FORK_FIRST, PUSH_FORK, DECK_FULL,
-    ONE_AXIS, OUT_OF_RANGE, FORK_IS_OUT, NO_SLOT_HEIGHT, BAD_SLOT, NOT_TAUGHT, NO_SENSOR, NO_PICK_SEEN, NOT_TAKEN,
+    ONE_AXIS, OUT_OF_RANGE, FORK_IS_OUT, NO_SLOT_HEIGHT, BAD_SLOT, NOT_TAUGHT, NO_SENSOR, NO_PICK_SEEN, NOT_TAKEN, SET_OUT,
     DOWN_UNHOMED, RIGHT_UNHOMED, DOWN_IN_TEACH, OVER_TOWER, NOT_READY, ONLY_Z,
     // Faults: they lock
     STOP, POWER_LOST, MOVED_SHORT, COUNT_CHANGED, HEAD_CAME_DOWN,
@@ -155,7 +155,7 @@ namespace x1p_core {
          teach,       // the fork may go in at any height
          pickSeen,    // the deck was seen empty after the head took a set: the sensor's light lives
          running;     // a tower command moves the axes
-    uint16_t taken;   // bit n - 1: a take emptied slot n, and no put has filled it since
+    uint8_t out;      // the slot of the last take that worked, until a put. 0: no set is out
     float shutAt[2];  // for the report: where switch B closed on the last way in, and switch A on the last way home
 
     // A Stop, a power loss or an M84 that came while no tower command ran. Called first by everything here.
@@ -202,7 +202,7 @@ namespace x1p_core {
       }
       running = true;
       teach = pickSeen = false;
-      taken = 0;
+      out = 0;
       Why w = FINE;
       if (doU) { homedU = false; w = homeFork(); }
       if (!w && doA) { homedA = false; w = homeElevator(); }
@@ -211,26 +211,29 @@ namespace x1p_core {
       return w;
     }
 
-    // M760 S<slot>: the set in that slot goes to the handover.
+    // M760 S<slot>: the set in that slot goes to the handover. One set out at a time: the head may still hold
+    // the last one, and it would come down with it on the next. Asked before the deck test, which would lock.
     Why take(const long slot) {
       if (const Why w = mayWork(slot)) return w;
+      if (out) return SET_OUT;
       running = true;
       const Why w = done(takeSteps(uint8_t(slot)));
-      if (!w) taken |= bitOf(slot);
+      if (!w) out = uint8_t(slot);
       return w;
     }
 
-    // M761 S<slot>: the set on the deck goes into that slot. Nothing sees whether a slot is full, so only one that
-    // a take has emptied is good. looked (L1): a person has seen the deck and the slot, both tests are left out.
+    // M761 S<slot>: the set on the deck goes into that slot. Nothing sees whether a slot is full, so only the
+    // one that the last take has emptied is good. looked (L1): a person has seen the deck and the slot, both tests
+    // are left out.
     Why put(const long slot, const bool looked) {
       if (const Why w = mayWork(slot)) return w;
       if (!looked) {
-        if (!(taken & bitOf(slot))) return NOT_TAKEN;        // first: a wrong slot must not hide behind the other reason
+        if (slot != long(out)) return NOT_TAKEN;             // first: a wrong slot must not hide behind the other reason
         if (!pickSeen) return NO_PICK_SEEN;
       }
       running = true;
       const Why w = done(putSteps(uint8_t(slot)));
-      if (!w) taken &= ~bitOf(slot);
+      if (!w) out = 0;
       return w;
     }
 
@@ -266,7 +269,7 @@ namespace x1p_core {
         case DECK_BROKEN: return done(RECEIVER_BROKEN);
         default: break;
       }
-      if (on || teach) taken = 0;
+      if (on || teach) out = 0;
       teach = on;
       return FINE;
     }
@@ -309,7 +312,6 @@ namespace x1p_core {
   private:
     float rest[2];    // where each axis stood when its last move here ended
 
-    static uint16_t bitOf(const long slot) { return uint16_t(1) << (slot - 1); }
     bool forkOut() const { return homedU && !near(rest[FORK], 0, AtTol); }
     bool live() const { return homedA || homedU || teach || running; }
     bool movedByOthers(const Axis ax) { return !near(hw.pos(ax), rest[ax], CountTol[ax]); }
@@ -322,7 +324,7 @@ namespace x1p_core {
     void lock(const Why why) {
       locked = why;
       homedA = homedU = teach = pickSeen = false;
-      taken = 0;
+      out = 0;
       hw.unhome();
     }
 
