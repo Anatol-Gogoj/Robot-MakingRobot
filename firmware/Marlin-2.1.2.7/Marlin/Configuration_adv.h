@@ -886,7 +886,13 @@
 // endstop noise filter (7 polls) adds a constant overshoot of about 0.07 mm at 10 mm/s, against the
 // beam's 0.25 mm half band. I uses the same setting.
 //                               X  Y  Z   I  J  K  U
-#define HOMING_BUMP_MM      { 5, 5, 10, 0, 2, 2, 0 }   // (linear=mm) Backoff after first bump (X,Y,Z,I,J,K,U)
+#if ENABLED(RMR_X1P_TOWER)
+  // RMR (#638): Z only 1. A Z home lowers the head by this and lifts it again, also over the X1P tower, and there a
+  // set that the head holds is only 5 above the tower's highest part (calculated). x1p_tower.cpp refuses more than 2.
+  #define HOMING_BUMP_MM    { 5, 5, 1,  0, 2, 2, 0 }   // ASSUMED: the Z switch opens within 1 mm
+#else
+  #define HOMING_BUMP_MM    { 5, 5, 10, 0, 2, 2, 0 }   // (linear=mm) Backoff after first bump (X,Y,Z,I,J,K,U)
+#endif
 #define HOMING_BUMP_DIVISOR { 2, 2, 4,  4, 4, 4, 4 }   // Re-Bump Speed Divisor (X,Y,Z,I,J,K,U)
 
 //#define HOMING_BACKOFF_POST_MM { 2, 2, 2 }  // (linear=mm, rotational=°) Backoff from endstops after homing

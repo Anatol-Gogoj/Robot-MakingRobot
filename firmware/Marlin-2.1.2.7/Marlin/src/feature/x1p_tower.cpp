@@ -61,6 +61,10 @@ namespace x1p_tower {
 
   using namespace x1p_core;
 
+  // A Z home lowers the head by this again, also over the tower and with a set on the head (Configuration_adv.h).
+  static constexpr float homeBump[] = HOMING_BUMP_MM;
+  static_assert(homeBump[Z_AXIS] <= 2, "RMR_X1P_TOWER: HOMING_BUMP_MM for Z must be 2 or less, or a Z home presses a held set into the tower.");
+
   static constexpr AxisEnum marlinAxis(const Axis ax) { return ax == ELEVATOR ? I_AXIS : U_AXIS; }
 
   static bool stopFlag,         // a Stop acted since the last forget()

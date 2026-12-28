@@ -1147,7 +1147,7 @@ the same way. This step separates an electrical fault from a mechanical fault.
 Do this task only when the powered tower is there and the board has a firmware with `RMR_X1P_TOWER` on. The firmware from the
 repo has it off. A person must be in the room with a hand on the E-stop.
 
-**Step 25.1** — Read [X1P_FIRMWARE.md](../storage/X1P_FIRMWARE.md). Do the six steps of its section "First motions" in their order. Record the
+**Step 25.1** — Read [X1P_FIRMWARE.md](../storage/X1P_FIRMWARE.md). Do the seven steps of its section "First motions" in their order. Record the
 value of each number that you change, and send the list to the owner.
 
 ---
