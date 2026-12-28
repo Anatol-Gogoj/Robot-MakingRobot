@@ -37,7 +37,7 @@ namespace x1p_core {
     FORK_NOT_HOME, FORK_DID_NOT_LEAVE, FORK_LOST, FORK_NOT_BACK, FORK_NOT_IN, FORK_STEPS_IN, FORK_STEPS_BACK,
     FORK_NO_EDGE, FORK_B_FIRST, FORK_B_TOGETHER, FORK_B_STUCK,
     ELEVATOR_NO_SWITCH, ELEVATOR_SWITCH_STUCK, ELEVATOR_TWO_EDGES, ELEVATOR_SWITCH_EARLY, ELEVATOR_STEPS, ELEVATOR_NOT_DOWN,
-    RECEIVER_BROKEN, DECK_NOT_EMPTY, NO_SET, SET_STAYED,
+    RECEIVER_BROKEN, DECK_NOT_EMPTY, NO_SET, SET_STAYED, LEFT_ON_DECK,
     WHY_COUNT
   };
   constexpr Why FirstFault = STOP;
@@ -365,12 +365,14 @@ namespace x1p_core {
       return d == DECK_EMPTY ? FINE : d == DECK_SET ? ifSet : RECEIVER_BROKEN;
     }
 
-    // A dead light looks like a set. The empty-deck test before a take and at the end of a put finds it.
+    // A dead light looks like a set. The next test for an empty deck finds it.
     Why needSet() {
       const Deck d = deck();
       return d == DECK_SET ? FINE : d == DECK_EMPTY ? NO_SET : RECEIVER_BROKEN;
     }
 
+    // LEFT_ON_DECK, here and in putSteps: with the fork fully in, the beam is free, also with a set on the fork.
+    // What still lies in it, a set that slid off for example, is in the way of the fork that comes home.
     Why takeSteps(const uint8_t slot) {
       const float in = slotHeight(slot), up = in + float(X1P_LIFT);
       Why w;
@@ -378,6 +380,7 @@ namespace x1p_core {
       if ((w = needEmpty(DECK_NOT_EMPTY)))                               return w;
       if ((w = go(ELEVATOR, in, X1P_A_FEED)))                            return w;
       if ((w = go(FORK, X1P_U_DEPTH, X1P_U_FEED, true)))                 return w;
+      if ((w = needEmpty(LEFT_ON_DECK)))                                 return w;
       if ((w = go(ELEVATOR, up, X1P_A_LIFT_FEED)))                       return w;   // the lift, with the fork in
       if ((w = go(FORK, 0, X1P_U_FEED, true)))                           return w;
       if ((w = needSet()))                                               return w;
@@ -392,6 +395,7 @@ namespace x1p_core {
       if ((w = go(ELEVATOR, up, X1P_A_FEED)))                            return w;
       if ((w = needSet()))                                               return w;
       if ((w = go(FORK, X1P_U_DEPTH, X1P_U_FEED, true)))                 return w;
+      if ((w = needEmpty(LEFT_ON_DECK)))                                 return w;
       if ((w = go(ELEVATOR, in, X1P_A_LIFT_FEED)))                       return w;   // down, with the fork in
       if ((w = go(FORK, 0, X1P_U_FEED, true)))                           return w;
       if ((w = needEmpty(SET_STAYED)))                                   return w;

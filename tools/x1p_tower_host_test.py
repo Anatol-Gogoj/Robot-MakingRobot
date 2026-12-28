@@ -8,8 +8,9 @@ something, move two axes at once, or move at all with the head down or the motor
 - take and put must be exactly the steps written down below, with the tests of the deck, for all 16 slots.
 - Every input stuck at either level, the light dead, each motor stalled or slipping once, a Stop, power
   losses, the head coming down, and the set falling off the fork, each starting at every single step of
-  take, put and the homes. Then the tower must be locked, for the right reason and with its motors at rest,
-  or the end must be what the command promised. What no sensor can see is counted and named.
+  take, put and the homes, and something that comes to lie on the deck at every step of the fork's way in.
+  Then the tower must be locked, for the right reason and with its motors at rest, or the end must be what
+  the command promised. What no sensor can see is counted and named.
 - Lost steps: a fork and an elevator that lose some way at every single step, a slow loop that must not be
   taken for lost steps, two crossed wires, a set for a slot that the last take did not empty,
   and a take while a set is still out.
@@ -34,8 +35,8 @@ Marlin = os.path.join(Root, "firmware", "Marlin-2.1.2.7", "Marlin")
 Feature = os.path.join(Marlin, "src", "feature")
 
 # What the brief of #638 says a take and a put are. A height is a word here, a number in the simulation.
-Take = ["deck empty", "A in", "U depth", "A up", "U 0", "deck set", "A handover", "deck set"]
-Put = ["deck set", "A up", "deck set", "U depth", "A in", "U 0", "deck empty", "A park", "A check", "A park"]
+Take = ["deck empty", "A in", "U depth", "deck empty", "A up", "U 0", "deck set", "A handover", "deck set"]
+Put = ["deck set", "A up", "deck set", "U depth", "deck empty", "A in", "U 0", "deck empty", "A park", "A check", "A park"]
 
 
 def Read(*path):
@@ -77,12 +78,12 @@ static void Expect(const bool ok, const std::string &what) {
 
 enum Fault { NONE, HIGH_A_HOME, HIGH_FORK_A, HIGH_FORK_B, HIGH_DECK, LOW_A_HOME, LOW_FORK_A, LOW_FORK_B, LOW_DECK,
              LIGHT_DEAD, FLICKER_A_HOME, FLICKER_FORK_A, STALL_A, STALL_U, SLIP_A, SLIP_U, STOP_NOW, POWER_CUT, POWER_BLINK, POWER_SLOW,
-             POWER_FLICK, MOVE_ENDS, HEAD_FALLS, SET_FALLS, FAULTS };
+             POWER_FLICK, MOVE_ENDS, HEAD_FALLS, SET_FALLS, ON_DECK, FAULTS };
 static const char *FaultName[] = { "none", "home switch reads HIGH", "switch A reads HIGH", "switch B reads HIGH", "receiver reads HIGH",
   "home switch reads LOW", "switch A reads LOW", "switch B reads LOW", "receiver reads LOW", "light dead", "home switch flickers", "switch A flickers",
   "elevator stalls", "fork stalls", "elevator slips", "fork slips", "Stop", "power cut", "power blinks", "power cut, counted later",
   "power flicker, only counted", "the move ends early",
-  "the head comes down", "the set falls off the fork" };
+  "the head comes down", "the set falls off the fork", "something lies on the deck" };
 // An input that reads "there" or "not there" from now on, whatever the levels are
 static constexpr bool ClosedLevel(const Input in) { return in == IN_A_HOME ? X1P_A_HOME_CLOSED : in == IN_FORK_A ? X1P_FORK_A_CLOSED : in == IN_FORK_B ? X1P_FORK_B_CLOSED : X1P_BEAM_CUT; }
 static constexpr Fault Reads(const Input in, const bool there) { return Fault((ClosedLevel(in) == there ? HIGH_A_HOME : LOW_A_HOME) + int(in)); }
@@ -92,6 +93,10 @@ static const float Home = X1P_A_HOME, Slot1 = X1P_SLOT_1, Slot16 = X1P_SLOT_16, 
                    Depth = X1P_U_DEPTH, Back = X1P_U_EDGE_BACK, AtB = X1P_U_B_CLOSES, AtA = X1P_U_A_CLOSES, CloseTol = X1P_U_CLOSE_TOL,
                    HeadX = X1P_HEAD_X, HeadUp = X1P_HEAD_UP_Z, WinX = X1P_WINDOW_X, WinY = X1P_WINDOW_Y, WinTol = X1P_WINDOW_TOL,
                    CheckTol = X1P_A_CHECK_TOL;
+// The beam, by the drawing. A set on the fork cuts it fully up to 2.5 from home, one that lies flat on the deck up to 11, and from 20 on
+// hardly or not at all. The fork itself cuts it between 10 and 70
+static const float SetSeen = 2.5f, LieSeen = 11, BeamFree = 70, DeckEnd = 100,     // up to there a set can come to lie on the deck
+                   Nowhere = -99;
 static float Height(const int n) { return Slot1 + (Slot16 - Slot1) / 15 * (n - 1); }     // the test's own line through the two taught slots
 
 struct Machine {
@@ -99,6 +104,7 @@ struct Machine {
   float h = 200, f = 0;             // the fork's underside over the bench; the fork's way into rack B
   bool aHome = false;               // the home switch, with its own hysteresis
   bool slot[17] = {}, onFork = false, light = false, crash = false;
+  float lies = Nowhere;             // so far from home a set, or something else, lies on the deck. The fork that comes home hits it
   float headZ = 0, headNext = -1; bool zHomed = true;   // headNext: a gantry move that is still queued
   // What the firmware believes
   float count[2] = { 0, 0 };
@@ -134,7 +140,8 @@ struct Machine {
       if (fault == MOVE_ENDS) axis = -1;            // short of its target, and nobody says why
       if (fault == POWER_SLOW) power = false;       // the motors are dead at once, Marlin's task looks 20 times a second
       if (fault == HEAD_FALLS) headZ = HeadUp + 0.1f;
-      if (fault == SET_FALLS) onFork = false;
+      if (fault == SET_FALLS && onFork) { onFork = false; if (axis == 1 && f < DeckEnd) lies = f; }  // onto the deck, or out of sight
+      if (fault == ON_DECK && axis == 1 && target > DeckEnd && f < DeckEnd) { lies = f; onFork = false; }   // only on the way into the rack
       if (fault == SLIP_A) slip[0] = slipBy;
       if (fault == SLIP_U) slip[1] = slipBy;
     }
@@ -151,6 +158,7 @@ struct Machine {
     const bool inRack = f > 4.0f;                   // "fully in" is what switch B calls so: up to 3.9 short
     const int n = SlotNear();
     const float rel = n ? h - Height(n) : 0;
+    if (moved == 1 && lies > Nowhere && before > lies && f <= lies) Crash("the fork comes home into what lies on the deck");
     if (moved == 1 && inRack && !teachRun) {
       if (!n) Crash("the fork moves in the rack beside a slot");
       else if (onFork && slot[n]) Crash("the fork pushes a set into a set");
@@ -163,7 +171,6 @@ struct Machine {
       else if (rel > 2 && slot[n] && !onFork) { slot[n] = false; onFork = true; }
       else if (rel < 2 && onFork) { onFork = false; if (slot[n]) Crash("two sets in one slot"); slot[n] = true; }
     }
-    (void)before;
   }
   bool teachRun = false;
 
@@ -192,9 +199,11 @@ struct Machine {
       case IN_A_HOME: return aHome == ClosedLevel(in);
       case IN_FORK_A: { const bool a = forkA() || (bounce > 0 && f < -Back - bounce && f > -Back - bounce - 0.02f), b = forkB(); return (a || (crossed && b)) == ClosedLevel(in); }
       case IN_FORK_B: { const bool a = forkA(), b = forkB(); return (b || (crossed && a)) == ClosedLevel(in); }
-      default: return (onFork || !lit() || (active() && fault == LIGHT_DEAD)) == ClosedLevel(in);
+      default: return (inBeam() || !lit() || (active() && fault == LIGHT_DEAD)) == ClosedLevel(in);
     }
   }
+  // On the way the fork itself cuts the beam: a reading there means nothing. Fully in, the beam is free, with a set on the fork too
+  bool inBeam() const { return (lies > Nowhere && lies < LieSeen) || (f < SetSeen ? onFork : f < BeamFree); }
   bool lit() const { return litFor >= 2 ? light : !light; }
   // The same input, wrong for 3 events only
   bool flicker(const Input in) const { return events >= at && events < at + 3 && ((fault == FLICKER_A_HOME && in == IN_A_HOME) || (fault == FLICKER_FORK_A && in == IN_FORK_A)); }
@@ -303,7 +312,7 @@ static void ExpectLocked(T &t, const std::string &what) {
 }
 // A person repairs the fault, pushes the fork home, takes the set off, and sends G28 U A
 static void Recover(T &t, const std::string &what) {
-  t.hw.fault = NONE; t.hw.crossed = t.hw.onFork = false; t.hw.f = 0.3f; t.hw.slip[0] = t.hw.slip[1] = 0;
+  t.hw.fault = NONE; t.hw.crossed = t.hw.onFork = false; t.hw.lies = Nowhere; t.hw.f = 0.3f; t.hw.slip[0] = t.hw.slip[1] = 0;
   t.hw.power = t.hw.zHomed = true; t.hw.headZ = 0;
   t.hw.crash = false; Expect(t.home(true, true) == FINE && !t.locked && t.homed() && !t.hw.crash, what + ": G28 U A does not free it");
 }
@@ -321,7 +330,7 @@ static void Sweep(const Job job, const int n) {
   T base = job == PUT ? AfterPick(n) : Fresh();
   if (job >= HOME && n) { base.jog(ELEVATOR, Home + 23.4f, 10); Clear(base); }     // from higher up
   long total; { T t = base; Expect(Do(t, job, n) == FINE && !t.hw.crash, "the plain run " + t.hw.crashWhy); total = t.hw.events; }
-  long locked = 0, harmless = 0, wrongHeight = 0, collided = 0, lost = 0;
+  long locked = 0, harmless = 0, wrongHeight = 0, collided = 0, lost = 0, inTime = 0, tooFar = 0, slid = 0;
   for (int k = HIGH_A_HOME; k < FAULTS; k++) for (long at = 1; at <= total; at++) {
     T t = base; t.hw.fault = Fault(k); t.hw.at = at;
     const Why w = Do(t, job, n);
@@ -334,6 +343,15 @@ static void Sweep(const Job job, const int n) {
     // An elevator that lost steps far from its home switch: nothing sees it, and the fork can hit the rack.
     // At the end of a put its home switch tells.
     if (t.hw.crash && elevator && job < HOME) { collided++; if (job == PUT) Expect(t.locked >= FirstFault, what + ": a collision and no lock"); continue; }
+    // What lies on the deck in the beam is found before the elevator moves. Farther in nothing sees it
+    if (job == TAKE && k == SET_FALLS && t.hw.lies > Nowhere) {      // on the way home with it: near its place it still cuts the beam
+      if (t.hw.lies < LieSeen) { slid++; Expect(w == FINE && !t.locked, what + S(": answer %.0f", w)); continue; }
+      Expect(w == NO_SET && t.locked == w, what + S(": answer %.0f", w));
+    }
+    else if (t.hw.lies > Nowhere) {
+      if (t.hw.lies >= LieSeen) { tooFar++; Expect(t.hw.crash, what + ": the fork came home past it"); continue; }
+      inTime++; Expect(w == LEFT_ON_DECK && t.locked == w && fabsf(t.hw.h - Height(n) - (job == PUT ? Lift : 0)) < 0.01f && t.hw.f > Depth - 0.1f, what + S(": answer %.0f, the elevator at %.2f", w, t.hw.h));
+    }
     Expect(!t.hw.crash, what + ": " + t.hw.crashWhy);
     if (t.locked) {
       Expect(w >= FirstFault || w == FINE || w == LOCKED || w == NAME_BOTH || w == DECK_FULL || w == PUSH_FORK || w == FORK_FIRST || w == HEAD_LOW || w == NO_POWER, what + S(": odd answer %.0f", w));
@@ -355,6 +373,9 @@ static void Sweep(const Job job, const int n) {
     Expect(false, what + S(": it says it worked, and it did not: fork at %.2f, elevator at %.2f", t.hw.f, t.hw.h));
   }
   printf("%s %d: %ld steps, %d faults at each: %ld locked, %ld harmless\n", jobs[job], n, total, FAULTS - 1, locked, harmless);
+  Expect((job == TAKE) == (slid > 0) && (job >= HOME ? !inTime && !tooFar : inTime > 0 && tooFar > 0), "things on the deck, in the beam and beside it");
+  if (inTime) printf("  something on the deck while the fork goes in: %ld times found before the elevator moved, %ld times too far in for the beam\n", inTime, tooFar);
+  if (slid) printf("  the set slid off just before home and still cuts the beam: %ld times\n", slid);
   if (wrongHeight + collided + lost)
     printf("  what nothing can see: lost steps of the elevator, %ld ended at a wrong height and %ld in a collision; %ld times the set fell off in the rack\n", wrongHeight, collided, lost);
 }
@@ -587,6 +608,25 @@ static void Edges() {
       else if (t.hw.h < Height(3) + 0.01f) before++;
       else if (t.hw.h < Height(3) + Lift - 0.1f) within++; }
     Expect(before && within && !other, S("a fork switch goes wrong in the rack: %.0f times before the lift, %.0f in it, %.0f for another reason", before, within, other)); }
+  // The deck sensor with the fork fully in: what is wrong with it locks before the elevator moves
+  for (const Job job : { TAKE, PUT }) for (const Fault k : { LIGHT_DEAD, Reads(IN_DECK, true), Reads(IN_DECK, false) }) {
+    const T base = job == PUT ? AfterPick(3) : Fresh(); const float lifted = job == PUT ? Lift : 0;
+    T run = base; Do(run, job, 3); long there = 0;
+    for (long at = 1; at <= run.hw.events; at++) { T t = base; t.hw.fault = k; t.hw.at = at; const Why w = Do(t, job, 3);
+      if (t.hw.f < Depth - 0.05f || fabsf(t.hw.h - Height(3) - lifted) > 0.01f) continue;     // found earlier or later
+      there++; Expect(w == (k == Reads(IN_DECK, false) ? RECEIVER_BROKEN : LEFT_ON_DECK) && t.locked == w, FaultName[k] + S(" in the rack, event %.0f: answer %.0f", at, w)); }
+    Expect(there > 5, S("the deck sensor fails in the rack, job %.0f: %.0f times", job, there)); }
+  // L1 and teach mode do not leave the check out
+  for (int c = 0; c < 3; c++) { T base = c == 0 ? AfterPick(3) : Fresh(); long there = 0;
+    if (c) { Expect(base.setTeach(true) == FINE, "teach mode"); if (c == 2) { base.hw.slot[3] = false; base.hw.onFork = true; } }
+    const auto go = [c](T &t) { return c == 1 ? t.take(3) : t.put(3, true); };
+    Clear(base); T run = base; Expect(go(run) == FINE, S("the plain run, case %.0f", c));
+    for (long at = 1; at <= run.hw.events; at++) { T t = base; t.hw.fault = ON_DECK; t.hw.at = at; const Why w = go(t);
+      if (t.hw.lies > Nowhere && t.hw.lies < LieSeen) { there++; Expect(w == LEFT_ON_DECK && t.locked == w, S("something on the deck, case %.0f, event %.0f: answer %.0f", c, at, w)); } }
+    Expect(there > 1, S("something on the deck, case %.0f: %.0f times", c, there)); }
+  // Healthy, and no false lock there: an empty slot locks only at the end of its take, after the lift
+  for (int n = 1; n <= 16; n++) { T t = Fresh(); const Why w = t.take(n);
+    Expect(w == (n == 5 ? NO_SET : FINE) && fabsf(t.hw.h - (n == 5 ? Height(5) + Lift : Handover)) < 0.01f, S("a take from slot %.0f: answer %.0f at %.2f", n, w, t.hw.h)); }
   // Another command changed a count, or let the motors go
   { T t = Fresh(); t.hw.count[0] += 0.2f; Expect(t.take(3) == COUNT_CHANGED && t.locked, "the elevator's count changed"); }
   { T t = Fresh(); t.hw.count[1] += 0.2f; Expect(t.take(3) == COUNT_CHANGED && t.locked, "the fork's count changed"); }

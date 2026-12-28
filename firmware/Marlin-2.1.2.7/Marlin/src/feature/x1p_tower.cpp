@@ -187,7 +187,7 @@ namespace x1p_tower {
       case BAD_WORD:             return F("give 0 or 1: M762 E, M762 T, M761 L");
       case NAME_BOTH:            return F("locked: name both, G28 U A");
       case FORK_FIRST:           return F("the fork is not home: G28 U A");
-      case PUSH_FORK:            return F("the fork is not home: press the E-stop button on the machine, then push it until both its switches close");
+      case PUSH_FORK:            return F("the fork is not home: press the E-stop button on the machine, clear the deck, then push it until both switches close");
       case DECK_FULL:            return F("the deck is not empty, or its light is out: press the E-stop button on the machine, then look");
       case ONE_AXIS:             return F("A or U alone on its line");
       case OUT_OF_RANGE:         return F("outside the tower's limits");
@@ -231,6 +231,7 @@ namespace x1p_tower {
       case DECK_NOT_EMPTY:       return F("the deck is not empty, or its light is out");
       case NO_SET:               return F("no set on the deck");
       case SET_STAYED:           return F("the set is still on the deck, or its light is out");
+      case LEFT_ON_DECK:         return F("something is on the deck with the fork in the rack, or its light is out");
       default:                   return F("?");
     }
   }
