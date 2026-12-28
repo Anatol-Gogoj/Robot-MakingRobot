@@ -15,8 +15,8 @@ Start there. It holds only the open tasks.
 
 | You want | Open |
 |---|---|
-| the head on the machine today (Gripper-A) | [`CAD/14_gripper_a/`](CAD/14_gripper_a/) |
-| the next head (Gripper-B), as one assembly | [`CAD/20_gripper_b/`](CAD/20_gripper_b/) |
+| the head on the machine today (Gripper-B), as one assembly | [`CAD/20_gripper_b/`](CAD/20_gripper_b/) |
+| the earlier head (Gripper-A) | [`CAD/14_gripper_a/`](CAD/14_gripper_a/) |
 | Gripper-B's press pad, its base and its mold | [`CAD/20_gripper_b/`](CAD/20_gripper_b/) |
 | the stamping mask (do not print for devices yet) | [`CAD/07_mask/`](CAD/07_mask/) |
 | to make a mask from your own drawings (trial, not for printing yet) | [`tools/mask_generator/`](tools/mask_generator/README.md) |
@@ -35,10 +35,10 @@ Start there. It holds only the open tasks.
 
 | State | Parts |
 |---|---|
-| **On the machine** | gantry, Gripper-A, syringe with its adapter, spin coater, UV lamp, solenoid valve |
+| **On the machine** | gantry, Gripper-B, syringe with its adapter, spin coater, UV lamp, solenoid valve |
 | **Built, not in service** | operator panel |
 | **Being built or tested** | control box, filter cartridge and stamping mask, hand-moved prototype of the X1P storage tower (not put together yet) |
-| **Designed, not built** | Gripper-B, new catch basin and lid argon diffuser, syringe tip cap, head camera |
+| **Designed, not built** | new catch basin and lid argon diffuser, syringe tip cap, head camera |
 | **Concept** | powered X1P forklift tower, which will store the masks and cartridges |
 | **Earlier concept** | X1 forklift tower. Do not print or cut it |
 | **Paused** | enclosure |
@@ -72,14 +72,14 @@ Robot-MakingRobot/
 │   ├── 11_spin_coater/              # Catch basin and the lid argon diffuser
 │   ├── 12_frame/                    # Endstop, power switch and power supply mounts
 │   ├── 13_control_box/              # Control box and operator panel
-│   ├── 14_gripper_a/                # Gripper-A, the head on the machine today
+│   ├── 14_gripper_a/                # Gripper-A, the earlier head
 │   ├── 15_storage_towers/           # PARKED: belt storage towers, the fallback
 │   ├── 16_head_interface/           # The space each head needs, and the head camera holder
 │   ├── 17_enclosure/                # Acrylic skin and tent around the machine
 │   ├── 18_machine_assembly/         # The whole machine
 │   ├── 19_x1p_tower/                # X1P, the printable forklift tower, the plan for storage (prototype)
 │   ├── 19_x1_tower/                 # X1 forklift tower, the earlier concept
-│   ├── 20_gripper_b/                # Gripper-B, the next head
+│   ├── 20_gripper_b/                # Gripper-B, the head on the machine today
 │   │   └── R210_redesign/           # Gripper-B's source files, by Wonjin Kim
 │   └── 90_superseded/               # Old versions, do not use
 ├── tools/                        # Scripts that make and check the CAD files, drawings and lists. See tools/README.md
@@ -159,7 +159,7 @@ Steps/mm formula: `(motor_steps_per_rev × microstepping) ÷ linear_travel_per_r
 
 > Y travel reaches 200 mm only on the right half (X ≥ 350); on the left half keep Y ≤ 150 mm to clear the syringe tower. The firmware does not enforce this: its Y limit is 200 mm everywhere.
 >
-> These limits are for Gripper-A, the head on the machine. A Gripper-B build has its own: [docs/firmware/REFERENCE.md](docs/firmware/REFERENCE.md#motion-parameters).
+> These limits are for Gripper-A. The default build is for Gripper-B, the head on the machine, and has its own: [docs/firmware/REFERENCE.md](docs/firmware/REFERENCE.md#motion-parameters).
 
 ### End Effectors and Peripherals
 
@@ -204,8 +204,8 @@ A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 
 | `Marlin/src/pins/ramps/pins_RAMPS_14_RMR.h` | Custom pin map, conflict resolution, J endstop on pin 23, K (syringe) pins and endstop on pin 63, U pins and the storage beams |
 | `Marlin/src/core/boards.h` | Board ID `1025` registration (`boards.h:50`) |
 | `Marlin/src/pins/pins.h` | Routing `MB(RAMPS_14_RMR)` → pins file |
-| `Marlin/src/gcode/calibrate/G28.cpp` | Custom homing order: Z, lid open, Y, J, gripper close (Gripper-A only), X. Then U, I and K, each only when the `G28` names it (`U`, `A`, `C`). With Gripper-B, X homes only once its switch has moved (`RMR_X_SWITCH_MOVED`). A `G28` that leaves X, Y, Z and B homed also clears the motor-power move lock; the lid moves only in such a `G28`. Refuses X and Y while the head is low. Keeps the lid while the head is low or Z is not homed, and turns the UV lamp off before it opens |
-| `Marlin/src/gcode/motion/G0_G1.cpp` | Refuses moves after a motor-power loss until re-homed (`Move refused: re-home (G28) after motor power loss`), but for X right, Y back and B up once the power is back and B has homed again, and any move with a C word until C is homed (`Move refused: C not homed (G28 C)`), and any move with a U or A word until that storage tower is homed and counted (`Move refused: U not referenced (G28 U, then M758 U<n>)`). Calls the syringe guard, and the keep-out gate and the Z crash check in the builds that have them |
+| `Marlin/src/gcode/calibrate/G28.cpp` | Custom homing order: Z, lid open, Y, J, gripper close (Gripper-A only), X. Then U, I and K, each only when the `G28` names it (`U`, `A`, `C`). With Gripper-B, X homes only once its switch is checked (`RMR_X_SWITCH_MOVED`), and it refuses a `G28` while it knows that the head is under the syringe's rails. A `G28` that leaves X, Y, Z and B homed also clears the motor-power move lock; the lid moves only in such a `G28`. Refuses X and Y while the head is low. Keeps the lid while the head is low or Z is not homed, and turns the UV lamp off before it opens |
+| `Marlin/src/gcode/motion/G0_G1.cpp` | Refuses moves after a motor-power loss until re-homed (`Move refused: re-home (G28) after motor power loss`), but for X right (with Gripper-B only once Z has homed), Y back and B up once the power is back and B has homed again, and any move with a C word until C is homed (`Move refused: C not homed (G28 C)`), and any move with a U or A word until that storage tower is homed and counted (`Move refused: U not referenced (G28 U, then M758 U<n>)`). Calls the syringe guard, and the keep-out gate and the Z crash check in the builds that have them |
 | `Marlin/src/gcode/control/M42.cpp` | Added a `pin_status <= 1` early return so digital-only writes skip `hal.set_pwm_duty()` on AVR (prevents Timer0/Timer1 conflicts); UV lid interlock hook |
 | `Marlin/src/gcode/control/M280.cpp` | Servo clamp removed (soft limits in the HTML only). POLARGRAPH gate on the T parameter removed, so `M280 Px S<angle> T<ms>` does timed linear interpolation on any servo |
 | `Marlin/src/gcode/control/M750.cpp` | Spincoater spin cycle handler |
@@ -224,11 +224,11 @@ A custom board `BOARD_RAMPS_14_RMR` (ID **1025**) inherits from stock RAMPS 1.4 
 | `Marlin/src/feature/rmr_relays.h` | Drives the UV lamp and valve relays to OFF at boot, on `M112` and on a motor-power loss |
 | `Marlin/src/feature/syringe_guard.h/.cpp`, `syringe_guard_core.h` | Refuses moves that would drive the X beam or the head into the syringe (`RMR_SYRINGE_GUARD`) |
 | `Marlin/src/feature/rmr_towers.h/.cpp` | Homing and move refusals of the storage towers U and A (`RMR_STORAGE_TOWERS`) |
-| `Marlin/src/feature/z_crash.h/.cpp` | Z crash input, compiled only for Gripper-B (`Z_CRASH_SENSE`) |
+| `Marlin/src/feature/z_crash.h/.cpp` | Z crash input, compiled only for Gripper-B with a crash switch (`Z_CRASH_SENSE`) |
 | `Marlin/src/feature/keepout.h/.cpp`, `keepout_core.h`, `keepout_zones.h` | Keep-out gate (`KEEPOUT_GATE`, off). The zones are generated: never edit them by hand |
 | `Marlin/src/module/motion.cpp` | Limits the homing move of a storage tower to one stroke |
 | `Marlin/src/module/stepper.cpp` | Takes no new move while a Z crash stop is pending |
-| `Marlin/src/module/temperature.cpp` | An `M410` also asks a running `M750` to stop the rotor (`Spincoater::requestAbort()`). Polls the Z crash input in the Gripper-B build |
+| `Marlin/src/module/temperature.cpp` | An `M410` also asks a running `M750` to stop the rotor (`Spincoater::requestAbort()`). Polls the Z crash input in a Gripper-B build with a crash switch |
 | `Marlin/src/MarlinCore.cpp` | Spincoater `safeStop()` and `emergencyStop()` in `kill()`, startup safety disarm in `setup()`, UV interlock and motor-power idle tasks |
 | `Marlin/src/inc/SanityCheck.h` | DEACTIVATE_SERVOS_AFTER_MOVE check bypassed |
 | `Marlin/Configuration_adv.h` | `SPINCOATER` flag + defaults; `DIRECT_PIN_CONTROL` for M42 relays; `EMERGENCY_PARSER` so M112 bypasses the queue during a blocking M750; `UV_LID_INTERLOCK` (disabled), `MOTOR_POWER_SENSE` (enabled), the head on the machine (`RMR_HEAD`) with its offsets and axis limits, and the limits of the guards and the storage towers |

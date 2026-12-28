@@ -1538,13 +1538,14 @@ const MAX_RECONNECT = 3;
 
 // ─── Head on the Z axis (#542) ───
 // HEAD must match RMR_HEAD in Configuration_adv.h, and each row of HEADS the limits and the Y offset (G-code less carriage)
-// that a build for that head has there (ui/tests/keepout.test.mjs checks both rows). Gripper-B needs the syringe at its new
-// place: SYRINGE.place 'new', as the firmware does. The page cannot see which head hangs on the machine.
+// that a build for that head has there (ui/tests/keepout.test.mjs checks both rows). Gripper-B's row is the one for its own
+// collar (#636). With the syringe at today's place (SYRINGE.place) it may not rise under the syringe's rails: railsOn().
+// The page cannot see which head hangs on the machine.
 const HEADS = {
   A: { limits: { X: [0, 770],  Y: [0, 200],  Z: [0, 186], B: [0, 295] }, yOffset: 0 },
-  B: { limits: { X: [16, 760], Y: [30, 200], Z: [0, 40],  B: [0, 295] }, yOffset: 30 },
+  B: { limits: { X: [16, 770], Y: [0, 170],  Z: [0, 40],  B: [0, 295] }, yOffset: 0 },
 };
-const HEAD = 'A';   // must match RMR_HEAD
+const HEAD = 'B';   // must match RMR_HEAD
 const GRIPPER_LOCK_MSG = 'Gripper-A only: with Gripper-B, servo 0 drives the pushers';
 const STAMP_LOCK_MSG = "Stamp has only Gripper-A's places and heights";   // until #572
 function gripperLocked() { return HEAD === 'B'; }
@@ -1578,9 +1579,11 @@ const GRIPPER_ONLY = ['fabGripOpen', 'fabGripClose', 'servo0Override', 'servo0Ov
 function headUiApply() {
   const lim = HEADS[HEAD].limits;
   ['X', 'Y', 'Z'].forEach(a => { document.getElementById('lim' + a).textContent = lim[a].join('–'); });
-  // The markup's note is for Gripper-A and the syringe at today's place. For Gripper-B the syringe guard's column rule is the limit.
-  if (HEAD === 'B') document.getElementById('limYNote').textContent = 'Left of X ' + SYRINGE.sideX + ' keep Y at ' + SYRINGE.columnY + ' or less (syringe guard).';
+  // The markup's note is for Gripper-A and the syringe at today's place. For Gripper-B the limit is the syringe guard's.
+  if (HEAD === 'B') document.getElementById('limYNote').textContent = 'Left of X ' + SYRINGE.sideX +
+    (railsOn() ? ' keep Y at ' + SYRINGE.railsY + ' or less unless Z is ' + SYRINGE.railsZ + ' or more' : ' keep Y at ' + SYRINGE.columnY + ' or less') + ' (syringe guard).';
   ['stampForce', 'stampLiftZ'].forEach(id => { document.getElementById(id).max = lim.Z[1]; });
+  if (railsOn()) { const el = document.getElementById('stampLiftZ'); el.value = el.max = SYRINGE.railsZ; el.disabled = true; el.title = "Fixed for Gripper-B: the syringe guard's limit"; }
   if (gripperLocked()) GRIPPER_ONLY.forEach(id => {
     const el = document.getElementById(id);
     el.disabled = true; el.title = GRIPPER_LOCK_MSG; el.classList.add('head-locked');
@@ -1856,6 +1859,7 @@ function handleWSMessage(data) {
       else if (m._rmr === 'status') {   // the Mega resets on open: nothing outstanding is answered. A close also fails a running sequence (#182); an open follows a close, or greets a new connection.
         logInfo('Bridge: serial ' + m.serial + (m.port ? ' (' + m.port + ')' : ''));
         bridgeSerialTrack(m.serial);
+        homeYes = false;   // the board resets when the bridge opens its port (#636)
         bridgeGreet(m);   // what this bridge reads from a page (#218, #564)
         okLedgerLost('bridge: serial ' + m.serial, m.serial !== 'open', m.serial === 'open' ? null : 'the bridge lost the serial port during the run: ' + SEQ_RELAYS_UNKNOWN);
         if (homeReportGreet) { homeReportGreet = false; if (m.serial === 'open') homeQuery('bridge connect', true); }   // a later open resets the board: its 'start' asks (#290)
@@ -2225,6 +2229,7 @@ async function sendCmd(cmd, opts) {
   if (syringe) { syringeRefusedUi(syringe, cmd); return; }
   const range = rangeCheck(cmd);   // a place outside Gripper-B's range: the firmware would cut it without a message (#542)
   if (range) { rangeRefusedUi(range, cmd); return; }
+  if (!(opts && opts.asked) && !homeAsk(cmd, !!(opts && opts.tracked))) return;   // a person must say that a G28 may lift the head (#636)
   const tracked = !!(opts && opts.tracked), isHome = !!cmd.match(/^G28/i), progOk = (opts && opts.onOk) || null;
   stopTrackTx(cmd);   // an M410 typed here cuts this page's own run short too (#594)
   const onOk = isHome ? () => { clearHomingState(); if (progOk) progOk(); } : progOk;   // the homing indicator clears on this G28's own 'ok'
@@ -2498,7 +2503,7 @@ function progRun() {
     showToast('Program not started: ' + GRIPPER_LOCK_MSG, 'error');
     return;
   }
-  progBuildDisplay(); progIndex = 0; progLampLit = false; progRunning = true; progPaused = false; progWaitingOk = false; progStartTime = Date.now();
+  progBuildDisplay(); progIndex = 0; progLampLit = false; homeYes = false; progRunning = true; progPaused = false; progWaitingOk = false; progStartTime = Date.now();
   progAutoReportWasOn = !!autoReportInterval; if (autoReportInterval) { clearInterval(autoReportInterval); autoReportInterval = null; }   // poll suspended for the run (#48), restored at its end
   document.getElementById('progRunBtn').disabled = true; document.getElementById('progPauseBtn').disabled = false; document.getElementById('progStopBtn').disabled = false;
   document.getElementById('progTextarea').style.display = 'none'; document.getElementById('progDisplay').style.display = 'block';
@@ -2770,9 +2775,10 @@ async function seqCmd(cmd, waitOk = true, timeoutMs = 90000) {
   if (seqAbort) throw new Error('aborted');
   if (!isConnected) throw new Error('not connected');
   if (waitOk) {
+    if (!homeAsk(cmd, true)) throw new Error(seqFaultReason || 'aborted');   // before the wait starts its clock: a person may take minutes to look (#636)
     const wait = seqAwaitOk(timeoutMs, cmd);
     const waiter = seqWaiter;
-    sendCmd(cmd, { tracked: true, onOk: () => seqOnOk(waiter) });
+    sendCmd(cmd, { tracked: true, asked: true, onOk: () => seqOnOk(waiter) });
     await wait;
   } else {
     sendCmd(cmd, { tracked: true });
@@ -2871,6 +2877,7 @@ function numv(id, def) { const el = document.getElementById(id); if (!el) return
 //           M18/M84 without a number after S (steppers off, #575), a firmware restart ('start'), a physical E-stop, and
 //           the firmware's own MOTOR POWER LOST fault.
 let seqHomed = false;
+let homeYes = false;    // a person said yes to a G28 in this run, and nothing has unhomed the machine since (homeAsk, #636)
 let seqCHome = 'unknown';      // C (syringe plunger): 'homed' | 'no' | 'unknown' (#284, see above)
 let seqFaultReason = null;      // set by a firmware line that must fail the running sequence at once
 let seqNothingRan = false;      // the run's failure touched no layer: refused before anything was sent or moved (#567)
@@ -2909,6 +2916,7 @@ function isCHomeCmd(cmd) {
 function seqSetHomed(on, why) {
   const was = seqHomed;
   seqHomed = !!on;
+  if (!on) homeYes = false;   // the next G28 asks again (#636)
   seqApplyHomeLock();
   if (was === seqHomed) return;
   if (seqHomed) {
@@ -3188,6 +3196,7 @@ function homedTrackTx(cmd) {
 // 'Unknown command' echo or a plain M118 do not clear a relay highlight.
 function homedTrackRx(line) {
   kpTrackRx(line);   // the keep-out mirror's position model (#285)
+  if (/start$/.test(line)) homeYes = false;   // a reset, also where its 'start' is stuck to a line that it cut off (#636)
   if (/^echo:Skipped after Stop: /.test(line)) { skippedAfterStopRx(line); return; }   // first: it quotes a command (#594)
   const rep = homeReportParse(line);
   if (rep) { homeReportRx(rep); return; }
@@ -3238,7 +3247,7 @@ function homedTrackRx(line) {
   if (/^echo:UV refused: no motor power/.test(line)) { noPowerLampRx(line); return; }        // #569
   if (/UV cut: lid opened/.test(line)) { uvRefusedRx(true); return; }
   if (/^Error:/.test(line) && seqRunning) seqFault(line);
-  if (/^Error:Printer halted\. kill\(\) called!/.test(line)) { relaysOffByFirmware(); seqSetCHome('no', 'firmware halted (kill)'); towerSetAll('no', 'firmware halted (kill)'); }   // only a reset recovers
+  if (/^Error:Printer halted\. kill\(\) called!/.test(line)) { relaysOffByFirmware(); seqSetHomed(false, 'firmware halted (kill)'); seqSetCHome('no', 'firmware halted (kill)'); towerSetAll('no', 'firmware halted (kill)'); }   // only a reset recovers
 }
 // The firmware's UV lid interlock refused a UV-on ("UV inhibited: lid open") or cut the lamp
 // ("UV cut: lid opened"). Either way the lamp is OFF now, whatever button was pressed last:
@@ -3425,21 +3434,25 @@ function keepoutRefusedUi(why, cmd) {
   if (progRunning) { logErr('Program halted: keep-out: ' + msg); progStop(); }
 }
 // The syringe guard (syringe_guard.cpp, #568; claude.md gotcha 34) refused a G0/G1: "Move refused: syringe guard, <beam|
-// column|head> (...)", or "..., X, Y or B not homed (...)". The line still gets its 'ok', so fail the run and halt the
-// program here, before that 'ok' arrives, if the refused command was this page's (refusedIsOwn). Nothing was unhomed.
+// column|head|rails> (...)", or "..., X, Y or B not homed (...)", or "..., Z not homed (...)" (#636). The line still gets
+// its 'ok', so fail the run and halt the program here, before that 'ok' arrives, if the refused command was this page's
+// (refusedIsOwn). Nothing was unhomed.
 // syringeWhy(): what happened, for the console and the toast. kind is syringeGate()'s answer.
 const SYRINGE_WHY = {
   beam:   'the X beam would hit the lowered syringe',
   column: 'the Z column or the head would hit the syringe\'s shelf or post',
   head:   'the head would hit the lowered syringe',
+  rails:  'the Z column would hit the rails that carry the syringe',
 };
 function syringeWhy(kind) {
-  return kind === 'not homed'
-    ? 'home first (G28). Until X, Y and B are homed, only X right, Y back and syringe up are allowed'
-    : SYRINGE_WHY[kind] + '. Look first, then raise the syringe (B0), move Y back, then X right';
+  if (kind === 'not homed') return 'home first (G28). Until X, Y and B are homed, only X right, Y back and syringe up are allowed';
+  if (kind === 'Z not homed') return 'home first (G28). Until Z is homed, only Y back and syringe up are allowed';
+  return SYRINGE_WHY[kind] + '. Look first, then ' + (kind === 'rails'
+    ? 'move Z to ' + SYRINGE.railsZ + ', Y back to ' + SYRINGE.railsY + ', and only then up'
+    : 'raise the syringe (B0), move Y back, then X right');
 }
 function syringeRefusedRx(line) {
-  const m = /syringe guard, (beam|column|head)\b/.exec(line), why = syringeWhy(m ? m[1] : 'not homed');
+  const m = /syringe guard, (beam|column|head|rails|Z not homed)\b/.exec(line), why = syringeWhy(m ? m[1] : 'not homed');
   if (!refusedIsOwn()) { refusedOtherRx(why); return; }
   clearJogRepeat();   // a held jog button would repeat the refusal
   const msg = 'the firmware refused a move: ' + why;
@@ -3466,22 +3479,54 @@ function rangeRefusedUi(why, cmd) {
   seqFault('range: ' + msg);
   if (progRunning) { logErr('Program halted: range: ' + msg); progStop(); }
 }
+// ─── Homing with Gripper-B and the syringe at today's place (#636) ───
+// A G28 lifts the head first. At the chuck the Z column stands under the syringe's rails, and that lift would drive it into
+// them. Where the board knows the position, it refuses such a G28 itself (homeRefusedRx). After a reset, a kill or a power
+// loss it cannot know. Nor does it know that the motor power was off while pin 43 is not wired, or that somebody pushed the
+// head by hand; then this page may still say "homed". So it asks before every G28 that it sends itself: a button, the
+// console, a program or a sequence. Only a program or sequence that has homed after a yes is not asked again, until its place
+// is lost. Another client's G28, or that of a button on the Pi, does not come by here.
+function homeWayOut() {
+  const hand = 'motor power off, push Y back by hand to ' + SYRINGE.railsY + ' or less, reset the board, then home';
+  return !seqHomed ? hand : 'if the motor power stayed on and nobody pushed the head since the last home, move Z to ' + SYRINGE.railsZ + ', Y back to ' +
+    SYRINGE.railsY + ', then home. If not: ' + hand;
+}
+function homeAskMsg() {
+  return 'Is the head behind the chuck (Y ' + SYRINGE.railsY + ' or less)?\nTo the right of X ' + SYRINGE.sideX + ' is good too.\n\n' +
+    'The head goes up first. Under the syringe\'s rails it would hit them.\n\n' +
+    'OK: yes, it is. Home now.\nCancel: no, or not sure. Nothing is sent. Then: ' + homeWayOut() + '.';
+}
+// A G28 as the firmware's parser reads it: 'G028' and 'G 28' too, and 'G28 x', whose lower-case x it does not know
+const HOME_LINE = /^\s*(?:N\d+\s*)?G *0*28(?!\d)/;
+// true = this write may go out. tracked: a line of this page's own program or sequence
+function homeAsk(cmd, tracked) {
+  if (!railsOn() || !String(cmd).split(/[\r\n]/).some(l => HOME_LINE.test(l)) || (tracked && homeYes && seqHomed)) return true;
+  if (confirm(homeAskMsg())) { if (tracked) homeYes = true; return true; }
+  const msg = 'not sent: "' + String(cmd).trim() + '": the head may stand under the syringe\'s rails. Way out: ' + homeWayOut();
+  logErr('Homing: ' + msg);
+  showToast('G28 not sent. Way out: ' + homeWayOut(), 'warn');
+  seqFault('homing: ' + msg, true);
+  if (progRunning) { logErr('Program halted: homing: ' + msg); progStop(); }
+  return false;
+}
 // The firmware refused a G28, or a part of it: "Home refused: <why>". Its 'ok' still follows, and so does the HOMED_ALL
-// marker behind a manual bare G28, which must not unlock the gate on any page. Three kinds:
+// marker behind a manual bare G28, which must not unlock the gate on any page. Four kinds:
 //   Z crash ...         (#447) the crash switch still open, or a G28 without Z after a trip. Refused as a whole: Z is
 //                       unhomed, so the flag drops and every page's run faults, and the lid was not moved.
 //   no motor power ...  (#569) refused as a whole, before anything moved. Only the sender's run faults.
+//   head under the syringe rails ...  (#636) refused as a whole, before anything moved. Nothing was unhomed, so the flag
+//                       stays as it is. Only the sender's run faults.
 //   X ...               (#568, #545, #593) X stayed where it was: Y not at its rear stop, the syringe not up, or Gripper-B
-//                       with its X switch not moved yet; "X and Y need the head up" means that Y stayed too. The other axes homed, so the lid and the C and tower states follow the
+//                       with its X switch not checked yet; "X and Y need the head up" means that Y stayed too. The other axes homed, so the lid and the C and tower states follow the
 //                       G28 as usual, and the M756 report after its 'ok' says what is homed. Only the sender's run faults.
 // Returns false for any other line, the storage towers' own refusals (#393) included.
 function homeRefusedRx(line) {
-  const m = /^echo:Home refused: ((Z crash|no motor power|X )[^\r\n]*)/.exec(line);
+  const m = /^echo:Home refused: ((Z crash|no motor power|head under the syringe rails|X )[^\r\n]*)/.exec(line);
   if (!m) return false;
-  const why = m[1].trim(), crash = m[2] === 'Z crash', xOnly = m[2] === 'X ';
+  const why = m[1].trim(), crash = m[2] === 'Z crash', xOnly = m[2] === 'X ', rails = /^head/.test(m[2]);
   zCrashSkipMarker = true;
   if (!xOnly) {
-    seqSetHomed(false, 'G28 refused: ' + why);
+    if (!rails) seqSetHomed(false, 'G28 refused: ' + why);
     lidLastDeg = lidBeforeG28;   // this G28 did not open the lid (#191)
   }
   const own = refusedIsOwn();
@@ -3494,7 +3539,7 @@ function homeRefusedRx(line) {
   const msg = (xOnly ? 'the firmware did not home X: ' : 'the firmware refused G28: ') + why;
   logErr('Homing: ' + msg);
   showToast((xOnly ? 'X home' : 'G28') + ' refused: ' + why, 'error');
-  seqFault(msg, !crash && !xOnly);   // without motor power nothing moved, so a finished layer gets no flag
+  seqFault(msg, !crash && !xOnly);   // without motor power, and under the rails, nothing moved, so a finished layer gets no flag
   if (own && progRunning) { logErr('Program halted: ' + msg); progStop(); }
   return true;
 }
@@ -3590,7 +3635,7 @@ function seqHoldAgain(cmd) {
 }
 
 function seqBegin() {
-  seqRunning = true; seqAbort = false; seqFaultReason = null; seqNothingRan = false;
+  seqRunning = true; seqAbort = false; seqFaultReason = null; seqNothingRan = false; homeYes = false;
   document.getElementById('seqRunAllBtn').disabled = true;
   document.getElementById('seqStopBtn').disabled = false;
   document.querySelectorAll('.seq-run-btn').forEach(b => b.disabled = true);
@@ -3810,11 +3855,11 @@ async function headRead() {
 }
 // Raises the head to Z top (#568). Left of the syringe guard's X limit with Y off its rear end, as after a stamp stopped at
 // the press, the head stands under the raised syringe and must not rise straight into it (#539): there it first rises only
-// to the Stamp block's lift height, and never goes down to it, then Y goes back. At the picks straight up is right, since
-// Y back first would drag the head through the stack.
+// to the Stamp block's lift height (stampLift), and never goes down to it, then Y goes back. At the picks straight up is
+// right, since Y back first would drag the head through the stack.
 async function headUp(top, zF) {
   await seqCmd('G90');
-  const [x, y, z] = await headRead(), lift = numv('stampLiftZ', 75), rear = KEEPOUT.limits.Y[0];
+  const [x, y, z] = await headRead(), lift = stampLift(), rear = KEEPOUT.limits.Y[0];
   if (x < SYRINGE.sideX && y > rear + 1) {
     if (!(lift > top)) throw new Error('the head stands under the raised syringe, and the Stamp block\'s Z for the Y move there (' + lift + ' mm) is not below the safe Z (' + top + ' mm), so the head cannot leave it safely. The default is 75');
     if (z > lift) { await seqCmd('G1 Z' + lift.toFixed(3) + ' F' + zF); await seqCmd('M400'); }
@@ -4137,7 +4182,7 @@ function kpTrackTx(cmd) {
     else if (/^G91(?!\d)/.test(u)) kpRel = true;
     else if (/^G0*[01](?!\d)/.test(u)) kpPos = kpMoveTo(kpPos, kpWords(u), kpRel, seqHomed && !kpNoClamp);
     else if (/^G28(?!\d)/.test(u)) {
-      // Every axis here homes to its minimum (*_HOME_DIR -1), which is X 16 and Y 30 with Gripper-B (#542), and homing
+      // Every axis here homes to its minimum (*_HOME_DIR -1), which is X 16 with Gripper-B (#636), and homing
       // clears the axis's G92 shift (motion.cpp set_axis_is_at_home()). A G28 that names no axis homes
       // them all; one naming only A, C or U leaves these four alone. G28 O skips the axes already homed,
       // so the page cannot tell which ones moved: they become unknown.
@@ -4193,7 +4238,7 @@ function keepoutCheck(cmd) {
   return KEEPOUT.enabled ? kpWalk(cmd, (a, b) => keepoutGate(a, b, KEEPOUT_ZONES[KEEPOUT.head], true)) : null;
 }
 // A G0/G1 in G90 to an X, Y or Z outside Gripper-B's range, or null (#542). The firmware would cut it to the limit without a
-// message, so a press at Y 25 would go to Y 30. Gripper-A's programs run as before. Only the words of the line count, never an
+// message, so a press at Y 190 would go to Y 170. Gripper-A's programs run as before. Only the words of the line count, never an
 // axis it does not name, and a relative move stops at the limit as before. Null also wherever the page is not sure that the
 // firmware cuts at these numbers (not homed, G90/G91 unknown, a shifted axis or frame, soft endstops off).
 function rangeCheck(cmd) {
@@ -4219,14 +4264,19 @@ function rangeCheck(cmd) {
 // Must match RMR_SYRINGE_GUARD, RMR_SYRINGE_PLACE and the limits in Configuration_adv.h (ui/tests/syringe-guard.test.mjs
 // checks them). place: 'today' or 'new' (#583); the column rule holds only at the new place.
 // beamY and columnY are places of the carriage, so the head's Y offset comes on top (#542); sideX is the head's axis.
-const SYRINGE = { enabled: true, place: 'today', beamY: 50 + HEADS[HEAD].yOffset, columnY: 50 + HEADS[HEAD].yOffset, sideX: 300, bUp: 20 };
+// railsY and railsZ (#636) are RMR_RAILS_Y and RMR_RAILS_Z: only a Gripper-B build with the syringe at today's place has that rule.
+const SYRINGE = { enabled: true, place: 'today', beamY: 50 + HEADS[HEAD].yOffset, columnY: 50 + HEADS[HEAD].yOffset, sideX: 300, bUp: 20, railsY: 8, railsZ: 100 };
+function railsOn() { return SYRINGE.enabled && HEAD === 'B' && SYRINGE.place === 'today'; }
+// The Z for the Y move under the raised syringe, in and out: the Stamp block's field, or for Gripper-B the guard's limit (#636)
+function stampLift() { return railsOn() ? SYRINGE.railsZ : numv('stampLiftZ', 75); }
 const SYRINGE_TOL = 0.01;   // mm: a position shown as exactly on a limit is allowed (Tol in syringe_guard_core.h)
-// Which region a straight move p0 -> p1, each [X, Y, B], enters: 'beam', 'column' or 'head'; 'not homed'; or null.
-// A move that does not lower X, raise Y or raise B is the way out of every region and always allowed.
-function syringeGate(p0, p1, homed) {
-  const E = KEEPOUT_EPS;
-  if (p1[0] >= p0[0] - E && p1[1] <= p0[1] + E && p1[2] <= p0[2] + E) return null;
-  if (!homed) return 'not homed';
+// Which region a straight move p0 -> p1, each [X, Y, B, Z], enters: 'beam', 'column', 'head' or 'rails'; 'not homed' or
+// 'Z not homed'; or null. A move that does not lower X, raise Y or raise B is the way out of the first three and always
+// allowed. Under the rails (#636) the way out is a move that does not lower X, raise Y or raise the head, and before Z has
+// homed only Y back and B up pass. homed: X, Y and B have.
+function syringeGate(p0, p1, homed, zHomed = true) {
+  const E = KEEPOUT_EPS, back = p1[0] >= p0[0] - E && p1[1] <= p0[1] + E, bUp = p1[2] <= p0[2] + E;
+  if (railsOn() && !zHomed) return back && bUp && Math.abs(p1[0] - p0[0]) < E && Math.abs(p1[3] - p0[3]) < E ? null : 'Z not homed';
   const enters = (xTop, yLow, bLow) => {
     const lo = [-Infinity, yLow + SYRINGE_TOL, bLow + SYRINGE_TOL], hi = [xTop - SYRINGE_TOL, Infinity, Infinity];
     let t0 = 0, t1 = 1;
@@ -4239,13 +4289,20 @@ function syringeGate(p0, p1, homed) {
     }
     return true;
   };
-  if (enters(Infinity, SYRINGE.beamY, SYRINGE.bUp)) return 'beam';
-  if (SYRINGE.place === 'new' && enters(SYRINGE.sideX, SYRINGE.columnY, -Infinity)) return 'column';
-  if (enters(SYRINGE.sideX, -Infinity, SYRINGE.bUp)) return 'head';
+  if (!(back && bUp)) {
+    if (!homed) return 'not homed';
+    if (enters(Infinity, SYRINGE.beamY, SYRINGE.bUp)) return 'beam';
+    if (SYRINGE.place === 'new' && enters(SYRINGE.sideX, SYRINGE.columnY, -Infinity)) return 'column';
+    if (enters(SYRINGE.sideX, -Infinity, SYRINGE.bUp)) return 'head';
+  }
+  if (railsOn() && !(back && p1[3] >= p0[3] - E)) {
+    p0 = [p0[0], p0[1], -p0[3]]; p1 = [p1[0], p1[1], -p1[3]];   // enters() takes -Z as its third coordinate here: up is more
+    if (enters(SYRINGE.sideX, SYRINGE.railsY, -SYRINGE.railsZ)) return 'rails';
+  }
   return null;
 }
 function syringeCheck(cmd) {
-  return SYRINGE.enabled ? kpWalk(cmd, (a, b) => syringeGate([a[0], a[1], a[3]], [b[0], b[1], b[3]], true)) : null;
+  return SYRINGE.enabled ? kpWalk(cmd, (a, b) => syringeGate([a[0], a[1], a[3], a[2]], [b[0], b[1], b[3], b[2]], true)) : null;
 }
 headUiApply();
 // The widest angle that still counts as open: the larger of the sequencer's open angle and LID_HOME_DEG.
@@ -4797,7 +4854,7 @@ function stampLidCheck(what) {
 }
 async function runStampBlock() {
   const pressZ = numv('stampForce', 167), approachZ = numv('stApproachZ', 150);
-  const liftZ = numv('stampLiftZ', 75);   // the Z for the Y move under the raised syringe, in and out (smaller Z = higher)
+  const liftZ = stampLift();   // the Z for the Y move under the raised syringe, in and out (smaller Z = higher)
   const rearY = KEEPOUT.limits.Y[0];      // Y's rear end, the page's own limit
   stampGuard(liftZ, pressZ, approachZ, numv('stSafeZ', 0));   // refused before the alternating side is consumed or anything is sent
   stampLidCheck('refused');
@@ -6415,9 +6472,11 @@ const rmrLog = (function () {
     'uvTime', 'uvSeqPin', 'uvLid', 'uvSpinHome', 'uvLidClose', 'uvLidOpen', 'uvArgon', 'uvArgonLead', 'uvArgonLag', 'uvArgonPin',
     'stampGrabDelay', 'stampHold', 'stampForce', 'stampLiftZ',
     'stLX', 'stLY', 'stLZ', 'stRX', 'stRY', 'stRZ', 'stSX', 'stSY', 'stApproachZ', 'stDX', 'stDZ', 'stSafeZ', 'stGOpen', 'stGClose', 'stXYF', 'stZF', 'stPF'];
+  // Gripper-B's fixed lift height (#636): a preset must not write into it, nor carry it to a page with another head.
+  const lockedField = (id, e) => id === 'stampLiftZ' && !!e.disabled;
   function seqSnapshot() {
     const o = {};
-    SEQ_IDS.forEach(id => { const e = el(id); if (!e || (!e.type && e.value === undefined)) return; o[id] = (e.type === 'checkbox') ? !!e.checked : e.value; });
+    SEQ_IDS.forEach(id => { const e = el(id); if (!e || lockedField(id, e) || (!e.type && e.value === undefined)) return; o[id] = (e.type === 'checkbox') ? !!e.checked : e.value; });
     const side = document.querySelector ? document.querySelector('input[name="stampSide"]:checked') : null;
     if (side) o.stampSide = side.value;
     if (document.querySelectorAll) document.querySelectorAll('.seq-enable').forEach(cb => { if (cb.dataset && cb.dataset.block) o['enable.' + cb.dataset.block] = !!cb.checked; });
@@ -6429,7 +6488,7 @@ const rmrLog = (function () {
       if (k === 'stampSide') { const r = document.querySelector ? document.querySelector('input[name="stampSide"][value="' + o[k] + '"]') : null; if (r) { r.checked = true; n++; } return; }
       if (k.startsWith('enable.')) { const cb = document.querySelector ? document.querySelector('.seq-enable[data-block="' + k.slice(7) + '"]') : null; if (cb) { cb.checked = !!o[k]; n++; } return; }
       if (!SEQ_IDS.includes(k)) return;
-      const e = el(k); if (!e) return;
+      const e = el(k); if (!e || lockedField(k, e)) return;
       if (e.type === 'checkbox') e.checked = !!o[k]; else e.value = o[k];
       n++;
     });
