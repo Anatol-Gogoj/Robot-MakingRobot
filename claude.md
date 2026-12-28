@@ -10,10 +10,10 @@ This file holds what you must know before you touch anything. Details are one li
 2. **`ok` does not mean success.** Refused moves, homes, lid moves and spins also answer `ok` (gotchas 1, 25, 30 to 34).
 3. **`M112` is final.** Only a board reset recovers it, never `M999` (6). The spin panel's Stop button sends `M112` (27).
 4. **The software guards are not the safety layer.** The hardware E-stop is. The lid switch is not fitted, and pin 43 is not wired yet, so the firmware does not see an E-stop: it leaves the UV lamp and the gas valve as they were. After every one, keep it pressed: send `M42 P4 S0` and `M42 P42 S0`, then reset the board (6), look that lamp and valve are off, and only then release it and do as in 7. Without the reset the firmware goes on with its old position: moves start again when the power returns, and `G28 B` can open the lid into a low head (15, 16, 33).
-5. **Homing moves more than the axes.** A `G28` that leaves X, Y, Z and B homed opens the lid, and an X home closes Gripper-A. `G28 C` retracts the plunger fully: syringe swap only (1, 2, 3). After a reset in the middle of a device, ask the owner before you send it. `M752` turns the chuck, and so does the index search after a spin (`H1`, the default) (26).
+5. **Homing moves more than the axes.** A `G28` that leaves X, Y, Z and B homed opens the lid, and in a Gripper-A build an X home closes the gripper. With Gripper-B mounted that drives its pushers: never run a Gripper-A build then. `G28 C` retracts the plunger fully: syringe swap only (1, 2, 3). After a reset in the middle of a device, ask the owner before you send it. `M752` turns the chuck, and so does the index search after a spin (`H1`, the default) (26).
 6. **The board may run older firmware than this file describes.** Find out first: Steps 1.8 to 1.10 of the [run sheet](docs/bench/RUN_SHEET.md). The last recorded flash is of 2026-09-17. That firmware has none of the guards 31 to 34. Its bare `G28` opens the lid first and pulls the syringe plunger fully back, `M750` without `S` runs at 5000 RPM and does not check the lid, and the lamp has no time limit. `M112` leaves the lamp and the gas valve as they are, and after it `M42` no longer works: cut their power or reset the board.
-7. **After a reset, look at the head, then home.** A bare `G28` lifts the head first. Left of about X 300 it can hit the syringe or its shelf, so clear it first: rule 13 in section 5 of the run sheet. Until a bare `G28`, X moves only to the right, Y only to the rear and the syringe only up (X+, Y-, B-), and every spin, index search and lid move is refused. Z moves both ways, and no limit stops it (32, 33, 34).
-8. **Do not run the Stamp block or `DemoProgram.gcode`.** At the syringe's place today the Z column hits it, and the press heights are not measured (34, issues #572 and #583).
+7. **After a reset, look at the head, then home.** A bare `G28` lifts the head first. Left of about X 300 it can hit the syringe or its rails. With Gripper-B, take the motor power off and push Y back by hand to 8 or less first; both pages ask before they send the `G28`. Rule 13 in section 5 of the run sheet has the steps, also for Gripper-A. Until a bare `G28`, only Y to the rear and the syringe up (Y-, B-) pass, once Z is homed X to the right too, and every spin, index search and lid move is refused. A Gripper-A build also takes X+ and Z before the first home, and no limit stops that Z (32, 33, 34).
+8. **Do not run the Stamp block or `DemoProgram.gcode`.** Their path and heights are Gripper-A's: at the syringe's place today the Z column hits it (34, issues #572 and #583). The pages refuse both for Gripper-B.
 9. **Do not edit generated files.** Most of `CAD/`, everything in `docs/wiring/` except `README.md` and `PIN_MAP.md`, `docs/BOM_PURCHASE_*`, `keepout_zones.h`, `ui/tests/keepout-vectors.json`, the RMR-KEEPOUT blocks and the Touch page's Run Log block come from scripts in `tools/`.
 10. **This repository is public.** No hosts, addresses, credentials, order numbers or names of lab people, except the author credits that are there.
 11. **No session state in the repo**: no handoffs, session logs or status banners.
@@ -22,19 +22,19 @@ This file holds what you must know before you touch anything. Details are one li
 
 | Marlin | G-code | What it moves | Steps/mm | Travel (mm) | Max feed (mm/min) | Homes to |
 |---|---|---|---|---|---|---|
-| X | X | gantry | 57.14 | 770 | 24000 | min |
-| Y, Y2 | Y | gantry, two motors in step | 57.14 | 200; keep to 150 left of X 350, and to about 10 beside the syringe. The firmware does not stop you at either (34) | 20000 | min |
-| Z | Z | head; **+Z is down**, 0 is the top | 320 | 186; how deep is safe over the chuck is not measured | 3000 | min (top) |
+| X | X | gantry | 57.14 | 16 to 770 | 24000 | min |
+| Y, Y2 | Y | gantry, two motors in step | 57.14 | 0 to 170; left of X 300 only to 8, unless Z is 100 or deeper (34). Keep to 150 left of X 350: nothing stops you there | 20000 | min |
+| Z | Z | head; **+Z is down**, 0 is the top | 320 | 0 to 40, until the heights over the chuck are measured | 3000 | min (top) |
 | I | A | cartridge tower | 666.667 | 195.242 | 1200 | max, only `G28 A` |
 | J | B | syringe height; 0 is up | 320 | 295 | 3000 | min |
 | K | C | syringe; **+C dispenses**, 0 is open | 1600 | 125 | 480 | min, only `G28 C` |
 | U | U | library tower | 666.667 | 225.877 | 1200 | max, only `G28 U` |
 
-X 0 is at the left and Y 0 at the rear, seen from the operator. X, Y and Z travel here are Gripper-A's. A Gripper-B build has other limits and homes to X 16, Y 30: [REFERENCE.md](docs/firmware/REFERENCE.md), "Limits per head".
+X 0 is at the left and Y 0 at the rear, seen from the operator. X, Y and Z travel here are the default build's, for Gripper-B, the head on the machine; the numbers are assumed until measured. It homes to X 16. A Gripper-A build has other limits: [REFERENCE.md](docs/firmware/REFERENCE.md), "Limits per head".
 
-A bare `G28` homes Z, opens the lid, homes Y and B, closes the gripper, then homes X. `A` and `U` are for the belt towers, which are parked and not on the machine. **Do not send `G28 A` or `G28 U` without a tower:** the home finds no beam, the firmware stops, and the board needs a reset. With a tower they move only after `G28 A` and `M758 A<n>` (`G28 U` and `M758 U<n>`). `E` words are ignored without an error.
+A bare `G28` homes Z, opens the lid, homes Y and B, then homes X. A Gripper-A build closes the gripper before X; a Gripper-B build refuses the X home until its switch is checked (2). `A` and `U` are for the belt towers, which are parked and not on the machine. **Do not send `G28 A` or `G28 U` without a tower:** the home finds no beam, the firmware stops, and the board needs a reset. With a tower they move only after `G28 A` and `M758 A<n>` (`G28 U` and `M758 U<n>`). `E` words are ignored without an error.
 
-UV lamp: `M42 P4 S1` on, `S0` off, and off by itself after 600 s. It also lights with the lid open, and UV hurts eyes and skin: close the lid and wear UV eye protection. Gas valve: `M42 P42 S1` open, `S0` closed. Gripper-A: `M280 P0 S90` closed, `S170` open. Lid: `M280 P1 S115` closed, `S30` open. Send `M400` before every `M280` (10). Spin: `M750 S<rpm> D<s>`, 1000 RPM without `S`, 1500 at most.
+UV lamp: `M42 P4 S1` on, `S0` off, and off by itself after 600 s. It also lights with the lid open, and UV hurts eyes and skin: close the lid and wear UV eye protection. Gas valve: `M42 P42 S1` open, `S0` closed. Gripper-A only: `M280 P0 S90` closed, `S170` open; on Gripper-B servo 0 drives the pushers. Lid: `M280 P1 S115` closed, `S30` open. Send `M400` before every `M280` (10). Spin: `M750 S<rpm> D<s>`, 1000 RPM without `S`, 1500 at most.
 
 ## Where to look
 
@@ -91,8 +91,8 @@ These six need a C++ compiler on the PC. Run the one whose code you changed: `py
 The full text is in [docs/firmware/GOTCHAS.md](docs/firmware/GOTCHAS.md). Numbers never change. A new gotcha gets the next number there and one line here.
 
 1. The syringe is the C axis, not an extruder. C moves are refused until `G28 C`.
-2. `G28` order is patched: Z, lid, Y, B, gripper, X, then U, A, C if named. The lid moves only if X, Y, Z and B are then all homed, over a stopped chuck and with the head up. X and Y home only with the head up, and X only with Y at the rear and the syringe up.
-3. With Gripper-A the gripper closes before X homes, or it hits the frame. A Gripper-B build leaves servo 0 alone and does not home X until its switch has moved.
+2. `G28` order is patched: Z, lid, Y, B, gripper, X, then U, A, C if named. The lid moves only if X, Y, Z and B are then all homed, over a stopped chuck and with the head up. X and Y home only with the head up, and X only with Y at the rear and the syringe up. A Gripper-B build refuses every `G28` while it knows that the head is under the syringe's rails (34).
+3. With Gripper-A the gripper closes before X homes, or it hits the frame. A Gripper-B build leaves servo 0 alone and does not home X until its switch is checked.
 4. The storage towers home to max. All other axes home to min.
 5. Servos go limp 2 s after a move, on purpose.
 6. After `M112`, reset the board. `M999` does not help.
@@ -105,7 +105,7 @@ The full text is in [docs/firmware/GOTCHAS.md](docs/firmware/GOTCHAS.md). Number
 13. Relays are active-high now. A module swap must also change the `*_OFF_LEVEL` defines.
 14. In a servo ramp use `write()`, not `move()`: `move()` blocks 2 s per step.
 15. The UV lid interlock is compiled out, because no lid switch is fitted. Turning it on without the switch blocks the lamp.
-16. After a motor-power loss, moves are refused until a `G28` leaves X, Y, Z and B homed. With the power back, `G28 B` opens the way out: X right, Y back and B up. This works only with pin 43 wired. Leave `RMR_MOTOR_POWER_REQUIRED` off until then, or nothing homes.
+16. After a motor-power loss, moves are refused until a `G28` leaves X, Y, Z and B homed. With the power back, `G28 B` opens the way out: X right, Y back and B up. With Gripper-B push Y back by hand before that, while the power is off. This works only with pin 43 wired. Leave `RMR_MOTOR_POWER_REQUIRED` off until then, or nothing homes.
 17. A new firmware message must not contain, or start with, an existing one. The pages match text.
 18. Nothing silently moves an existing spin datum. After a reset: `G28`, `M752`, then `M751`.
 19. The spin datum is lost on every board reset.
@@ -121,6 +121,6 @@ The full text is in [docs/firmware/GOTCHAS.md](docs/firmware/GOTCHAS.md). Number
 29. The Run Log block is shared. Edit the Controller's copy, then run `tools/sync_runlog.py`.
 30. The keep-out gate is written but off (`KEEPOUT_GATE`), until its zones come from the measured machine. The zones are generated.
 31. Storage towers: read `M757` before a tower home, and give the count with `M758` after it.
-32. The Z crash input exists only in a Gripper-B build. Open means a crash or a broken wire: then only a Z-only move up and the Z home pass. After a crash stop every move is refused until a `G28` that homes Z. It lifts the head straight up, so look above the head first.
+32. No crash switch is fitted, so nothing stops a move down. The Z crash input exists only in a Gripper-B build with `RMR_Z_CRASH_FITTED`. There, open means a crash or a broken wire: then only a Z-only move up and the Z home pass. After a crash stop every move is refused until a `G28` that homes Z. It lifts the head straight up, so look above the head first.
 33. A spin, an index search or a lid move needs Z homed, with no plain `M18` or `M84` since, and the head up (Gripper-A: Z 0). `M750` refuses more than 1500 RPM. The lamp goes off before the lid opens and after 600 s. Before it opens the lid, `M280 P1` waits up to 30 s for a turning chuck. If it cannot read the speed at all, it opens, but refuses once if the chuck was last read as turning: look at the chuck first.
-34. Syringe guard: moves that would drive the X beam or the head into the syringe are refused. The Z column is not covered today. It is only once the syringe stands at its new place (#583) and `RMR_SYRINGE_PLACE` and both pages are changed to it.
+34. Syringe guard: moves that would drive the X beam or the head into the syringe are refused. With Gripper-B so is every move that brings the Z column up against the syringe's rails: left of X 300 and in front of Y 8 the head must be at Z 100 or deeper. Way in: Y 8, Z 100, forward, down. Way out: Z 100, Y back, up. In a Gripper-A build the column is not covered until the syringe stands at its new place (#583).
