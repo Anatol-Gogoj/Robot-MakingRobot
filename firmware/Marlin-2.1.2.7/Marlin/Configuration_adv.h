@@ -3524,7 +3524,18 @@
   // Highest target S that M750 accepts (#567, owner 2026-12-22). A higher one is refused before
   // boot() with "echo:SPIN ERR: SPIN_RPM_MAX". The chuck holds S + 10 RPM. The ODrive's own
   // velocity limit is set on the drive, never from here (docs/adr/0004). Both pages mirror it.
-  #define SPINCOATER_MAX_RPM            1500
+  // RMR_SPIN_TEST_RPM (#636) is for a supervised test of the bare, dry chuck only: no resin, nothing on
+  // the chuck, the lid closed. It takes the place of the 1500 in this build and the board says so in one
+  // line at its start. The pages keep 1500, so the test is typed in the console. Turn it off afterwards.
+  //#define RMR_SPIN_TEST_RPM           3000
+  #ifdef RMR_SPIN_TEST_RPM
+    #if RMR_SPIN_TEST_RPM > 3000 || RMR_SPIN_TEST_RPM < 1
+      #error "RMR_SPIN_TEST_RPM must be 1 to 3000: no faster spin of this chuck has been looked at (issue #636)."
+    #endif
+    #define SPINCOATER_MAX_RPM          RMR_SPIN_TEST_RPM
+  #else
+    #define SPINCOATER_MAX_RPM          1500
+  #endif
   #define SPINCOATER_DEFAULT_DURATION   30      // seconds
   #define SPINCOATER_DEFAULT_RISE       5.0f    // ramp-up time (seconds)
   #define SPINCOATER_DEFAULT_SINK       1.0f    // ramp-down time (seconds)
@@ -3725,26 +3736,27 @@
  * Head fitted to the Z axis (RMR)
  *
  * Selects the head's offsets and axis limits, the Z crash input and the keep-out zone set below.
- * RMR_HEAD_GRIPPER_A is the gripper on the machine today. Never flash a Gripper-A build with
- * Gripper-B mounted, or the other way round: the firmware cannot see which head hangs there.
+ * RMR_HEAD_GRIPPER_B is the head on the machine today (issue #636). Never flash a Gripper-A build with
+ * Gripper-B mounted, or the other way round: the firmware cannot see which head hangs there, and a
+ * Gripper-A G28 drives servo 0, which moves Gripper-B's pushers.
  */
 #define RMR_HEAD_GRIPPER_A 1
 #define RMR_HEAD_GRIPPER_B 2
-#define RMR_HEAD RMR_HEAD_GRIPPER_A
+#define RMR_HEAD RMR_HEAD_GRIPPER_B
 
 /**
  * X switch position for Gripper-B (RMR, issue #545)
  *
- * With Gripper-B, G28 refuses the X home until this is defined: at X0 that head's body reaches the
- * frame's left members (body to machine X -87.7, members from -81.6), and a home runs to the switch,
- * so no soft limit stops it. The X switch or its bumper has to move about 26 mm to the right first
- * (16 for a head in line with today's axis, 10 for the new adapter, issue #542). These numbers are
- * from CAD and a scan, good to about 3 mm, and NOT TAPED. The other axes still home, X stays
- * unhomed, no lock clears, and it prints
- *   echo:Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set RMR_X_SWITCH_MOVED)
- * Define it only after the switch has moved and the head, pushed by hand with the motors off, has
- * been seen to clear the frame when the switch clicks. Not for Gripper-A, whose X positions belong
- * to the switch where it is today.
+ * With Gripper-B, G28 refuses the X home until this is defined: with the carriage at its old X 0 that
+ * head's body reaches the frame's left members (body to machine X -87.7, members from -81.6), and a home
+ * runs to the switch, so no soft limit stops it. The switch must click with at least 5 mm left between
+ * the head and the frame. By CAD and a scan, good to about 3 mm and NOT TAPED, that takes a bumper about
+ * 16 mm longer for the head on its own collar, and 10 more with the adapter of issue #542. The other
+ * axes still home, X stays unhomed, no lock clears, and it prints
+ *   echo:Home refused: X switch not checked for Gripper-B (it must click with 5 mm or more between head and frame, then set RMR_X_SWITCH_MOVED)
+ * Define it only after the head, pushed by hand with the motors off, has been seen to have those 5 mm
+ * when the switch clicks. Set RMR_X_SWITCH_SHIFT below to the measured value in the same step. Not for
+ * Gripper-A, whose X positions belong to the switch where it is today.
  */
 //#define RMR_X_SWITCH_MOVED
 #if ENABLED(RMR_X_SWITCH_MOVED) && RMR_HEAD != RMR_HEAD_GRIPPER_B
@@ -3755,47 +3767,55 @@
  * Where the head hangs and how far its axis may go (RMR, issue #542)
  *
  * G-code X and Y mean the head's vertical axis, for both heads. An offset is G-code less carriage,
- * where "carriage" is what Gripper-A's axis reads today: +X right, +Y to the front. Gripper-B's adapter
- * hangs it 10 mm further left and 30 mm further forward, so the same place on the bench keeps its
- * G-code X and Y and only the reachable range moves. A rule about the carriage or the X beam
- * has to add the offset (the syringe guard below does).
+ * where "carriage" is what Gripper-A's axis reads today: +X right, +Y to the front. The same place on
+ * the bench keeps its G-code X and Y with every head, and only the reachable range moves. A rule about
+ * the carriage or the X beam has to add the offset (the syringe guard below does).
+ *
+ * Gripper-B hangs on its own collar now (issue #636), in line with the column in X: offsets 0 and 0.
+ * The adapter of issue #542 would hang it 10 further left and 30 further forward (-10 and 30, with a
+ * switch shift of 26 and a carriage X end of 770). Only the numbers in the block below change for it.
  *
  * The limits stand here and not in Configuration.h, because that file is read before RMR_HEAD
  * exists: an #if on it there would be wrong without any error. Gripper-A keeps Configuration.h's
- * (X 0 to 770, Y 0 to 200, Z 0 to 186). Gripper-B gets X 16 to 760, Y 30 to 200, Z 0 to 40.
- * X and Y home to their minimum, so G28 sets X 16 and Y 30 by itself.
+ * (X 0 to 770, Y 0 to 200, Z 0 to 186). Gripper-B gets X 16 to 770, Y 0 to 170, Z 0 to 40.
+ * X and Y home to their minimum, so G28 sets X 16 and Y 0 by itself.
  *
  * Every Gripper-B number is ASSUMED or for the first day only. Nothing is taped with that head:
- *   X_OFFSET, Y_OFFSET  the planned adapter. Replace them with the taped place of the head.
- *   X_SWITCH_SHIFT      how far the X switch moves to the right (issue #545). Replace it with the taped value.
+ *   X_OFFSET, Y_OFFSET  the head's axis against the column, good to about 2 mm. Replace them with the
+ *                       measured place of the head.
+ *   X_SWITCH_SHIFT      where the X switch clicks, less where it clicks for Gripper-A (issue #545): the
+ *                       length of the block on its bumper. Replace it with the measured value.
  *   CARRIAGE_X_MAX      today's right end, not tried with this head.
- *   CARRIAGE_Y_MAX      the head with its camera meets the front top rail at 176, with the camera's
- *                       size assumed. The fresh cartridge pick needs 168.7. Both stand at a fixed
- *                       place, G-code Y 206 and 198.7; the carriage values are for an offset of 30.
- *                       If the taped Y_OFFSET is larger, lower CARRIAGE_Y_MAX by the same amount.
+ *   CARRIAGE_Y_MAX      the head with its camera, whose size is assumed, meets the front top rail at
+ *                       G-code Y 206. So with the adapter (offset 30) the carriage must stay below 176;
+ *                       on the collar 170 is far from it.
+ *   RAILS_Y, RAILS_Z    the only way under the syringe's rails, see the syringe guard below.
  *   Z_MAX_POS 40        first day: the pad (h 390.8 at Z 0, not taped) stays at about h 351, over
  *                       the closed lid (h 338). With the pushers fully down their feet reach 9.95
  *                       lower, about h 341: less than 3 over the lid, so keep them up there.
- *                       Issue #222 replaces the 40 with a limit for real work.
+ *                       It also keeps the head out of the chuck: the way in needs Z 100. Once the
+ *                       heights are measured it becomes the landing height + 2.7, about 138 (#222).
  *   RMR_LID_CLEAR_Z     first day: the lid and the chuck move only with the head at the top. It must
  *                       stay below Z_MAX_POS. Issue #222 sets it too (46 by calculation, see RMR_GUARDS).
  * If a gap measured on the machine is too small, lower CARRIAGE_X_MAX or CARRIAGE_Y_MAX. At the X
  * switch no number helps: the switch itself has to move.
  *
  * What to know with Gripper-B:
- *   - A move beyond a limit is cut to it, with no message: G1 Y25 goes to Y 30, G1 Z150 to Z 40.
+ *   - A move beyond a limit is cut to it, with no message: G1 X5 goes to X 16, G1 Z150 to Z 40.
  *   - No limit works on an axis before it has homed.
  *   - A home searches 1.5 times the axis length, so the Z home searches only 60 mm: the head has to
  *     stand less than that below its switch, or the home fails and the board needs a reset.
- *   - Both pages must have the same limits (KEEPOUT.limits, SYRINGE).
+ *   - Both pages must have the same limits (the table HEADS, the setting HEAD, and SYRINGE).
  * Check a build with M211: it prints the limits.
  */
 #if RMR_HEAD == RMR_HEAD_GRIPPER_B
-  #define RMR_HEAD_X_OFFSET      -10.0  // (mm) ASSUMED: G-code X less carriage X
-  #define RMR_HEAD_Y_OFFSET       30.0  // (mm) ASSUMED: G-code Y less carriage Y
-  #define RMR_X_SWITCH_SHIFT      26.0  // (mm) ASSUMED: X switch, to the right of its place for Gripper-A
+  #define RMR_HEAD_X_OFFSET        0.0  // (mm) ASSUMED: G-code X less carriage X
+  #define RMR_HEAD_Y_OFFSET        0.0  // (mm) ASSUMED: G-code Y less carriage Y
+  #define RMR_X_SWITCH_SHIFT      16.0  // (mm) ASSUMED: X switch, to the right of its place for Gripper-A
   #define RMR_CARRIAGE_X_MAX     770.0  // (mm) carriage X, ASSUMED for this head
-  #define RMR_CARRIAGE_Y_MAX     170.0  // (mm) carriage Y, ASSUMED: 6 less than the contact at 176
+  #define RMR_CARRIAGE_Y_MAX     170.0  // (mm) carriage Y, ASSUMED
+  #define RMR_RAILS_Y                8  // (mm) ASSUMED: G-code Y; the head may rise and sink only at or behind this
+  #define RMR_RAILS_Z              100  // (mm) ASSUMED: G-code Z; further forward the head must be this deep or deeper
 
   #undef X_MIN_POS
   #undef X_MAX_POS
@@ -3805,10 +3825,10 @@
   #undef Y_BED_SIZE
   #undef Z_MAX_POS
   #define X_MIN_POS  ((RMR_X_SWITCH_SHIFT) + (RMR_HEAD_X_OFFSET))   // 16, where the X home ends
-  #define X_MAX_POS  ((RMR_CARRIAGE_X_MAX) + (RMR_HEAD_X_OFFSET))   // 760
+  #define X_MAX_POS  ((RMR_CARRIAGE_X_MAX) + (RMR_HEAD_X_OFFSET))   // 770
   #define X_BED_SIZE ((X_MAX_POS) - (X_MIN_POS))                    // SanityCheck.h: not above max less min
-  #define Y_MIN_POS  (RMR_HEAD_Y_OFFSET)                            // 30, where the Y home ends
-  #define Y_MAX_POS  ((RMR_CARRIAGE_Y_MAX) + (RMR_HEAD_Y_OFFSET))   // 200
+  #define Y_MIN_POS  (RMR_HEAD_Y_OFFSET)                            // 0, where the Y home ends
+  #define Y_MAX_POS  ((RMR_CARRIAGE_Y_MAX) + (RMR_HEAD_Y_OFFSET))   // 170
   #define Y_BED_SIZE ((Y_MAX_POS) - (Y_MIN_POS))
   #define Z_MAX_POS 40                  // (mm) FIRST DAY, issue #222
   #define RMR_LID_CLEAR_Z          0.5  // (mm) FIRST DAY, issue #222: the top of travel only
@@ -3823,30 +3843,49 @@
  * Syringe guard (RMR, issue #568)
  *
  * G0/G1 refuse a move whose straight path, from where the move starts to the soft-endstop-clamped
- * destination, enters one of three open regions in X, Y and B. Z may be anything. X is the head's axis,
- * Y the carriage, B the syringe's height (0 = up). It is on by itself, without KEEPOUT_GATE,
- * and has no runtime off switch.
+ * destination, enters one of these open regions. X is the head's axis, Y the carriage, B the syringe's
+ * height (0 = up). Z counts only for the last one. It is on by itself, without KEEPOUT_GATE, and has
+ * no runtime off switch.
  *   beam     Y above RMR_SYRINGE_BEAM_Y, B above RMR_SYRINGE_B_UP    the X beam against the lowered syringe
  *   column   X below RMR_SYRINGE_SIDE_X, Y above RMR_SYRINGE_COLUMN_Y  the Z column and the head against the
  *            syringe's shelf and post, at any B. Only with the syringe at its new place: at today's
  *            place the column meets the shelf from about Y 12, so no useful limit exists (issue #583).
  *   head     X below RMR_SYRINGE_SIDE_X, B above RMR_SYRINGE_B_UP    the head under or beside the lowered syringe
- * A move that does not lower X, raise Y or raise B is always allowed: it can never enter a region or go
- * deeper into one, so it is the way out of all three. Until X, Y and B have all homed since the reset
- * (or a motor-power loss) every other move that changes X, Y or B is refused, since what they read
+ *   rails    X below RMR_SYRINGE_SIDE_X, Y above RMR_RAILS_Y, Z less than RMR_RAILS_Z   the Z column under the
+ *            syringe's rails (issue #636). Only Gripper-B with the syringe at today's place. At the chuck
+ *            (about X 117, Y 31, Z 133 to 140) the column stands under those rails, and a lift from there
+ *            hits them after about 95 mm. The one way in is Y to RAILS_Y or less, Z to RAILS_Z or
+ *            deeper, Y forward, then down; the way out is the same, backwards.
+ * A move that does not lower X, raise Y or raise B is always allowed for the first three: it can never
+ * enter one or go deeper into one, so it is the way out of them. For "rails" the same holds for a move
+ * that does not lower X, raise Y or raise the head (less Z). Until X, Y and B have all homed since the
+ * reset (or a motor-power loss) every other move that changes X, Y or B is refused, since what they read
  * then says nothing: after a reset X and Y read their minimum and B reads 0, wherever they
  * stand. Homed is enough: X and Y lose trust after 120 s of idle.
+ * With the "rails" region a head that nobody has homed can stand in the basin under the rails. Until Z has
+ * homed, only a move of Y back or B up passes there: no Z, and not X to the right, which would run the
+ * head into the basin's wall.
  * The lines, each still answered with 'ok':
  *   echo:Move refused: syringe guard, <beam|column|head> (look first; then B to 0, Y back, X right)
  *   echo:Move refused: syringe guard, X, Y or B not homed (G28; until then no X-, Y+ or B+)
+ *   echo:Move refused: syringe guard, rails (look first; then Z down to 100, Y back to 8, then up)
+ *   echo:Move refused: syringe guard, Z not homed (look first; until then only Y back and B up)
  * G28 homes X only with Y homed and within RMR_SYRINGE_REAR_TOL of its rear stop and B homed and at
  * or below RMR_SYRINGE_B_UP, because the X home never passes the test above. Otherwise X does not
  * move, the other axes still home, the motor-power lock stays, and it prints
  *   echo:Home refused: X needs Y at its rear stop and B up (<what is missing>; look first, then G28 X Y B)
- * A bare G28 always passes: Y and B home before X.
+ * A bare G28 always passes that check: Y and B home before X.
+ * G28 lifts the head first. With the "rails" region it is refused as a whole, before the lid or an axis
+ * moves, while X and Y are homed and stand below SIDE_X and in front of RAILS_Y:
+ *   echo:Home refused: head under the syringe rails (first Z down to 100 and Y back to 8 or less, then G28)
+ * If Z has lost its home there (a Z crash stop), no move can bring the head out:
+ *   echo:Home refused: head under the syringe rails, Z unknown (motor power off, push Y back by hand to 8 or less, then reset the board)
+ * After a reset or a motor-power loss the board cannot know where the head stands: both pages ask before
+ * they send a G28 then.
  *
  * RMR_SYRINGE_PLACE says where the syringe stands. Set it to the new place only once the work of
- * issue #583 is done: syringe and spin coater moved, shelf rails cut, the place taped.
+ * issue #583 is done: syringe and spin coater moved, shelf rails cut, the place taped. Then the "rails"
+ * region goes and the column rule holds, for Gripper-B too.
  *
  * The limits are from the 2026-12-05 scan, good to about 3 mm, and NOT TAPED:
  *   BEAM_Y 50    contact from Y 69 with B at 250 to 295 at today's place. May go to 110 at the new
@@ -3854,8 +3893,9 @@
  *   COLUMN_Y 50  the column has 13 mm to the raised shelf at the new place, with its wires tied
  *                back to within 3 mm of its front face.
  *   SIDE_X 300   Gripper-B has about 50 mm to the lowered shelf, Gripper-A with open fingers about 30.
- * The Y limits are positions of the carriage. RMR_HEAD_Y_OFFSET (above, issue #542) turns them into
- * G-code Y: 50 with Gripper-A, 80 with Gripper-B. SIDE_X is the head's axis, the same for both.
+ *   RAILS_Y 8, RAILS_Z 100   at RMR_HEAD above. By calculation, ASSUMED.
+ * The Y limits here are positions of the carriage. RMR_HEAD_Y_OFFSET (above, issue #542) turns them into
+ * G-code Y: 50 with Gripper-A and with Gripper-B on its collar. SIDE_X is the head's axis, the same for both.
  * Both pages mirror this block (SYRINGE in ui/); ui/tests/syringe-guard.test.mjs compares them.
  */
 #define RMR_SYRINGE_PLACE_TODAY 1
@@ -3867,9 +3907,6 @@
   #if RMR_SYRINGE_PLACE != RMR_SYRINGE_PLACE_TODAY && RMR_SYRINGE_PLACE != RMR_SYRINGE_PLACE_NEW
     #error "RMR_SYRINGE_PLACE must be RMR_SYRINGE_PLACE_TODAY or RMR_SYRINGE_PLACE_NEW."
   #endif
-  #if RMR_HEAD == RMR_HEAD_GRIPPER_B && RMR_SYRINGE_PLACE != RMR_SYRINGE_PLACE_NEW
-    #error "RMR_HEAD_GRIPPER_B needs the syringe at its new place (issue #583): set RMR_SYRINGE_PLACE to RMR_SYRINGE_PLACE_NEW once it stands there."
-  #endif
   #define RMR_SYRINGE_BEAM_Y     (50.0 + (RMR_HEAD_Y_OFFSET))  // (mm)
   #define RMR_SYRINGE_COLUMN_Y   (50.0 + (RMR_HEAD_Y_OFFSET))  // (mm)
   #define RMR_SYRINGE_SIDE_X     300.0  // (mm)
@@ -3877,6 +3914,8 @@
   #define RMR_SYRINGE_REAR_TOL     1.0  // (mm) Y counts as at its rear stop within this
   #if RMR_SYRINGE_PLACE == RMR_SYRINGE_PLACE_NEW
     #define RMR_SYRINGE_COLUMN          // the column rule holds
+  #elif RMR_HEAD == RMR_HEAD_GRIPPER_B
+    #define RMR_SYRINGE_RAILS           // the rails rule holds (#636)
   #endif
   //#define RMR_SYRINGE_GUARD_TIMING    // bench only: print the test's time per G0/G1 (us)
 #endif // RMR_SYRINGE_GUARD
@@ -3945,8 +3984,14 @@
  * something on a Z descent (a storage stack top, a tower column), before the Z stepper's stall
  * push can break a tower's worm stage. It works on every move (G0/G1 included, which G38.3 does
  * not cover) and needs no M120: it is always on. Compiled only with RMR_HEAD_GRIPPER_B, the head
- * with the float; Gripper-A has none, and with the input unwired every move but a Z-only move up
- * and every G28 is refused.
+ * with the float, and only with RMR_Z_CRASH_FITTED: with the input unwired every move but a Z-only
+ * move up and every G28 is refused.
+ *
+ * RMR_Z_CRASH_FITTED (issue #636) is off because no switch is fitted. Pin A12 is then not read, nothing
+ * stops a move down into an obstacle, and the board says once at its start
+ *   echo:No crash switch in this build: a person must watch every move down
+ * Define it only once the switch is wired to A12 and reads closed.
+ *
  *   - Sampled in the ~1 kHz temperature ISR with its own asymmetric debounce: open after
  *     Z_CRASH_DEBOUNCE consecutive open samples, closed (armed) only after Z_CRASH_ARM_SAMPLES
  *     consecutive closed samples, so neither the input cap charging at power-up nor bounce as the
@@ -3978,7 +4023,11 @@
  *     idle() handles it, right after the trip line.
  * Source: src/feature/z_crash.*, the temperature.cpp, MarlinCore.cpp, G0_G1.cpp and G28.cpp hooks.
  */
-#if RMR_HEAD == RMR_HEAD_GRIPPER_B
+//#define RMR_Z_CRASH_FITTED
+#if ENABLED(RMR_Z_CRASH_FITTED)
+  #if RMR_HEAD != RMR_HEAD_GRIPPER_B
+    #error "RMR_Z_CRASH_FITTED is for RMR_HEAD_GRIPPER_B only: Gripper-A has no float and no switch (issue #447)."
+  #endif
   #define Z_CRASH_SENSE
 #endif
 #if ENABLED(Z_CRASH_SENSE)
@@ -4005,7 +4054,9 @@
  *
  * The zones are generated by tools/build_head_interface.py into
  * src/feature/keepout_zones.h, one set per RMR_HEAD. The UIs mirror the same table; their
- * KEEPOUT.enabled and KEEPOUT.head must match this block (ui/tests/keepout.test.mjs checks it).
+ * KEEPOUT.enabled and HEAD must match this block (ui/tests/keepout.test.mjs checks it).
+ * Gripper-B's set is still the one for the adapter mount (issue #542), not for the collar that
+ * RMR_HEAD_X_OFFSET and RMR_HEAD_Y_OFFSET describe now (issue #636): generate it again first.
  *
  * DISABLED (2026-12-02): the table is built from placeholders (UNMEAS and PHOTO inputs), and
  * with them today's Gripper-A filter picks and press pose lie inside zones, so an enabled gate

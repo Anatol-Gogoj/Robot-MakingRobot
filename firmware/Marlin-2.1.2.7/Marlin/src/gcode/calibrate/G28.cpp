@@ -331,6 +331,15 @@ void GcodeSuite::G28() {
     return;
   }
 
+  // RMR (#636): Z homes first and lifts the head. Under the syringe's rails it must not rise, so a G28 of any
+  // axis is refused there before the lid, the lamp or an axis moves.
+  #if ENABLED(RMR_SYRINGE_GUARD)
+    if (syringe_guard::refusesHome()) {
+      TERN_(FULL_REPORT_TO_HOST_FEATURE, set_and_report_grblstate(old_grblstate));
+      return;
+    }
+  #endif
+
   SET_SOFT_ENDSTOP_LOOSE(false);  // Reset a leftover 'loose' motion state
 
   // Disable the leveling matrix before homing
@@ -642,7 +651,7 @@ void GcodeSuite::G28() {
     #if G28_NO_X_HOME
       if (doX && !xyHomeRefused && !stopped()) {
         xHomeRefused = true;
-        SERIAL_ECHO_MSG("Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set RMR_X_SWITCH_MOVED)");
+        SERIAL_ECHO_MSG("Home refused: X switch not checked for Gripper-B (it must click with 5 mm or more between head and frame, then set RMR_X_SWITCH_MOVED)");
       }
     #else
     TERN_(RMR_SYRINGE_GUARD, if (doX && !xyHomeRefused && !stopped()) xHomeRefused = syringe_guard::refusesXHome());

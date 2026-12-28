@@ -2,9 +2,9 @@
 //
 //   node ui/tests/syringe-guard.test.mjs ui/RMR_Controller.html ui/RMR_Touch.html
 //
-// 1  Each page's SYRINGE setting equals the block in Configuration_adv.h, and Gripper-B is refused at today's place.
+// 1  Each page's SYRINGE setting equals the block in Configuration_adv.h, and its rails rule is on in the same builds.
 // 2  syringeGate() gives the hand-written answer for every case of syringe-guard-vectors.json, at both syringe
-//    places. tools/syringe_guard_host_test.py runs the same cases through the firmware's syringe_guard_core.h.
+//    places and for both heads. tools/syringe_guard_host_test.py runs the same cases through the firmware's syringe_guard_core.h.
 // 3  A move the guard would refuse is not sent, where the page knows the position; else the firmware decides.
 // 4  The firmware's refusals (a move, and the X home of a G28) fail the sender's step or program before the 'ok',
 //    only warn on another client's page, and say what to do, also for a jog before the first G28.
@@ -12,12 +12,15 @@
 // 6  Every built-in sequence runs on a fake Marlin that has the guard, at both places and from bad starting
 //    points (a stamp stopped at the pick or at the press), without a refusal.
 //
+// Sections 3 to 6 run Gripper-A's page. rails.test.mjs is the same for Gripper-B with the syringe at today's place (#636).
+//
 // Given several pages, it runs itself once per page, each in its own process.
 import { spawn } from 'child_process';
 import { fileURLToPath } from 'url';
 import { readFileSync } from 'fs';
 import { dirname, join } from 'path';
 import { loadUI } from './harness.mjs';
+import { headBuild, selectedHead } from './firmware-heads.mjs';
 
 const FILES = process.argv.slice(2);
 if (FILES.length > 1) {
@@ -69,8 +72,12 @@ const SYR = loadUI(FILE, undefined, null).ev('SYRINGE');   // the page as it shi
 const fwPlace = { RMR_SYRINGE_PLACE_TODAY: 'today', RMR_SYRINGE_PLACE_NEW: 'new' }[raw('RMR_SYRINGE_PLACE')];
 ok('enabled = RMR_SYRINGE_GUARD, and the firmware ships with it on', SYR.enabled === true && /^#define RMR_SYRINGE_GUARD$/m.test(cfg), SYR.enabled);
 ok('place = RMR_SYRINGE_PLACE', !!fwPlace && SYR.place === fwPlace, [SYR.place, raw('RMR_SYRINGE_PLACE')]);
-ok('the four limits', same([SYR.beamY, SYR.columnY, SYR.sideX, SYR.bUp], ['BEAM_Y', 'COLUMN_Y', 'SIDE_X', 'B_UP'].map(n => val('RMR_SYRINGE_' + n))) && SYR.beamY === (fwHead === 'RMR_HEAD_GRIPPER_B' ? 80 : 50),
+ok('the four limits', same([SYR.beamY, SYR.columnY, SYR.sideX, SYR.bUp], ['BEAM_Y', 'COLUMN_Y', 'SIDE_X', 'B_UP'].map(n => val('RMR_SYRINGE_' + n))) && SYR.beamY === 50 + headBuild(adv, selectedHead(adv)).yOffset,
    [SYR, ['BEAM_Y', 'COLUMN_Y', 'SIDE_X', 'B_UP'].map(n => val('RMR_SYRINGE_' + n))]);
+ok('where the rails begin (#636), written as numbers that the firmware can print', same([SYR.railsY, SYR.railsZ], [val('RMR_RAILS_Y'), val('RMR_RAILS_Z')]) && [raw('RMR_RAILS_Y'), raw('RMR_RAILS_Z')].every(n => /^\d+$/.test(n)), [SYR, val('RMR_RAILS_Y'), val('RMR_RAILS_Z')]);
+ok('the rails rule: in the firmware behind Gripper-B and today\'s place, in the page the same',
+   /#if RMR_SYRINGE_PLACE == RMR_SYRINGE_PLACE_NEW\n[^#]*#define RMR_SYRINGE_COLUMN[^\n]*\n[^#]*#elif RMR_HEAD == RMR_HEAD_GRIPPER_B\n[^#]*#define RMR_SYRINGE_RAILS\b/.test(cfg)
+   && same([['A', 'today'], ['A', 'new'], ['B', 'today'], ['B', 'new']].map(([h, p]) => loadUI(FILE, undefined, h, p).ev('railsOn()')), [false, false, true, false]), cfg.match(/#if RMR_SYRINGE_PLACE ==[\s\S]{0,900}/)?.[0]);
 ok('the same tolerance as syringe_guard_core.h', new RegExp('constexpr float Tol = ' + ev('SYRINGE_TOL') + 'f;').test(src('feature/syringe_guard_core.h')), ev('SYRINGE_TOL'));
 // Nothing here compiles the two hooks (pio run does), so hold their place and order in the source.
 const inOrder = (text, ...parts) => { let at = -1; return parts.every(p => { at = text.indexOf(p, at + 1); return at >= 0; }); };
@@ -89,6 +96,13 @@ for (const place of ['today', 'new']) {
   ok(`${vectors.moves.length} cases, syringe at ${place === 'today' ? "today's" : 'its new'} place`, wrong.length === 0, wrong);
 }
 setPlace(fwPlace);
+{
+  const gateB = loadUI(FILE, undefined, 'B', 'today').ev('syringeGate');
+  let wrong = vectors.moves.filter(v => gateB([...v.p0, 150], [...v.p1, 150], v.homed) !== v.today).map(v => v.name);
+  ok(`${vectors.moves.length} cases, Gripper-B with the syringe at today's place, deep enough for the rails`, wrong.length === 0, wrong);
+  wrong = vectors.rails.filter(v => gateB(v.p0, v.p1, v.homed, v.zHomed) !== v.rails).map(v => v.name);
+  ok(`${vectors.rails.length} cases under the rails`, vectors.rails.length > 50 && wrong.length === 0, wrong);
+}
 
 // ---- fake Marlin with the guard. Its path test samples the path, so it shares no code with the page. ----
 const REAR = 0, XMAX = 770;
