@@ -74,6 +74,8 @@ namespace x1p_core {
   static_assert((X1P_A_CHECK_TOL) > 0 && (X1P_A_HOME) - (X1P_A_CHECK_TOL) > (X1P_A_STOP_LOW)
                 && (X1P_A_HOME) + (X1P_A_CHECK_TOL) < (X1P_A_PARK),
                 "RMR_X1P_TOWER: the check at the end of M761 needs room under home and between home and park.");
+  // With more than that unseen, the fork's pegs can touch the mask above. A switch that needs more gets fixed.
+  static_assert((X1P_A_CHECK_TOL) <= 0.2 && (X1P_A_EDGE_TOL) <= 0.2, "RMR_X1P_TOWER: the elevator may be 0.2 off at most.");
 
   constexpr uint8_t Slots = 16;
 
@@ -580,8 +582,9 @@ namespace x1p_core {
     }
 
     // The elevator stands at its parking height. Nothing up there shows whether it has lost steps, but its home
-    // switch must still close where the home found it. Closed at once: the elevator is too low. The count is
-    // never set from this: a slow drift would go on unseen.
+    // switch must still close where the home found it: that is the count X1P_A_HOME, read in the same way as in
+    // the home, slowly and after the halt. Closed at once: the elevator is too low. The count is never set from
+    // this: a slow drift would go on unseen.
     Why checkElevator() {
       Why w = until(true, float(X1P_A_HOME) - float(X1P_A_CHECK_TOL), ELEVATOR_NOT_DOWN);
       if (w) return w;

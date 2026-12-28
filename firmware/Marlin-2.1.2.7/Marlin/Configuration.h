@@ -3476,9 +3476,10 @@
   #define X1P_HANDOVER     327.85   // ASSUMED. The head takes a set here and gives it back
   #define X1P_A_PARK         78.1   // ASSUMED. Where M761 leaves the elevator
   #define X1P_A_RELEASE_MAX   2.0   // ASSUMED. Going up from home, the switch opens within this
-  #define X1P_A_EDGE_TOL      0.3   // ASSUMED. In a home the switch closes twice at the same height, within this
+  #define X1P_A_EDGE_TOL      0.2   // ASSUMED. In a home the switch closes twice at the same height, within this
   #define X1P_A_SWITCH_MAX    3.0   // ASSUMED. Closed higher than this over home: a stuck switch or lost steps
-  #define X1P_A_CHECK_TOL     0.5   // ASSUMED. At the end of M761 the home switch must close at home +- this, or steps were lost
+  #define X1P_A_CHECK_TOL     0.2   // ASSUMED. At the end of M761 the home switch must close at home +- this, or steps were lost.
+                                    // Never more than 0.2, here and above: 0.28 is left between the fork's pegs and the mask over them
 
   // Fork: U 0 is home, + goes into rack B (mm)
   #define X1P_U_DEPTH       134.1   // ASSUMED. Fully in the rack

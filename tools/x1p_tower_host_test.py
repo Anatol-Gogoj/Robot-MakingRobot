@@ -120,6 +120,7 @@ struct Machine {
   float bounce = 0;                 // in the home A closes once more for 0.02, so far behind its edge
   // The loop: way per look at the switches (0: big steps far from an end), and way while a pin is read
   float loop = 0, creep = 0;
+  float slowStep = 0.05f;           // the same at home speed: 0.02 is 20 ms
   uint32_t litFor = 0;              // ms since the light was switched. The receiver answers after 2
 
   void Crash(const char *why) { if (!crash) { crash = true; crashWhy = why; } }
@@ -222,10 +223,10 @@ struct Machine {
     Tick();
     if (axis < 0) return false;
     const float c = count[axis], left = fabsf(target - c), done = fabsf(c - from());
-    const float step = axis && loop > 0 ? loop : feed <= 2 && !(feed == float(X1P_A_LIFT_FEED) && f > 40) ? (left > 20 ? 5.0f : 0.05f) : (left > 4 && done > 4 ? 3.0f : 0.5f);
+    const float step = axis && loop > 0 ? loop : feed <= 2 && !(feed == float(X1P_A_LIFT_FEED) && f > 40) ? (left > 20 ? 5.0f : slowStep) : (left > 4 && done > 4 ? 3.0f : 0.5f);
     // A long way down to the home switch goes in big steps here: it must not jump over the edge.
     if (axis == 0 && feed == float(X1P_A_HOME_FEED) && target < c && step > 1 && h - step < Home + 1) slow = true;
-    Go(slow && step > 0.05f ? 0.05f : step);
+    Go(slow && step > slowStep ? slowStep : step);
     if (fabsf(target - count[axis]) < 1e-4f) { axis = -1; slow = false; return false; }
     return true;
   }
@@ -678,12 +679,21 @@ static void Lost() {
   { T t = AfterTake(3); t.hw.h -= 2; t.hw.onFork = false; t.expect(true); t.hw.onFork = true; t.expect(false);
     Expect(t.put(3, false) == ELEVATOR_STEPS && t.locked == ELEVATOR_STEPS && t.hw.moves == 6, "2 lost on the way up to the handover"); }
   // The check itself: how far the switch may be off, and that it never sets the count
-  for (float d : { -0.6f, -0.45f, 0.45f, 0.6f }) { T t = AfterPick(3); t.hw.h += d; const Why w = t.put(3, false);
+  for (float step : { 0.005f, 0.02f, 0.05f }) for (float d : { -0.6f, -0.3f, -0.1f, 0.0f, 0.1f, 0.3f, 0.6f }) { T t = AfterPick(3); t.hw.h += d; t.hw.slowStep = step; const Why w = t.put(3, false);
     Expect(w == (fabsf(d) < CheckTol ? FINE : d < 0 ? ELEVATOR_STEPS : ELEVATOR_NOT_DOWN) && fabsf(t.hw.h - t.hw.count[0] - d) < 0.01f, S("the elevator %.2f beside its count: answer %.0f, then %.2f", d, w, t.hw.h - t.hw.count[0])); }
   { T t = AfterPick(3); t.hw.fault = Reads(IN_A_HOME, false); t.hw.at = 0; Expect(t.put(3, false) == ELEVATOR_NOT_DOWN && t.locked && t.hw.h > Home - CheckTol - 0.1f, "the home switch's wire broken before the check"); }
   // A home switch that is stuck closed: the first way up ends 4.0 over the start
   for (float from : { float(X1P_A_STOP_LOW), Home, 200.0f }) { T t = T(); t.hw.f = 0.5f; t.hw.h = from; t.hw.fault = Reads(IN_A_HOME, true); t.hw.at = 0; const Why w = t.home(true, true);
-    Expect(w == ELEVATOR_SWITCH_STUCK && t.locked == w && t.hw.h - from < Home - float(X1P_A_STOP_LOW) + float(X1P_A_RELEASE_MAX) + 0.06f, S("the home switch stuck closed at %.1f: answer %.0f, %.2f up", from, w, t.hw.h - from)); }
+    Expect(w == ELEVATOR_SWITCH_STUCK && t.locked == w && fabsf(t.hw.h - from - (Home - float(X1P_A_STOP_LOW) + float(X1P_A_RELEASE_MAX))) < 0.06f, S("the home switch stuck closed at %.1f: answer %.0f, %.2f up", from, w, t.hw.h - from)); }
+  // From the handover the upper hard stop ends it: the motor stalls there, and the home locks
+  { T t = T(); t.hw.f = 0.5f; t.hw.h = Handover; t.hw.fault = Reads(IN_A_HOME, true); t.hw.at = 0; const Why w = t.home(true, true);
+    Expect(w == ELEVATOR_SWITCH_STUCK && t.locked == w && t.hw.h == float(X1P_A_STOP_HIGH), S("the home switch stuck closed at the handover: answer %.0f, at %.2f", w, t.hw.h)); }
+  // From the lower stop, at every loop: no lock
+  for (float step : { 0.005f, 0.02f, 0.05f }) { T t = T(); t.hw.f = 0.5f; t.hw.h = X1P_A_STOP_LOW; t.hw.aHome = true; t.hw.slowStep = step; const Why w = t.home(true, true);
+    Expect(w == FINE && !t.locked && fabsf(t.hw.h - Home) < 0.06f, S("home from the lower stop, %.3f a look: answer %.0f, at %.2f", step, w, t.hw.h)); }
+  // The head still holds a set when the board is reset: the elevator goes up by itself, the head gives the set back, L1 puts it away
+  { T t = Fresh(); Expect(t.jog(ELEVATOR, Handover, X1P_A_FEED) == FINE && t.ready(), "the handover after a reset"); t.hw.onFork = true;
+    Expect(t.expect(false) == FINE && t.put(5, false) == NOT_TAKEN && t.put(5, true) == FINE && t.hw.slot[5] && !t.hw.crash, "the first put after a reset"); }
   // The places in the report are those of the last way, also when it ended in a lock, and 0 when the switch did not close
   { T t = Fresh(); t.take(3); t.hw.onFork = false; t.expect(true); t.hw.onFork = true; t.expect(false); t.hw.loop = 0.02f; t.hw.shiftB = -2.5f;
     const Why w = t.put(3, false); Expect(w == FORK_STEPS_IN && near(t.shutAt[0], AtB - 2.5f, 0.08f) && near(t.shutAt[1], AtA, 0.6f), S("the report after a lock: %.2f and %.2f, answer %.0f", t.shutAt[0], t.shutAt[1], w)); }
@@ -851,7 +861,8 @@ def Main():
                                  ("X1P_U_B_AFTER_MIN", num["U_B_AFTER_MAX"], "where switch B opens"), ("X1P_U_B_CLOSES", num["U_DEPTH"] - num["U_CLOSE_TOL"], "check X1P_U_B_CLOSES"),
                                  ("X1P_U_B_CLOSES", num["U_DEPTH"] - num["U_B_OPEN"] + num["U_CLOSE_TOL"], "check X1P_U_B_CLOSES"),
                                  ("X1P_U_A_CLOSES", num["U_CLOSE_TOL"], "check X1P_U_A_CLOSES"), ("X1P_U_LEAVE", num["U_A_CLOSES"] + 0.8, "too close to X1P_U_LEAVE"), ("X1P_U_A_LAST", num["U_A_CLOSES"] + num["U_CLOSE_TOL"], "check X1P_U_A_CLOSES"),
-                                 ("X1P_A_CHECK_TOL", num["A_HOME"] - num["A_STOP_LOW"], "end of M761 needs room"), ("X1P_A_PARK", num["A_HOME"] + num["A_CHECK_TOL"], "end of M761 needs room")):
+                                 ("X1P_A_CHECK_TOL", num["A_HOME"] - num["A_STOP_LOW"], "end of M761 needs room"),
+                                 ("X1P_A_CHECK_TOL", 0.25, "0.2 off at most"), ("X1P_A_EDGE_TOL", 0.25, "0.2 off at most"), ("X1P_A_PARK", num["A_HOME"] + num["A_CHECK_TOL"], "end of M761 needs room")):
             value = round(value, 3)
             jobs.append(pool.submit(Refused, cxx, tmp, "%s %s" % (name, value), Text(**{name: value}), why))
         for job in jobs:

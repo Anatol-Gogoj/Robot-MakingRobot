@@ -187,8 +187,8 @@ namespace x1p_tower {
       case BAD_WORD:             return F("give 0 or 1: M762 E, M762 T, M761 L");
       case NAME_BOTH:            return F("locked: name both, G28 U A");
       case FORK_FIRST:           return F("the fork is not home: G28 U A");
-      case PUSH_FORK:            return F("push the fork home by hand until both its switches are closed");
-      case DECK_FULL:            return F("the deck is not empty, or its light is out: take the set off by hand");
+      case PUSH_FORK:            return F("the fork is not home: press the E-stop button on the machine, then push it until both its switches close");
+      case DECK_FULL:            return F("the deck is not empty, or its light is out: press the E-stop button on the machine, then look");
       case ONE_AXIS:             return F("A or U alone on its line");
       case OUT_OF_RANGE:         return F("outside the tower's limits");
       case FORK_IS_OUT:          return F("the fork is not home: G1 U0");
