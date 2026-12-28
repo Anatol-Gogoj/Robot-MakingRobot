@@ -2,7 +2,7 @@
 
 **X1P is the plan for storage since 2026-12-25 ([ADR-0046](../adr/0046-x1p-printable-forklift-tower-replaces-x1.md)).** It is a prototype in the making, not a working tower. The first test pieces were printed and set the fits. Most parts of the hand-moved prototype are printed, but not put together. No test of it has been run, no mask has been tested on it, and it has no motor.
 
-X1P will store 32 bare masks in two racks and hand them to the head one at a time. It works like a small forklift: a fork slides under a mask, the deck rises a few millimeters and lifts the mask off its rack, the fork draws it out, and the deck carries it up to the head. Fresh and spent cartridges will stand in two stacks beside the racks.
+X1P will store 32 bare masks in two racks and hand them to the head one at a time. It works like a small forklift: a fork slides under a mask, the deck rises a few millimeters and lifts the mask off its rack, the fork draws it out, and the deck carries it up to the head. Fresh and spent cartridges will stand in two stacks beside the racks. The first version with motors does it differently: it stores each mask with its cartridge in it, in one rack ([step 3](#step-3-the-first-version-with-motors)).
 
 All sizes are in mm. X is machine X, y runs from the front to the rear.
 
@@ -41,7 +41,8 @@ The owner chose this design on 2026-12-16 and made it the public plan on 2026-12
 |---|---|
 | 1 | small test pieces that settle the fits |
 | 2 | a prototype moved by hand: the full deck and fork, three slots in each rack, on a base plate on the bench. A printed screw lifts the deck |
-| 3 | the powered tower: motors, elevator, switches, 32 slots and the cartridge lifts. It gets its own pull request |
+| 3 | the first version with motors: elevator, fork, switches and rack B with 16 slots. Each mask is stored with its cartridge in it, so it needs no cartridge lifts. Drawn, not built: see below |
+| later | rack A with 16 more slots, and the cassette's lock |
 
 ## What is real
 
@@ -55,7 +56,22 @@ State on 2026-12-26.
 | Released, not made yet | the deck 19-91 v03 is not printed, and the acrylic sheet 19-69 is not cut. The sheet holds the base plate and the racks' combs. An earlier deck, v02, was printed, but no insert goes into its pinion pockets |
 | Not run | all step 2 tests, A to I |
 | Not printed, not tested | masks on the fork or in a rack |
-| Design on paper | step 3. Nothing of it is ordered |
+| Design on paper | step 3. It is drawn and checked on the computer. Nothing of it is printed, cut or built |
+
+## Step 3, the first version with motors
+
+![The motor tower with a set on the fork and a set in every slot](../../CAD/19_x1p_tower/19-20_X1P_step3_v01_overall.png)
+
+- **Complete sets.** A mask is stored with its cartridge in it, and the head takes both at once. So the tower needs no cartridge stacks and no lifts. Two motors are enough: one for the elevator, one for the fork.
+- **One rack.** Rack B with 16 slots. Rack A keeps its place in the model.
+- **Two places.** The tower first stands beside today's lid, with the handover at X 505.78. Its final place is 175 farther to the left. It is one model and the same parts; only the number in `Places` in `tools/x1p/x1p_step3_model.py` differs.
+- **Lower handover.** The head's ring face takes the set at h 338.5, and the fork's underside is then at 327.85.
+- **Thinner parts under the set.** The rack's teeth are 1.8 tall, the pinions end at 1.2, and the link bars are 1.0 thick over them. So a carried set keeps 2.0 over the deck, the pinions and the bars' long middle parts.
+- **Mask sensor.** A slanted light beam through the place of the mask, with its emitter in the deck's floor and its receiver on the deck's right edge.
+
+How to build it: [`X1P_STEP3_ASSEMBLY.md`](X1P_STEP3_ASSEMBLY.md). How it moves, for the firmware: [`X1P_STEP3_MOTION.md`](X1P_STEP3_MOTION.md).
+
+![The handover place, seen from the right](../../CAD/19_x1p_tower/19-20_X1P_step3_v01_handover.png)
 
 ## The fits
 
@@ -83,12 +99,14 @@ Another printer, filament, laser or sheet gives other values. Print the test pie
 
 ## What is open
 
-- **A carried mask passes too close over the link bars.** The gap is 1.0, and the rule for moving parts is 2.0. This is accepted for step 2, where test C looks for rubbing. Step 3 needs more room there.
-- **The right fork rail has no hold-down in step 2.** By calculation its front tip hangs 0.28 low when the fork is fully in rack B, and 0.68 low with a mask on it.
+- **A carried mask passes too close over the link bars.** The gap is 1.0, and the rule for moving parts is 2.0. This is accepted for step 2, where test C looks for rubbing. In step 3 it is 2.0, and 1.0 only at the bars' screwed ends, which never move against the mask.
+- **The right fork rail has no hold-down in step 2.** By calculation its front tip hangs 0.28 low when the fork is fully in rack B, and 0.68 low with a mask on it. Step 3 has two more wires for it.
 - **32 masks need two taught slots.** By calculation the pitch of 16.0 holds only if the lowest and the highest slot of each rack are taught on the machine and the slots between them are worked out from those two.
 - **The mask needs a check on a print.** X1P needs X1's tabs and the four holes. No mask with them is released for printing.
 - **The cassette's lock is not settled.** The machine must know that rack B is latched before the fork moves. How it is sensed is not decided.
-- **The powered tower is not designed in this repo.** Motors, drivers, pins, firmware, the mask sensor, the cartridge lifts and the cost are open. The `A` and `U` axes in the firmware belong to the parked belt towers and do not fit X1P.
+- **The height chain is tight with complete sets.** By calculation, with every error at its worst, a set on the fork keeps 0.78 to the set below it, or 0.62 if the humidity changes by 20 %. The rule for bare masks was 1.0.
+- **The infrared beam needs a dark print.** Whether a printed mask stops it is not tested. If it does not, no motor may carry a set.
+- **The firmware does not know X1P yet.** The `A` and `U` axes in the firmware belong to the parked belt towers and do not fit X1P.
 
 ## Checks
 
@@ -97,5 +115,7 @@ Another printer, filament, laser or sheet gives other values. Print the test pie
 | [`19-61_X1P_step1_v01_checks.txt`](../../CAD/19_x1p_tower/19-61_X1P_step1_v01_checks.txt) | step 1: overlaps, wire forces, sizes of the test pieces |
 | [`19-61_X1P_step2_v04_checks.txt`](../../CAD/19_x1p_tower/19-61_X1P_step2_v04_checks.txt) | step 2: gaps of the fork, mask and deck in five positions, the deck lift, and whether every insert and screw can be reached |
 | [`19-61_X1P_step2_v04_files_checks.txt`](../../CAD/19_x1p_tower/19-61_X1P_step2_v04_files_checks.txt) | step 2: the print files, the laser sheet and the hardware count |
+| [`19-20_X1P_step3_v01_checks.txt`](../../CAD/19_x1p_tower/19-20_X1P_step3_v01_checks.txt) | step 3: gaps along all motions with a set in every slot, the head at the handover, the switches, the mask sensor, the cables, both places, the height chain and every screw |
+| [`19-20_X1P_step3_v01_files_checks.txt`](../../CAD/19_x1p_tower/19-20_X1P_step3_v01_files_checks.txt) | step 3: the print files, the laser sheet and the list of all parts |
 
 These reports check the drawing. Only the tests in [`X1P_STEP2_ASSEMBLY.md`](X1P_STEP2_ASSEMBLY.md) can show that the prototype works.
