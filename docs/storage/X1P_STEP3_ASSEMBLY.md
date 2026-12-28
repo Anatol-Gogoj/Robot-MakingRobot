@@ -85,7 +85,7 @@ Load the slide-in nuts of each bar before you close its ends. A nut cannot pass 
 1. Set the drive with its screw and the yoke on the two cross bars. Turn the yoke so that its upright plate is on the right, where the rail will be. Fix the drive loosely with two M4 x 10 and washers.
 2. Hold the rail's block above the yoke. Lower the post from above into the corner between the front cross member and the left end of the stub, until it stands on the bench. It stands beside the stub, not on it. Fix it with its bracket and with two M4 x 10 through its printed foot. It must stand square both ways.
 3. Let the block down to the yoke and screw the yoke to its two lower holes with two M3 x 8. Turn the screw by hand and run the block up and down. When it runs free everywhere, tighten the drive.
-4. On the bench, fit the deck (19-36) first: inserts, two aluminum flats, spring wires, the emitter's holder with two M3 x 12 and nuts, and the fork's motor with four M3 x 8 and washers, still loose. Push the pulley with 16 teeth onto the motor's shaft, its hub toward the motor, until its upper face is level with the top of the deck's left lane. Tighten its set screw through the hole in the front rib. Each flat gets three M3 x 10 through its rib, the heads on the outer side of the rib and the nuts on the flat. **The front rib takes countersunk screws, flush with it:** a taller head would hit the stored sets. The flats go in before the switches. The emitter sits in its holder with a drop of glue.
+4. On the bench, fit the deck (19-36) first: inserts, two aluminum flats, spring wires, the emitter's holder with two M3 x 12 and nuts, and the fork's motor with four M3 x 8 and washers, still loose. Push the pulley with 16 teeth onto the motor's shaft, its hub toward the motor, until its upper face is level with the top of the deck's left lane. Tighten its set screw through the hole in the front rib. Each flat gets three M3 x 10 through its rib, the heads on the outer side of the rib and the nuts on the flat. **The front rib takes countersunk screws, flush with it:** a taller head would hit the stored sets. The flats go in before the switches. The emitter sits in its holder with a drop of glue. Leave its two screws a little loose until step 4.9.
 5. Screw the deck to the upper holes of the block with two M3 x 12, then the yoke to the deck with two M3 x 20.
 6. Push the LM8UU into its housing (19-30): the deck closes the housing. Screw the housing under the deck's left side with two M4 x 8.
 7. Fix the far rod's foot (19-26) to the left base bar with two M4 x 10. Lower the rod through the bushing into the foot, and hold it with the M4 set screw.
@@ -97,12 +97,13 @@ Load the slide-in nuts of each bar before you close its ends. A nut cannot pass 
 
 1. Press two 624ZZ into each pinion (19-40). Screw both on with M4 x 16 button heads. A socket head is too tall: the fork passes over it.
 2. Lay the belt around the motor's pulley and both pinions. Slide the motor until it is taut, then tighten its four screws from above.
-3. **Join the fork on the deck, not before.** The finished fork cannot pass the two stop pegs on the right lane. First press the eight M2 nuts into the two rails.
+3. **Join the fork on the deck, not before.** The finished fork cannot pass the two stop pegs on the right lane. First press the eight M2 nuts into the two rails. Screw the rails and the link bars together once on the bench and look at the rails from below: no screw tip may stand out. File one that does flush with the rail, then take the fork apart again. By the drawing the tips end 0.2 inside the rail, and a screw can be 0.2 too long.
 4. Slide the left rail (19-37) in from the front, its groove on the rib, under the wires.
 5. Lay the right rail (19-38) onto its lane from the inside: hold its inner edge about 6 degrees up, push its outer edge under the two wires, and let it down. Its front end must be level with the left rail's front end.
-6. Screw the two link bars (19-39) on from above with M2 x 4 countersunk.
+6. Screw the two link bars (19-39) on from above with M2 x 4 countersunk, the same screws as in 3.
 7. Screw the receiver's holder (19-49) to the deck's right edge with two M3 x 20 and nuts. The receiver sits in it with a drop of glue.
 8. Fit the two fork switches last. Set the height of each one with feeler leaves between the right rail and the deck, beside the switch: with a 0.2 leaf it must click when the fork comes home, with a 0.7 leaf it must stay open.
+9. Set the mask sensor. The emitter's height must be right within 0.4, or the beam does not pass between the fork and the mask as drawn. Before you tighten its screws, and before the glue on the emitter and the receiver is hard, look at the output in five cases. It must be HIGH, beam free, with the fork empty at home, empty at full depth, and at full depth with a set. It must be LOW, beam cut, with a mask alone at home and with a set at home. Do the two cases at full depth again when the rack stands.
 
 ### Step 5: into the gantry
 
@@ -110,7 +111,7 @@ The gantry's bars need slide-in nuts too: two M4 in the front middle bar, four i
 
 1. Set the tower between the gantry's front and rear lower members. The left side of the base's left bar stands at machine X 435.0 at the first place and at X 260.0 at the final place. A few millimeters do not matter, because the handover is taught, but keep 10 free to the parked lid.
 2. Tie the base to the lower members with the four straps (19-34, 19-35). Nothing is screwed into the bench.
-3. Drive the deck to the top by turning the screw by hand. Only now fix the rod's top tie (19-33) to the gantry's front middle bar with two M4 x 12 and washers, so that the rod finds its own line.
+3. Drive the deck to the top by turning the screw by hand. Only now fix the rod's top tie (19-33) to the gantry's front middle bar with two M4 x 8 button heads and washers, so that the rod finds its own line. The heads sit in the tie's recesses. **Nothing may stand above h 351.4,** so do not use taller heads there.
 
 ### Step 6: the rack
 
@@ -127,13 +128,14 @@ The gantry's bars need slide-in nuts too: two M4 in the front middle bar, four i
 ### Step 7: cables
 
 1. Screw the cable post to the right base bar with its two brackets. Fix the clamp (19-50) and the socket holder (19-51) on its front face.
-2. Hang the two moving cables from the deck's arm in a loop to the clamp. The loop must not get tighter than a radius of 38. One cable feeds the fork's motor, the other has six cores for the two fork switches and the mask sensor.
+2. Hang the two moving cables from the deck's arm in a loop to the clamp. The loop must not get tighter than a radius of 38. Between the tie on the arm and the clamp each cable is 268 long. Strip the jacket down to the upper side of the arm: above it the thick cable cannot bend without standing above h 351.4. Lead the bare cores along the deck's right side, round the outside of the receiver's holder, and through the window in the deck's right wall. Hold them on the outside of the wall with tape, no higher than its top. The two plugs lie on the deck's floor beside the window, where 15 x 31 x 12 is free for both together. From the plugs to its socket on the post a finished cable is about 690 long. Only the loop is drawn as a cable, so cut each one 850 long and shorten it at the tower. One cable feeds the fork's motor, the other has six cores for the two fork switches and the mask sensor.
 
 ## 6. Checks before any motor power
 
 | Check | Pass |
 |---|---|
 | Turn the elevator by hand from stop to stop, gently at the ends | no tight spot, the stops touch at h 74.6 and 330.3 |
+| Press the E-stop, or leave the motors unplugged, and turn the screw by hand with the fork in the rack at slots 1 and 16, as in section 7 | you can reach it with the tower in the gantry, and the deck moves |
 | Home switch | clicks at h 76.6 on the way down and stays closed to the stop |
 | Push the fork by hand through its whole stroke at every slot height | no rubbing on a comb, no hard spot |
 | Straightedge over the comb teeth, left against right | within 0.10 |
@@ -141,9 +143,27 @@ The gantry's bars need slide-in nuts too: two M4 in the front middle bar, four i
 | Mask sensor: output LOW with the beam cut, and also with the emitter off | both |
 | Hold a printed mask between emitter and receiver | the output goes LOW: the print stops infrared light |
 
-The mask sensor's last check decides whether the print is dark enough for infrared. If it is not, no motor may carry a set.
+One check needs motor power, before the tower carries its first set: home the elevator ten times. The heights must agree within 0.1. The worst-case height chain counts 0.1 for the switch and 0.2 for lost steps that nobody sees.
 
-## 7. What the drawing does not show
+The mask sensor's last check decides whether the print is dark enough for infrared. If it is not, no motor may carry a set. Then try another filament first. If that does not help, put foil **on top** of the mask's right rear tab, where the beam comes out: 50.6 to 60.6 to the right and 22.3 to 27.5 to the rear of the mask's center, 0.2 thick at most. Put nothing on the mask's underside, because it lies on the film.
+
+## 7. Free the fork by hand
+
+After a Stop, a lock or a power cut the fork can stand in the rack. The tower does not bring it out by itself. The whole order is in [`X1P_STEP3_MOTION.md`](X1P_STEP3_MOTION.md#after-a-stop-or-a-power-cut).
+
+1. If the head stands over the tower, bring it away first, as that page says. Then press the E-stop and keep it pressed. Never reach under the head: it is not known whether it sinks without motor power.
+2. Look at the fork.
+   - Out of the rack, or in the rack with nothing on it, or with the set lifted clear of the comb's pins: go on with 4.
+   - In the rack at a height between these: do not pull it. Its pegs are in the mask while the comb still holds the mask.
+3. Let the deck down, 5.7 at most, until the set stands on the comb and the pegs are out. That is three turns of the elevator's screw at most, 2.0 per turn. With an ordinary right-hand screw the deck goes down when you turn it counterclockwise, seen from above.
+   - **Where to hold the screw:** with your fingertips, from the rear or the left side of the screw. There it is open. At its front and right side only 9 is free to the rail and the post.
+   - **At slot 1** the free part is above the deck, from h 105 up to the screw's end at h 302. **At slot 16** it is below the deck, from h 60 to 260. Between them take the longer free part.
+4. Push the fork home by hand until both of its switches are closed at the same time. Each of them also clicks once on the way.
+5. Take a set off the fork by hand.
+
+This is measured in the drawing only. Whether an arm reaches the screw past the gantry must be tried before any motor power, see section 6.
+
+## 8. What the drawing does not show
 
 - **The height chain is tight.** By calculation, with every error at its worst and in the bad direction, a set on the fork keeps 0.78 to the set below, or 0.62 if the humidity changes by 20 %. The rule for bare masks was 1.0.
 - **Some gaps are smaller than the general rule** of 1.0 between moving parts and 2.0 to a set. The report lists each one: a set on the fork passes the combs' teeth at 1.60, the head's lowest part passes the fork at 1.55, and the fork passes its own deck at 0.5 or more, but at 0.2 under the heads of the link bars' screws.

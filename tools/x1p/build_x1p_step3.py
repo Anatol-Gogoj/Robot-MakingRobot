@@ -186,6 +186,40 @@ def Heights(z0, z1, step):
 
 
 # ---------------------------------------------------------------- sections
+Ceiling = 351.4  # nothing of the tower may reach higher, at any height of the deck: the head can pass over with a set
+
+
+def HighPoints():
+    """(h, name) of the highest fixed and the highest moving point, screws and cables included, the deck at its upper
+    hard stop."""
+    parts, groups = M.Parts(), ("elevator", "fork", "pinion")
+    fixed = [(p["shape"].BoundBox.ZMax, n) for n, p in parts.items() if p["group"] == "fixed"]
+    fixed += [(s.BoundBox.ZMax, "screw: " + n) for n, s in Screws.Solids("fixed")]
+    move = [(M.Place(p, M.ZHigh, Home).BoundBox.ZMax, n) for n, p in parts.items() if p["group"] in groups]
+    move += [(s.BoundBox.ZMax + M.ZHigh, "screw: " + n) for g in groups for n, s in Screws.Solids(g)]
+    move += [(M.CarriedSet(Home, M.ZHigh).BoundBox.ZMax, "a set on the fork")]
+    move += [(M.Loop(M.ZHigh, k).BoundBox.ZMax, "moving cable") for k in (0, 1)]
+    return max(fixed), max(move)
+
+
+def RingAtZ0():
+    """The lowest that the head's ring face can hang at Z 0: by calculation, or lower if the taped value is lower."""
+    return min(I.RingFaceAtZ0Range[0], I.Get("RingFaceAtZ0"))
+
+
+def Highest(rep):
+    points = HighPoints()
+    lowest, highest = I.RingFaceAtZ0Range
+    text = "the head's ring face at Z 0 (%.0f) lies in its calculated range, %.0f to %.0f"
+    rep.True_(text % (I.Get("RingFaceAtZ0"), lowest, highest), lowest <= I.Get("RingFaceAtZ0") <= highest)
+    for title, what in zip(("fixed", "moving, deck at its upper hard stop"), points):
+        rep("   highest point, %s: %s, %.2f" % (title, what[1], what[0]))
+        rep.Row("%.1f over the highest point, %s" % (Ceiling, title), Ceiling - what[0], 0.0)
+    under = RingAtZ0() - (M.RingOverFork - P["hT"])
+    text = "a set held by the head at Z 0 (underside %.1f or higher) over the highest point" % under
+    rep.Row(text, under - max(points)[0], 10.0)
+
+
 def Sizes(rep):
     rep("1. Heights and strokes")
     rep("   slot 1: a mask's underside rests at %.2f; %d slots, pitch %.1f" % (M.Z0, M.Slots, M.Pitch))
@@ -196,12 +230,7 @@ def Sizes(rep):
     rep.Row("home under slot 1's height", M.ZIn(1) - M.ZHome, 1.0)
     rep.Row("upper hard stop over the handover", M.ZHigh - M.ZHand, 2.0)
     rep.Row("handover over the last slot, lifted", M.ZHand - M.ZUp(M.Slots), 2.0)
-    parts = M.Parts()
-    top = max((p["shape"].BoundBox.ZMax, n) for n, p in parts.items() if p["group"] == "fixed")
-    rep("   highest fixed part: %s, %.2f" % (top[1], top[0]))
-    rep.Row(
-        "a set held by the head at Z 0 (underside 363.5 or higher) over the highest fixed part", 363.5 - top[0], 10.0
-    )
+    Highest(rep)
     a, d = M.Along()
     belt = 2 * d + M.PulT * 2
     rep.Row(
@@ -347,6 +376,8 @@ def RuleOwn(a, b):
         return None
     if a == "fork right rail" and Has(b, "fork switch"):
         return None
+    if b == "mask sensor emitter":
+        return 0.9  # so that a housing 0.5 higher than drawn still stays 0.4 below the link bars
     return 0.4
 
 
@@ -542,39 +573,81 @@ def Sensor(rep):
     rep("\n7. The mask sensor's beam")
     parts = M.Parts()
     a, b = V(M.Xc + M.BeamFrom[0], M.BeamY, M.BeamFrom[1]), V(M.Xc + M.BeamTo[0], M.BeamY, M.BeamTo[1])
-    d = b.sub(a)
-    solids = {n: p for n, p in parts.items() if p["group"] != "fixed" and not n.startswith("mask sensor")}
-    rays = []
-    for dy, dz in itertools.product((-1.0, -0.5, 0.0, 0.5, 1.0), (-0.8, -0.4, 0.0, 0.4, 0.8)):
-        rays.append(Part.makeLine(a.add(V(0, dy, dz)), b.add(V(0, dy, dz))))
-    for title, sb in (("fork home", Home), ("fork at full depth in rack B", Full)):
-        shaded = 0
-        for ray in rays:
-            box = ray.BoundBox
-            hit = 0.0
-            for n, p in solids.items():
-                s = M.Place(p, 0.0, sb)
-                if s.BoundBox.intersect(box):
-                    hit += ray.common(s).Length
-            shaded += hit > 0.05
-        rep.True_("%s, empty: %d of %d rays blocked" % (title, shaded, len(rays)), shaded == 0)
-    deep = M.CarriedSet(Full, 0.0)
-    n = sum(ray.common(deep).Length > 0.05 for ray in rays)
-    rep.True_(
-        "fork at full depth with a set: %d of %d rays blocked, so there it always says free" % (n, len(rays)), n == 0
+    ys, zs = (-1.0, -0.5, 0.0, 0.5, 1.0), (-0.8, -0.4, 0.0, 0.4, 0.8)
+    moving = [p for n, p in parts.items() if p["group"] != "fixed" and not n.startswith("mask sensor")]
+    atHome = [M.Place(p, 0.0, Home) for p in moving]
+    atFull = [M.Place(p, 0.0, Full) for p in moving]
+    # title, what stands in the beam, its least way through it, and whether the beam must be cut
+    cases = (
+        ("fork home, empty", atHome, 0.05, False),
+        ("fork at full depth in rack B, empty", atFull, 0.05, False),
+        ("fork at full depth with a set, so there it always says free", [M.CarriedSet(Full, 0.0)], 0.05, False),
+        ("fork home with a bare mask", [M.CarriedSet(Home, 0.0, M.Mask())], 1.0, True),
+        ("fork home with a set", [M.CarriedSet(Home, 0.0, M.Set())], 1.0, True),
     )
-    for title, what in (("a bare mask", M.Mask()), ("a set", M.Set())):
-        s = M.CarriedSet(Home, 0.0, what)
-        cut = [ray.common(s).Length for ray in rays]
-        n = sum(c > 1.0 for c in cut)
-        rep.True_(
-            "fork home with %s: %d of %d rays blocked" % (title, n, len(rays)),
-            n == len(rays),
-            "thinnest %.1f" % min(cut),
-        )
-    crossing = a.add(d.multiply((P["hT"] - M.BeamFrom[1]) / (M.BeamTo[1] - M.BeamFrom[1])))
+
+    def Ways(rays, shapes):
+        """The length of each ray inside the shapes."""
+        out = []
+        for ray in rays:
+            near = [s for s in shapes if s.BoundBox.intersect(ray.BoundBox)]
+            out.append(sum(ray.common(s).Length for s in near))
+        return out
+
+    def Rays(da, db):
+        """The beam as 25 rays, its emitter da and its receiver db higher than drawn."""
+        return [Part.makeLine(a.add(V(0, y, z + da)), b.add(V(0, y, z + db))) for y in ys for z in zs]
+
+    rays = Rays(0.0, 0.0)
+    for title, shapes, least, cut in cases:
+        ways = Ways(rays, shapes)
+        n = sum(w > least for w in ways)
+        note = "thinnest %.1f" % min(ways) if cut else ""
+        rep.True_("%s: %d of %d rays blocked" % (title, n, len(rays)), n == (len(rays) if cut else 0), note)
+    wrong = []
+    for da, db in itertools.product((-0.5, 0.0, 0.5), repeat=2):
+        rays = Rays(da, db)
+        for title, shapes, least, cut in cases:
+            n = sum(w > least for w in Ways(rays, shapes))
+            if n != (len(rays) if cut else 0):
+                wrong.append("emitter %+.1f, receiver %+.1f: %s" % (da, db, title))
+    text = "the same five with the emitter and the receiver each 0.5 lower, as drawn or 0.5 higher, all nine ways"
+    rep.True_(text, not wrong, "; ".join(wrong))
+    crossing = a.add(b.sub(a).multiply((P["hT"] - M.BeamFrom[1]) / (M.BeamTo[1] - M.BeamFrom[1])))
     far = math.hypot(crossing.x - M.Xc, crossing.y - Home)
     rep.Row("the beam meets the mask's underside this far from its center, outside every opening", far, 38.0)
+    Foil(rep, a, b)
+
+
+def Foil(rep, a, b):
+    """The place of a piece of foil on top of the mask's right rear tab, for a print that lets infrared through."""
+    (x0, x1), (y0, y1) = M.FoilX, M.FoilY
+    tab = M.Mask().common(G.Box(x0, x1, y0, y1, -1.0, 9.0)).BoundBox
+    size = "%.1f to %.1f to the right, %.1f to %.1f to the rear of its center" % (x0, x1, y0, y1)
+    rep("   foil on top of the mask's right rear tab, %s, %.1f over its underside" % (size, tab.ZMax))
+    rep.True_("the tab is there under all of the foil", tab.XLength > x1 - x0 - 0.01 and tab.YLength > y1 - y0 - 0.01)
+
+    def Piece(y, under):
+        z = under + tab.ZMax
+        return Body(G.Box(M.Xc + x0, M.Xc + x1, y + y0, y + y1, z, z + M.FoilT))
+
+    at = a.add(b.sub(a).multiply((P["hT"] + tab.ZMax - a.z) / (b.z - a.z)))  # here the beam leaves the tab
+    spread = 0.8 / M.BeamSlope
+    rep.Row("beam inside the foil, along X", min(at.x - M.Xc - x0, x1 - at.x + M.Xc) - spread, 0.5)
+    rep.Row("beam inside the foil, along y", min(at.y - Home - y0, y1 - at.y + Home) - 1.0, 0.5)
+    world = {n: (g, s) for n, (g, s) in Bodies().items() if g != "fixed" or n.startswith("cassette")}
+    own = Body(G.Moved(M.Cartridge(), M.Xc, 0, P["hT"]))
+    for title, y in (("at home", Home), ("at full depth", Full)):
+        piece = Piece(y, P["hT"])
+        gaps = [(Near(piece, (0, 0, 0), s, Off[g](0.0, y), 6.0), n) for n, (g, s) in world.items() if g != "fixed"]
+        gaps += [(Near(piece, (0, 0, 0), own, (0, y, 0), 6.0), "its own cartridge")]
+        rep.Row("foil on the fork's mask %s to the nearest part" % title, min(gaps)[0], 1.0, min(gaps)[1])
+    rest = Piece(Full, M.Z0 + M.Pitch)
+    gaps = [(Near(rest, (0, 0, 0), s, (0, 0, 0), 6.0), n) for n, (g, s) in world.items() if g == "fixed"]
+    gaps += [(Near(rest, (0, 0, 0), Body(M.StoredSet(3)), (0, 0, 0), 6.0), "the set over it")]
+    for y in Heights(Full, Home, 6.0):  # the fork passes over this mask on its way to the next slot
+        gaps += [(Near(rest, (0, 0, 0), s, Off[g](M.ZIn(3), y), 6.0), n) for n, (g, s) in world.items() if g == "fork"]
+    rep.Row("foil on a stored mask to the comb, the set over it and the fork over it", min(gaps)[0], 1.0, min(gaps)[1])
 
 
 def HeadParts():
@@ -651,14 +724,19 @@ def HeadCheck(rep):
                     "%.0f up" % up,
                 )
     gaps.Rows(rep, "the head takes a set")
+    top = M.Mask().common(G.Box(*M.FoilX, *M.FoilY, -1.0, 9.0)).BoundBox.ZMax + P["hT"] - M.RingOverFork
+    foil = Body(G.Box(*M.FoilX, *M.FoilY, top, top + M.FoilT))
+    gaps = [
+        (Near(foil, (0, 0, 0), s, (0, 0, -onSet if Has(n, "Foot", "Rod_", "Piston") else 0.0), 6.0), n)
+        for n, s in head.items()
+    ]
+    rep.Row("foil on the mask's right rear tab to the head on the set, feet down", min(gaps)[0], 1.0, min(gaps)[1])
     low = min(b.Min[2] for b in head.values())
-    top = max(p["shape"].BoundBox.ZMax for p in M.Parts().values() if p["group"] == "fixed")
-    rep.Row(
-        "head at Z 0 (ring face 394.6 or higher) over the highest fixed part, its lowest part first",
-        394.6 + low - top,
-        10.0,
-    )
-    rep.Row("the same with the feet down", 394.6 + min(low, 0.5 - drop) - top, 10.0)
+    ring0 = RingAtZ0()
+    for title, (top, _) in zip(("fixed", "moving"), HighPoints()):
+        text = "head at Z 0 (ring face %.0f or higher): its lowest part over the highest %s point" % (ring0, title)
+        rep.Row(text, ring0 + low - top, 10.0)
+        rep.Row("the same with the feet down, %s" % title, ring0 + min(low, 0.5 - drop) - top, 2.0)
 
 
 def Cables(rep):
@@ -683,6 +761,34 @@ def Cables(rep):
     rep.Row("lowest point of the loop over the bench", low, 1.0)
     rep("   each moving cable hangs %.0f long between its two ties" % M.LoopPath(M.ZLow)[3])
     rep.Row("between the two cables", M.CableY[1] - M.CableY[0] - I.Get("CableD"), 2.0)
+    x0, x1, y0, y1, high = M.PlugRoom
+    room = G.Box(M.Xc + x0, M.Xc + x1, y0, y1, M.FT, M.FT + high)
+    still = [p["shape"] for p in M.Parts().values() if p["group"] in ("elevator", "pinion")]
+    still += [s for _, s in Screws.Solids("elevator")]
+    title = "room for the cables' plugs on the deck, %.0f x %.0f x %.0f high: overlap" % (x1 - x0, y1 - y0, high)
+    rep.Zero(title, sum(room.common(s).Volume for s in still if s.BoundBox.intersect(room.BoundBox)))
+    fork, plug = [b for g, b in world.values() if g == "fork"], Body(room)
+    strokes = Heights(M.StopB, M.StopRear, 4.0)
+    least = min(Near(plug, (0, 0, 0), b, Off["fork"](0.0, y), 6.0) for b in fork for y in strokes)
+    rep.Row("the fork over these plugs, whole stroke (6 or more counts as 6)", least, 1.0)
+    # the way of the cores, 6 thick, from the plugs through the window and along the deck to the arm
+    way = [V(M.Xc + x, y, (M.Window[2] + M.Window[3]) / 2) for x, y in M.CoreWay]
+    cores = [Part.makeCylinder(3.0, b.sub(a).Length, a, b.sub(a)) for a, b in zip(way, way[1:])]
+    cores = Part.makeCompound(cores + [Part.makeSphere(3.0, p) for p in way[1:-1]])
+    rep.Zero(
+        "the cores' way from the plugs to the arm: overlap with the deck and its parts",
+        sum(cores.common(s).Volume for s in still),
+    )
+    tall = cores.BoundBox
+    sweep = Body(G.Box(M.Xc + 62.7, tall.XMax, tall.YMin, tall.YMax, tall.ZMin + M.ZLow, tall.ZMax + M.ZHigh))
+    least = min(Near(sweep, (0, 0, 0), b, (0, 0, 0), 6.0) for g, b in world.values() if g == "fixed")
+    rep.Row("the cores beside the deck to everything fixed, whole travel (6 or more counts as 6)", least, 1.0)
+    legs = M.CableLegs()
+    rep("   finished length from these plugs to the lowest socket: %.0f" % sum(legs))
+    rep(
+        "      deck %.0f, loop %.0f, clamp %.0f, bend and way down to the socket %.0f; only the loop is drawn as a cable"
+        % legs
+    )
 
 
 # what stands beside the tower, in the machine's own X: x0, x1, y0, y1, h0, h1
@@ -712,7 +818,7 @@ def LiftOut(rep):
 
 
 def BehindHome(rep):
-    """A broken wire can send the homing fork on to its rear hard stop: nothing may stand in that way, at any height."""
+    """A hand can push the fork behind home, up to its rear hard stop: nothing may stand in that way, at any height."""
     world = Bodies()
     fork = {n: b for n, (g, b) in world.items() if g == "fork"}
     fork["carried set"] = Body(M.CarriedSet(0.0, 0.0))
@@ -796,7 +902,11 @@ def Chain(rep):
         up, alu, printed = 326.2 - 205.2, 205.2 - 62.0, 42.0  # comb over its screw, aluminum bar, printed foot and seat
         heat = 10.0 * (up * 60e-6 + alu * 11e-6 + printed * 68e-6)  # 10 degC, each against the steel screw
         both = dict(
-            find_height=0.10, home_switch=0.10, park_check=0.20, fork=0.23 + I.Get("TiltRight"), tooth=I.Get("CombLine")
+            find_height=0.10,
+            home_switch=0.10,
+            park_check=M.ParkCheck,
+            fork=0.23 + I.Get("TiltRight"),
+            tooth=I.Get("CombLine"),
         )
         both.update(
             left_right_combs=0.10, heat=heat, humidity=(up + printed) * perHumid, put_back=I.Get("PutBack"), screw=0.05

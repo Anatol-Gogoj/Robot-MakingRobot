@@ -73,10 +73,18 @@ Lines = (
         "RingFace",
         338.5,
         "ASSUMED",
-        "height of the head's ring face at the handover, taped on the machine",
+        "chosen for the drawing, not a reading: RingFaceAtZ0 shows whether the head reaches it",
         "handover height",
     ),
+    (
+        "RingFaceAtZ0",
+        372.0,
+        "ASSUMED",
+        "height of the head's ring face over the bench at Z 0 with the ring free, taped on the machine",
+        "Z of the handover, check of the head over the tower",
+    ),
 )
+RingFaceAtZ0Range = (369.0, 376.0)  # lowest and highest value by calculation, until it is taped
 Inputs = {n: dict(value=v, tag=t, settles=s, use=u) for n, v, t, s, u in Lines}
 
 

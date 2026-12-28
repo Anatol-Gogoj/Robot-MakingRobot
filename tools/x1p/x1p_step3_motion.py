@@ -10,9 +10,9 @@ import x1p_step3_model as M
 P = G.P
 MotorTeeth, StepsPerTurn = 16, 200
 ForkMicro, ElevatorMicro, ScrewLead = 8, 4, 2.0
-# the head, docs/storage/INTERFACE.md: G-code Y runs to the front from the rear, its zero lies at y 293.69. At Z 0 the pad
-# is 390.8 over the bench. The ring's face is 3.8 over the pad, or 5.9 when the ring is pushed up
-HeadY0, PadAtZ0, RingFree, RingPushed = 293.69, 390.8, 3.8, 5.9
+# the head: G-code Y runs to the front from the rear, its zero lies at y 293.69 (docs/storage/INTERFACE.md). Its ring gives
+# way by 2.1 when it is pushed up
+HeadY0, RingGives = 293.69, 2.1
 
 
 def ForkPerTurn():
@@ -27,13 +27,11 @@ def Page(switches):
     liftSteps = StepsPerTurn * ElevatorMicro / lift
     s = switches
     span = lambda t: "%.1f to %.1f" % t
-    # the way before home on which both fork switches are open, the longest piece of it
-    shut = sorted(t for t in s["A"] + s["B"] if t[0] < M.SeatHome - 5)
-    openWay = max(b[0] - a[1] for a, b in zip(shut, shut[1:] + [s["both"]]))
+    touch = [z - I.Get("RingFace") for z in (I.Get("RingFaceAtZ0"),) + I.RingFaceAtZ0Range]
     rows = "\n".join("| %d | %.1f | %.1f |" % (n, M.ZIn(n), M.ZUp(n)) for n in range(1, M.Slots + 1))
     waits = "\n".join(
         "| %s | %s | %s |" % (n, ("%g" % I.Get(n)), I.Inputs[n]["settles"])
-        for n in ("RingFace", "Pitch", "PutBack", "CombLine", "TiltRight")
+        for n in ("RingFaceAtZ0", "RingFace", "Pitch", "PutBack", "CombLine", "TiltRight")
     )
     v = dict(
         full=M.SeatB,
@@ -61,15 +59,17 @@ def Page(switches):
         zlow=M.ZLow,
         zhigh=M.ZHigh,
         under=M.ZIn(1) - M.ZHome,
-        openWay=openWay,
-        openLimit=5 * math.ceil((openWay + 3) / 5),
-        search=5 * math.ceil((s["bOpen"] - M.StopB) / 5),
         fall=math.ceil(M.ZHigh - M.ZLow) + 1,
         homeShut=s["homeShut"],
         homeOpen=s["homeOpen"],
         headY=HeadY0 - M.SeatHome,
-        headZ=PadAtZ0 + RingFree - I.Get("RingFace"),
-        headZPushed=PadAtZ0 + RingPushed - I.Get("RingFace"),
+        headZ=touch[0],
+        headZPushed=touch[0] + RingGives,
+        headZLow=touch[1],
+        headZHigh=touch[2] + RingGives,
+        headZRoom=40.0 - touch[2] - RingGives,
+        ringLow=I.RingFaceAtZ0Range[0],
+        ringHigh=I.RingFaceAtZ0Range[1],
         between=M.Slots - 1,
         over=M.ZHome - M.ZLow,
         both=span(s["both"]),
@@ -79,8 +79,8 @@ def Page(switches):
         aFalse=span(s["A"][0]),
         bInto=s["bInto"],
         aBack=s["aBack"],
-        jog=math.ceil(M.Lift),
         later=s["bOpen"] - s["aOpen"],
+        park=M.ParkCheck,
         aClosed=", ".join(span(t) for t in s["A"]),
         bClosed=", ".join(span(t) for t in s["B"]),
         rows=rows,
@@ -160,26 +160,20 @@ All switches are closed when things are good or in place. A broken wire then loo
 
 Home the tower at the start of every run. Order: first the head to Z 0, then the fork, then the elevator. **One closed switch does not tell where the fork is.** Both close at other places too, one at a time.
 
-**Fork.** Move slowly to the rear:
+**Fork.** The firmware never searches for home. It starts only when A and B are both closed and no mask is on the fork. If not, it refuses, and a person pushes the fork home by hand, with the E-stop pressed: see "After a Stop or a power cut". Then move slowly to the rear:
 
-1. A and B must both be closed at the same time. If they are when the move starts, go on with 2.
-2. A must open, nominal at y %(aOpen).1f. Keep this point.
-3. B must open after A: still closed 0.3 after A opened, and open before 2.5. Nominal is %(later).1f.
-4. Go back to the front, to %(back).1f in front of the point where A opened. This is y %(home).1f. Both must be closed again.
+1. A must open within 5, nominal at y %(aOpen).1f. Keep this point.
+2. Go on. B must open after A: still closed 0.3 after A opened, and open before 2.5. Nominal is %(later).1f.
+3. Go back to the front, to %(back).1f in front of the point where A opened. This is y %(home).1f. Both must be closed again.
 
-Stop and lock the tower in each of these cases:
-
-- B opens before A, together with A, or not within 2.5 after A
-- both stay closed for more than 5 in one go
-- both stay open for more than %(openLimit)d in one go
-- %(search)d in all without an end
-
-These limits find a switch that is stuck closed or a short between the two wires. Either would put home at a wrong place, for example at y %(aFalse)s, where A alone closes. They also stop a fork that stood behind home. It may run to its hard stop at the rear before that. By the drawing nothing stands in its way there.
+In every other case stop and lock the tower. Line 2 finds a short between the two wires and a B that is stuck closed. With such a B the home would also start at y %(aFalse)s, where A alone closes, and end at a wrong place.
 
 **Elevator,** with the fork at home:
 
 1. If the home switch is closed, move up until it opens. Lock the tower if it is still closed after 5.
 2. The switch must be open now. Move down slowly until it closes. This is home, nominal h %(zhome).1f. Lock the tower if it does not close within %(fall)d.
+
+**Check of the elevator's count.** No other switch sees the elevator. So after each put it goes from its parking height, which the firmware chooses low over the switch, down to the home switch at the homing speed. The count at which the switch closes may differ by %(park).1f at most from the count at the last home, because the height chain has no more to give. If it differs more, steps were lost: lock the tower. Compare it with that home and not with the drawn %(zhome).1f, so that it does not matter how the switch is mounted.
 
 ## Take, put back, give
 
@@ -187,16 +181,16 @@ The fork is at home, the head is at Z 0, and every line must be true before the 
 
 | | Take from slot n | Put into slot n |
 |---|---|---|
-| Before | slot n is marked full, sensor free | slot n is marked empty, sensor cut |
+| Before | no set is out, sensor free | this set came from slot n since the last tower home, sensor cut |
 | 1 | elevator to the slot's empty height | elevator to the slot's lifted height |
 | 2 | fork to full depth, only B closed, sensor free | fork to full depth, only B closed, sensor free |
 | 3 | elevator %(up).1f up | elevator %(up).1f down |
 | 4 | fork home, both closed, sensor cut | fork home, both closed, sensor free |
-| After | mark slot n empty | mark slot n full |
+| After | the firmware remembers slot n as empty | it forgets slot n, and the elevator goes down to its home switch |
 
 **Check on every stroke that no step was lost.** The switches are closed over several mm, so "closed" alone does not show it. Store two fork positions when the slots are taught: where B closes on the way in, nominal y %(bInto).1f, and where A closes on the way home, nominal y %(aBack).1f. If one of them comes more than 1.0 earlier or later on a stroke, stop before the elevator moves and lock the tower. A fork that is 3 short lifts the mask beside its holes.
 
-**Nothing sees whether a slot is full.** A set that is put into a full slot hits the set in it. So the firmware must keep a table of the full slots that lasts through a power cut, and a person confirms it after each loading by hand.
+**Nothing sees whether a slot is full.** A set that is put into a full slot hits the set in it. So only one set may be out at a time, and the firmware puts it back only into the slot that it came from. After a reset, a lock or a tower home the firmware knows no such slot. Then a person looks at the slot and at the deck, and the command needs `L1`. After somebody has filled a slot by hand, send `G28 U A`.
 
 **Give the set to the head**
 
@@ -222,7 +216,9 @@ All taught in the end. These are the values from the drawings, for the head's ve
 | Y | %(headY).1f |
 | Z | %(headZ).1f when the ring touches the mask, %(headZPushed).1f when the mask has pushed the ring all the way up |
 
-The Z values come from a scan of the machine that no tape has confirmed. A Gripper-B build stops at Z 40 today (#222), so it does not reach the handover before that limit is raised.
+**Teach X and Y before the head goes all the way down.** Its lowest part passes the fork at only 1.5. Stop well above the mask, look from the front and from the side, correct X and Y, and only then go on.
+
+The Z values rest on one number that is calculated and not taped: how high the ring's face hangs at Z 0 (`RingFaceAtZ0`). It lies between %(ringLow).0f and %(ringHigh).0f, so Z can come out anywhere from %(headZLow).1f to %(headZHigh).1f. A Gripper-B build stops at Z 40 today (#222). The head then reaches the handover, in the worst case with only %(headZRoom).1f left.
 
 ## Mask sensor
 
@@ -240,25 +236,24 @@ A light beam crosses the place of the mask on the fork, outside every opening. R
 ## Rules the firmware must keep
 
 1. The elevator moves only with the head at Z 0 and the fork home, by step count and by both switches. The one exception is the lift or the drop of %(up).1f in a slot, with the fork at full depth by step count and with only switch B closed.
-2. The fork moves only with the head at Z 0 and the elevator at a slot's empty or lifted height. It never leaves home at the handover height: a set going in there hits the rack's top. Homing is the one exception, and only after a person has looked: see "After a Stop or a power cut".
+2. The fork moves only with the head at Z 0 and the elevator at a slot's empty or lifted height. It never leaves home at the handover height: a set going in there hits the rack's top. Homing is the one exception. It moves the fork at most 7.5 to the rear and back.
 3. The fork never goes farther to the rear than A's opening point, except while it is homed.
 4. The head comes down over the tower only with the fork home and the deck at the handover. The tower stands still until the head is back at Z 0.
-5. Any doubt locks all moves of the tower: a wrong sensor answer, a switch that does not agree with the count, a slot marked wrongly, a power cut.
-6. A lock ends only when a person has looked and the tower was homed, as after a power cut. `M18` and `M84` let the motors go, so they count as a power cut too.
+5. Any doubt locks the tower: a wrong sensor answer, a switch that does not agree with the count, a Stop during a tower motion, a power cut. While it is locked, the firmware refuses every `G0` and `G1`, the gantry's too. `G28` of X, Y, Z and B stays allowed.
+6. A lock ends only when a person has cleared the fork and the tower was homed with `G28 U A`. `M18` and `M84` let the motors go, so they count as a power cut.
 
 ## After a Stop or a power cut
 
-First lift the head straight up to Z 0.
+The firmware has no elevator jog before a home, and it does not bring the fork out by itself. A Stop (`M410`) during a tower motion locks the tower too. A person clears it:
 
-**The firmware does not see an E-stop today,** because the pin that would tell it (43) is not wired. It goes on with its old counts, and no switch shows that the elevator stands at another height. The fork would then go into the combs. So after every E-stop reset the board before anything else moves, until that pin is wired and tested.
+1. If the head stands over the tower, bring it away with `G28`. A locked tower allows this, and it does not move the tower. After an E-stop or a power cut, first do rules 10 and 13 of the [run sheet](../bench/RUN_SHEET.md#5-rules-for-all-tasks). This needs the tower's own firmware: after its switch, Z goes back down only 1 there, and 10 in other builds.
+2. Press the E-stop and keep it pressed. Turn off the UV lamp and the gas valve as in rule 10.
+3. Turn the elevator's screw by hand until the fork is free, and push the fork home. Where to hold the screw is in section 7 of the [guide](X1P_STEP3_ASSEMBLY.md#7-free-the-fork-by-hand).
+4. Reset the board, then release the E-stop. Home the machine as in rule 13, and send `G28 U A`.
 
-- **After a Stop that keeps the motor power on and the counts right,** the fork may go home only from a slot's empty or lifted height. If the stop came during the lift, first finish the lift, or go back down.
-- **After an E-stop, a power cut or a reset** the firmware knows neither the height nor the fork's place. By calculation the elevator keeps its height, because its screw does not turn by itself. A person must look before anything moves:
-  - The fork is out of the rack: home the tower. If it stands behind home, first push it by hand to the front until it is just in front of home.
-  - The fork is in the rack and free of the mask, or it has lifted the set clear of the comb's pins: home the tower. The fork then leaves at the height it has.
-  - The fork is in the rack and somewhere between: **do not home.** Its pegs are in the mask while the comb still holds the mask. Jog the elevator down in steps of 0.5, %(jog).0f at most in all, until the set stands on the comb and the pegs are out. Then home the tower. This jog is the only move of the elevator that is allowed before it is homed.
-  - A set is on the fork: after homing the sensor is cut. The person says which slot it came from, or takes it off by hand.
-- Then the person confirms the table of full slots.
+The commands and all cases will be in `docs/storage/X1P_FIRMWARE.md`, which comes with the firmware.
+
+**E-stop.** The tower firmware refuses every tower motion until pin 43 is wired. Only this pin tells it that motor power was lost.
 
 ## Pins
 

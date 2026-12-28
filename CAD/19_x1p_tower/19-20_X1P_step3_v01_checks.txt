@@ -7,8 +7,12 @@ lower hard stop under the elevator's home                                       
 home under slot 1's height                                                                             1.50  (want 1.00)  ok
 upper hard stop over the handover                                                                      2.45  (want 2.00)  ok
 handover over the last slot, lifted                                                                    4.05  (want 2.00)  ok
-   highest fixed part: far rod top tie, 351.40
-a set held by the head at Z 0 (underside 363.5 or higher) over the highest fixed part                 12.10  (want 10.00)  ok
+the head's ring face at Z 0 (372) lies in its calculated range, 369 to 376                         ok
+   highest point, fixed: far rod top tie, 351.40
+351.4 over the highest point, fixed                                                                    0.00  (want 0.00)  ok
+   highest point, moving, deck at its upper hard stop: receiver holder, 351.30
+351.4 over the highest point, moving, deck at its upper hard stop                                      0.10  (want 0.00)  ok
+a set held by the head at Z 0 (underside 363.6 or higher) over the highest point                      12.15  (want 10.00)  ok
 elevator belt: length 158.0, a closed loop of 158 within the motor's slots                             1.49  (want 0.00)  ok
    straight parts of the drive: 48.99 between the axes
    fork belt: 279.8 long as drawn, 4.0 teeth of the motor's pulley in the belt
@@ -124,6 +128,7 @@ rack B: fork left rail to own set over it                                       
 own deck: carried set to fork link bar front                                                           1.00  (want 1.00)  ok
 own deck: fork link bar rear to deck                                                                   0.50  (want 0.40)  ok  y 76.5
 own deck: fork link bar front to deck                                                                  0.50  (want 0.40)  ok  y 158.8
+own deck: fork link bar rear to mask sensor emitter                                                    1.07  (want 0.90)  ok  y 171.2
 own deck: carried set to deck                                                                          2.20  (want 2.00)  ok  y 81.5
 own deck: fork left rail to fork belt                                                                  0.85  (want 0.40)  ok  y 74.0
 own deck: fork link bar rear to pinion 1                                                               1.00  (want 0.40)  ok  y 93.9
@@ -138,7 +143,6 @@ own deck: carried set to deck wire L2                                           
 own deck: carried set to deck wire L3                                                                  2.90  (want 2.00)  ok  y 211.1
 own deck: fork link bar rear to fork motor                                                             1.40  (want 0.40)  ok  y 141.3
 own deck: carried set to fork link bar rear                                                            2.00  (want 1.00)  ok
-own deck: fork link bar rear to mask sensor emitter                                                    1.48  (want 0.40)  ok  y 171.2
 own deck: fork link bar rear to fork switch B                                                          1.75  (want 0.40)  ok  y 96.4
 own deck: fork link bar front to fork switch B                                                         1.75  (want 0.40)  ok  y 178.7
 own deck: fork link bar rear to fork switch A                                                          1.75  (want 0.40)  ok  y 198.6
@@ -191,10 +195,18 @@ the home switch's case to the yoke that passes it                               
 7. The mask sensor's beam
 fork home, empty: 0 of 25 rays blocked                                                             ok
 fork at full depth in rack B, empty: 0 of 25 rays blocked                                          ok
-fork at full depth with a set: 0 of 25 rays blocked, so there it always says free                  ok
-fork home with a bare mask: 25 of 25 rays blocked                                                  ok       thinnest 9.2
-fork home with a set: 25 of 25 rays blocked                                                        ok       thinnest 9.2
-the beam meets the mask's underside this far from its center, outside every opening                   51.21  (want 38.00)  ok
+fork at full depth with a set, so there it always says free: 0 of 25 rays blocked                  ok
+fork home with a bare mask: 25 of 25 rays blocked                                                  ok       thinnest 11.3
+fork home with a set: 25 of 25 rays blocked                                                        ok       thinnest 11.3
+the same five with the emitter and the receiver each 0.5 lower, as drawn or 0.5 higher, all nine ways ok
+the beam meets the mask's underside this far from its center, outside every opening                   52.11  (want 38.00)  ok
+   foil on top of the mask's right rear tab, 50.6 to 60.6 to the right, 22.3 to 27.5 to the rear of its center, 3.5 over its underside
+the tab is there under all of the foil                                                             ok
+beam inside the foil, along X                                                                          1.42  (want 0.50)  ok
+beam inside the foil, along y                                                                          1.10  (want 0.50)  ok
+foil on the fork's mask at home to the nearest part                                                    1.25  (want 1.00)  ok  its own cartridge
+foil on the fork's mask at full depth to the nearest part                                              1.25  (want 1.00)  ok  its own cartridge
+foil on a stored mask to the comb, the set over it and the fork over it                                2.37  (want 1.00)  ok  cassette comb right
 
 8. Gripper-B at the handover, from its public assembly (ring with fingers, feet, legs, pad, body)
    the feet meet a set on the fork after 2.5 of their way of 14.25
@@ -212,11 +224,14 @@ head, ring raised: Ball1 to fork left rail                                      
 head, ring raised: Ball2 to fork left rail                                                             2.65  (want 1.50)  ok  ring raised 2.1
    4 pairs came nearer than their rule + 1.5
 the head takes a set: set on the head to deck                                                          2.20  (want 2.00)  ok  0 up
-the head takes a set: set on the head to receiver holder                                               2.31  (want 2.00)  ok  12 up
+the head takes a set: set on the head to receiver holder                                               2.61  (want 2.00)  ok  12 up
 the head takes a set: set on the head to deck wire L3                                                  2.92  (want 2.00)  ok  0 up
-the head takes a set: set on the head to mask sensor receiver                                          3.02  (want 2.00)  ok  10 up
-head at Z 0 (ring face 394.6 or higher) over the highest fixed part, its lowest part first            38.74  (want 10.00)  ok
-the same with the feet down                                                                           29.45  (want 10.00)  ok
+the head takes a set: set on the head to mask sensor receiver                                          3.23  (want 2.00)  ok  10 up
+foil on the mask's right rear tab to the head on the set, feet down                                    1.72  (want 1.00)  ok  Ring_2-05P_Clear_V5
+head at Z 0 (ring face 369 or higher): its lowest part over the highest fixed point                   13.14  (want 10.00)  ok
+the same with the feet down, fixed                                                                     3.85  (want 2.00)  ok
+head at Z 0 (ring face 369 or higher): its lowest part over the highest moving point                  13.24  (want 10.00)  ok
+the same with the feet down, moving                                                                    3.95  (want 2.00)  ok
 
 9. The two moving cables, 8.0 thick, bent at 38.0
 bend radius of the loop                                                                               38.00  (want 37.50)  ok
@@ -224,6 +239,12 @@ bend radius of the loop                                                         
 lowest point of the loop over the bench                                                                6.00  (want 1.00)  ok
    each moving cable hangs 268 long between its two ties
 between the two cables                                                                                 2.40  (want 2.00)  ok
+room for the cables' plugs on the deck, 15 x 31 x 12 high: overlap                                     0.00  (want 0)     ok
+the fork over these plugs, whole stroke (6 or more counts as 6)                                        4.20  (want 1.00)  ok
+the cores' way from the plugs to the arm: overlap with the deck and its parts                          0.00  (want 0)     ok
+the cores beside the deck to everything fixed, whole travel (6 or more counts as 6)                    6.00  (want 1.00)  ok
+   finished length from these plugs to the lowest socket: 690
+      deck 123, loop 268, clamp 25, bend and way down to the socket 274; only the loop is drawn as a cable
 
 10. The two places: the same parts, only the base slides
    first place: tower X 428.1 to 683.0, handover X 505.78
@@ -322,7 +343,7 @@ a set carried in at the empty fork's height hits the comb                       
 1 x home switch bracket, M3 x 8 socket                                                             ok       5.0 of thread in the drive top
 2 x home switch, M2 x 12 socket                                                                    ok       tip 1.4 past its nut
 2 x far rod foot, M4 x 10 socket                                                                   ok       tip 4.8 past the rail's face
-2 x far rod top tie, M4 x 12 socket and washer                                                     ok       tip 4.8 past the rail's face
+2 x far rod top tie, M4 x 8 button and washer                                                      ok       tip 4.0 past the rail's face
 14 x straps, M4 x 10 socket and washer                                                             ok       tip 4.2 past the rail's face
 4 x cassette bar, below, M4 x 10 socket and washer                                                 ok       6.0 of thread in its insert
 1 x comb on its bar, M4 x 6 button                                                                 ok       2.8 of thread in the cassette comb left
@@ -347,11 +368,12 @@ a set carried in at the empty fork's height hits the comb                       
     30  M4 slide-in nut, 6 slot      post foot to the post, post foot to the base, drive to the base, far rod foot, far rod top tie, straps, cassette seat, cable clamp, socket holder
     28  M4 washer                    drive to the base, far rod top tie, straps, cassette bar, below, cassette seat, cable clamp, socket holder
     26  M4 x 10 socket head          post foot to the base, drive to the base, far rod foot, straps, cassette bar, below, socket holder
-    10  M4 x 12 socket head          drive tray, far rod top tie, cassette seat, cable clamp
+     8  M4 x 12 socket head          drive tray, cassette seat, cable clamp
      2  M4 x 16 button head          pinion 1, pinion 2
      2  M4 x 16 socket head          cassette hold-down
      2  M4 x 20 socket head          post foot to the post
      2  M4 x 6 button head           comb on its bar
+     2  M4 x 8 button head           far rod top tie
      2  M4 x 8 socket head           bushing housing
      1  M5 x 20 countersunk          post cap
 

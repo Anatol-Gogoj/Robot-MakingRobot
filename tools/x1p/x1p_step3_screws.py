@@ -289,19 +289,20 @@ def Table():
             ("slot", "base left rail", 5.2),
             ("far rod foot", "base left rail"),
         )
-    top = I.Get("GantryMidTop") + M.TieT + 0.8
+    top = I.Get("GantryMidTop") + M.TieSeat + 0.8
     for a, b in M.TieHoles:
         S(
             "far rod top tie",
             F,
             4,
-            12,
+            8,
             (a, b, top),
             Down,
             ["far rod top tie"],
-            ("slot", "gantry", M.TieT + 0.8),
+            ("slot", "gantry", M.TieSeat + 0.8),
             ("far rod top tie",),
-            washer=True,
+            "button",
+            True,
         )
     for n, s in M.Straps.items():
         for a, b in s[4]:

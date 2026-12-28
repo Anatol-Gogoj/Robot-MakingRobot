@@ -11,10 +11,10 @@ Printed parts, each in its print pose (bed 256 x 256, layers 0.2, nozzle 0.4):
 19-30_X1P_s3_bushing_housing_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step              1 solid, 30.0 x 44.0 x 26.0, 9.1 cm3; bridge 11.0, ledge 2.7, edge 0.2 ok
 19-31_X1P_s3_cassette_B_foot_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step              1 solid, 144.9 x 98.0 x 20.3, 113.0 cm3; bridge 7.0, ledge 2.0, edge 0.5 ok
 19-32_X1P_s3_cassette_B_seat_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step              1 solid, 53.0 x 66.0 x 40.0, 60.0 cm3; bridge 0.0, ledge 0.0, edge 0.2 ok
-19-33_X1P_s3_far_rod_top_tie_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step              1 solid, 79.0 x 178.5 x 6.4, 22.3 cm3; bridge 0.0, ledge 0.0, edge 0.0 ok
+19-33_X1P_s3_far_rod_top_tie_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step              1 solid, 79.0 x 178.5 x 6.4, 21.9 cm3; bridge 8.0, ledge 0.0, edge 0.0 ok
 19-34_X1P_s3_strap_front_v01_2pcs_N0.4_PET-CF_NOT_FOR_PRINT.step               1 solid, 26.0 x 39.0 x 5.0, 4.8 cm3; bridge 0.0, ledge 0.0, edge 0.0 ok
 19-35_X1P_s3_strap_rear_v01_2pcs_N0.4_PET-CF_NOT_FOR_PRINT.step                1 solid, 18.0 x 57.0 x 5.0, 4.9 cm3; bridge 0.0, ledge 0.0, edge 0.0 ok
-19-36_X1P_s3_deck_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step                         1 solid, 151.2 x 207.0 x 23.2, 183.9 cm3; bridge 8.0, ledge 1.5, edge 0.8 ok
+19-36_X1P_s3_deck_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step                         1 solid, 151.2 x 207.0 x 23.2, 182.8 cm3; bridge 12.0, ledge 1.5, edge 0.8 ok
 19-37_X1P_s3_fork_left_rail_v01_1pcs_N0.4_PET-CF_NOT_FOR_PRINT.step            1 solid, 15.2 x 160.0 x 5.2, 8.3 cm3; bridge 4.0, ledge 1.2, edge 0.2 ok
 19-38_X1P_s3_fork_right_rail_v01_1pcs_N0.4_PET-CF_NOT_FOR_PRINT.step           1 solid, 21.5 x 160.0 x 6.2, 7.5 cm3; bridge 6.0, ledge 1.2, edge 1.0 ok
 19-39_X1P_s3_fork_link_bar_v01_2pcs_N0.4_PET-CF_NOT_FOR_PRINT.step             1 solid, 118.9 x 3.0 x 18.0, 3.5 cm3; bridge 0.0, ledge 0.0, edge 0.5 ok
@@ -22,11 +22,11 @@ Printed parts, each in its print pose (bed 256 x 256, layers 0.2, nozzle 0.4):
 19-41_X1P_s3_switch_bracket_A_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step             1 solid, 13.0 x 13.7 x 12.1, 0.8 cm3; bridge 0.0, ledge 0.0, edge 0.0 ok
 19-42_X1P_s3_switch_bracket_B_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step             1 solid, 13.0 x 13.7 x 12.1, 0.8 cm3; bridge 0.0, ledge 0.0, edge 0.0 ok
 19-46_X1P_s3_nut_yoke_v01_1pcs_N0.4_PET-CF_NOT_FOR_PRINT.step                  1 solid, 26.1 x 44.7 x 30.0, 6.7 cm3; bridge 0.0, ledge 1.6, edge 1.0 ok
-19-48_X1P_s3_mask_sensor_emitter_holder_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step   1 solid, 26.2 x 24.4 x 10.2, 3.4 cm3; bridge 20.2, ledge 0.0, edge 0.0 ok
-19-49_X1P_s3_mask_sensor_receiver_holder_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step  1 solid, 27.3 x 38.5 x 14.4, 3.7 cm3; bridge 20.5, ledge 0.0, edge 0.6 ok
+19-48_X1P_s3_mask_sensor_emitter_holder_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step   1 solid, 26.2 x 24.4 x 10.2, 3.4 cm3; bridge 0.0, ledge 0.0, edge 0.0 ok
+19-49_X1P_s3_mask_sensor_receiver_holder_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step  1 solid, 25.5 x 37.6 x 14.4, 3.5 cm3; bridge 20.5, ledge 0.0, edge 0.8 ok
 19-50_X1P_s3_cable_clamp_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step                  1 solid, 27.5 x 28.0 x 20.0, 4.9 cm3; bridge 0.0, ledge 0.0, edge 1.5 ok
 19-51_X1P_s3_socket_holder_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step                1 solid, 26.0 x 32.0 x 96.0, 29.9 cm3; bridge 3.5, ledge 0.0, edge 0.8 ok
-   PLA: 566 cm3 solid in all, at most 702 g (infill makes it less)
+   PLA: 564 cm3 solid in all, at most 700 g (infill makes it less)
    PET-CF: 75 cm3 solid in all, at most 98 g (infill makes it less)
    Supports, from the layers on a grid of 0.25: bridge = longest way over air between two walls (limit 23),
    ledge = over air round a hole (limit 2.7), edge = free edge (limit 1.6). No part needs supports.
@@ -44,7 +44,7 @@ Print poses:
    19-30_X1P_s3_bushing_housing       upside down, its flange on the bed
    19-31_X1P_s3_cassette_B_foot       upside down, its top on the bed
    19-32_X1P_s3_cassette_B_seat       as installed
-   19-33_X1P_s3_far_rod_top_tie       upside down, the rod's blind hole on top
+   19-33_X1P_s3_far_rod_top_tie       as installed, the rod's blind hole ends in a bridge
    19-34_X1P_s3_strap_front           flat
    19-35_X1P_s3_strap_rear            flat
    19-36_X1P_s3_deck                  as installed
@@ -157,11 +157,12 @@ Screws, washers, nuts and inserts, counted in the model:
     30  M4 slide-in nut, 6 slot      post foot to the post, post foot to the base, drive to the base, far rod foot, far rod top tie, straps, cassette seat, cable clamp, socket holder
     28  M4 washer                    drive to the base, far rod top tie, straps, cassette bar, below, cassette seat, cable clamp, socket holder
     26  M4 x 10 socket head          post foot to the base, drive to the base, far rod foot, straps, cassette bar, below, socket holder
-    10  M4 x 12 socket head          drive tray, far rod top tie, cassette seat, cable clamp
+     8  M4 x 12 socket head          drive tray, cassette seat, cable clamp
      2  M4 x 16 button head          pinion 1, pinion 2
      2  M4 x 16 socket head          cassette hold-down
      2  M4 x 20 socket head          post foot to the post
      2  M4 x 6 button head           comb on its bar
+     2  M4 x 8 button head           far rod top tie
      2  M4 x 8 socket head           bushing housing
      1  M5 x 20 countersunk          post cap
 

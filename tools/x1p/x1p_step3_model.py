@@ -254,11 +254,15 @@ def Deck():
     for x, y in ((34.5, 180.0), (34.5, 235.0)):
         for d in (-3.5, 1.5):
             s = s.cut(Box(x + d, x + d + 2.0, y - 2.5, y + 2.5, LB - 1, FT + 1))
-    # mask sensor: two screws up through the floor for the emitter, two through the right lane for the receiver
+    s = s.cut(Box(53.0, 64.0, *Window))  # the way in for the cables' cores
+    # mask sensor: two screws up through the floor for the emitter, two through the right lane for the receiver. Their
+    # holes are slots along y, because the place of the lens in its housing is not measured yet.
     for x, y in EmitterHoles:
-        s = s.cut(Cyl(1.7, x, y, LB - 1, FT + 1))
+        s = s.cut(Box(x - 1.7, x + 1.7, y - 1.5, y + 1.5, LB - 1, FT + 1))
+        s = s.cut(Cyl(1.7, x, y - 1.5, LB - 1, FT + 1)).cut(Cyl(1.7, x, y + 1.5, LB - 1, FT + 1))
     for y, z in ReceiverHoles:
-        s = s.cut(CylX(1.7, 50, 70, y, z))
+        s = s.cut(Box(50.0, 70.0, y - 1.0, y + 1.0, z - 1.7, z + 1.7))
+        s = s.cut(CylX(1.7, 50, 70, y - 1.0, z)).cut(CylX(1.7, 50, 70, y + 1.0, z))
     return s.removeSplitter()
 
 
@@ -302,8 +306,12 @@ def SwitchBracket(n):
 # ---- mask sensor: a beam pair (Adafruit 2168). The beam leaves the deck's floor under the mask, crosses the mask's
 # frame outside every opening and ends over the deck's right edge. Two posts beside the mask do not fit: its tabs leave
 # 3.4 on the left.
-BeamY, BeamSlope = 233.0, 0.38
-BeamFrom, BeamTo = (18.3, -4.956), (67.5, 13.74)  # x, z of the two lenses
+BeamY, BeamSlope = 233.0, 0.33
+BeamFrom, BeamTo = (16.3, -4.616), (67.5, 12.28)  # x, z of the two lenses
+HolderTop = 21.0  # the receiver's holder ends here, so that at the upper hard stop nothing reaches over h 351.4
+# a piece of foil on top of a mask that lets infrared through, on its right rear tab where the beam comes out: x and y from
+# the mask's center, thickness. Never on the underside, which lies on the film.
+FoilX, FoilY, FoilT = (50.6, 60.6), (22.3, 27.5), 0.2
 BeamL, BeamW, BeamT, LedEnd = Get("BeamL"), Get("BeamW"), Get("BeamT"), Get("LedEnd")
 EmitterHoles, ReceiverHoles = ((0.5, 234.0), (0.5, 242.0)), ((229.5, -13.2), (236.5, -13.2))
 
@@ -354,7 +362,7 @@ def Receiver():
 def EmitterHolder():
     """A tilted pocket on the deck's floor, open at the top, with a foot for two M3."""
     y0, y1 = BeamY - LedEnd - 2.2, BeamY - LedEnd + BeamL + 2.2
-    s = Box(5.6, 22.6, y0, y1, FT, -6.0).cut(Box(19.4, 30.0, y0 - 1, y1 + 1, -8.7, 0.0))
+    s = Box(5.6, 22.6, y0, y1, FT, -6.0).cut(Box(16.9, 30.0, y0 - 1, y1 + 1, -8.7, 0.0))
     s = s.fuse(Box(-3.6, 6.0, 230.0, 246.0, FT, FT + 3.6)).cut(EmitterBlock(0.15, 12.0))
     for x, y in EmitterHoles:
         s = s.cut(Cyl(1.7, x, y, FT - 1, FT + 5))
@@ -377,7 +385,7 @@ def ReceiverHolder():
     )
     for y, z in ReceiverHoles:
         s = s.cut(CylX(1.7, 60, 70, y, z))
-    return s.removeSplitter()
+    return s.cut(Box(40.0, 95.0, y0 - 1, y1 + 1, HolderTop, 60.0)).removeSplitter()
 
 
 def Beam(r=1.0):
@@ -531,7 +539,7 @@ def PostCap():
 
 # ---- far rod: it guides the deck's left side
 RodZ = (6.0, Get("GantryMidTop") + 5.0)
-TieT = 6.4
+TieT, TieSeat = 6.4, 3.2  # its two screws sit in recesses, so that nothing stands above the tie
 TieHoles = ((270.0, -10.0), (308.0, -10.0))
 
 
@@ -553,7 +561,7 @@ def RodTie():
     s = face.extrude(V(0, 0, TieT)).fuse(Cyl(8.0, x, y, z, z + TieT))
     s = s.fuse(Box(240.98, 320.0, -19.0, -1.0, z, z + TieT)).cut(Cyl(4.1, x, y, z - 1, RodZ[1] + 0.4))
     for a, b in TieHoles:
-        s = s.cut(Cyl(2.2, a, b, z - 1, z + 9))
+        s = s.cut(Cyl(2.2, a, b, z - 1, z + 9)).cut(Cyl(5.0, a, b, z + TieSeat, z + 9))
     return s.removeSplitter()
 
 
@@ -819,6 +827,32 @@ def LoopPath(zf):
     length = (ZLow + LB - LoopLow) + (LoopFixZ - LoopLow) + math.pi * r
     c = (top + LoopFixZ + math.pi * r - length) / 2
     return c, top, r, length
+
+
+# the plugs of the two cables lie on the deck's floor between its two wire ties: x0, x1, y0, y1, height. The fork motor's
+# screws and their washers come up to x 29.3 when the motor slides for its belt
+PlugRoom = (30.0, 45.0, 191.0, 222.0, 12.0)
+# the cables' jackets end on the arm. Their cores run along the deck's right side to a window in the right lane: y, z
+Window = (210.0, 222.0, -15.0, -7.0)
+CoreWay = (
+    (37.5, 206.5),
+    (53.5, 216.0),
+    (64.0, 216.0),
+    (75.0, 226.0),
+    (75.0, 288.0),
+)  # x, y; round the receiver's holder
+
+
+def CableLegs():
+    """The parts of a moving cable's finished length: cores on the deck, loop, clamp and the rest to the lowest socket."""
+    way = CoreWay + ((CableX[0] - Xc, CableY[0]),)
+    deck = sum(math.dist(a, b) for a, b in zip(way, way[1:])) + 10.0
+    clamp = ClampZ[1] + 5.0 - ClampZ[0]
+    return deck, LoopPath(ZLow)[3], clamp, math.pi * CableR + ClampZ[1] + 5.0 - SocketZ[0]
+
+
+# the elevator's count and its home switch must agree within this at each parking; the height chain counts on it
+ParkCheck = 0.20
 
 
 def Loop(zf, k):
