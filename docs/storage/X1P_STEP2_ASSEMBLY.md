@@ -51,7 +51,7 @@ Yellow is PLA, red is PET-CF.
 
 ## 2. Laser
 
-One 24 x 18 in sheet of 1/8 in cast acrylic: `19-69_X1P_s2_plate_combs_scale_bar_slot_gauge_acrylic_0.125in_v03_1pcs_laser.dxf`. It holds the base plate (200 x 450), four combs, a scale bar and a slot gauge. The unit is mm, and everything is on the layer CUT.
+One 12 x 24 in sheet of 1/8 in cast acrylic: `19-69_X1P_s2_plate_combs_scale_bar_slot_gauge_acrylic_0.125in_v04_1pcs_laser.dxf`. The older file, v03, has the same parts on a 24 x 18 in sheet. Cut only one of the two. It holds the base plate (200 x 450), four combs, a scale bar and a slot gauge. The unit is mm, and everything is on the layer CUT.
 
 - The kerf and the scale are already in the file: the outlines are 0.10 outside, the holes 0.10 inside, and all of it is scaled by 1.0018. Cut on the lines, with no kerf correction in the laser software. These values belong to one laser. On another laser, cut the test sheet 19-87 first.
 - Measure the sheet's thickness at three places before you cut, and write it down. The design assumes 2.87.

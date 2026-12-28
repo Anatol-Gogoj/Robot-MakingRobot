@@ -38,6 +38,10 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `x1p/build_x1p_step2.py`, with `x1p_geom.py`, `x1p_step2_model.py`, `x1p_cassette_b.py` and `x1p_fasteners.py` | X1P's hand-moved prototype: model and gap checks. It takes the mask from `x1_tower_model.py`, which opens a file in `CAD/19_x1_tower/`, so keep that folder | `CAD/19_x1p_tower/` |
 | `x1p/build_x1p_step2_files.py` | the prototype's print and laser files, and its screw count | `CAD/19_x1p_tower/parts/` |
 | `x1p/render_x1p_step2.py` | the prototype's pictures | `CAD/19_x1p_tower/` |
+| `x1p/build_x1p_sheet_v04.py` | the prototype's laser parts laid out again for one 12 x 24 in sheet. Plain Python, no FreeCAD | `CAD/19_x1p_tower/parts/` |
+| `x1p/build_x1p_step3.py`, with `x1p_step3_inputs.py`, `x1p_step3_model.py`, `x1p_step3_screws.py` and `x1p_step3_motion.py` | X1P's first version with motors: model, checks of all motions, and the page of motions for the firmware. Every number that is not measured yet is one line in the inputs file. About 15 minutes in one piece; its header says how to split it | `CAD/19_x1p_tower/`, `docs/storage/X1P_STEP3_MOTION.md` |
+| `x1p/build_x1p_step3_files.py` | step 3's print and laser files, with a check that no print needs supports, and the list of all parts | `CAD/19_x1p_tower/parts/` |
+| `x1p/render_x1p_step3.py` | step 3's pictures | `CAD/19_x1p_tower/` |
 | `export_gripper_b.py` | Gripper-B's assembly STEP | `CAD/20_gripper_b/` |
 | `build_thickness_gauge_fixture.py` | desk fixture of the thickness gauge (not for print yet) | `CAD/21_thickness_gauge/` |
 | `build_sla_ring.py` | Gripper-B's ring for resin printing | `CAD/20_gripper_b/R210_redesign/09_head_proposal/sla_ring/` |

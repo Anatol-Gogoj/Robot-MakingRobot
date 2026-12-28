@@ -1,0 +1,168 @@
+Printed parts, each in its print pose (bed 256 x 256, layers 0.2, nozzle 0.4):
+19-21_X1P_s3_drive_tray_v01_1pcs_N0.4_PLA.step                                 1 solid, 111.0 x 73.9 x 10.0, 38.4 cm3; bridge 7.1, ledge 2.0, edge 0.0 ok
+19-22_X1P_s3_elevator_motor_pulley_30T_v01_1pcs_N0.4_PLA.step                  1 solid, 21.4 x 21.4 x 8.2, 1.9 cm3; bridge 0.0, ledge 0.0, edge 0.8 ok
+19-23_X1P_s3_elevator_screw_pulley_30T_v01_1pcs_N0.4_PLA.step                  1 solid, 21.4 x 21.4 x 8.2, 1.7 cm3; bridge 8.2, ledge 1.2, edge 0.7 ok
+19-24_X1P_s3_elevator_post_foot_v01_1pcs_N0.4_PET-CF.step                      1 solid, 65.0 x 20.0 x 30.0, 21.1 cm3; bridge 0.0, ledge 0.0, edge 0.5 ok
+19-25_X1P_s3_elevator_post_cap_v01_1pcs_N0.4_PLA.step                          1 solid, 35.4 x 20.0 x 3.0, 1.4 cm3; bridge 0.0, ledge 0.4, edge 0.0 ok
+19-26_X1P_s3_far_rod_foot_v01_1pcs_N0.4_PLA.step                               1 solid, 16.8 x 38.0 x 19.0, 10.0 cm3; bridge 0.0, ledge 0.2, edge 0.5 ok
+19-27_X1P_s3_home_switch_bracket_v01_1pcs_N0.4_PLA.step                        1 solid, 15.9 x 11.9 x 19.5, 1.1 cm3; bridge 0.0, ledge 0.0, edge 0.5 ok
+19-28_X1P_s3_cassette_B_top_tie_v01_1pcs_N0.4_PLA.step                         1 solid, 144.7 x 28.0 x 6.2, 24.2 cm3; bridge 0.0, ledge 0.0, edge 0.0 ok
+19-29_X1P_s3_drive_top_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step                    1 solid, 115.5 x 129.8 x 16.4, 54.4 cm3; bridge 20.8, ledge 2.1, edge 0.0 ok
+19-30_X1P_s3_bushing_housing_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step              1 solid, 30.0 x 44.0 x 26.0, 9.1 cm3; bridge 11.0, ledge 2.7, edge 0.2 ok
+19-31_X1P_s3_cassette_B_foot_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step              1 solid, 144.9 x 98.0 x 20.3, 111.8 cm3; bridge 7.0, ledge 2.0, edge 0.5 ok
+19-32_X1P_s3_cassette_B_seat_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step              1 solid, 53.0 x 66.0 x 40.0, 60.0 cm3; bridge 0.0, ledge 0.0, edge 0.2 ok
+19-33_X1P_s3_far_rod_top_tie_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step              1 solid, 79.0 x 178.5 x 6.4, 23.3 cm3; bridge 0.0, ledge 0.0, edge 0.0 ok
+19-34_X1P_s3_strap_front_v01_2pcs_N0.4_PET-CF_NOT_FOR_PRINT.step               1 solid, 26.0 x 39.0 x 5.0, 4.8 cm3; bridge 0.0, ledge 0.0, edge 0.0 ok
+19-35_X1P_s3_strap_rear_v01_2pcs_N0.4_PET-CF_NOT_FOR_PRINT.step                1 solid, 18.0 x 57.0 x 5.0, 4.9 cm3; bridge 0.0, ledge 0.0, edge 0.0 ok
+19-36_X1P_s3_deck_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step                         1 solid, 151.2 x 207.0 x 23.2, 183.9 cm3; bridge 8.0, ledge 1.5, edge 0.8 ok
+19-37_X1P_s3_fork_left_rail_v01_1pcs_N0.4_PET-CF_NOT_FOR_PRINT.step            1 solid, 15.2 x 160.0 x 5.2, 8.3 cm3; bridge 4.0, ledge 1.2, edge 0.2 ok
+19-38_X1P_s3_fork_right_rail_v01_1pcs_N0.4_PET-CF_NOT_FOR_PRINT.step           1 solid, 21.5 x 160.0 x 6.2, 7.5 cm3; bridge 6.0, ledge 1.2, edge 1.0 ok
+19-39_X1P_s3_fork_link_bar_v01_2pcs_N0.4_PET-CF_NOT_FOR_PRINT.step             1 solid, 118.9 x 3.0 x 18.0, 3.5 cm3; bridge 0.0, ledge 0.0, edge 0.5 ok
+19-40_X1P_s3_pinion_v01_2pcs_N0.4_PLA_NOT_FOR_PRINT.step                       1 solid, 22.0 x 22.0 x 13.0, 2.3 cm3; bridge 0.0, ledge 0.2, edge 1.2 ok
+19-41_X1P_s3_switch_bracket_A_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step             1 solid, 13.0 x 13.7 x 12.1, 0.8 cm3; bridge 0.0, ledge 0.0, edge 0.0 ok
+19-42_X1P_s3_switch_bracket_B_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step             1 solid, 13.0 x 13.7 x 12.1, 0.8 cm3; bridge 0.0, ledge 0.0, edge 0.0 ok
+19-46_X1P_s3_nut_yoke_v01_1pcs_N0.4_PET-CF_NOT_FOR_PRINT.step                  1 solid, 26.1 x 44.7 x 30.0, 6.7 cm3; bridge 0.0, ledge 1.6, edge 1.0 ok
+19-47_X1P_s3_fork_motor_shim_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step              1 solid, 42.0 x 42.0 x 3.6, 4.8 cm3; bridge 0.0, ledge 0.0, edge 0.0 ok
+19-48_X1P_s3_mask_sensor_emitter_holder_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step   1 solid, 26.2 x 24.4 x 10.2, 3.4 cm3; bridge 20.2, ledge 0.0, edge 0.0 ok
+19-49_X1P_s3_mask_sensor_receiver_holder_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step  1 solid, 27.3 x 38.5 x 14.4, 3.7 cm3; bridge 20.5, ledge 0.0, edge 0.6 ok
+19-50_X1P_s3_cable_clamp_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step                  1 solid, 27.5 x 28.0 x 20.0, 4.9 cm3; bridge 0.0, ledge 0.0, edge 1.5 ok
+19-51_X1P_s3_socket_holder_v01_1pcs_N0.4_PLA_NOT_FOR_PRINT.step                1 solid, 26.0 x 32.0 x 96.0, 29.9 cm3; bridge 3.5, ledge 0.0, edge 0.8 ok
+   PLA: 574 cm3 solid in all, at most 712 g (infill makes it less)
+   PET-CF: 70 cm3 solid in all, at most 91 g (infill makes it less)
+   Supports, from the layers on a grid of 0.25: bridge = longest way over air between two walls (limit 23),
+   ledge = over air round a hole (limit 2.7), edge = free edge (limit 1.6). No part needs supports.
+
+Print poses:
+   19-21_X1P_s3_drive_tray            as modeled, the pocket for the belt open at the top
+   19-22_X1P_s3_elevator_motor_pulle  wide flange on the bed
+   19-23_X1P_s3_elevator_screw_pulle  wide flange on the bed
+   19-24_X1P_s3_elevator_post_foot_v  as installed
+   19-25_X1P_s3_elevator_post_cap_v0  upside down, the countersink on the bed
+   19-26_X1P_s3_far_rod_foot          as installed, the rod's hole on top
+   19-27_X1P_s3_home_switch_bracket_  as installed
+   19-28_X1P_s3_cassette_B_top_tie_v  upside down, the combs' pockets on top
+   19-29_X1P_s3_drive_top             as installed; two saddles print as bridges, open the two holes in them with a 4.4 drill
+   19-30_X1P_s3_bushing_housing       upside down, its flange on the bed
+   19-31_X1P_s3_cassette_B_foot       upside down, its top on the bed
+   19-32_X1P_s3_cassette_B_seat       as installed
+   19-33_X1P_s3_far_rod_top_tie       upside down, the rod's blind hole on top
+   19-34_X1P_s3_strap_front           flat
+   19-35_X1P_s3_strap_rear            flat
+   19-36_X1P_s3_deck                  as installed
+   19-37_X1P_s3_fork_left_rail        groove on the bed, nut pockets from below
+   19-38_X1P_s3_fork_right_rail       as installed, the four pegs on top
+   19-39_X1P_s3_fork_link_bar         on its long edge, with a brim
+   19-40_X1P_s3_pinion                upside down, as in step 2
+   19-41_X1P_s3_switch_bracket_A      as installed
+   19-42_X1P_s3_switch_bracket_B      as installed
+   19-46_X1P_s3_nut_yoke              as installed, its tongue on the bed
+   19-47_X1P_s3_fork_motor_shim       flat
+   19-48_X1P_s3_mask_sensor_emitter_  as installed
+   19-49_X1P_s3_mask_sensor_receiver  on its side; one bridge over the pocket
+   19-50_X1P_s3_cable_clamp           as installed
+   19-51_X1P_s3_socket_holder         standing, as installed
+strap front left and strap front right are the same print                      0.0000 mm3 differ                                          ok
+strap rear left and strap rear right are the same print                        0.0000 mm3 differ                                          ok
+fork link bar front and fork link bar rear are the same print                  0.0000 mm3 differ                                          ok
+pinion 1 and pinion 2 are the same print                                       0.0000 mm3 differ                                          ok
+every printed part of the model has a file                                     32 parts                                                   ok
+
+Laser sheet (kerf offset 0.10 a side, scale 1.0018; the sizes are the finished parts):
+   comb 1      274.0 x  101.0 at (6.0, 6.0), 1 holes
+   comb 2      274.0 x  101.0 at (6.0, 113.0), 1 holes
+   scale bar   150.0 x  100.0 at (288.0, 6.0), 0 holes
+laser job inside the 24 x 12 in sheet (609.6 x 304.8) with 2 mm all round      X 5.9..438.9, Y 5.9..214.5                                 ok
+   the round hole in each comb is 3.3 for an M4 thread, tapped by hand
+the comb on the sheet is the model's comb                                      0.000 mm2 differ                                           ok
+
+Cut from stock:
+     1  2020 extrusion, 6 slot, 234.9 long: base front member
+     1  2020 extrusion, 6 slot, 432.8 long: base left rail
+     1  2020 extrusion, 6 slot, 452.8 long: base right rail
+     1  2020 extrusion, 6 slot, 208.0 long: base front cross member
+     1  2020 extrusion, 6 slot, 57.0 long: base stub
+     1  2020 extrusion, 6 slot, 208.0 long: base rear cross member
+     1  2020 extrusion, 6 slot, 106.8 long: base cassette member
+     1  2020 extrusion, 6 slot, 328.0 long: elevator post
+     1  2020 extrusion, 6 slot, 208.0 long: cable post
+     2  2020 extrusion, 6 slot, 20.0 long: the stubs in the cassette's foot, hole 5.0 for a pin
+     2  aluminum flat 3.2 x 38.1, 153.2 long, two holes 4.2: cassette bar
+     2  aluminum flat 3.2 x 15.9, 114.5 long, three holes 3.4: deck
+     1  rod 8 mm h6, 344.0 long: far rod
+     1  screw Tr8x2, one start, 300.0 long, its lower end filed flat for the pulley
+     1  rail MGN12H, 305.0 long, with one block
+     6  spring wire 0.8: the deck's hold-downs, cut 45, bent and trimmed
+
+Slide-in nuts of the 2020 bars, for the final place. The corner brackets' own nuts come on top:
+   elevator post, left slot, M3, from its lower end:
+      38.0 elevator rail, 63.0 elevator rail, 88.0 elevator rail, 113.0 elevator rail, 138.0 elevator rail, 163.0 elevator rail, 188.0 elevator rail, 213.0 elevator rail, 238.0 elevator rail, 263.0 elevator rail, 288.0 elevator rail, 313.0 elevator rail
+   elevator post, front slot, M4, from its lower end:
+      29.0 post foot to the post, 42.0 post foot to the post
+   base front cross member, top slot, M4, from its left end:
+      77.0 drive to the base, 93.0 post foot to the base, 109.0 post foot to the base
+   base rear cross member, top slot, M4, from its left end:
+      77.0 drive to the base
+   base left rail, left slot, M4, from its front end:
+      116.5 far rod foot, 142.5 far rod foot
+   gantry: gantry front middle bar, top slot, M4, at X:
+      270.0 far rod top tie, 308.0 far rod top tie
+   gantry: gantry front lower member, top slot, M4, at X:
+      302.0 straps, 316.0 straps, 356.0 straps, 370.0 straps
+   base front member, top slot, M4, from its left end:
+      48.9 straps, 62.9 straps, 102.9 straps, 116.9 straps
+   base left rail, top slot, M4, from its front end:
+      406.0 straps, 424.0 straps
+   gantry: gantry rear lower member, top slot, M4, at X:
+      270.0 straps, 498.0 straps
+   base right rail, top slot, M4, from its front end:
+      426.0 straps, 444.0 straps
+   base cassette member, top slot, M4, from its front end:
+      35.0 cassette seat, 87.0 cassette seat
+   cable post, front slot, M4, from its lower end:
+      40.0 socket holder, 100.0 socket holder, 175.0 cable clamp, 185.0 cable clamp
+
+Bought parts:
+     2  NEMA 17 motor, 42 x 42 x 20, 5 mm shaft with a flat: elevator, fork
+     1  GT2 pulley 16 teeth, bore 5, for a 6 mm belt: fork motor
+     1  GT2 belt, closed loop, 280 long, 6 wide: fork
+     1  GT2 belt, closed loop, 158 long, 6 wide: elevator
+     4  bearing 624ZZ: two in each pinion
+     1  bearing F608, 8 x 22 x 7 with a flange: elevator screw
+     1  nut Tr8x2 with a flange, one start
+     1  bushing LM8UU, 8 x 15 x 24 (not the 45 long LM8LUU)
+     3  switch Omron D2F-01FL3: two on the fork's deck, one for the elevator's home
+     1  beam pair for the mask sensor, Adafruit 2168
+    14  corner bracket for 2020 with its screws and nuts
+     2  dowel pin 5 x 20: they locate the cassette
+     1  M4 set screw, 6 long: far rod's foot
+     1  M3 set screw, 6 long: elevator motor's pulley
+     2  socket and plug GX16, four contacts: motors
+     1  socket and plug GX16, eight contacts: signals
+     2  moving cable, 8.0 thick at most: motor, and six cores for the signals
+
+Screws, washers, nuts and inserts, counted in the model:
+    14  M2 nut                       link bar front, left rail, link bar front, right rail, link bar rear, left rail, link bar rear, right rail, fork switch B, fork switch A, home switch
+     6  M2 x 12 socket head          fork switch B, fork switch A, home switch
+     8  M2 x 4 countersunk           link bar front, left rail, link bar front, right rail, link bar rear, left rail, link bar rear, right rail
+    11  M3 nut                       switch bracket B, switch bracket A, emitter holder, receiver holder, yoke to the deck, elevator nut
+    12  M3 slide-in nut, 6 slot      elevator rail
+     8  M3 washer                    fork motor, elevator motor
+     7  M3 x 10 socket head          elevator nut, elevator motor
+     8  M3 x 12 socket head          fork motor, emitter holder, deck to the rail block
+     4  M3 x 20 socket head          receiver holder, yoke to the deck
+    17  M3 x 8 socket head           switch bracket B, switch bracket A, yoke to the rail block, elevator rail, home switch bracket
+    12  M4 heat-set insert, 6 long   pinion 1, pinion 2, bushing housing, drive tray, cassette bar, below, cassette hold-down
+    30  M4 slide-in nut, 6 slot      post foot to the post, post foot to the base, drive to the base, far rod foot, far rod top tie, straps, cassette seat, cable clamp, socket holder
+    26  M4 washer                    drive to the base, far rod top tie, straps, cassette bar, below, cassette seat, cable clamp, socket holder
+    24  M4 x 10 socket head          post foot to the base, drive to the base, far rod foot, straps, cassette bar, below, socket holder
+    10  M4 x 12 socket head          drive tray, far rod top tie, cassette seat, cable clamp
+     2  M4 x 16 button head          pinion 1, pinion 2
+     2  M4 x 16 socket head          cassette hold-down
+     2  M4 x 20 socket head          post foot to the post
+     2  M4 x 6 button head           comb on its bar
+     2  M4 x 8 socket head           bushing housing
+     1  M5 x 16 countersunk          post cap
+
+Groups that are not released yet: B (waits for the insert test or a height on the gantry), C (waits for the hand tests of step 2), D (waits for a bought part in hand)
+
+ALL OK
