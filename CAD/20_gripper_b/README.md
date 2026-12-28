@@ -1,12 +1,12 @@
-# Gripper-B, the next head (CAD group 20)
+# Gripper-B, the head on the machine (CAD group 20)
 
-**State:** designed, not on the machine. **Open first:** `20-00_Gripper_B_head_v01_assembly.step`.
+**State:** on the machine, on its own collar. **Open first:** `20-00_Gripper_B_head_v01_assembly.step`.
 
 ![Gripper-B head](20-00_Gripper_B_head_v01_view.png)
 
 In the picture: red is the press pad, light blue the ring that holds the mask, yellow the feet that push the mask off, purple the legs, blue the body, green the parts that move the feet.
 
-Gripper-B picks up a stamping mask with its filter cartridge, presses it on the substrate and puts it back. The head that is on the machine today is Gripper-A, in [`14_gripper_a/`](../14_gripper_a/).
+Gripper-B picks up a stamping mask with its filter cartridge, presses it on the substrate and puts it back. It is the head on the machine today. The earlier head, Gripper-A, is in [`14_gripper_a/`](../14_gripper_a/).
 
 The head is **Wonjin Kim's** RMR 210 design, version 33. This project changed three things: a ring with three lobes that hold the mask, arc-shaped feet that push the mask off, and a cast press pad. Credits are in the [RMR 210 README](R210_redesign/README.md).
 

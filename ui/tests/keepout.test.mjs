@@ -74,12 +74,13 @@ const fwSetting = {
 // What in a page does not belong to a firmware with this Configuration_adv.h: [] when all fits
 function misfits(ui, adv) {
   const out = [], page = { HEAD: ui.ev('HEAD'), HEADS: ui.ev('HEADS'), KEEPOUT: ui.ev('KEEPOUT'), place: ui.ev('SYRINGE').place };
+  const place = { RMR_SYRINGE_PLACE_TODAY: 'today', RMR_SYRINGE_PLACE_NEW: 'new' }[defval(adv, 'RMR_SYRINGE_PLACE')];
   const differ = (what, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) out.push(`${what}: page ${JSON.stringify(a)}, firmware ${JSON.stringify(b)}`); };
   differ('HEAD and RMR_HEAD', page.HEAD, selectedHead(adv));
   for (const h of ['A', 'B']) differ('HEADS.' + h, page.HEADS[h], headBuild(adv, h));
   differ('KEEPOUT.head', page.KEEPOUT.head, selectedHead(adv));
   differ('KEEPOUT.limits', page.KEEPOUT.limits, headBuild(adv, selectedHead(adv)).limits);
-  if (page.HEAD === 'B' && page.place !== 'new') out.push('Gripper-B needs SYRINGE.place new');
+  differ('SYRINGE.place and RMR_SYRINGE_PLACE', page.place, place);   // both heads build at both places (#636)
   return out;
 }
 const vectors = JSON.parse(readFileSync(join(here, 'keepout-vectors.json'), 'utf8')).cases;
@@ -118,7 +119,8 @@ for (const FILE of pages) {
   ok('HEAD matches RMR_HEAD, and both rows of HEADS match the firmware (#542)', misfits(shipped, configAdv()).length === 0, misfits(shipped, configAdv()));
   ok(`with Gripper-${other} in the firmware only, that comparison fails on HEAD`, misfits(shipped, withHead(configAdv(), other)).some(m => m.startsWith('HEAD and RMR_HEAD')), misfits(shipped, withHead(configAdv(), other)));
   for (const h of ['A', 'B']) { const ui = loadUI(FILE, undefined, h); ok(`page and firmware both for Gripper-${h}: all fits`, misfits(ui, withHead(configAdv(), h)).length === 0, misfits(ui, withHead(configAdv(), h))); }
-  { const ui = loadUI(FILE, undefined, 'B'); ui.ev("SYRINGE.place = 'today'"); ok("Gripper-B with the syringe at today's place: the comparison fails", misfits(ui, withHead(configAdv(), 'B')).length === 1, misfits(ui, withHead(configAdv(), 'B'))); }
+  { const place = shipped.ev('SYRINGE').place === 'today' ? 'new' : 'today', bad = misfits(loadUI(FILE, undefined, null, place), configAdv());
+    ok('a page with the syringe at the other place: the comparison fails on that alone', bad.length === 1 && bad[0].startsWith('SYRINGE.place'), bad); }
 
   console.log('\n3  keepoutGate() gives the reference answer for every vector');
   const gate = ev('keepoutGate');

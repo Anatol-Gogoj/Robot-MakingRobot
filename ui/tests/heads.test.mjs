@@ -38,7 +38,7 @@ const GRIPPER_MSG = 'Gripper-A only: with Gripper-B, servo 0 drives the pushers'
 const STAMP_MSG = "Stamp has only Gripper-A's places and heights";
 const LOCKED_IDS = TOUCH ? ['fabGripOpen', 'fabGripClose', 'servo0Override', 'servo0OverrideBtn']
                          : ['servo0', 'servo0SetBtn', 'servo0OpenBtn', 'servo0CloseBtn', 'servo0Override', 'servo0OverrideBtn'];
-const RANGE = { A: { X: [0, 770], Y: [0, 200], Z: [0, 186] }, B: { X: [16, 760], Y: [30, 200], Z: [0, 40] } };
+const RANGE = { A: { X: [0, 770], Y: [0, 200], Z: [0, 186] }, B: { X: [16, 770], Y: [0, 170], Z: [0, 40] } };
 const f2 = v => v.toFixed(2);
 // M211's second line as print_pos() writes it, axes X Y Z A B C U. shift: what a G92 or an M206 adds to both ends.
 const report = (r, shift = {}) => {
@@ -114,23 +114,25 @@ await program(A, 'M280 P0 S90\nG1 Y0');
 ok('a program with M280 P0 runs', same(A.gcode(), ['M280 P0 S90', 'G1 Y0']), A.gcode());
 
 console.log('\n2  Gripper-B: limits and sequences');
-ok('the limits text', same(['limX', 'limY', 'limZ'].map(i => B.el(i).textContent), ['16–760', '30–200', '0–40']), ['limX', 'limY', 'limZ'].map(i => B.el(i).textContent));
-ok('its own text about Y beside the syringe, in place of the one about Y above 150', B.el('limYNote').textContent === 'Left of X 300 keep Y at 80 or less (syringe guard).', B.el('limYNote').textContent);
-ok('the Stamp fields go to 40', +B.el('stampForce').max === 40 && +B.el('stampLiftZ').max === 40, B.el('stampForce').max);
-ok('the syringe guard: beam and column at Y 80, the side at X 300, the new place', same([B.ev('SYRINGE.beamY'), B.ev('SYRINGE.columnY'), B.ev('SYRINGE.sideX'), B.ev('SYRINGE.place')], [80, 80, 300, 'new']), B.ev('SYRINGE'));
+ok('the limits text', same(['limX', 'limY', 'limZ'].map(i => B.el(i).textContent), ['16–770', '0–170', '0–40']), ['limX', 'limY', 'limZ'].map(i => B.el(i).textContent));
+ok('its own text about Y beside the syringe, in place of the one about Y above 150', B.el('limYNote').textContent === 'Left of X 300 keep Y at 8 or less unless Z is 100 or more (syringe guard).', B.el('limYNote').textContent);
+ok('the press height goes to 40, and the Z for the Y move under the syringe is fixed at 100 (#636)', +B.el('stampForce').max === 40 && +B.el('stampLiftZ').value === 100 && B.el('stampLiftZ').disabled && !A.el('stampLiftZ').disabled, [B.el('stampForce').max, B.el('stampLiftZ').value]);
+ok('the syringe guard: beam at Y 50, the side at X 300, the rails from Y 8 and above Z 100', same([B.ev('SYRINGE.beamY'), B.ev('SYRINGE.sideX'), B.ev('SYRINGE.railsY'), B.ev('SYRINGE.railsZ'), B.ev('railsOn()'), A.ev('railsOn()')], [50, 300, 8, 100, true, false]), B.ev('SYRINGE'));
+{ const N = loadUI(FILE, undefined, 'B', 'new');
+  ok('the same page with the syringe at its new place: the column rule, no rails', N.el('limYNote').textContent === 'Left of X 300 keep Y at 50 or less (syringe guard).' && N.ev('railsOn()') === false && !N.el('stampLiftZ').disabled, N.el('limYNote').textContent); }
 B.fresh({ at: { X: 400, Y: 100, Z: 20 } });
 await B.ev('sendCmd')('G28'); await B.idle();
-ok('the page puts the head at X 16, Y 30, Z 0 after a G28', same({ ...B.ev('kpPos') }, { X: 16, Y: 30, Z: 0, B: 0 }), B.ev('kpPos'));
+ok('the page puts the head at X 16, Y 0, Z 0 after a G28', same({ ...B.ev('kpPos') }, { X: 16, Y: 0, Z: 0, B: 0 }), B.ev('kpPos'));
 for (const [name, fn] of [['Homing', 'runHomingBlock'], ['Dispense', 'runSyringeBlock'], ['Purge', 'runSyringePurge']]) for (const at of [{}, { X: 100, Y: 100, Z: 20 }, { X: 700, Y: 150, Z: 40 }]) {
   B.fresh({ at });
   let err = null;
   B.ev('seqBegin')(); await B.ev(fn)(false).catch(e => { err = e.message; }); B.ev('seqEnd')(''); await B.idle();
   const y = B.moves().filter(c => /Y/.test(c));
-  ok(`${name} from ${JSON.stringify(at)}: runs, nothing cut by the board, and Y goes to 30 only`, !err && !B.cut.length && B.gcode().length > 2 && y.every(c => /^G1 Y30 /.test(c)) && (name === 'Homing' || y.length > 0), [err, B.cut, B.gcode()]);
+  ok(`${name} from ${JSON.stringify(at)}: runs, nothing cut by the board, and Y goes to 0 only`, !err && !B.cut.length && B.gcode().length > 2 && y.every(c => /^G1 Y0 /.test(c)) && (name === 'Homing' || y.length > 0), [err, B.cut, B.gcode()]);
 }
 B.fresh({ at: { X: 400, Y: 100, Z: 20 } });
 B.el('syrPos').value = '100'; B.ev('syrLower')(); await sleep(30); await waitFor(() => B.gcode().some(c => /B\d/.test(c)) && B.answered === B.wire.length); await sleep(20);
-ok('Lower: X 385, Y 30, Z 0 before the syringe goes down, nothing cut', !B.cut.length && B.pos.X === 385 && B.pos.Y === 30 && B.pos.Z === 0 && B.pos.B === 100, [B.pos, B.gcode(), B.toast]);
+ok('Lower: X 385, Y 0, Z 0 before the syringe goes down, nothing cut', !B.cut.length && B.pos.X === 385 && B.pos.Y === 0 && B.pos.Z === 0 && B.pos.B === 100, [B.pos, B.gcode(), B.toast]);
 
 console.log('\n3  Gripper-B: the locks');
 ok('the controls are off, still there, with the reason as their title', LOCKED_IDS.every(i => B.el(i).disabled && B.el(i).title === GRIPPER_MSG && B.el(i).classList.contains('head-locked')), LOCKED_IDS.map(i => [i, B.el(i).disabled, B.el(i).title]));
@@ -164,6 +166,12 @@ ok('Stamp, Run: nothing sent, and it says why', !B.gcode().length && B.toast.som
   ok('a preset that turns Stamp on: Run All sends nothing, and it says why', boxes.stamp.checked && !B.gcode().length && B.toast.some(t => t[0] === 'error' && t[1].includes(STAMP_MSG)), [boxes, B.gcode(), B.toast]);
   B.document.querySelector = real;
 }
+{ // the lift height that Gripper-B fixes (#636): a preset neither changes it nor takes it along
+  const quiet = console.error; console.error = () => {}; const log = p => p.ev('rmrLog');
+  log(B).seqApply({ stampLiftZ: '75', stampHold: '3' }); A.el('stampLiftZ').value = '80'; log(A).seqApply(log(B).seqSnapshot()); console.error = quiet;
+  ok("Gripper-B's fixed lift height: a preset leaves it at 100, and one made here leaves the other head's alone", +B.el('stampLiftZ').value === 100 && +B.el('stampHold').value === 3 &&
+     !('stampLiftZ' in log(B).seqSnapshot()) && +A.el('stampLiftZ').value === 80 && 'stampLiftZ' in log(A).seqSnapshot(), [B.el('stampLiftZ').value, A.el('stampLiftZ').value]);
+}
 enable(B, ['homing', 'stamp']);
 B.fresh(); await B.ev('seqRunAll')(); await sleep(5);
 ok('Run All with Stamp on: nothing sent, and it says why', !B.gcode().length && B.toast.some(t => t[0] === 'error' && t[1].includes(STAMP_MSG)), [B.gcode(), B.toast]);
@@ -186,26 +194,27 @@ ok('DemoProgram.gcode: refused before its first line', !B.gcode().length && B.to
 
 console.log('\n4  Gripper-B: a place outside the range');
 const tried = async (cmd, setup = {}) => { B.fresh(setup); if (setup.before) { await B.ev('sendCmd')(setup.before); await B.idle(); B.wire.length = B.answered = 0; } await B.ev('sendCmd')(cmd); await sleep(4); return B.gcode(); };
-for (const [cmd, why] of [['G1 Y25', 'Y 25'], ['G1 X10 F3000', 'X 10'], ['G0 X761', 'X 761'], ['G1 Z40.5', 'Z 40.5'], ['G1 Z-1', 'Z -1'], ['G1Y0F3000', 'Y 0'], ['G1 X500 Y201', 'Y 201'], ['G91\nG1 X-5\nG90\nG1 Y20', 'Y 20']]) {
-  const g = await tried(cmd, { at: { X: 400, Y: 40 } });
+for (const [cmd, why] of [['G1 Y175', 'Y 175'], ['G1 X10 F3000', 'X 10'], ['G0 X771', 'X 771'], ['G1 Z40.5', 'Z 40.5'], ['G1 Z-1', 'Z -1'], ['G1Y-1F3000', 'Y -1'], ['G1 X500 Y201', 'Y 201'], ['G91\nG1 X-5\nG90\nG1 Y175', 'Y 175']]) {
+  const g = await tried(cmd, { at: { X: 400, Y: 5 } });   // Y 5: the way to the left is free (#636)
   ok(`${JSON.stringify(cmd)}: not sent, and it says why`, !g.length && B.toast.some(t => t[0] === 'error' && t[1].includes(why)), [g, B.toast]);
 }
-for (const cmd of ['G1 Y30', 'G1 X16', 'G1 X760', 'G1 Z40', 'G1 Y29.995', 'G1 C-5', 'G1 B0', 'G91\nG1 Y-50\nG90']) ok(`${JSON.stringify(cmd)}: sent`, same(await tried(cmd, { at: { X: 400, Y: 40 } }), [cmd]), B.gcode());
-B.fresh({ at: { Y: 29.99 } }); await B.ev('sendCmd')('G1 X20'); await B.idle();
-ok('G1 X20 while Y reads 29.99: sent, an axis that the line does not name does not count', same(B.gcode(), ['G1 X20']), [B.gcode(), B.toast]);
+for (const cmd of ['G1 Y0', 'G1 Y170', 'G1 X770', 'G1 Z40', 'G1 Y-0.005', 'G1 C-5', 'G1 B0', 'G91\nG1 Y-50\nG90']) ok(`${JSON.stringify(cmd)}: sent`, same(await tried(cmd, { at: { X: 400, Y: 40 } }), [cmd]), B.gcode());
+ok('X 16 with Y at the rear: sent', same(await tried('G1 X16', { at: { X: 400 } }), ['G1 X16']), B.gcode());
+B.fresh({ at: { Y: -0.01 } }); await B.ev('sendCmd')('G1 X20'); await B.idle();
+ok('G1 X20 while Y reads -0.01: sent, an axis that the line does not name does not count', same(B.gcode(), ['G1 X20']), [B.gcode(), B.toast]);
 B.fresh(); await B.ev('sendCmd')('G91'); await B.ev('sendCmd')('G1 Y-10 F3000'); await B.ev('sendCmd')('G90'); await B.idle();
 ok('a relative jog at the end of the travel: sent as before', B.gcode().length === 3 && !B.toast.length, [B.gcode(), B.toast]);
-ok('not homed: sent', same(await tried('G1 Y25', { homed: false }), ['G1 Y25']), B.gcode());
-ok('after G92 Y0: sent (the numbers are not those of the table)', same(await tried('G1 Y25', { before: 'G92 Y0' }), ['G1 Y25']), B.gcode());
+ok('not homed: sent', same(await tried('G1 Y175', { homed: false }), ['G1 Y175']), B.gcode());
+ok('after G92 Y0: sent (the numbers are not those of the table)', same(await tried('G1 Y175', { before: 'G92 Y0' }), ['G1 Y175']), B.gcode());
 ok('after G92 Y0, X still counts', !(await tried('G1 X5', { before: 'G92 Y0' })).length, B.gcode());
-ok('after M206 Y5: sent', same(await tried('G1 Y25', { before: 'M206 Y5' }), ['G1 Y25']), B.gcode());
-ok('after M211 S0: sent', same(await tried('G1 Y25', { before: 'M211 S0' }), ['G1 Y25']), B.gcode());
-B.fresh(); B.ev('kpRel = null'); await B.ev('sendCmd')('G1 Y25'); await B.idle();
-ok('G90 or G91 unknown (a bridge connect): sent', same(B.gcode(), ['G1 Y25']), B.gcode());
-B.fresh(); await program(B, 'G90\nG1 X100\nG1 Y25\nG1 X200');
-ok('a program stops at the line, and the lines after it are not sent', same(B.gcode(), ['G90', 'G1 X100']) && B.errs.some(e => /Program halted: range/.test(e)), [B.gcode(), B.errs]);
-{ B.fresh(); let err = null; B.ev('seqBegin')(); await B.ev('seqCmd')('G1 Y25 F3000').catch(e => { err = e.message; }); B.ev('seqEnd')('');
-  ok('a sequence fails at the step', /range/.test(err || '') && !B.gcode().includes('G1 Y25 F3000'), [err, B.gcode()]); }
+ok('after M206 Y5: sent', same(await tried('G1 Y175', { before: 'M206 Y5' }), ['G1 Y175']), B.gcode());
+ok('after M211 S0: sent', same(await tried('G1 Y175', { before: 'M211 S0' }), ['G1 Y175']), B.gcode());
+B.fresh(); B.ev('kpRel = null'); await B.ev('sendCmd')('G1 Y175'); await B.idle();
+ok('G90 or G91 unknown (a bridge connect): sent', same(B.gcode(), ['G1 Y175']), B.gcode());
+B.fresh(); await program(B, 'G90\nG1 X400\nG1 Y175\nG1 X500');
+ok('a program stops at the line, and the lines after it are not sent', same(B.gcode(), ['G90', 'G1 X400']) && B.errs.some(e => /Program halted: range/.test(e)), [B.gcode(), B.errs]);
+{ B.fresh({ at: { X: 400 } }); let err = null; B.ev('seqBegin')(); await B.ev('seqCmd')('G1 Y175 F3000').catch(e => { err = e.message; }); B.ev('seqEnd')('');
+  ok('a sequence fails at the step', /range/.test(err || '') && !B.gcode().includes('G1 Y175 F3000'), [err, B.gcode()]); }
 
 console.log('\n5  the board check');
 const Msg = h => `This page is for Gripper-${h}, the board is built for other limits. Open the page that belongs to the firmware.`;

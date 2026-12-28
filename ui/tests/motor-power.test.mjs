@@ -1,9 +1,9 @@
 // Issues #569 and #545: what the pages do with the lines of a build that needs motor power
 // (RMR_MOTOR_POWER_REQUIRED, off until pin 43 is wired), and with the X home that a Gripper-B build
-// refuses until its X switch has moved. claude.md gotchas 2, 3 and 16.
+// refuses until its X switch has been checked (#636). claude.md gotchas 2, 3 and 16.
 //   - echo:Move refused: no motor power (...)                       G0/G1
 //   - echo:Home refused: no motor power (...)                       G28, before anything moves
-//   - echo:Home refused: X switch not moved for Gripper-B (...)     G28; the other axes home (#545)
+//   - echo:Home refused: X switch not checked for Gripper-B (...)   G28; the other axes home (#545)
 //   - echo:SPIN ERR: SPIN_NO_POWER -- no motor power (...)          M750, M752, before they start
 //   - echo:Lid refused: no motor power (...); lid left at <n> deg   M280 P1
 //   - echo:UV refused: no motor power (...)                         M42 on the lamp pin, unless it is OFF
@@ -72,7 +72,7 @@ const L = {
   boot: 'echo:Motor power not seen on pin 43: moves, G28, spins and the UV lamp are refused until it is',
   back: 'echo:Motor power restored — re-home (G28) before moving',
   lost: 'echo:MOTOR POWER LOST — motion halted; re-home (G28) required',
-  xsw:  'echo:Home refused: X switch not moved for Gripper-B (move it about 26 mm right, then set RMR_X_SWITCH_MOVED)',
+  xsw:  'echo:Home refused: X switch not checked for Gripper-B (it must click with 5 mm or more between head and frame, then set RMR_X_SWITCH_MOVED)',
 };
 
 // Fake Marlin. power: motor power present; xSwitch: false = a Gripper-B build with no X home.
@@ -204,19 +204,19 @@ other('G28');
 }
 
 // == 4 ==
-console.log('\n4  G28 on a Gripper-B build whose X switch has not moved (#545)');
+console.log('\n4  G28 on a Gripper-B build whose X switch is not checked (#545)');
 fresh({ xSwitch: false }); ev('seqSetHomed')(false, 'test');
 ev('sendCmd')('G28'); await quiet();
 ok('the flag stays off and the marker is ignored', ev('seqHomed') === false && has(/marker ignored/), [ev('seqHomed'), msgs]);
 ok('the lid follows the G28, since the other axes homed', ev('lidLastDeg') === 30, ev('lidLastDeg'));
-ok('an error toast names the switch', toast.some(([k, t]) => k === 'error' && /X home refused: X switch not moved for Gripper-B/.test(t)), toast);
+ok('an error toast names the switch', toast.some(([k, t]) => k === 'error' && /X home refused: X switch not checked for Gripper-B/.test(t)), toast);
 fresh({ xSwitch: false }); el('homeAll').checked = true;
 await block('homing');
-ok('the Homing block fails', /Error:/.test(status()) && /X switch not moved/.test(status()), status());
+ok('the Homing block fails', /Error:/.test(status()) && /X switch not checked/.test(status()), status());
 fresh({ xSwitch: false });
-ok('a program halts before its next line', haltedAfter(await program('G28', 'G1 X10'), 'G28', /Program halted: .*X switch not moved/), wire);
+ok('a program halts before its next line', haltedAfter(await program('G28', 'G1 X10'), 'G28', /Program halted: .*X switch not checked/), wire);
 other('G28'); rx(L.xsw);
-ok("another client's only warns", onlyWarned(/Another client's X home refused: X switch not moved/), [fault(), toast]);
+ok("another client's only warns", onlyWarned(/Another client's X home refused: X switch not checked/), [fault(), toast]);
 
 // == 5 ==
 console.log('\n5  M750 and M752 without motor power');
