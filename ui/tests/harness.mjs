@@ -28,22 +28,22 @@ export function insideHold(cmds) {
   return cmds[0] === HOLD && cmds.at(-1) === RELEASE && once(HOLD) && once(RELEASE) ? cmds.slice(1, -1) : cmds;
 }
 
-// The page for one head (#542): the one HEAD line replaced, and for Gripper-B the syringe at its new place, as the firmware
-// demands. null leaves the page as it is.
-function pageForHead(html, head) {
-  if (head === null) return html;
+// The page for one head (#542): the one HEAD line replaced, and SYRINGE.place where one is given (#636). null leaves a
+// setting as it ships.
+function pageForHead(html, head, place) {
   const put = (text, re, to) => {
     if ((text.match(new RegExp(re.source, 'gm')) || []).length !== 1) throw new Error('not exactly one ' + re.source + ' in the page');
     return text.replace(re, to);
   };
-  const page = put(html, /^const HEAD = '[AB]';/m, `const HEAD = '${head}';`);
-  return head === 'B' ? put(page, /^(const SYRINGE = \{ enabled: true, place: )'(?:today|new)'/m, "$1'new'") : page;
+  if (head !== null) html = put(html, /^const HEAD = '[AB]';/m, `const HEAD = '${head}';`);
+  return place === null ? html : put(html, /^(const SYRINGE = \{ enabled: true, place: )'(?:today|new)'/m, `$1'${place}'`);
 }
 
 // stored: what the browser's localStorage holds before the page loads, by key.
 // head: 'A' or 'B' runs the page for that head, whichever one it ships with; null runs it as it ships.
-export function loadUI(file, stored, head = 'A') {
-  const html = pageForHead(readFileSync(file, 'utf8'), head);
+// place: 'today' or 'new' puts the syringe there; null leaves it as it ships.
+export function loadUI(file, stored, head = 'A', place = null) {
+  const html = pageForHead(readFileSync(file, 'utf8'), head, place);
   const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m => m[1]);
   if (!scripts.length) throw new Error('no inline <script> in ' + file);
   const els = new Map();

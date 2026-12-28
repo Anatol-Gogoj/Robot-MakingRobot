@@ -78,6 +78,10 @@ GcodeSuite gcode;
   #include "../module/servo.h"      // RMR (#594): the lid's angle
 #endif
 
+#if ENABLED(RMR_X1P_TOWER)
+  #include "../feature/x1p_tower.h" // RMR (#638)
+#endif
+
 // Inactivity shutdown
 millis_t GcodeSuite::previous_move_ms = 0,
          GcodeSuite::max_inactive_time = 0;
@@ -993,6 +997,12 @@ void GcodeSuite::process_parsed_command(const bool no_ok/*=false*/) {
         case 758: M758(); break;                                  // M758: RMR storage stack count (#393)
       #endif
 
+      #if ENABLED(RMR_X1P_TOWER)
+        case 760: M760(); break;                                  // M760: RMR X1P tower, take a set to the handover (#638)
+        case 761: M761(); break;                                  // M761: RMR X1P tower, put the set back (#638)
+        case 762: M762(); break;                                  // M762: RMR X1P tower, report, deck check, teach mode (#638)
+      #endif
+
       #if ENABLED(GCODE_MACROS)
         case 810: case 811: case 812: case 813: case 814:
         case 815: case 816: case 817: case 818: case 819:
@@ -1230,6 +1240,8 @@ void GcodeSuite::process_next_command() {
       return;
     }
   #endif
+
+  TERN_(RMR_X1P_TOWER, x1p_tower::nextCommand());   // RMR (#638)
 
   process_parsed_command();
 }

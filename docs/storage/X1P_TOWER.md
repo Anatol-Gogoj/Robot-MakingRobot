@@ -87,8 +87,8 @@ Another printer, filament, laser or sheet gives other values. Print the test pie
 - **The right fork rail has no hold-down in step 2.** By calculation its front tip hangs 0.28 low when the fork is fully in rack B, and 0.68 low with a mask on it.
 - **32 masks need two taught slots.** By calculation the pitch of 16.0 holds only if the lowest and the highest slot of each rack are taught on the machine and the slots between them are worked out from those two.
 - **The mask needs a check on a print.** X1P needs X1's tabs and the four holes. No mask with them is released for printing.
-- **The cassette's lock is not settled.** The machine must know that rack B is latched before the fork moves. How it is sensed is not decided.
-- **The powered tower is not designed in this repo.** Motors, drivers, pins, firmware, the mask sensor, the cartridge lifts and the cost are open. The `A` and `U` axes in the firmware belong to the parked belt towers and do not fit X1P.
+- **The cassette's lock is not settled.** The machine must know that rack B is latched before the fork moves. How it is sensed is not decided, and the firmware has no input for it.
+- **The powered tower is not designed in this repo.** Motors, drivers, the mask sensor, the cartridge lifts and the cost are open. The firmware for the elevator and the fork is written and off, with assumed numbers and pins: [`X1P_FIRMWARE.md`](X1P_FIRMWARE.md). Until its switch is on, the `A` and `U` axes in the firmware belong to the parked belt towers and do not fit X1P.
 
 ## Checks
 

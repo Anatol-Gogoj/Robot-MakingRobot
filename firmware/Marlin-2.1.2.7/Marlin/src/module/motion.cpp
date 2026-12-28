@@ -66,6 +66,10 @@
   #include "../feature/babystep.h"
 #endif
 
+#if ENABLED(RMR_X1P_TOWER)
+  #include "../feature/x1p_tower.h"
+#endif
+
 #define DEBUG_OUT ENABLED(DEBUG_LEVELING_FEATURE)
 #include "../core/debug_out.h"
 
@@ -380,6 +384,7 @@ void home_if_needed(const bool keeplev/*=false*/) {
  * position from the last-updated stepper positions.
  */
 void quickstop_stepper() {
+  TERN_(RMR_X1P_TOWER, x1p_tower::stopped());   // RMR (#638): the storage tower must know of a Stop
   planner.quick_stop();
   planner.synchronize();
   set_current_from_steppers_for_axis(ALL_AXES_ENUM);

@@ -66,6 +66,9 @@ namespace rmr_stop_core {
       case 428:                     // records a position
       case 750: case 752:           // the chuck turns
       case 751: case 758:           // record a position
+      #ifdef RMR_X1P_TOWER
+        case 760: case 761:         // the storage tower moves (#638)
+      #endif
         return true;
       case 280: return l.hasS && l.angle >= 0;                  // below 0 only releases the servo
       case 42:

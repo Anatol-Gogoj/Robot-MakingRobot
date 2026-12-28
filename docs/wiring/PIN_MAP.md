@@ -57,11 +57,11 @@ All endstops are NO (normally-open), wired **COM → Mega GND, NO → signal pin
 | K    | C      | 63  | `K_MIN_PIN`     | MIN (-1)       | **Syringe fully-open (retracted) switch.** Pin 63 (A9, AUX-2 header). Converted from E0 extruder. `INVERT_K_DIR true` (flipped vs old E0 so `-C` homes toward the switch). |
 | K    | C      | 64  | `K_MAX_PIN`     | — (K homes to MIN) | **Syringe fully-pushed switch, C_MAX** (#284, ADR-0023). Pin 64 (A10, AUX-2 header), `USE_KMAX_PLUG`, `K_MAX_ENDSTOP_INVERTING true`. With `ENDSTOPS_ALWAYS_ON_DEFAULT` off it is reported by `M119` and stops nothing; the soft endstop `K_MAX_POS` limits a +C push. Not yet drawn on the wiring sheets. |
 
-Homing order (`G28`, via patched `G28.cpp`): **Z → lid open (servo 1 → 30°) → Y → J → gripper close (servo 0 → 90°) → X**. Then U, I (A) and K (C), each only when the `G28` names it (#393, #284). `HOME_Z_FIRST` enabled, `Z_SAFE_HOMING` disabled. A Gripper-B build does not close the gripper, and does not home X until its switch has moved (`RMR_X_SWITCH_MOVED`, #545).
+Homing order (`G28`, via patched `G28.cpp`): **Z → lid open (servo 1 → 30°) → Y → J → gripper close (servo 0 → 90°) → X**. Then U, I (A) and K (C), each only when the `G28` names it (#393, #284). `HOME_Z_FIRST` enabled, `Z_SAFE_HOMING` disabled. A Gripper-B build does not close the gripper, and does not home X until its switch is checked (`RMR_X_SWITCH_MOVED`, #545).
 
 **Motor-power sense:** pin 43, LOW = motors powered, open = no power (`MOTOR_POWER_SENSE`). The firmware can also refuse to home, move, spin or light the UV lamp without it (`RMR_MOTOR_POWER_REQUIRED`, #569). That is off: **do not enable it until pin 43 is wired** and a meter has shown it at 0 V with motor power on and open with the E-stop pressed (claude.md gotcha 16).
 
-**Z crash input (#446, #447):** pin 66 (A12, AUX2_09, PK4: no timer compare, not serial), `RMR_Z_CRASH_PIN`. An NC switch in Gripper-B's ring float, wired from A12 to 0V-S with `INPUT_PULLUP`: closed = LOW = no crash; open or a broken lead = HIGH = trip. It is not an endstop: `Z_CRASH_SENSE` samples it in the 1 kHz temperature ISR with its own debounce (3 samples to trip, 50 to arm), and is compiled only with `RMR_HEAD_GRIPPER_B` (claude.md gotcha 32). Input network at the Mega, on its side of the field terminal: A12: 4.7 k to +5 V, 10 nF to 0V-S at the pin, 470 ohm in series from the field terminal; open-to-HIGH about 0.04 ms (worst case 0.46 ms with the internal pull-up alone, if the 4.7 k is missing). The 4.7 k also gives the switch about 1 mA of wetting current (the internal pull-up alone gives 0.1 to 0.25 mA): specify gold or bifurcated contacts if the part allows. Closed, A12 sits at about 0.50 V through the 470 ohm, under VIL 1.5 V. Run it in a shielded twisted pair with the drain at the box end only: the cable runs beside the Z stepper cable (gotcha 9). The field terminal, the box entry and the wire on sheets 1 and 2B are not drawn yet (control box lead's follow-up).
+**Z crash input (#446, #447):** pin 66 (A12, AUX2_09, PK4: no timer compare, not serial), `RMR_Z_CRASH_PIN`. An NC switch in Gripper-B's ring float, wired from A12 to 0V-S with `INPUT_PULLUP`: closed = LOW = no crash; open or a broken lead = HIGH = trip. It is not an endstop: `Z_CRASH_SENSE` samples it in the 1 kHz temperature ISR with its own debounce (3 samples to trip, 50 to arm), and is compiled only with `RMR_HEAD_GRIPPER_B` and `RMR_Z_CRASH_FITTED` (claude.md gotcha 32). **No switch is fitted now, so `RMR_Z_CRASH_FITTED` is off and the firmware does not read A12 (#636).** Turn it on only once the switch is wired and reads closed: with the pin open every move but Z up is refused. Input network at the Mega, on its side of the field terminal: A12: 4.7 k to +5 V, 10 nF to 0V-S at the pin, 470 ohm in series from the field terminal; open-to-HIGH about 0.04 ms (worst case 0.46 ms with the internal pull-up alone, if the 4.7 k is missing). The 4.7 k also gives the switch about 1 mA of wetting current (the internal pull-up alone gives 0.1 to 0.25 mA): specify gold or bifurcated contacts if the part allows. Closed, A12 sits at about 0.50 V through the 470 ohm, under VIL 1.5 V. Run it in a shielded twisted pair with the drain at the box end only: the cable runs beside the Z stepper cable (gotcha 9). The field terminal, the box entry and the wire on sheets 1 and 2B are not drawn yet (control box lead's follow-up).
 
 **Note:** since #284 a bare `G28` does not home the syringe (K); `G28 C` does, retracting the plunger fully open, at a syringe swap only. Until C is homed the firmware refuses any `G0`/`G1` with a C word. The pin-63 switch must be wired before any `G28 C`, or K homing runs to its full soft-travel and halts.
 
@@ -141,6 +141,7 @@ Several stock RAMPS 1.4 pin assignments had to be freed for our auxiliary axes a
 | 37, 41, 49 | LCD options | U STEP, DIR, ENABLE (library tower) | OK while no LCD or SD card is fitted |
 | 47  | (free / AUX-4)     | Storage beam CB2         | Read only by `M757`                        |
 | 57, 58 | (free / AUX-1)  | U_MAX, U_MIN endstops (library beams A and B) | Plain GPIO on this build |
+| 15, 57, 58, 67, 69 | Y+ header, AUX-1, thermistor inputs | only with `RMR_X1P_TOWER` (#638, off): elevator home switch, fork switch A, deck sensor's receiver, deck sensor's light (output), fork switch B | Assumed pins, see `docs/storage/X1P_FIRMWARE.md`. 67 and 69 must have no thermistor circuit on them |
 | 63  | (free / AUX2_04)    | K_MIN endstop (Syringe)  | Syringe fully-open switch                  |
 | 64  | (free / AUX2_05)    | K_MAX endstop (Syringe)  | Syringe fully-pushed switch, C_MAX (#284)  |
 
@@ -176,7 +177,7 @@ Granted by the control box lead; the source is `ReservedPins` in `tools/draw_wir
 | 57 (A3) | U_MAX, library beam A (#275) | mask library | in the firmware (`U_MAX_PIN`), not drawn |
 | 58 (A4) | U_MIN, library beam B (#275) | mask library | in the firmware (`U_MIN_PIN`), not drawn |
 | 47 | C column top beam B2 (CB2, #275) | mask library | in the firmware (`RMR_BEAM_C2_PIN`), not drawn |
-| 66 (A12) | Z crash switch in Gripper-B's ring float (#446, #447) | head and dispense | in the firmware (`RMR_Z_CRASH_PIN`, compiled with `RMR_HEAD_GRIPPER_B`), not drawn |
+| 66 (A12) | Z crash switch in Gripper-B's ring float (#446, #447) | head and dispense | in the firmware (`RMR_Z_CRASH_PIN`, compiled with `RMR_HEAD_GRIPPER_B` and `RMR_Z_CRASH_FITTED`; off, #636), not drawn |
 | 59 (A5) | Optional D check beam (#275) | mask library | reserved |
 | 15 | I endstop, kept as the C column's top beam B1 (#275) | mask library | in the firmware (`I_MAX_PIN`) |
 | 37, 41, 49 | U STEP, DIR, ENABLE (#264) | mask library | drawn and in the firmware |
@@ -197,7 +198,7 @@ Pins below are free in the current build (`pins_RAMPS.h` + custom `pins_RAMPS_14
 | 26  | PA4      | none          | old E0 STEP    | Free (`E0_STEP_PIN -1`), not verified | An extruder is defined |
 | 28  | PA6      | none          | old E0 DIR     | Free (`E0_DIR_PIN -1`), not verified | An extruder is defined |
 | 45  | PL4      | OC5B (Timer5) | AUX4_05        | Free for a servo or digital use | — |
-| 67–69 | PK5–PK7 (A13–A15) | none | thermistor inputs | Free while every `TEMP_SENSOR_x` is 0; analog | A temperature sensor is enabled |
+| 67–69 | PK5–PK7 (A13–A15) | none | thermistor inputs | Free while every `TEMP_SENSOR_x` is 0; analog. 67 and 69 are planned for the X1P tower (#638, off) | A temperature sensor or `RMR_X1P_TOWER` is enabled |
 
 Used since this table was first written: 37, 41 and 49 (U axis), 47, 57 and 58 (storage beams), 39 (UV lid interlock switch, `UV_LID_INTERLOCK` disabled 2026-09-17 until the switch is wired), 42 (valve relay), 43 (motor-power sense), 63 and 64 (K endstops), 66 (A12, Z crash switch, #447); reserved: 44, 59, 65 (table above). Pins 25, 27, 29, 33 and 35 (AUX-4) are not assigned; stock RAMPS uses them only for LCD options, all off; not verified.
 

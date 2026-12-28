@@ -277,6 +277,9 @@
  * M756 - RMR homed-state report: homed and trusted bits of X Y Z A B C U, read-only (Requires RMR_HOME_REPORT)
  * M757 - RMR storage beam report: beams A, B, C1, C2, read-only (Requires RMR_STORAGE_TOWERS)
  * M758 - RMR storage stack count: M758 U<nA> or M758 A<nC> after G28 U / G28 A (Requires RMR_STORAGE_TOWERS)
+ * M760 - RMR X1P tower: M760 S<slot> takes the set in slot 1..16 to the handover (Requires RMR_X1P_TOWER)
+ * M761 - RMR X1P tower: M761 S<slot> [L1] puts the set on the deck into that slot (Requires RMR_X1P_TOWER)
+ * M762 - RMR X1P tower: report; E1/E0 the deck must be empty/full now, T1/T0 teach mode (Requires RMR_X1P_TOWER)
  * M808 - Set or Goto a Repeat Marker (Requires GCODE_REPEAT_MARKERS)
  * M810-M819 - Define/execute a G-code macro (Requires GCODE_MACROS)
  * M851 - Set Z probe's XYZ offsets in current units. (Negative values: X=left, Y=front, Z=below)
@@ -1150,6 +1153,12 @@ private:
   #if ENABLED(RMR_STORAGE_TOWERS)
     static void M757();
     static void M758();
+  #endif
+
+  #if ENABLED(RMR_X1P_TOWER)
+    static void M760();
+    static void M761();
+    static void M762();
   #endif
 
   #if ENABLED(GCODE_REPEAT_MARKERS)

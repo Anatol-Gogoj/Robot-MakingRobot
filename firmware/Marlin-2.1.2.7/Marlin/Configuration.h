@@ -3435,3 +3435,115 @@
 
 // Disable servo with M282 to reduce power consumption, noise, and heat when not in use
 //#define SERVO_DETACH_GCODE
+
+//===========================================================================
+//=================== RMR: X1P Storage Tower (issue #638) ===================
+//===========================================================================
+
+// @section x1p tower
+
+/**
+ * The X1P storage tower (ADR-0046): an elevator on the I axis (letter A) and a fork on the U axis,
+ * one rack (B) with 16 slots. M760 takes a set out of a slot and brings it to the handover, M761
+ * puts it back, M762 reports, checks the deck and switches the teach mode. Homes: G28 U A.
+ * Rules, commands and the first motions: docs/storage/X1P_FIRMWARE.md. Source: src/feature/x1p_tower*.
+ *
+ * OFF: the firmware is the same byte for byte. On, it takes the axes, drivers and pins of the belt
+ * towers (RMR_STORAGE_TOWERS in Configuration_adv.h goes off) and needs motor power on pin 43.
+ *
+ * This block is the one place of the tower's numbers. ASSUMED: from the drawings or a guess, not
+ * measured on the machine. This block stands last, so that it wins over the belt towers' values
+ * above. Those stay where tools/check_tower_constants.py reads them. In the two lists only the values
+ * of I and U may differ from the ones above (tools/x1p_tower_host_test.py compares them).
+ */
+//#define RMR_X1P_TOWER
+
+#if ENABLED(RMR_X1P_TOWER)
+
+  #define RMR_X1P_SENSOR     true   // the deck's light beam works. false: M760 and M761 are refused, plain moves still work
+  #define RMR_X1P_TAUGHT    false   // true once slots 1 and 16 below are taught on the machine. Until then M760 and M761
+                                    // are refused, and G1 A and G1 U run at a tenth of the full speed at most
+
+  // Elevator: A is the height of the fork's underside over the bench (mm)
+  #define X1P_A_HOME         76.6   // ASSUMED. Where the home switch (pin 15) closes on the way down
+  #define X1P_A_MIN          76.6   // ASSUMED. Soft limits, inside the two hard stops
+  #define X1P_A_MAX         329.0   // ASSUMED
+  #define X1P_A_STOP_LOW     74.6   // ASSUMED. Hard stops
+  #define X1P_A_STOP_HIGH   330.3   // ASSUMED
+  #define X1P_SLOT_1         78.1   // ASSUMED. Taught: the empty fork under a set in slot 1
+  #define X1P_SLOT_16       318.1   // ASSUMED. Taught: the same for slot 16. The 14 between lie on the line
+  #define X1P_LIFT            5.7   // ASSUMED. From there up to carrying the set clear of its slot
+  #define X1P_HANDOVER     327.85   // ASSUMED. The head takes a set here and gives it back
+  #define X1P_A_PARK         78.1   // ASSUMED. Where M761 leaves the elevator
+  #define X1P_A_RELEASE_MAX   2.0   // ASSUMED. Going up from home, the switch opens within this
+  #define X1P_A_EDGE_TOL      0.2   // ASSUMED. In a home the switch closes twice at the same height, within this
+  #define X1P_A_SWITCH_MAX    3.0   // ASSUMED. Closed higher than this over home: a stuck switch or lost steps
+  #define X1P_A_CHECK_TOL     0.2   // ASSUMED. At the end of M761 the home switch must close at home +- this, or steps were lost.
+                                    // Never more than 0.2, here and above: 0.28 is left between the fork's pegs and the mask over them
+
+  // Fork: U 0 is home, + goes into rack B (mm)
+  #define X1P_U_DEPTH       134.1   // ASSUMED. Fully in the rack
+  #define X1P_U_STOP        134.6   // ASSUMED. Hard stop
+  #define X1P_U_LEAVE         3.0   // ASSUMED. Beyond this the two switches are not both closed
+  #define X1P_U_B_OPEN       10.0   // ASSUMED. From 20 to 10 before the full depth switch B is open
+  #define X1P_U_EDGE_MAX      5.0   // ASSUMED. The home goes back at most this far until switch A opens
+  #define X1P_U_EDGE_BACK     2.0   // ASSUMED. From that edge forward to U 0. Taught
+  #define X1P_U_B_AFTER_MIN   0.3   // ASSUMED. In the home switch B opens after switch A, nominal 1.0. Sooner than this:
+  #define X1P_U_B_AFTER_MAX   2.5   // ASSUMED. a short between the two wires. Not within this: switch B is stuck
+  #define X1P_U_B_CLOSES    130.8   // ASSUMED. Where switch B closes on the way in, and where switch A closes on the way
+  #define X1P_U_A_CLOSES      1.6   // ASSUMED. home. Teach both: M762 shows them after a move of the fork
+  #define X1P_U_CLOSE_TOL     1.0   // ASSUMED. M760 and M761 lock when one of them closes farther off: lost steps
+  #define X1P_U_A_LAST       10.0   // ASSUMED. Only a closing of switch A nearer to home counts: it also closes at 33 to 28
+
+  // Speeds (mm/s)
+  #define X1P_A_FEED         10.0
+  #define X1P_A_LIFT_FEED     2.0   // ASSUMED. The lift and the setting down, with the fork in the rack
+  #define X1P_A_HOME_FEED     1.0
+  #define X1P_U_FEED         50.0
+  #define X1P_U_HOME_FEED     2.0   // ASSUMED
+
+  // The head over the tower (X, Y, Z of the G-code, mm). Right of X1P_HEAD_X it stays at X1P_HEAD_UP_Z
+  // or higher, but for the way straight down to the handover
+  #define X1P_HEAD_X        341.0   // ASSUMED
+  #define X1P_HEAD_UP_Z       0.5   // ASSUMED
+  #define X1P_WINDOW_X      506.0   // ASSUMED
+  #define X1P_WINDOW_Y       85.0   // ASSUMED
+  #define X1P_WINDOW_TOL      1.0   // ASSUMED
+
+  // Inputs and the light: the level on the pin (true = HIGH). A broken wire reads HIGH: "not there"
+  #define X1P_A_HOME_CLOSED false   // ASSUMED. Switches to 0 V, closed = there
+  #define X1P_FORK_A_CLOSED false   // ASSUMED
+  #define X1P_FORK_B_CLOSED false   // ASSUMED
+  #define X1P_BEAM_CUT      false   // ASSUMED. Open-collector receiver: LOW = beam cut = a set, or a dead light
+  #define X1P_EMITTER_ON     true   // ASSUMED. The level that lights the emitter
+  #define X1P_BEAM_MS          10   // ASSUMED. (ms) The receiver has answered to the light by then
+
+  // Marlin's settings of the two axes
+  #undef  DEFAULT_AXIS_STEPS_PER_UNIT
+  #undef  DEFAULT_MAX_FEEDRATE
+  //                                        X        Y       Z     I(A, elevator)  J     K     U(fork)
+  #define DEFAULT_AXIS_STEPS_PER_UNIT   { 57.1425, 57.1425, 320,  400,            320,  1600, 50.93 }
+  #define DEFAULT_MAX_FEEDRATE          { 400, 333, 50, X1P_A_FEED, 50, 8, X1P_U_FEED }
+
+  #undef  INVERT_I_DIR
+  #undef  INVERT_U_DIR
+  #define INVERT_I_DIR false        // ASSUMED, not tried. +A must raise the fork
+  #define INVERT_U_DIR false        // ASSUMED, not tried. +U must push the fork into rack B
+
+  // The tower homes itself (x1p_tower.cpp), so Marlin's endstop code never stops it. M119 shows the switches.
+  #undef  USE_IMAX_PLUG
+  #undef  USE_UMAX_PLUG
+  #define USE_IMIN_PLUG             // The elevator's home switch, pin 15. USE_UMIN_PLUG above: fork switch A, pin 57
+  #undef  I_HOME_DIR
+  #undef  U_HOME_DIR
+  #define I_HOME_DIR -1
+  #define U_HOME_DIR -1
+
+  #undef  I_MIN_POS
+  #undef  I_MAX_POS
+  #undef  U_MAX_POS
+  #define I_MIN_POS X1P_A_MIN
+  #define I_MAX_POS X1P_A_MAX
+  #define U_MAX_POS X1P_U_DEPTH     // U_MIN_POS is 0
+
+#endif // RMR_X1P_TOWER

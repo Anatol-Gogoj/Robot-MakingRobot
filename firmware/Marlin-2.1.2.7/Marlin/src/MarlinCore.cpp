@@ -1345,6 +1345,13 @@ void setup() {
     );
   #endif
   SERIAL_ECHO_MSG(" Compiled: " __DATE__);
+  // RMR (#636): what the operator has to know about this build
+  #if RMR_HEAD == RMR_HEAD_GRIPPER_B && DISABLED(Z_CRASH_SENSE)
+    SERIAL_ECHO_MSG("No crash switch in this build: a person must watch every move down");
+  #endif
+  #ifdef RMR_SPIN_TEST_RPM
+    SERIAL_ECHO_MSG("Spin test build: M750 takes up to " STRINGIFY(RMR_SPIN_TEST_RPM) " RPM. Dry chuck, nothing on it, lid closed");
+  #endif
   SERIAL_ECHO_MSG(STR_FREE_MEMORY, hal.freeMemory(), STR_PLANNER_BUFFER_BYTES, sizeof(block_t) * (BLOCK_BUFFER_SIZE));
 
   // Some HAL need precise delay adjustment

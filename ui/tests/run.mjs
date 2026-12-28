@@ -57,6 +57,7 @@ const checks = [
   { issue: '#447', name: 'Z crash input lines: both pages', script: 'z-crash.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#567', name: 'low head, speed and lamp guards: both pages', script: 'low-head-guard.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#568', name: 'syringe guard and the head-clearing moves: both pages', script: 'syringe-guard.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#636', name: 'Gripper-B under the syringe rails, and the question before a G28: both pages', script: 'rails.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#542', name: 'both heads, and does the page fit the board: both pages', script: 'heads.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#569', name: 'motor power refusals and the Gripper-B X switch: both pages', script: 'motor-power.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#575', name: 'X and Y held during a run: both pages', script: 'xy-hold.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
@@ -72,6 +73,7 @@ const checks = [
   { issue: '#566', name: 'Plan tab: both pages', script: 'plan-tab.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#566', name: 'Run Log with the order of a preset: both pages', script: 'runlog-preset.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
   { issue: '#564', name: 'arrow and page keys, Escape, swipe: both pages', script: 'jog-keys.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
+  { issue: '#638', name: 'a refusal of the X1P storage tower halts a program: both pages', script: 'x1p-lock.test.mjs', args: [CONTROLLER, TOUCH], needs: [CONTROLLER, TOUCH] },
 ];
 
 const verbose = process.argv.includes('-v');

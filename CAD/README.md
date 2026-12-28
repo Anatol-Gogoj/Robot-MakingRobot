@@ -4,8 +4,8 @@ One folder per part of the machine. Each folder's `README.md` names its state an
 
 | Folder | What it is | State | Open first |
 |---|---|---|---|
-| [`14_gripper_a/`](14_gripper_a/) | Gripper-A, the first head | on the machine | `14-00_Gripper_A_assembly.SLDASM` |
-| [`20_gripper_b/`](20_gripper_b/) | Gripper-B, the next head. Its source files and most print files are in [`R210_redesign/`](20_gripper_b/R210_redesign/), with an older cassette and a magazine | designed, not on the machine | `20-00_Gripper_B_head_v01_assembly.step` |
+| [`14_gripper_a/`](14_gripper_a/) | Gripper-A, the first head | complete, taken off the machine | `14-00_Gripper_A_assembly.SLDASM` |
+| [`20_gripper_b/`](20_gripper_b/) | Gripper-B, the head on the machine. Its source files and most print files are in [`R210_redesign/`](20_gripper_b/R210_redesign/), with an older cassette and a magazine | on the machine, on its own collar | `20-00_Gripper_B_head_v01_assembly.step` |
 | [`06_filter_cartridge/`](06_filter_cartridge/) | filter cartridge, with the jigs to glue and assemble it | being printed and tested | its README |
 | [`07_mask/`](07_mask/) | stamping mask, and the stencil pattern in it | shape ready, waits for the real electrode designs | its README |
 | [`08_latch_test/`](08_latch_test/) | test masks and a test pile for magnetic latches | **parked**, not machine parts | do not print |
