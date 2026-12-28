@@ -150,6 +150,9 @@ def Has(name, *words):
     return any(w in name for w in words)
 
 
+LeverMost = 3.0  # mm3: more than this is not a pressed lever any more
+
+
 def IsSet(name):
     return name in ("carried set", "own set over it") or name.startswith("stored set")
 
@@ -162,7 +165,6 @@ Mates = {
 }
 # parts that pass each other nearer than 1.0 on purpose, each with its own least gap
 Close = {
-    ("nut yoke", "home switch"): (0.0, "it pushes the lever"),
     ("nut yoke", "drive top"): (0.0, "the lower hard stop"),
     ("elevator rail block", "elevator post cap"): (
         0.5,
@@ -173,7 +175,7 @@ Close = {
 
 
 def RuleTravel(a, b):
-    if (a, b) in Mates or (a, b) in Close:
+    if (a, b) in Mates or (a, b) in Close or (a, b) == ("nut yoke", "home switch"):  # section 6 has the switch
         return None
     return 2.0 if IsSet(a) or IsSet(b) else 1.0
 
@@ -217,14 +219,17 @@ def Sizes(rep):
     rep.Row("rail block (%.1f long) on the rail at the lower stop" % short, low - M.RailZ[0], 0.0)
     rep.Row("rail block on the rail at the upper stop", M.RailZ[1] - high, 0.0)
     rep.Row("screw's end over the nut at the upper stop", M.ScrewZ[1] - (M.ZHigh + M.NutLow + I.Get("NutLen")), 5.0)
-    end = 26.4 - I.Get("ShaftLen")
-    rep.Row("elevator motor's shaft past its pulley's set screw (at h 5.3)", 5.3 - 1.25 - end, 0.5)
-    rep.Row("elevator motor's shaft over the bench", end, 1.0)
+    end = M.MotorFace - I.Get("ShaftLen")
+    rep.Row("elevator motor's shaft, 1 too short: past its pulley's set screw", 5.3 - 1.25 - end - 1.0, 0.5)
+    rep.Row("elevator motor's shaft, 1 too long: over the tray's floor", end - 1.0 - 1.2, 0.1)
+    pocket, plan = M.DrivePocket(1.2, 10.0), M.DrivePlan(0.0, 10.0)
+    wall = min(f.distToShape(pocket)[0] for f in plan.Faces if f.BoundBox.ZLength > 5.0)
+    rep.Row("drive tray: thinnest wall between the belt's pocket and the outside", wall, 1.2)
     rep.Row("bushing on the rod at the upper stop", M.RodZ[1] - (M.ZHigh + M.BushZ[1]), 5.0)
 
 
 def Rest(rep):
-    rep("\n2. Overlaps at rest, mm3. Only the two pressed switch levers may overlap")
+    rep("\n2. Overlaps at rest, mm3. Only the pressed levers of the three switches may overlap")
     parts = M.Parts()
     poses = [("elevator home", M.ZHome, Home, True), ("handover", M.ZHand, Home, True)]
     poses += [("slot 1, lifted", M.ZUp(1), Full, True), ("lower stop", M.ZLow, Home, False)]
@@ -247,12 +252,27 @@ def Rest(rep):
             v = world[a][1].common(world[b][1]).Volume
             if v < 1e-3:
                 continue
-            if a == "fork right rail" and b.startswith("fork switch"):
+            lever = a == "fork right rail" and b.startswith("fork switch") or (a, b) == ("nut yoke", "home switch")
+            if lever and v < LeverMost:
                 rep("   %s: %s presses %s by %.2f mm3, as it must" % (title, a, b, v))
             else:
                 found += 1
                 rep.Zero("%s: %s and %s" % (title, a, b), v)
         rep.True_("%s: %d pairs with touching boxes, %d overlaps" % (title, total, found), found == 0)
+    # the stored sets: they rest on the combs and touch nothing else
+    rack = {n: p["shape"] for n, p in parts.items() if n.startswith(("cassette", "base", "far rod"))}
+    for k in (1, 8, M.Slots):
+        s = M.StoredSet(k)
+        for n, r in rack.items():
+            v = s.common(r).Volume if s.BoundBox.intersect(r.BoundBox) else 0.0
+            if n.startswith("cassette comb"):
+                rep.Zero("set in slot %d and %s" % (k, n), v)
+                rep.Row("   it rests on it", 0.05 - s.distToShape(r)[0], 0.0)
+            elif v > 1e-3 or s.distToShape(r)[0] < 1.0:
+                rep.Row("set in slot %d to %s" % (k, n), s.distToShape(r)[0], 1.0)
+    for side in ("left", "right"):
+        low = G.Moved(parts["cassette top tie"]["shape"], 0, 0, -0.1).common(parts["cassette comb " + side]["shape"])
+        rep.True_("the rack's top tie stands on the %s comb" % side, low.Volume > 1.0, "%.1f mm3 at 0.1" % low.Volume)
 
 
 def Travel(rep, lo, hi, part):
@@ -296,7 +316,7 @@ def Rack(rep, slots, part):
     one = Body(M.Set())
     gaps = Gaps(RuleRack)
     for k in slots:
-        ys = Heights(Full, Home, 4.0 if k in (1, M.Slots) else 17.0)
+        ys = Heights(Full, Home + 5.0, 4.0 if k in (1, M.Slots) else 17.0)
         for state, zf in (("empty", M.ZIn(k)), ("lifted", M.ZUp(k))):
             for sb in ys:
                 where = "slot %d %s, y %.1f" % (k, state, sb)
@@ -331,13 +351,15 @@ def RuleOwn(a, b):
 
 
 def Own(rep):
-    rep("\n5. Fork and carried set over their own deck, whole stroke and both hard stops")
+    rep(
+        "\n5. Fork and carried set over their own deck, from the front hard stop to 5 behind home, and the rear hard stop"
+    )
     world = Bodies()
     fork = {n: b for n, (g, b) in world.items() if g == "fork"}
     deck = {n: b for n, (g, b) in world.items() if g in ("elevator", "pinion")}
     gaps = Gaps(RuleOwn)
     one = Body(M.Set())
-    for sb in Heights(M.StopB, Home + 1.5, 2.5):
+    for sb in Heights(M.StopB, Home + 5.0, 2.5):
         for m, b in deck.items():
             for n, a in fork.items():
                 gaps.Try(n, a, (0, sb, 0), m, b, (0, 0, 0), "y %.1f" % sb)
@@ -362,14 +384,14 @@ def Own(rep):
             belt.Try("fork belt", deck["fork belt"], (0, 0, 0), m, b, (0, 0, 0), "")
     belt.Rows(rep, "deck")
     worst = {}
-    for sb in Heights(M.StopB, Home + 1.5, 9.0):
+    for sb in Heights(M.StopB, Home + 5.0, 9.0):
         for n in ("fork left rail", "fork right rail"):
             s = M.Place(parts[n], 0.0, sb)
             for m in ("deck", "pinion 1", "pinion 2") + tuple(k for k in parts if k.startswith("deck wire")):
                 v = s.common(M.Place(parts[m], 0.0, sb)).Volume
                 worst[(n, Plain(m))] = max(worst.get((n, Plain(m)), 0.0), v)
     for (n, m), v in worst.items():
-        rep.Zero("whole stroke: %s in %s" % (n, m), v)
+        rep.Zero("over that way: %s in %s" % (n, m), v)
     v = M.CarriedSet(0.0, 0.0).common(
         Part.makeCompound([parts["fork left rail"]["shape"], parts["fork right rail"]["shape"]])
     )
@@ -429,17 +451,67 @@ def Spans(sb, on):
     return [(float(sb[a]), float(sb[b - 1])) for a, b in zip(edge[::2], edge[1::2])]
 
 
+def HomePlaces(err=0.0):
+    """Heights of the fork at which the home switch closes on the way down and opens on the way up, and whether the tongue
+    still holds it at the lower hard stop. err is how much too far to the right the switch is set. The lever's nose lies
+    against the left side of the yoke, whose outline is cut from the model."""
+    yoke, r = M.Yoke(), M.NoseR
+    zs = np.arange(-56.0, -40.0, 0.05)
+    left = np.full(len(zs), 1e3)
+    for i, z in enumerate(zs):
+        hit = Part.makeLine(V(370.0, 185.0, z), V(420.0, 185.0, z)).common(yoke)
+        if hit.Length > 0:
+            left[i] = hit.BoundBox.XMin
+    ds = np.arange(-26, 27) * 0.05
+    bow = np.sqrt(np.maximum(0.0, r * r - ds * ds))
+
+    def Tip(zf):
+        """How far to the right the nose's tip can stand."""
+        at = np.interp(M.HomeNoseZ + ds - zf, zs, left)
+        return float(np.min(at - bow)) + r
+
+    point = M.TongX + M.SetZ + err  # the tip's place at which the switch operates; it lets go 0.45 farther out
+    way = np.arange(M.ZLow, M.ZHome + 6.0, 0.01)
+    tips = np.array([Tip(zf) for zf in way])
+    shut, open_ = np.flatnonzero(tips <= point), np.flatnonzero(tips >= point + 0.45)
+    return (
+        float(way[shut[-1]]),
+        float(way[open_[open_ > shut[-1]][0]]),
+        bool(shut[0] == 0 and len(shut) == shut[-1] + 1),
+    )
+
+
+def HomeSwitchTrack(rep):
+    for err in (0.0, 0.2, -0.2):
+        shut, open_, held = HomePlaces(err)
+        rep.True_(
+            "elevator's home switch set %+.1f: it closes on the way down at h %.2f and opens on the way up at %.2f"
+            % (err, shut, open_),
+            held and abs(shut - M.ZHome) < 0.3 and open_ < M.ZIn(1) - 0.5,
+            "closed down to the hard stop at %.2f" % M.ZLow,
+        )
+    case = Body(G.Box(M.HomeX - 1.5, M.HomeX + 5.0, 182.1, 187.9, M.HomeNoseZ - 2.5, M.HomeNoseZ + 10.2))
+    yoke, room = Body(M.Yoke()), 9.0
+    for zf in Heights(M.ZLow, M.ZHome + 40.0, 0.5):
+        room = min(room, Near(yoke, (0, 0, zf), case, (0, 0, 0), room))
+    rep.Row("the home switch's case to the yoke that passes it", room, 1.0)
+
+
 def SwitchPlaces():
     """The switches as drawn, for a move to the rear: what the motion page says."""
     at = Nose()
     sb, a = Closed(at, "A", 0.0, 1)
     _, b = Closed(at, "B", 0.0, 1)
     there = lambda on: next(s for s in Spans(sb, on) if s[0] <= Home <= s[1])
-    return dict(A=Spans(sb, a), B=Spans(sb, b), both=there(a & b), aOpen=there(a)[1], bOpen=there(b)[1])
+    home = HomePlaces()
+    _, into = Closed(at, "B", 0.0, -1)
+    out = dict(A=Spans(sb, a), B=Spans(sb, b), both=there(a & b), aOpen=there(a)[1], bOpen=there(b)[1])
+    out.update(bInto=next(s for s in Spans(sb, into) if s[0] <= Full <= s[1])[1], aBack=there(a)[0])
+    return dict(out, homeShut=home[0], homeOpen=home[1])
 
 
 def SwitchTrack(rep):
-    rep("\n6. The fork's two switches over the whole stroke: the lever's nose follows the channel under the right rail")
+    rep("\n6. The three switches. The noses of the fork's two follow the channel under the right rail")
     at = Nose()
     text = lambda spans: ", ".join("%.1f to %.1f" % s for s in spans) or "never"
     limit = Home + 5.0  # rack A is off: the fork never goes farther to the rear
@@ -457,6 +529,7 @@ def SwitchTrack(rep):
                 openB = [s for s in Spans(sb, b) if s[0] <= Home <= s[1]]
                 ok = ok and openA and openB and openA[0][1] < openB[0][1] - 0.2
             rep.True_("%s: both closed %s; at full depth only B" % (title, text(both)), bool(ok))
+    HomeSwitchTrack(rep)
     p = SwitchPlaces()
     rep("   as drawn, moving to the rear: A closed %s; B closed %s" % (text(p["A"]), text(p["B"])))
     rep(
@@ -485,6 +558,11 @@ def Sensor(rep):
                     hit += ray.common(s).Length
             shaded += hit > 0.05
         rep.True_("%s, empty: %d of %d rays blocked" % (title, shaded, len(rays)), shaded == 0)
+    deep = M.CarriedSet(Full, 0.0)
+    n = sum(ray.common(deep).Length > 0.05 for ray in rays)
+    rep.True_(
+        "fork at full depth with a set: %d of %d rays blocked, so there it always says free" % (n, len(rays)), n == 0
+    )
     for title, what in (("a bare mask", M.Mask()), ("a set", M.Set())):
         s = M.CarriedSet(Home, 0.0, what)
         cut = [ray.common(s).Length for ray in rays]
@@ -551,6 +629,28 @@ def HeadCheck(rep):
                     where = "ring face %.1f" % (ring + up)
                     gaps.Try(n, a, (M.Xc, Home, ring + up - down), m, b, Off[g](M.ZHand, Home), where)
         gaps.Rows(rep, "head, " + title)
+    # the ring gives way by up to 2.1: then the rest of the head hangs that much lower over the same mask
+    gaps = Gaps(Rule)
+    for n, a in head.items():
+        for m, (g, b) in world.items():
+            if not Has(n, "Ring", "Finger"):
+                gaps.Try(n, a, (M.Xc, Home, ring - 2.1), m, b, Off[g](M.ZHand, Home), "ring raised 2.1")
+    gaps.Rows(rep, "head, ring raised")
+    # the head lifts a set straight up from the fork
+    gaps, one = Gaps(lambda a, b: 2.0), Body(M.Set())
+    for up in Heights(0.0, 40.0, 2.0):
+        for m, (g, b) in world.items():
+            if g != "fork" or up > 9.0:
+                gaps.Try(
+                    "set on the head",
+                    one,
+                    (M.Xc, Home, M.ZHand + P["hT"] + up),
+                    m,
+                    b,
+                    Off[g](M.ZHand, Home),
+                    "%.0f up" % up,
+                )
+    gaps.Rows(rep, "the head takes a set")
     low = min(b.Min[2] for b in head.values())
     top = max(p["shape"].BoundBox.ZMax for p in M.Parts().values() if p["group"] == "fixed")
     rep.Row(
@@ -565,13 +665,19 @@ def Cables(rep):
     rep("\n9. The two moving cables, %.1f thick, bent at %.1f" % (I.Get("CableD"), (M.CableX[1] - M.CableX[0]) / 2))
     rep.Row("bend radius of the loop", (M.CableX[1] - M.CableX[0]) / 2, I.Get("CableR"))
     world = Bodies()
-    gaps = Gaps(lambda a, b: None if b in ("deck", "cable clamp") else 1.0)
+    gaps = Gaps(lambda a, b: None if b == "cable clamp" else 1.0)
     low = 999.0
     for zf in Heights(M.ZLow, M.ZHigh, 16.0):
         low = min(low, M.LoopPath(zf)[0] - M.LoopPath(zf)[2] - I.Get("CableD") / 2)
         for k in (0, 1):
-            loop = Body(M.Loop(zf, k))
+            loop, top = Body(M.Loop(zf, k)), M.LoopPath(zf)[1]
+            free = Body(
+                M.Loop(zf, k).cut(G.Box(0, M.CableX[0] + 9, 0, 500, top - 8.0, 999))
+            )  # below its tie on the deck
             for m, (g, b) in world.items():
+                if m == "deck":
+                    gaps.Try("moving cable", free, (0, 0, 0), m, b, Off[g](zf, Home), "h %.1f" % zf)
+                    continue
                 gaps.Try("moving cable", loop, (0, 0, 0), m, b, Off[g](zf, Home), "h %.1f" % zf)
     gaps.Rows(rep, "loop")
     rep.Row("lowest point of the loop over the bench", low, 1.0)
@@ -583,6 +689,51 @@ def Cables(rep):
 Lid = (177.0, 418.0, 277.0, 519.0, 284.0, 337.0)
 RightEdge = 697.0
 RearLine = 330.0
+
+
+def LiftOut(rep):
+    """The loaded rack goes straight up and out, its two hold-down screws removed, with the deck at the handover."""
+    world, down = Bodies(), ("cassette pin", "cassette seat", "cassette stub")
+    out = {n: b for n, (g, b) in world.items() if n.startswith("cassette") and not n.startswith(down)}
+    out.update({"stored set %d" % k: Body(M.StoredSet(k)) for k in range(1, M.Slots + 1)})
+    rest = {n: (b, Off[g](M.ZHand, Home)) for n, (g, b) in world.items() if n not in out}
+    rest.update({n: (Body(G.Box(*b)), (0, 0, 0)) for n, b in M.Gantry.items()})
+    gaps = Gaps(lambda a, b: None if a == "cassette foot" and b.startswith(down) else 1.0)
+    for up in [0.0, 1.0, 2.0] + Heights(3.0, 360.0, 3.0):
+        for a, s in out.items():
+            for b, (t, at) in rest.items():
+                gaps.Try(a, s, (0, 0, up), b, t, at, "%.0f up" % up)
+    gaps.Rows(rep, "the rack lifts out")
+    parts, most = M.Parts(), 0.0
+    for up in Heights(0.0, 12.0, 1.0):
+        foot = G.Moved(parts["cassette foot"]["shape"], 0, 0, up)
+        most = max([most] + [foot.common(p["shape"]).Volume for n, p in parts.items() if n.startswith(down)])
+    rep.Zero("the rack's foot leaves its pins, seat and stubs without a catch", most)
+
+
+def BehindHome(rep):
+    """A broken wire can send the homing fork on to its rear hard stop: nothing may stand in that way, at any height."""
+    world = Bodies()
+    fork = {n: b for n, (g, b) in world.items() if g == "fork"}
+    fork["carried set"] = Body(M.CarriedSet(0.0, 0.0))
+    for place, dx in M.Places.items():
+        still = {n: b for n, (g, b) in world.items() if g == "fixed"}
+        still.update({n: Body(G.Box(*b).translated(V(-dx, 0, 0))) for n, b in M.Gantry.items()})
+        if dx:
+            still["parked lid"] = Body(G.Box(*Lid).translated(V(-dx, 0, 0)))
+        gaps = Gaps(lambda a, b: 2.0 if a == "carried set" else 1.0)
+        for zf in Heights(M.ZLow, M.ZHigh, 4.0):
+            for sb in Heights(Home, M.StopRear, 8.0):
+                for a, s in fork.items():
+                    for b, t in still.items():
+                        gaps.Try(a, s, (0, sb, zf), b, t, (0, 0, 0), "h %.0f, y %.0f" % (zf, sb))
+        gaps.Rows(rep, "%s place, fork behind home" % place)
+
+
+def Ways(rep):
+    rep("\n10b. The rack straight up and out, and the fork behind home")
+    LiftOut(rep)
+    BehindHome(rep)
 
 
 def PlacesCheck(rep):
@@ -744,7 +895,7 @@ def ScrewsDeck(rep):
     one, gaps = Body(M.Set()), Gaps(Rule)
     fork = [(m, b) for m, (g, b) in world.items() if g == "fork"]
     deck = [(m, b) for m, (g, b) in world.items() if g in ("elevator", "pinion")]
-    for sb in Heights(M.StopB, Home + 1.5, 4.0):
+    for sb in Heights(M.StopB, Home + 5.0, 4.0):
         where = "y %.1f" % sb
         for n, b in mine["elevator"]:
             for m, a in fork:
@@ -784,6 +935,7 @@ Sections = {
     "head": HeadCheck,
     "cables": Cables,
     "places": PlacesCheck,
+    "ways": Ways,
     "chain": Chain,
     "control": Control,
     "screws": ScrewCheck,

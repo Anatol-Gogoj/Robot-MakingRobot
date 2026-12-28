@@ -164,9 +164,10 @@ LB, FT = P["laneBot"], -16.2  # underside of the deck, top of its floor
 Mot = (6.22, 200.5)  # fork motor; it slides 4.0 to each side for the belt's tension
 ShaftTop = 0.2
 ShimT = Get("ShaftLen") - (ShaftTop - LB)  # so that the shaft ends 1.0 under the link bars
+ShimT = ShimT if ShimT > 0.4 else 0.0  # the 20 long shaft of the data sheet needs no shim: it ends at -0.2
 BlockY, BlockZ, BlockHoles = (145.3, 172.3), (-47.7, -2.3), (148.8, 168.8)  # rail block of the elevator
 FlatY = ((141.0, 144.2), (258.8, 262.0))  # two aluminum flats 1/8 x 5/8 on edge stiffen the deck
-FlatX, FlatZ, FlatHoles = (-53.0, 61.5), (-16.9, -1.0), (-28.0, 22.0, 39.0)
+FlatX, FlatZ, FlatHoles = (-53.0, 61.5), (-16.9, -1.0), (-28.0, 16.0, 32.0)
 KneeHoles, KneeNutZ = (
     (58.52, 155.5),
     (58.52, 162.5),
@@ -222,6 +223,8 @@ def Deck():
         s = s.cut(Flat(k, 0.2))
         for x in FlatHoles:
             s = s.cut(CylY(1.7, FlatY[k][0] - 6, FlatY[k][1] + 6, x, -9.0))
+    for x in FlatHoles:  # the front rib passes the stored sets, so its three screws are sunk
+        s = s.cut(Part.makeCone(3.2, 1.7, 1.5, V(x, 137.0, -9.0), V(0, 1, 0)))
     # a hex key's way to the set screw of the motor's pulley
     s = s.cut(Box(Mot[0] - 4.0, Mot[0] + 4.0, 136, 142, -14.5, -7.2))
     for y in PinY:
@@ -386,6 +389,7 @@ def Beam(r=1.0):
 # ---------------------------------------------------------------- under the deck: yoke with nut, bushing housing
 ScrewXY, RodXY = (399.6, 177.5), (251.18, 151.5)
 TongZ = (-50.2, -46.2)  # the yoke's tongue: the nut hangs under it, and it lands on the lower hard stop
+TongX = 386.0  # its left side presses the home switch
 NutTop, NutLow = TongZ[0], TongZ[0] - Get("NutFlangeT")
 NutScrews = tuple(
     (ScrewXY[0] + Get("NutCircle") / 2 * c, ScrewXY[1] + Get("NutCircle") / 2 * s) for c, s in ((0, 1), (-1, 0), (1, 0))
@@ -396,7 +400,7 @@ def Yoke():
     """An upright plate on the rail block's lower holes, a flange up against the deck, and the tongue for the nut."""
     x0, x1 = 393.5, 398.0
     s = Box(x0, x1, 145.3, 190.0, TongZ[0], LB).cut(Box(390, 400, 172.8, 195, TongZ[1] + 14.0, 0))
-    s = s.fuse(Box(386.0, x1, 158.0, 190.0, *TongZ))
+    s = s.fuse(Box(TongX, x1, 158.0, 190.0, *TongZ))
     s = s.fuse(Cyl(11.0, *ScrewXY, *TongZ).cut(Box(380, 420, 160, 172.9, -90, 0)))
     for y in BlockHoles:
         s = s.cut(CylX(1.7, 380, 400, y, -35.0))
@@ -511,13 +515,18 @@ def PostFoot():
     return s.removeSplitter()
 
 
+CapT = 9.0
+
+
 def PostCap():
     """Closes the post and is the upper hard stop: the deck's boss meets its lip. The lip is short, because a set that
-    leaves slot 16 passes in front of it."""
+    leaves slot 16 passes in front of it. The motor can push about 150 N (0.13 Nm on Tr8x2, efficiency 0.36). At CapT 9
+    that bends the cap at its screw with about 30 MPa."""
     z = PostTop
-    s = Box(395.6, 431.0, 148.8, 168.8, z, z + 3.0).cut(Box(397.4, 411.0, 140, 180, z - 8, z + 1.4))
-    s = s.cut(Box(412.0, 440.0, 148.0, 152.0, z - 1.0, z + 7.0))  # a wire of the deck passes here
-    return s.cut(Cyl(2.6, 421.0, 158.8, z - 8, z + 9)).cut(Cone(2.6, 5.0, 421.0, 158.8, z + 0.6, z + 3.01))
+    s = Box(395.6, 431.0, 148.8, 168.8, z, z + CapT).cut(Box(397.4, 411.0, 140, 180, z - 8, z + 1.4))
+    s = s.cut(Box(412.0, 440.0, 148.0, 152.0, z - 1.0, z + CapT + 1))  # a wire of the deck passes here
+    s = s.cut(Cyl(2.6, 421.0, 158.8, z - 8, z + CapT + 1))
+    return s.cut(Cone(2.6, 5.0, 421.0, 158.8, z + CapT - 2.4, z + CapT + 0.01))
 
 
 # ---- far rod: it guides the deck's left side
@@ -535,10 +544,13 @@ def RodFoot():
 
 
 def RodTie():
-    """Holds the rod's upper end: a blind hole for the rod, two screws into the gantry's front middle bar."""
+    """Holds the rod's upper end: a blind hole for the rod, two screws into the gantry's front middle bar. Its arm is
+    narrow beside the rack, whose bars reach X 253.19, so that the rack lifts straight out past it."""
     x, y = RodXY
     z = Get("GantryMidTop")
-    s = Box(240.98, 255.18, -19.0, y, z, z + TieT).fuse(Cyl(8.0, x, y, z, z + TieT))
+    arm = [(240.98, -19.0), (251.9, -19.0), (251.9, 44.0), (255.18, 47.28), (255.18, y), (240.98, y)]
+    face = Part.Face(Part.makePolygon([V(a, b, z) for a, b in arm + arm[:1]]))
+    s = face.extrude(V(0, 0, TieT)).fuse(Cyl(8.0, x, y, z, z + TieT))
     s = s.fuse(Box(240.98, 320.0, -19.0, -1.0, z, z + TieT)).cut(Cyl(4.1, x, y, z - 1, RodZ[1] + 0.4))
     for a, b in TieHoles:
         s = s.cut(Cyl(2.2, a, b, z - 1, z + 9))
@@ -552,8 +564,8 @@ PulZ, PulBeltZ = (1.6, 9.8), (2.3, 8.3)
 TrayBolts = ((362.0, 156.0), (362.0, 200.0), (413.3, 204.8), (439.5, 216.4))
 LipHoles = ((357.0, 138.8), (357.0, 235.0))
 ScrewZ = (2.0, 302.0)
-MotorSeat = 20.9  # the washers of the motor's screws, in the drive top
-HomeUp = 5.8  # the home switch stands this much higher than a fin under the tongue would need
+MotorFace = 2.4 + Get("ShaftLen")  # so the shaft reaches past the set screw of its pulley, for any shaft
+MotorSeat = MotorFace - 5.5  # the washers of the motor's screws, in the drive top
 
 
 def Along():
@@ -583,8 +595,13 @@ def DrivePlan(z0, z1):
     return s.cut(Box(410.8, 500, 140, 169.0, -1, 50))
 
 
+def DrivePocket(z0, z1):
+    """Room for the belt and both pulleys. It is narrow between them, because the wall is thin beside the elevator post."""
+    return Stadium(11.2, z0, z1).fuse(Cyl(12.8, *ScrewXY, z0, z1)).fuse(SlotAlong(*MotorXY, 12.8, z0, z1))
+
+
 def DriveTray():
-    s = DrivePlan(0.0, 10.0).cut(Stadium(13.2, 1.2, 11.0, 3.0))
+    s = DrivePlan(0.0, 10.0).cut(DrivePocket(1.2, 11.0))
     for x, y in TrayBolts:
         s = s.cut(Cyl(2.2, x, y, -1, 11)).cut(Cyl(4.1, x, y, -1, 4.4))
     return s.removeSplitter()
@@ -593,7 +610,7 @@ def DriveTray():
 def DriveTop():
     """Bearing plate and motor mount in one, with the lower hard stop and two saddles over the base's cross members."""
     mx, my = MotorXY
-    s = DrivePlan(10.0, 16.3).fuse(Box(mx - 21.5, mx + 21.5, my - 21.5, my + 21.5, 10.0, 26.4))
+    s = DrivePlan(10.0, 16.3).fuse(Box(mx - 21.5, mx + 21.5, my - 21.5, my + 21.5, 10.0, MotorFace))
     for x, y in TrayBolts[:3]:
         s = s.fuse(Cyl(5.8, x, y, 10.0, 18.6))
     # a saddle ends in a foot beyond its member, so its underside prints as a bridge
@@ -613,18 +630,29 @@ def DriveTop():
     return s.cut(Cyl(1.25, *HomeHole, 9, 20)).removeSplitter()
 
 
+def BeltGrooves(teeth, z0, z1):
+    """Grooves of a printed GT2 pulley, 0.8 deep and 1.3 wide, with a wider mouth: a belt's tooth is 0.75 high, about 1.1
+    wide, and wider where it meets the belt. 0.1 a side is for the print."""
+    r = teeth / math.pi - 0.254 - 0.15
+    mouth = PolyXY([(r, -0.65), (r + 0.25, -0.88), (r + 0.25, 0.88), (r, 0.65)], z0, z1)
+    one, out = Cyl(0.65, r, 0, z0, z1).fuse(mouth), []
+    for i in range(teeth):
+        s = one.copy()
+        s.rotate(V(0, 0, 0), V(0, 0, 1), 360.0 * i / teeth)
+        out.append(s)
+    return Part.makeCompound(out)
+
+
 def Pulley(bore):
     """A 30 tooth GT2 pulley, axis at 0, 0. bore 'motor': round, with a set screw through a groove of the teeth.
     bore 'screw': a flat in the bore, for the flat that is filed on the end of the elevator's screw."""
     ro = PulT * 2 / math.pi / 2 - 0.254
     z0, z1 = PulZ
     s = Cyl(10.7, 0, 0, z0, PulBeltZ[0]).fuse(Cyl(ro, 0, 0, z0, z1 - 0.4))
-    grooves = []
-    for i in range(PulT):
-        a = 2 * math.pi * i / PulT
-        grooves.append(Cyl(0.58, (ro - 0.2) * math.cos(a), (ro - 0.2) * math.sin(a), PulBeltZ[0], PulBeltZ[1] + 0.3))
     # the upper flange is a cone, so it prints without supports; a small hub over it meets only the bearing's inner ring
-    s = s.cut(Part.makeCompound(grooves)).fuse(Cone(ro, 10.2, 0, 0, PulBeltZ[1] + 0.2, PulBeltZ[1] + 1.1))
+    s = s.cut(BeltGrooves(PulT, PulBeltZ[0], PulBeltZ[1] + 0.3)).fuse(
+        Cone(ro, 10.2, 0, 0, PulBeltZ[1] + 0.2, PulBeltZ[1] + 1.1)
+    )
     s = s.fuse(Cyl(5.6, 0, 0, z1 - 0.5, z1))
     if bore == "motor":
         return s.cut(Cyl(2.55, 0, 0, 0, 20)).cut(CylX(1.25, 0, 12, 0, 5.3)).removeSplitter()
@@ -635,21 +663,32 @@ def Pulley(bore):
 HomeHole = (375.0, 195.5)
 
 
-HomeSwitchHoles = (19.8 + HomeUp, 26.3 + HomeUp)
+# The home switch is a D2F-01FL3 like the fork's two, on its side: its lever points to the right and its hinge is on top.
+# The left side of the yoke's tongue comes down past the lever and presses it, so an overrun cannot hurt it. The switch is
+# set so that its operating point lies SetZ to the right of the tongue's side. It then closes as the tongue's lower edge
+# meets the round of the lever's nose, and that is at the elevator's home.
+NoseR = 1.3  # D2F data sheet
+HomeX = TongX + SetZ - 8.5  # its hole axis
+HomeNoseZ = ZHome + TongZ[0] - math.sqrt(NoseR**2 - (NoseR - SetZ) ** 2)
+HomeSwitchHoles = tuple(HomeNoseZ + z for z in SwitchHoles)
+HomeSlot = 1.5  # the bracket's slots let the switch move this much to each side
 
 
 def HomeSwitch():
-    """D2F-01FL. The side of the yoke's tongue pushes its lever sideways, so an overrun cannot hurt it."""
-    s = Box(378.2, 384.7, 182.1, 187.9, 16.5 + HomeUp, 29.3 + HomeUp)
-    for z in HomeSwitchHoles:
-        s = s.cut(CylY(1.05, 180, 190, 380.6, z))
-    return s.fuse(Box(384.7, 385.9, 183.5, 186.5, 18.0 + HomeUp, 28.5 + HomeUp)).removeSplitter()
+    x, z, y0, y1 = HomeX, HomeNoseZ, 182.1, 187.9
+    s = Box(x - 1.5, x + 5.0, y0, y1, z - 2.5, z + 10.2).fuse(Box(x - 3.9, x - 1.4, 184.5, 185.5, z - 1.5, z + 9.2))
+    s = s.fuse(CylY(NoseR, 183.5, 186.5, TongX + SetZ - NoseR, z)).fuse(Box(x + 4.9, x + 5.6, 183.5, 186.5, z, z + 9.0))
+    s = s.fuse(Box(x + 5.0, TongX + SetZ - 1.4, 183.5, 186.5, z - 0.8, z + 0.8))
+    for h in HomeSwitchHoles:
+        s = s.cut(CylY(1.05, 180, 190, x, h))
+    return s.removeSplitter()
 
 
 def HomeBracket():
-    s = Box(374.0, 384.9, 188.1, 191.1, 16.3, 30.0 + HomeUp).fuse(Box(369.0, 384.9, 188.1, 200.0, 16.3, 19.3))
-    for z in (19.8, 26.3):
-        s = s.cut(CylY(1.1, 187, 192, 380.6, z + HomeUp))
+    x0, x1 = HomeX - 5.2, HomeX + 4.6
+    s = Box(x0, x1, 188.1, 191.1, 16.3, HomeSwitchHoles[1] + 3.2).fuse(Box(369.0, x1, 188.1, 200.0, 16.3, 19.3))
+    for z in HomeSwitchHoles:
+        s = s.cut(Box(HomeX - HomeSlot - 1.1, HomeX + HomeSlot + 1.1, 187, 192, z - 1.1, z + 1.1))
     return s.cut(Cyl(1.7, *HomeHole, 10, 30)).removeSplitter()
 
 
@@ -657,7 +696,10 @@ def HomeBracket():
 CombTop = (Slots - 1) * Pitch + 14.0  # over the lowest rest
 HangV = 119.0  # the comb hangs on a screw at mid height, so its growth splits up and down
 BarX = dict(L=(B.CombX["L"][0] - B.BarT, B.CombX["L"][0]), R=(B.CombX["R"][1], B.CombX["R"][1] + B.BarT))
-BarZ, TieZ = (62.0, Z0 + HangV + 10.0), (336.6, 342.8)
+BarZ = (64.0, Z0 + HangV + 10.0)
+TieZ = (Z0 + CombTop - 3.6, Z0 + CombTop + 2.6)  # it stands on the combs, 3.6 over them
+TabU, TabZ, ShoulderZ = (3.2, 12.0), B.FootZ + Get("Sheet"), B.FootTopIn + 1.0  # the comb's lower end, in the foot
+BarScrewY = (20.0, 34.0)
 HangY = B.Y0 + 13.0
 FootScrews = ((307.25, 60.0), (345.75, 60.0))  # they hold the cassette down until it gets its draw latch
 SeatScrews = ((326.5, 57.0), (326.5, 109.0))
@@ -665,11 +707,14 @@ SeatT = 6.0
 
 
 def CombPoints():
-    """The comb's outline (u, v) with its spine lengthened into the foot and the top tie."""
+    """The comb's outline (u, v) with its spine lengthened into the top tie, and a tab at its lower end for the foot. The
+    tab ends one sheet's thickness over the plane of the foot's pads: a strip of the same sheet under it sets the height.
+    """
     q = G.CombOutline(Slots)
-    q[0], q[1] = (q[0][0], B.Bot), (q[1][0], B.Bot)
     q[-2], q[-1] = (q[-2][0], CombTop), (q[-1][0], CombTop)
-    return q
+    (a, b), v0, v1 = TabU, TabZ - Z0, ShoulderZ - Z0
+    foot = [(q[0][0], v1), (a - 0.8, v1), (a, v1 - 0.8), (a, v0), (b, v0), (b, v1 - 0.8), (b + 0.8, v1), (q[1][0], v1)]
+    return foot + q[2:]
 
 
 def Comb(side):
@@ -680,9 +725,11 @@ def Comb(side):
 
 
 def Bar(side):
+    """An aluminum flat. Two screws below keep it upright. The hole for the comb is 1.2 too wide, so that the comb's height
+    can be set."""
     s = Box(*BarX[side], B.Y0, B.Y0 + B.BarW, *BarZ)
-    for y, z in ((HangY, Z0 + HangV), (34.0, 69.0)):
-        s = s.cut(CylX(2.1, BarX[side][0] - 1, BarX[side][1] + 1, y, z))
+    for y, z, r in [(HangY, Z0 + HangV, 2.6)] + [(y, 69.0, 2.1) for y in BarScrewY]:
+        s = s.cut(CylX(r, BarX[side][0] - 1, BarX[side][1] + 1, y, z))
     return s
 
 
@@ -692,8 +739,14 @@ def CassetteFoot():
     # the pockets of combs and bars go right through: a floor there would hang in the air when the foot is printed
     for x0, x1 in ((B.CombX["L"][0] - 9.0, B.CombX["L"][0]), (B.CombX["R"][1], B.CombX["R"][1] + 9.0)):
         s = s.cut(Box(x0, x1, B.Y0 - 1, B.Y0 + B.BarW + 0.2, 55.0, B.BarFloor + 1.0))
-    for c0, c1 in B.CombX.values():
-        s = s.cut(Box(c0 - 0.15, c1 + 0.15, B.Y0 - 1, B.Y0 + 26.3, 55.0, Z0 + B.Bot))
+    # step 2's slot for the comb is open in front; here it is closed again but for the comb's tab, and goes right through
+    ya, yb = B.Y0 + TabU[0] - 0.15, B.Y0 + TabU[1] + 0.15
+    for side, (c0, c1) in B.CombX.items():
+        a, b = (c0, c1 + 0.3) if side == "L" else (c0 - 0.3, c1)
+        s = s.fuse(Box(a, b, B.Y0, 42.0, B.FootZ + 1.0, B.FootTopIn))
+        s = s.cut(Box(c0 - 0.15, c1 + 0.15, ya, yb, 55.0, B.FootTopIn + 1))
+        for y in BarScrewY:
+            s = s.cut(CylX(P["insD"] / 2, *((c0 - 1, c0 + 7.0) if side == "L" else (c1 - 7.0, c1 + 1)), y, 69.0))
     for x, y in FootScrews:
         s = s.cut(Cyl(2.2, x, y, 50, 90)).cut(Cyl(4.1, x, y, B.FootTopIn - 5.0, 90))
     for z in (59.46, 70.58):  # pilot holes of the latch's base
@@ -719,9 +772,10 @@ def CassetteSeat():
 
 
 def TopTie():
+    """It stands on the upper ends of both combs and keeps them apart."""
     s = Box(BarX["L"][0], BarX["R"][1], B.Y0, 30.0, *TieZ)
     for c0, c1 in B.CombX.values():
-        s = s.cut(Box(c0 - 0.15, c1 + 0.15, B.Y0 - 1, B.Y0 + 26.3, TieZ[0] - 1, Z0 + CombTop + 1.6))
+        s = s.cut(Box(c0 - 0.15, c1 + 0.15, B.Y0 - 1, B.Y0 + 26.3, TieZ[0] - 1, Z0 + CombTop))
     return s
 
 
@@ -884,8 +938,9 @@ def ForkBelt():
 
 def ElevatorMotor():
     x, y = MotorXY
-    s = Box(x - 21.15, x + 21.15, y - 21.15, y + 21.15, 26.4, 47.9).fuse(Cyl(11.0, x, y, 24.4, 26.4))
-    return s.fuse(Cyl(2.5, x, y, 26.4 - Get("ShaftLen"), 26.4)).removeSplitter()
+    z = MotorFace
+    s = Box(x - 21.15, x + 21.15, y - 21.15, y + 21.15, z, z + 21.5).fuse(Cyl(11.0, x, y, z - 2.0, z))
+    return s.fuse(Cyl(2.5, x, y, z - Get("ShaftLen"), z)).removeSplitter()
 
 
 RailHoles = [RailZ[0] + (RailZ[1] - RailZ[0] - 275.0) / 2 + 25.0 * i for i in range(12)]
@@ -940,13 +995,15 @@ def Parts():
         Add("fork switch " + n, Moved(ForkSwitch(n), Xc), "elevator", Cat)
         Add("switch bracket " + n, Moved(SwitchBracket(n), Xc), "elevator", Pla)
     pinion = G.Pinion().cut(Cyl(0.7, 8.0, 0.0, -20, P["hubZ"] + 1.0))
+    pinion = pinion.cut(BeltGrooves(P["pulN"], P["beltZ"][0] + 1.05, P["beltZ"][1])).removeSplitter()
     for k, y in enumerate(PinY):
         Add("pinion %d" % (k + 1), pinion, "pinion", Pla, y=y)
         rings = G.Bearings(y)
         Add("pinion %d bearings" % (k + 1), Moved(rings[0].fuse(rings[1]), Xc), "elevator", Cat)
         Add("pinion %d screw" % (k + 1), Moved(PinionScrew(y), Xc), "elevator", Cat)
     Add("fork motor", Moved(ForkMotor(), Xc), "elevator", Cat)
-    Add("fork motor shim", Moved(ForkMotorShim(), Xc), "elevator", Pla)
+    if ShimT:
+        Add("fork motor shim", Moved(ForkMotorShim(), Xc), "elevator", Pla)
     Add("fork motor pulley", Moved(ForkPulley(), Xc), "elevator", Cat)
     Add("fork belt", Moved(ForkBelt(), Xc), "elevator", Cat)
     Add("mask sensor emitter", Moved(EmitterBlock(), Xc), "elevator", Cat)
@@ -980,7 +1037,7 @@ def Parts():
     Add("home switch", HomeSwitch(), F, Cat)
     Add("home switch bracket", HomeBracket(), F, Pla)
     Add("elevator post foot", PostFoot(), F, Pet)
-    Add("elevator post cap", PostCap(), F, Pla)
+    Add("elevator post cap", PostCap(), F, Pet)
     Add("far rod", Cyl(4, *RodXY, *RodZ), F, Cut)
     Add("far rod foot", RodFoot(), F, Pla)
     Add("far rod top tie", RodTie(), F, Pla)

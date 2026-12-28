@@ -94,10 +94,11 @@ def Tower():
 def Views():
     rows = Tower()
     names = [r[0] for r in rows]
+    rows += [("clear " + n, s, color, 70) for n, s, color, _ in rows if n == "drive tray"]  # to see the belt from below
     group = {n: p["group"] for n, p in M.Parts().items()}
 
     def Pick(test):
-        return [n for n in names if test(n)]
+        return [r[0] for r in rows if test(r[0])]
 
     def Stored(n):
         return n.startswith("stored ")
@@ -110,7 +111,7 @@ def Views():
 
     def Drive(n):
         words = ("drive t", "elevator motor", "elevator screw", "elevator belt", "screw bearing", "elevator post foot")
-        return n.startswith(words + ("home switch", "base ", "bracket ", "thrust"))
+        return n.startswith(words + ("home switch", "thrust", "clear drive tray")) and n != "drive tray"
 
     def Rack(n):
         return n.startswith(("cassette ", "stored ", "base cassette"))
@@ -137,8 +138,8 @@ def Views():
         (
             "drive_from_below",
             (0.5, -0.9, -1.0),
-            (408, 178, 38),
-            190,
+            (400, 190, 45),
+            200,
             Pick(Drive),
         ),
         ("rack_B", (-0.75, -1.0, 0.35), (326, 70, 176), 430, Pick(Rack)),
@@ -165,8 +166,9 @@ def Views():
 def PrintedParts():
     """One of each print file, in its print pose, in rows."""
     files = sorted(glob.glob(os.path.join(G.PartsDir, "19-??_X1P_s3_*.step")))
-    if len(files) != 28:
-        raise RuntimeError("%d step 3 print files in %s, 28 expected" % (len(files), G.PartsDir))
+    want = 27 + (M.ShimT > 0)  # the shim under the fork's motor only has a file when a long shaft needs it
+    if len(files) != want:
+        raise RuntimeError("%d step 3 print files in %s, %d expected" % (len(files), G.PartsDir, want))
     parts, x, y, row = [], 0.0, 0.0, 0.0
     for path in files:
         s = Part.Shape()

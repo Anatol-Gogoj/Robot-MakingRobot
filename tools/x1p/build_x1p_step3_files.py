@@ -39,12 +39,13 @@ LaserFile = "19-45_X1P_s3_combs_scale_bar_acrylic_0.125in_v01_1pcs_laser"
 def Prints():
     """(number, name, part of the model, material, count, group, turn into the print pose, how to print it)"""
     flat = "flat"
-    return [
+    shim = [(47, "fork_motor_shim", "fork motor shim", "PLA", 1, "D", (), flat)]  # only for a shaft over 20.8
+    rows = [
         (21, "drive_tray", "drive tray", "PLA", 1, "A", (), "as modeled, the pocket for the belt open at the top"),
         (22, "elevator_motor_pulley_30T", "elevator motor pulley", "PLA", 1, "A", (), "wide flange on the bed"),
         (23, "elevator_screw_pulley_30T", "elevator screw pulley", "PLA", 1, "A", (), "wide flange on the bed"),
         (24, "elevator_post_foot", "elevator post foot", "PET-CF", 1, "A", (), "as installed"),
-        (25, "elevator_post_cap", "elevator post cap", "PLA", 1, "A", FlipX, "upside down, the countersink on the bed"),
+        (25, "elevator_post_cap", "elevator post cap", "PET-CF", 1, "A", FlipX, "upside down, its flat top on the bed"),
         (26, "far_rod_foot", "far rod foot", "PLA", 1, "A", (), "as installed, the rod's hole on top"),
         (27, "home_switch_bracket", "home switch bracket", "PLA", 1, "A", (), "as installed"),
         (28, "cassette_B_top_tie", "cassette top tie", "PLA", 1, "A", FlipX, "upside down, the combs' pockets on top"),
@@ -72,7 +73,6 @@ def Prints():
         (41, "switch_bracket_A", "switch bracket A", "PLA", 1, "C", (), "as installed"),
         (42, "switch_bracket_B", "switch bracket B", "PLA", 1, "C", (), "as installed"),
         (46, "nut_yoke", "nut yoke", "PET-CF", 1, "D", (), "as installed, its tongue on the bed"),
-        (47, "fork_motor_shim", "fork motor shim", "PLA", 1, "D", (), flat),
         (48, "mask_sensor_emitter_holder", "emitter holder", "PLA", 1, "D", (), "as installed"),
         (
             49,
@@ -87,6 +87,7 @@ def Prints():
         (50, "cable_clamp", "cable clamp", "PLA", 1, "D", (), "as installed"),
         (51, "socket_holder", "socket holder", "PLA", 1, "D", (), "standing, as installed"),
     ]
+    return rows + (shim if M.ShimT else [])
 
 
 # one layer closes a hole that starts in a bridge; the screw or a drill opens it. Hole x, y, radius, height of the layer
@@ -313,6 +314,10 @@ def LaserSheet(rep):
     bar = [(0, 0), (150, 0), (150, 10), (10, 10), (10, 100), (0, 100)]
     x0 = max(a for _, pts, _ in todo for a, _ in pts) + 8.0
     todo.append(("scale bar", [(a + x0, b + 6.0) for a, b in bar], []))
+    # one strip goes under each comb's tab while its height is set; both stay with the tools
+    strip = [(0, 0), (30, 0), (30, 8), (0, 8)]
+    for i in range(2):
+        todo.append(("strip %d" % (i + 1), [(a + x0, b + 114.0 + 16.0 * i) for a, b in strip], []))
     polys, circles, boxes = [], [], []
     for name, pts, holes in todo:
         ring = [V(a, b, 0) for a, b in Dedup(pts)]
@@ -388,9 +393,13 @@ def StockList(rep):
     for n in ("elevator post", "cable post"):
         Add("2020 extrusion, 6 slot, %.1f long: %s" % (parts[n]["shape"].BoundBox.ZLength, n))
     for s in ("left", "right"):
-        Add("2020 extrusion, 6 slot, 20.0 long: the stubs in the cassette's foot, hole 5.0 for a pin")
+        b = parts["cassette stub " + s]["shape"].BoundBox
+        Add("2020 extrusion, 6 slot, %.1f long: the stubs under the cassette's foot, hole 5.0 for a pin" % b.ZLength)
         b = parts["cassette bar " + s]["shape"].BoundBox
-        Add("aluminum flat %.1f x %.1f, %.1f long, two holes 4.2: cassette bar" % (b.XLength, b.YLength, b.ZLength))
+        Add(
+            "aluminum flat %.1f x %.1f, %.1f long, two holes 4.2 and one 5.2: cassette bar"
+            % (b.XLength, b.YLength, b.ZLength)
+        )
     for k in (1, 2):
         b = parts["deck flat %d" % k]["shape"].BoundBox
         Add("aluminum flat %.1f x %.1f, %.1f long, three holes 3.4: deck" % (b.YLength, b.ZLength, b.XLength))
@@ -404,12 +413,13 @@ def StockList(rep):
     NutList(rep)
     rep("\nBought parts:")
     for n, what in (
-        (2, "NEMA 17 motor, 42 x 42 x 20, 5 mm shaft with a flat: elevator, fork"),
+        (2, "NEMA 17 motor, 42 x 42 x 20, 5 mm shaft with a flat, %.0f long: elevator, fork" % I.Get("ShaftLen")),
         (1, "GT2 pulley 16 teeth, bore 5, for a 6 mm belt: fork motor"),
         (1, "GT2 belt, closed loop, 280 long, 6 wide: fork"),
         (1, "GT2 belt, closed loop, 158 long, 6 wide: elevator"),
         (4, "bearing 624ZZ: two in each pinion"),
         (1, "bearing F608, 8 x 22 x 7 with a flange: elevator screw"),
+        (1, "washer M4: under the elevator screw's pulley, on top of the washers below"),
         (1, "nut Tr8x2 with a flange, one start"),
         (1, "bushing LM8UU, 8 x 15 x 24 (not the 45 long LM8LUU)"),
         (3, "switch Omron D2F-01FL3: two on the fork's deck, one for the elevator's home"),

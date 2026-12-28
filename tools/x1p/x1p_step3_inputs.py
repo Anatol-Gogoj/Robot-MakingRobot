@@ -24,10 +24,10 @@ Lines = (
     # ---- bought parts
     (
         "ShaftLen",
-        24.0,
-        "ASSUMED",
-        "17HS08 motor in hand: shaft from the motor's face",
-        "fork motor shim; the elevator motor's pulley as drawn takes 23 to 25",
+        20.0,
+        "STD",
+        "17HS08-1004S data sheet, 20 +-1; measure the motor in hand",
+        "drive top (its motor seat), fork motor shim above 20.8",
     ),
     ("NutFlange", 22.0, "ASSUMED", "T8 nut in hand: flange diameter", "nut yoke"),
     ("NutFlangeT", 3.5, "ASSUMED", "T8 nut in hand: flange thickness", "nut yoke"),

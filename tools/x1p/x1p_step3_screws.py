@@ -28,6 +28,7 @@ Heads = {
     ("socket", 4): (3.5, 4.0),
     ("button", 4): (3.8, 2.2),
     ("flat", 2): (2.0, 1.2),
+    ("flat", 3): (2.75, 1.7),
     ("flat", 5): (5.0, 2.8),
 }
 Washers = {3: (3.5, 0.5), 4: (4.5, 0.8)}  # radius, thickness, ISO 7089
@@ -91,12 +92,19 @@ def Table():
             dk,
             "button",
         )
+    for k, way in enumerate((Rear, Front)):  # each from the rib's outer side, its nut on the flat
+        rib = (137.0, 266.0)[k]
+        for x in M.FlatHoles:
+            end = ("nut", 4.0 + M.FlatY[k][1] - M.FlatY[k][0])
+            thru, head = ["deck", "deck flat %d" % (k + 1)], ("flat", "socket")[k]
+            S("deck flat", "elevator", 3, 10, (Xc + x, rib, -9.0), way, thru, end, dk, head)
     for sx in (-15.5, 15.5):
         for sy in (-15.5, 15.5):
             at = (Xc + M.Mot[0] + sx, M.Mot[1] + sy, M.FT + 0.5)
             end = ("tapped", "fork motor", 0.5 + M.FT - M.LB + M.ShimT, 4.5)
+            thru, length = ["deck"] + (["fork motor shim"] if M.ShimT else []), 12 if M.ShimT > 2.9 else 8
             belt = ("fork motor pulley", "fork belt")
-            S("fork motor", "elevator", 3, 12, at, Down, ["deck", "fork motor shim"], end, dk + belt, washer=True)
+            S("fork motor", "elevator", 3, length, at, Down, thru, end, dk + belt, washer=True)
     for n in M.SwitchY:
         x, y = M.BracketHole(n)
         end = ("nut", 3.0 + (M.FT - M.LB) - 2.2)
@@ -216,15 +224,15 @@ def Table():
             ("slot", "base front cross member", 6.0),
             post,
         )
-    end = ("tapped", "elevator post", 3.0, 20.0)
-    S("post cap", F, 5, 16, (421.0, 158.8, M.PostTop + 3.0), Down, ["elevator post cap"], end, post, "flat")
+    end = ("tapped", "elevator post", M.CapT, 20.0)
+    S("post cap", F, 5, 20, (421.0, 158.8, M.PostTop + M.CapT), Down, ["elevator post cap"], end, post, "flat")
     # ---- drive, put together on the bench
     drive = ("drive top", "elevator motor", "screw bearing F608")
     pulleys = ("elevator screw pulley", "elevator motor pulley", "elevator belt", "thrust washer M4")
     mx, my = M.MotorXY
     for a in (-15.5, 15.5):
         for b in (-15.5, 15.5):
-            end = ("tapped", "elevator motor", 0.5 + 26.4 - M.MotorSeat, 4.5)
+            end = ("tapped", "elevator motor", 0.5 + M.MotorFace - M.MotorSeat, 4.5)
             S(
                 "elevator motor",
                 F,
@@ -266,7 +274,7 @@ def Table():
     )
     for z in M.HomeSwitchHoles:
         pair = ("home switch", "home switch bracket")
-        S("home switch", F, 2, 12, (380.6, 182.1, z), Rear, list(pair), ("nut", 9.0), pair)
+        S("home switch", F, 2, 12, (M.HomeX, 182.1, z), Rear, list(pair), ("nut", 9.0), pair)
     # ---- far rod
     x, y = M.RodXY
     for dy in (-13.0, 13.0):
@@ -316,18 +324,9 @@ def Table():
         seat = x0 if s == "L" else x1
         out = -0.8 if s == "L" else 0.8
         end = ("insert", "cassette foot", B.BarT + 0.8)
-        S(
-            "cassette bar, below",
-            F,
-            4,
-            10,
-            (seat + out, 34.0, 69.0),
-            way,
-            ["cassette bar " + side],
-            end,
-            cas,
-            washer=True,
-        )
+        for y in M.BarScrewY:
+            at = (seat + out, y, 69.0)
+            S("cassette bar, below", F, 4, 10, at, way, ["cassette bar " + side], end, cas, washer=True)
         end = ("tapped", "cassette comb " + side, B.BarT, B.CombX[s][1] - B.CombX[s][0])
         S(
             "comb on its bar",

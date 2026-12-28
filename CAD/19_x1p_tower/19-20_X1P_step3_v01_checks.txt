@@ -16,30 +16,45 @@ fork belt: a closed loop of 280 within the motor's slots, to the nearer end     
 rail block (45.4 long) on the rail at the lower stop                                                   3.90  (want 0.00)  ok
 rail block on the rail at the upper stop                                                               0.00  (want 0.00)  ok
 screw's end over the nut at the upper stop                                                            10.40  (want 5.00)  ok
-elevator motor's shaft past its pulley's set screw (at h 5.3)                                          1.65  (want 0.50)  ok
-elevator motor's shaft over the bench                                                                  2.40  (want 1.00)  ok
+elevator motor's shaft, 1 too short: past its pulley's set screw                                       0.65  (want 0.50)  ok
+elevator motor's shaft, 1 too long: over the tray's floor                                              0.20  (want 0.10)  ok
+drive tray: thinnest wall between the belt's pocket and the outside                                    1.24  (want 1.20)  ok
 bushing on the rod at the upper stop                                                                  40.70  (want 5.00)  ok
 
-2. Overlaps at rest, mm3. Only the two pressed switch levers may overlap
+2. Overlaps at rest, mm3. Only the pressed levers of the three switches may overlap
    elevator home: fork right rail presses fork switch B by 1.73 mm3, as it must
    elevator home: fork right rail presses fork switch A by 1.62 mm3, as it must
-elevator home: 199 pairs with touching boxes, 0 overlaps                                           ok
+elevator home: 195 pairs with touching boxes, 0 overlaps                                           ok
    handover: fork right rail presses fork switch B by 1.73 mm3, as it must
    handover: fork right rail presses fork switch A by 1.62 mm3, as it must
 handover: 33 pairs with touching boxes, 0 overlaps                                                 ok
    slot 1, lifted: fork right rail presses fork switch B by 1.73 mm3, as it must
-slot 1, lifted: 29 pairs with touching boxes, 0 overlaps                                           ok
+slot 1, lifted: 28 pairs with touching boxes, 0 overlaps                                           ok
    lower stop: fork right rail presses fork switch B by 1.73 mm3, as it must
    lower stop: fork right rail presses fork switch A by 1.62 mm3, as it must
-lower stop: 39 pairs with touching boxes, 0 overlaps                                               ok
+   lower stop: nut yoke presses home switch by 1.84 mm3, as it must
+lower stop: 38 pairs with touching boxes, 0 overlaps                                               ok
    upper stop: fork right rail presses fork switch B by 1.73 mm3, as it must
    upper stop: fork right rail presses fork switch A by 1.62 mm3, as it must
 upper stop: 33 pairs with touching boxes, 0 overlaps                                               ok
+set in slot 1 and cassette comb left                                                                   0.00  (want 0)     ok
+   it rests on it                                                                                      0.05  (want 0.00)  ok
+set in slot 1 and cassette comb right                                                                  0.00  (want 0)     ok
+   it rests on it                                                                                      0.05  (want 0.00)  ok
+set in slot 8 and cassette comb left                                                                   0.00  (want 0)     ok
+   it rests on it                                                                                      0.05  (want 0.00)  ok
+set in slot 8 and cassette comb right                                                                  0.00  (want 0)     ok
+   it rests on it                                                                                      0.05  (want 0.00)  ok
+set in slot 16 and cassette comb left                                                                  0.00  (want 0)     ok
+   it rests on it                                                                                      0.05  (want 0.00)  ok
+set in slot 16 and cassette comb right                                                                 0.00  (want 0)     ok
+   it rests on it                                                                                      0.05  (want 0.00)  ok
+the rack's top tie stands on the left comb                                                         ok       7.5 mm3 at 0.1
+the rack's top tie stands on the right comb                                                        ok       7.5 mm3 at 0.1
 
 3a. Elevator from 74.60 to 200.00, fork home with a set, a set in every slot of rack B
-   15 pairs came nearer than their rule + 1.5
+   14 pairs came nearer than their rule + 1.5
 elevator: bushing housing to far rod                                                                   1.00  (want 1.00)  ok  h 106.4
-elevator: nut yoke to home switch bracket                                                              1.10  (want 1.00)  ok  h 74.6
 elevator: elevator rail block to elevator screw                                                        1.20  (want 1.00)  ok  h 74.6
 elevator: deck to stored set                                                                           2.30  (want 2.00)  ok  h 84.6
 elevator: deck to elevator screw                                                                       1.32  (want 1.00)  ok  h 74.6
@@ -53,7 +68,6 @@ elevator: elevator nut to drive top                                             
 elevator: deck to cassette comb right                                                                  2.00  (want 1.00)  ok  h 84.6
 elevator: deck to cassette comb left                                                                   2.00  (want 1.00)  ok  h 82.6
 elevator: elevator nut to elevator rail                                                                2.15  (want 1.00)  ok  h 74.6
-elevator: nut yoke to home switch                                                                      0.10  (want 0.00)  ok  it pushes the lever
 elevator: nut yoke to drive top                                                                        0.00  (want 0.00)  ok  the lower hard stop
 elevator: elevator rail block to elevator post cap                                                     9.00  (want 0.50)  ok  side by side at the upper stop, and both stay in place along X
 elevator: deck to elevator post cap                                                                    9.00  (want 0.00)  ok  the upper hard stop
@@ -71,20 +85,19 @@ elevator: carried set to elevator screw                                         
 elevator: deck to cassette comb right                                                                  2.00  (want 1.00)  ok  h 211.8
 elevator: deck to cassette comb left                                                                   2.00  (want 1.00)  ok  h 200.0
 elevator: elevator nut to elevator rail                                                                2.15  (want 1.00)  ok  h 200.0
-elevator: nut yoke to home switch                                                                      9.00  (want 0.00)  ok  it pushes the lever
 elevator: nut yoke to drive top                                                                        9.00  (want 0.00)  ok  the lower hard stop
 elevator: elevator rail block to elevator post cap                                                     0.60  (want 0.50)  ok  side by side at the upper stop, and both stay in place along X
 elevator: deck to elevator post cap                                                                    0.00  (want 0.00)  ok  the upper hard stop
 
 4a. Fork into rack B, slots 1 to 8, empty going in and with the set coming out
    12 pairs came nearer than their rule + 1.5
-rack B: carried set to far rod                                                                         2.00  (want 2.00)  ok  slot 1 lifted, y 125.8
-rack B: fork right rail to own set over it                                                             1.90  (want 1.90)  ok  slot 5 empty, y 91.3
-rack B: carried set to cassette comb left                                                              1.60  (want 1.50)  ok  slot 4 lifted, y 124.8
-rack B: carried set to cassette comb right                                                             1.60  (want 1.50)  ok  slot 4 lifted, y 91.3
-rack B: carried set to elevator screw                                                                  2.12  (want 2.00)  ok  slot 1 lifted, y 157.3
+rack B: carried set to far rod                                                                         2.00  (want 2.00)  ok  slot 1 lifted, y 126.2
+rack B: fork right rail to own set over it                                                             1.90  (want 1.90)  ok  slot 5 empty, y 90.0
+rack B: carried set to cassette comb left                                                              1.60  (want 1.50)  ok  slot 4 lifted, y 120.9
+rack B: carried set to cassette comb right                                                             1.60  (want 1.50)  ok  slot 4 lifted, y 90.0
+rack B: carried set to elevator screw                                                                  2.12  (want 2.00)  ok  slot 1 lifted, y 150.0
 rack B: fork right rail to stored set                                                                  2.44  (want 2.00)  ok  slot 2 empty, y 74.5
-rack B: fork left rail to stored set                                                                   2.46  (want 2.00)  ok  slot 2 empty, y 141.6
+rack B: fork left rail to stored set                                                                   2.46  (want 2.00)  ok  slot 2 empty, y 136.3
 rack B: fork left rail to cassette comb left                                                           1.54  (want 1.00)  ok  slot 1 empty, y 74.5
 rack B: fork right rail to cassette comb right                                                         1.54  (want 1.00)  ok  slot 1 empty, y 74.5
 rack B: fork left rail to own set over it                                                              2.90  (want 1.90)  ok  slot 5 empty, y 74.5
@@ -93,12 +106,12 @@ rack B: fork right rail to cassette foot                                        
 
 4b. Fork into rack B, slots 9 to 16, empty going in and with the set coming out
    12 pairs came nearer than their rule + 1.5
-rack B: carried set to far rod                                                                         2.00  (want 2.00)  ok  slot 9 lifted, y 124.8
-rack B: fork right rail to own set over it                                                             1.90  (want 1.90)  ok  slot 9 empty, y 91.3
-rack B: carried set to cassette comb left                                                              1.60  (want 1.50)  ok  slot 9 lifted, y 124.8
-rack B: carried set to cassette comb right                                                             1.60  (want 1.50)  ok  slot 9 lifted, y 91.3
-rack B: carried set to elevator screw                                                                  2.12  (want 2.00)  ok  slot 9 lifted, y 158.3
-rack B: carried set to elevator post cap                                                               2.12  (want 2.00)  ok  slot 16 lifted, y 121.8
+rack B: carried set to far rod                                                                         2.00  (want 2.00)  ok  slot 9 lifted, y 136.3
+rack B: fork right rail to own set over it                                                             1.90  (want 1.90)  ok  slot 9 empty, y 90.0
+rack B: carried set to cassette comb left                                                              1.60  (want 1.50)  ok  slot 9 lifted, y 120.9
+rack B: carried set to cassette comb right                                                             1.60  (want 1.50)  ok  slot 9 lifted, y 90.0
+rack B: carried set to elevator screw                                                                  2.12  (want 2.00)  ok  slot 9 lifted, y 151.8
+rack B: carried set to elevator post cap                                                               2.12  (want 2.00)  ok  slot 16 lifted, y 122.2
 rack B: carried set to cassette top tie                                                                2.14  (want 2.00)  ok  slot 16 lifted, y 74.5
 rack B: fork right rail to stored set                                                                  2.44  (want 2.00)  ok  slot 9 empty, y 74.5
 rack B: fork left rail to stored set                                                                   2.46  (want 2.00)  ok  slot 16 empty, y 82.4
@@ -106,58 +119,58 @@ rack B: fork left rail to cassette comb left                                    
 rack B: fork right rail to cassette comb right                                                         1.54  (want 1.00)  ok  slot 9 empty, y 74.5
 rack B: fork left rail to own set over it                                                              2.90  (want 1.90)  ok  slot 9 empty, y 74.5
 
-5. Fork and carried set over their own deck, whole stroke and both hard stops
+5. Fork and carried set over their own deck, from the front hard stop to 5 behind home, and the rear hard stop
    21 pairs came nearer than their rule + 1.5
 own deck: carried set to fork link bar front                                                           1.00  (want 1.00)  ok
 own deck: fork link bar rear to deck                                                                   0.50  (want 0.40)  ok  y 76.5
-own deck: fork link bar front to deck                                                                  0.50  (want 0.40)  ok  y 158.1
-own deck: carried set to deck                                                                          2.20  (want 2.00)  ok  y 81.4
+own deck: fork link bar front to deck                                                                  0.50  (want 0.40)  ok  y 158.8
+own deck: carried set to deck                                                                          2.20  (want 2.00)  ok  y 81.5
 own deck: fork left rail to fork belt                                                                  0.85  (want 0.40)  ok  y 74.0
-own deck: fork link bar rear to pinion 1                                                               1.00  (want 0.40)  ok  y 93.8
-own deck: fork link bar front to pinion 1                                                              1.00  (want 0.40)  ok  y 175.5
-own deck: fork link bar rear to pinion 2                                                               1.00  (want 0.40)  ok  y 182.9
+own deck: fork link bar rear to pinion 1                                                               1.00  (want 0.40)  ok  y 93.9
+own deck: fork link bar front to pinion 1                                                              1.00  (want 0.40)  ok  y 176.2
+own deck: fork link bar rear to pinion 2                                                               1.00  (want 0.40)  ok  y 183.7
 own deck: fork right rail to deck flat 1                                                               1.00  (want 0.40)  ok  y 74.0
-own deck: fork right rail to deck flat 2                                                               1.00  (want 0.40)  ok  y 170.5
-own deck: fork link bar rear to fork motor                                                             1.00  (want 0.40)  ok  y 140.8
-own deck: fork link bar rear to fork motor pulley                                                      1.10  (want 0.40)  ok  y 140.8
-own deck: carried set to deck wire L1                                                                  2.90  (want 2.00)  ok  y 113.6
-own deck: carried set to deck wire R1                                                                  2.90  (want 2.00)  ok  y 121.0
-own deck: carried set to deck wire L2                                                                  2.90  (want 2.00)  ok  y 138.3
-own deck: carried set to deck wire L3                                                                  2.90  (want 2.00)  ok  y 210.1
+own deck: fork right rail to deck flat 2                                                               1.00  (want 0.40)  ok  y 171.2
+own deck: fork link bar rear to fork motor pulley                                                      1.10  (want 0.40)  ok  y 141.3
+own deck: carried set to deck wire L1                                                                  2.90  (want 2.00)  ok  y 113.9
+own deck: carried set to deck wire R1                                                                  2.90  (want 2.00)  ok  y 121.4
+own deck: carried set to deck wire L2                                                                  2.90  (want 2.00)  ok  y 138.8
+own deck: carried set to deck wire L3                                                                  2.90  (want 2.00)  ok  y 211.1
+own deck: fork link bar rear to fork motor                                                             1.40  (want 0.40)  ok  y 141.3
 own deck: carried set to fork link bar rear                                                            2.00  (want 1.00)  ok
-own deck: fork link bar rear to mask sensor emitter                                                    1.48  (want 0.40)  ok  y 170.5
-own deck: fork link bar rear to fork switch B                                                          1.75  (want 0.40)  ok  y 96.3
-own deck: fork link bar front to fork switch B                                                         1.75  (want 0.40)  ok  y 177.9
-own deck: fork link bar rear to fork switch A                                                          1.75  (want 0.40)  ok  y 197.7
+own deck: fork link bar rear to mask sensor emitter                                                    1.48  (want 0.40)  ok  y 171.2
+own deck: fork link bar rear to fork switch B                                                          1.75  (want 0.40)  ok  y 96.4
+own deck: fork link bar front to fork switch B                                                         1.75  (want 0.40)  ok  y 178.7
+own deck: fork link bar rear to fork switch A                                                          1.75  (want 0.40)  ok  y 198.6
    a set lies 1.0 over the link bars' ends, in the rails' pockets, where they are screwed: accepted, they never
    move against it. Over the rest of the bars it is 2.0.
    3 pairs came nearer than their rule + 1.5
 deck: fork belt to deck                                                                                0.91  (want 0.80)  ok
 deck: fork belt to deck flat 1                                                                         1.71  (want 1.00)  ok
 deck: fork belt to fork motor                                                                          2.35  (want 1.00)  ok
-whole stroke: fork left rail in deck                                                                   0.00  (want 0)     ok
-whole stroke: fork left rail in pinion 1                                                               0.00  (want 0)     ok
-whole stroke: fork left rail in pinion 2                                                               0.00  (want 0)     ok
-whole stroke: fork left rail in deck wire L1                                                           0.00  (want 0)     ok
-whole stroke: fork left rail in deck wire L2                                                           0.00  (want 0)     ok
-whole stroke: fork left rail in deck wire L3                                                           0.00  (want 0)     ok
-whole stroke: fork left rail in deck wire L4                                                           0.00  (want 0)     ok
-whole stroke: fork left rail in deck wire R1                                                           0.00  (want 0)     ok
-whole stroke: fork left rail in deck wire R2                                                           0.00  (want 0)     ok
-whole stroke: fork right rail in deck                                                                  0.00  (want 0)     ok
-whole stroke: fork right rail in pinion 1                                                              0.00  (want 0)     ok
-whole stroke: fork right rail in pinion 2                                                              0.00  (want 0)     ok
-whole stroke: fork right rail in deck wire L1                                                          0.00  (want 0)     ok
-whole stroke: fork right rail in deck wire L2                                                          0.00  (want 0)     ok
-whole stroke: fork right rail in deck wire L3                                                          0.00  (want 0)     ok
-whole stroke: fork right rail in deck wire L4                                                          0.00  (want 0)     ok
-whole stroke: fork right rail in deck wire R1                                                          0.00  (want 0)     ok
-whole stroke: fork right rail in deck wire R2                                                          0.00  (want 0)     ok
+over that way: fork left rail in deck                                                                  0.00  (want 0)     ok
+over that way: fork left rail in pinion 1                                                              0.00  (want 0)     ok
+over that way: fork left rail in pinion 2                                                              0.00  (want 0)     ok
+over that way: fork left rail in deck wire L1                                                          0.00  (want 0)     ok
+over that way: fork left rail in deck wire L2                                                          0.00  (want 0)     ok
+over that way: fork left rail in deck wire L3                                                          0.00  (want 0)     ok
+over that way: fork left rail in deck wire L4                                                          0.00  (want 0)     ok
+over that way: fork left rail in deck wire R1                                                          0.00  (want 0)     ok
+over that way: fork left rail in deck wire R2                                                          0.00  (want 0)     ok
+over that way: fork right rail in deck                                                                 0.00  (want 0)     ok
+over that way: fork right rail in pinion 1                                                             0.00  (want 0)     ok
+over that way: fork right rail in pinion 2                                                             0.00  (want 0)     ok
+over that way: fork right rail in deck wire L1                                                         0.00  (want 0)     ok
+over that way: fork right rail in deck wire L2                                                         0.00  (want 0)     ok
+over that way: fork right rail in deck wire L3                                                         0.00  (want 0)     ok
+over that way: fork right rail in deck wire L4                                                         0.00  (want 0)     ok
+over that way: fork right rail in deck wire R1                                                         0.00  (want 0)     ok
+over that way: fork right rail in deck wire R2                                                         0.00  (want 0)     ok
 a set on the fork, the pegs in its holes                                                               0.00  (want 0)     ok
 fork's hard stop, full depth: free at y 74.00, hits 0.3 later                                      ok       1.53 mm3
 fork's hard stop, rear: free at y 311.90, hits 0.3 later                                           ok       1.53 mm3
 
-6. The fork's two switches over the whole stroke: the lever's nose follows the channel under the right rail
+6. The three switches. The noses of the fork's two follow the channel under the right rail
 B set +0.0, A +0.0, moving to the rear: both closed 207.0 to 210.6; at full depth only B           ok
 B set +0.0, A +0.0, moving to the front: both closed 206.6 to 210.2; at full depth only B          ok
 B set +0.2, A +0.2, moving to the rear: both closed 206.8 to 210.8; at full depth only B           ok
@@ -168,12 +181,17 @@ B set +0.2, A -0.2, moving to the rear: both closed 207.2 to 210.4; at full dept
 B set +0.2, A -0.2, moving to the front: both closed 206.8 to 210.0; at full depth only B          ok
 B set -0.2, A +0.2, moving to the rear: both closed 207.2 to 210.8; at full depth only B           ok
 B set -0.2, A +0.2, moving to the front: both closed 206.8 to 210.4; at full depth only B          ok
+elevator's home switch set +0.0: it closes on the way down at h 76.56 and opens on the way up at 76.82 ok       closed down to the hard stop at 74.60
+elevator's home switch set +0.2: it closes on the way down at h 76.71 and opens on the way up at 76.87 ok       closed down to the hard stop at 74.60
+elevator's home switch set -0.2: it closes on the way down at h 76.36 and opens on the way up at 76.77 ok       closed down to the hard stop at 74.60
+the home switch's case to the yoke that passes it                                                      3.05  (want 1.00)  ok
    as drawn, moving to the rear: A closed 175.7 to 181.0, 207.0 to 210.6, 309.8 to 311.9; B closed 74.0 to 78.2, 104.2 to 107.8, 207.0 to 211.6
    the exact point is where A opens on a slow move to the rear: y 210.62; B opens at 211.62
 
 7. The mask sensor's beam
 fork home, empty: 0 of 25 rays blocked                                                             ok
 fork at full depth in rack B, empty: 0 of 25 rays blocked                                          ok
+fork at full depth with a set: 0 of 25 rays blocked, so there it always says free                  ok
 fork home with a bare mask: 25 of 25 rays blocked                                                  ok       thinnest 9.2
 fork home with a set: 25 of 25 rays blocked                                                        ok       thinnest 9.2
 the beam meets the mask's underside this far from its center, outside every opening                   51.21  (want 38.00)  ok
@@ -187,6 +205,16 @@ head, feet up: Ring_2-05P_Clear_V5 to fork link bar rear                        
    2 pairs came nearer than their rule + 1.5
 head, feet down on the set: Ring_2-05P_Clear_V5 to fork left rail                                      1.55  (want 1.50)  ok  ring face 338.5
 head, feet down on the set: Ring_2-05P_Clear_V5 to fork link bar rear                                  2.99  (want 1.50)  ok  ring face 338.5
+   4 pairs came nearer than their rule + 1.5
+head, ring raised: Cast_pad_Ecoflex_00-10 to fork link bar front                                       1.88  (want 1.50)  ok  ring raised 2.1
+head, ring raised: Cast_pad_Ecoflex_00-10 to fork link bar rear                                        2.44  (want 1.50)  ok  ring raised 2.1
+head, ring raised: Ball1 to fork left rail                                                             2.65  (want 1.50)  ok  ring raised 2.1
+head, ring raised: Ball2 to fork left rail                                                             2.65  (want 1.50)  ok  ring raised 2.1
+   4 pairs came nearer than their rule + 1.5
+the head takes a set: set on the head to deck                                                          2.20  (want 2.00)  ok  0 up
+the head takes a set: set on the head to receiver holder                                               2.31  (want 2.00)  ok  12 up
+the head takes a set: set on the head to deck wire L3                                                  2.92  (want 2.00)  ok  0 up
+the head takes a set: set on the head to mask sensor receiver                                          3.02  (want 2.00)  ok  10 up
 head at Z 0 (ring face 394.6 or higher) over the highest fixed part, its lowest part first            38.74  (want 10.00)  ok
 the same with the feet down                                                                           29.45  (want 10.00)  ok
 
@@ -213,8 +241,40 @@ cassette stub right to the gantry front lower member                            
 cassette top tie to the gantry front middle bar                                                        2.00  (want 1.00)  ok
    farthest right: socket holder, X 688.0 at the first place
 first place: inside the right edge at X 697                                                            9.00  (want 0.00)  ok
-a plug on each socket (20 thick, 60 long toward the front): room around it                            26.89  (want 2.00)  ok
+a plug on each socket (20 thick, 60 long toward the front): room around it                            28.39  (want 2.00)  ok
 behind y 330 only the base's side rails and their straps                                           ok       base left rail, base right rail, strap rear left, strap rear right
+
+10b. The rack straight up and out, and the fork behind home
+   24 pairs came nearer than their rule + 1.5
+the rack lifts out: cassette foot to far rod top tie                                                   1.16  (want 1.00)  ok  270 up
+the rack lifts out: cassette comb left to far rod top tie                                              1.19  (want 1.00)  ok  21 up
+the rack lifts out: cassette top tie to far rod top tie                                                1.29  (want 1.00)  ok  3 up
+the rack lifts out: cassette bar left to far rod top tie                                               1.29  (want 1.00)  ok  132 up
+the rack lifts out: cassette comb right to cassette pin right                                          1.32  (want 1.00)  ok  0 up
+the rack lifts out: cassette comb left to cassette pin left                                            1.36  (want 1.00)  ok  0 up
+the rack lifts out: stored set to far rod top tie                                                      2.00  (want 1.00)  ok  18 up
+the rack lifts out: cassette comb right to deck                                                        2.00  (want 1.00)  ok  3 up
+the rack lifts out: cassette comb left to deck                                                         2.00  (want 1.00)  ok  0 up
+the rack lifts out: cassette comb left to gantry front middle bar                                      2.00  (want 1.00)  ok  0 up
+the rack lifts out: cassette comb right to gantry front middle bar                                     2.00  (want 1.00)  ok  0 up
+the rack lifts out: cassette top tie to gantry front middle bar                                        2.00  (want 1.00)  ok  0 up
+the rack lifts out: stored set to gantry front middle bar                                              2.00  (want 1.00)  ok  0 up
+the rack lifts out: cassette top tie to gantry front top bar                                           2.00  (want 1.00)  ok  60 up
+the rack lifts out: cassette comb left to gantry front top bar                                         2.00  (want 1.00)  ok  60 up
+the rack lifts out: cassette comb right to gantry front top bar                                        2.00  (want 1.00)  ok  60 up
+the rack lifts out: stored set to gantry front top bar                                                 2.00  (want 1.00)  ok  72 up
+the rack lifts out: cassette bar left to gantry front middle bar                                       2.00  (want 1.00)  ok  111 up
+the rack lifts out: cassette bar right to gantry front middle bar                                      2.00  (want 1.00)  ok  111 up
+the rack lifts out: cassette bar left to gantry front top bar                                          2.00  (want 1.00)  ok  186 up
+the rack lifts out: cassette bar right to gantry front top bar                                         2.00  (want 1.00)  ok  186 up
+the rack lifts out: cassette foot to gantry front middle bar                                           2.00  (want 1.00)  ok  252 up
+the rack lifts out: cassette foot to gantry front top bar                                              2.00  (want 1.00)  ok  327 up
+the rack lifts out: stored set to deck                                                                 2.30  (want 1.00)  ok  0 up
+the rack's foot leaves its pins, seat and stubs without a catch                                        0.00  (want 0)     ok
+   1 pairs came nearer than their rule + 1.5
+first place, fork behind home: carried set to elevator screw                                           2.86  (want 2.00)  ok  h 75, y 209
+   1 pairs came nearer than their rule + 1.5
+final place, fork behind home: carried set to elevator screw                                           2.86  (want 2.00)  ok  h 75, y 209
 
 11. Worst-case height chain for a fork with a set between two stored sets
    10 % change of humidity: errors 1.66 to the set below, 1.46 under the own mask
@@ -238,7 +298,9 @@ a set carried in at the empty fork's height hits the comb                       
 2 x link bar rear, right rail, M2 x 4 flat                                                         ok       tip 0.1 past its nut
 1 x pinion 1, M4 x 16 button                                                                       ok       5.0 of thread in its insert
 1 x pinion 2, M4 x 16 button                                                                       ok       5.0 of thread in its insert
-4 x fork motor, M3 x 12 socket and washer                                                          ok       3.9 of thread in the fork motor
+3 x deck flat, M3 x 10 flat                                                                        ok       tip 0.4 past its nut
+3 x deck flat, M3 x 10 socket                                                                      ok       tip 0.4 past its nut
+4 x fork motor, M3 x 8 socket and washer                                                           ok       3.5 of thread in the fork motor
 1 x switch bracket B, M3 x 8 socket                                                                ok       tip 0.8 past its nut
 2 x fork switch B, M2 x 12 socket                                                                  ok       tip 1.6 past its nut
 1 x switch bracket A, M3 x 8 socket                                                                ok       tip 0.8 past its nut
@@ -253,7 +315,7 @@ a set carried in at the empty fork's height hits the comb                       
 12 x elevator rail, M3 x 8 socket                                                                  ok       tip 4.5 past the rail's face
 2 x post foot to the post, M4 x 20 socket                                                          ok       tip 5.0 past the rail's face
 2 x post foot to the base, M4 x 10 socket                                                          ok       tip 4.0 past the rail's face
-1 x post cap, M5 x 16 flat                                                                         ok       13.0 of thread in the elevator post
+1 x post cap, M5 x 20 flat                                                                         ok       11.0 of thread in the elevator post
 4 x elevator motor, M3 x 10 socket and washer                                                      ok       4.0 of thread in the elevator motor
 4 x drive tray, M4 x 12 socket                                                                     ok       6.0 of thread in its insert
 2 x drive to the base, M4 x 10 socket and washer                                                   ok       tip 4.7 past the rail's face
@@ -262,7 +324,7 @@ a set carried in at the empty fork's height hits the comb                       
 2 x far rod foot, M4 x 10 socket                                                                   ok       tip 4.8 past the rail's face
 2 x far rod top tie, M4 x 12 socket and washer                                                     ok       tip 4.8 past the rail's face
 14 x straps, M4 x 10 socket and washer                                                             ok       tip 4.2 past the rail's face
-2 x cassette bar, below, M4 x 10 socket and washer                                                 ok       6.0 of thread in its insert
+4 x cassette bar, below, M4 x 10 socket and washer                                                 ok       6.0 of thread in its insert
 1 x comb on its bar, M4 x 6 button                                                                 ok       2.8 of thread in the cassette comb left
 1 x comb on its bar, M4 x 6 button                                                                 ok       2.8 of thread in the cassette comb right
 2 x cassette hold-down, M4 x 16 socket                                                             ok       5.2 of thread in its insert
@@ -273,47 +335,49 @@ a set carried in at the empty fork's height hits the comb                       
     14  M2 nut                       link bar front, left rail, link bar front, right rail, link bar rear, left rail, link bar rear, right rail, fork switch B, fork switch A, home switch
      6  M2 x 12 socket head          fork switch B, fork switch A, home switch
      8  M2 x 4 countersunk           link bar front, left rail, link bar front, right rail, link bar rear, left rail, link bar rear, right rail
-    11  M3 nut                       switch bracket B, switch bracket A, emitter holder, receiver holder, yoke to the deck, elevator nut
+    17  M3 nut                       deck flat, switch bracket B, switch bracket A, emitter holder, receiver holder, yoke to the deck, elevator nut
     12  M3 slide-in nut, 6 slot      elevator rail
      8  M3 washer                    fork motor, elevator motor
-     7  M3 x 10 socket head          elevator nut, elevator motor
-     8  M3 x 12 socket head          fork motor, emitter holder, deck to the rail block
+     3  M3 x 10 countersunk          deck flat
+    10  M3 x 10 socket head          deck flat, elevator nut, elevator motor
+     4  M3 x 12 socket head          emitter holder, deck to the rail block
      4  M3 x 20 socket head          receiver holder, yoke to the deck
-    17  M3 x 8 socket head           switch bracket B, switch bracket A, yoke to the rail block, elevator rail, home switch bracket
-    12  M4 heat-set insert, 6 long   pinion 1, pinion 2, bushing housing, drive tray, cassette bar, below, cassette hold-down
+    21  M3 x 8 socket head           fork motor, switch bracket B, switch bracket A, yoke to the rail block, elevator rail, home switch bracket
+    14  M4 heat-set insert, 6 long   pinion 1, pinion 2, bushing housing, drive tray, cassette bar, below, cassette hold-down
     30  M4 slide-in nut, 6 slot      post foot to the post, post foot to the base, drive to the base, far rod foot, far rod top tie, straps, cassette seat, cable clamp, socket holder
-    26  M4 washer                    drive to the base, far rod top tie, straps, cassette bar, below, cassette seat, cable clamp, socket holder
-    24  M4 x 10 socket head          post foot to the base, drive to the base, far rod foot, straps, cassette bar, below, socket holder
+    28  M4 washer                    drive to the base, far rod top tie, straps, cassette bar, below, cassette seat, cable clamp, socket holder
+    26  M4 x 10 socket head          post foot to the base, drive to the base, far rod foot, straps, cassette bar, below, socket holder
     10  M4 x 12 socket head          drive tray, far rod top tie, cassette seat, cable clamp
      2  M4 x 16 button head          pinion 1, pinion 2
      2  M4 x 16 socket head          cassette hold-down
      2  M4 x 20 socket head          post foot to the post
      2  M4 x 6 button head           comb on its bar
      2  M4 x 8 socket head           bushing housing
-     1  M5 x 16 countersunk          post cap
+     1  M5 x 20 countersunk          post cap
 
 14a. Heads, tips and nuts along the elevator's way
-   4 pairs came nearer than their rule + 1.5
+   5 pairs came nearer than their rule + 1.5
 elevator: screw: elevator nut to elevator screw                                                        0.82  (want 0.80)  ok  h 74.6
 elevator: screw: elevator nut to screw bearing F608                                                    1.40  (want 1.00)  ok  h 74.6
 elevator: elevator rail block to screw: elevator rail                                                  1.60  (want 1.00)  ok  h 74.6
+elevator: screw: deck flat to stored set                                                               2.66  (want 2.00)  ok  h 98.6
 elevator: screw: elevator nut to drive top                                                             2.20  (want 1.00)  ok  h 74.6
 
 14b. Heads, tips and nuts along the fork's way over its deck
    13 pairs came nearer than their rule + 1.5
 own deck: screw: link bar rear, left rail to deck                                                      0.20  (want 0.15)  ok  y 74.0
 own deck: screw: link bar rear, right rail to deck                                                     0.20  (want 0.15)  ok  y 74.0
-own deck: screw: link bar front, left rail to deck                                                     0.20  (want 0.15)  ok  y 136.2
-own deck: screw: link bar front, right rail to deck                                                    0.20  (want 0.15)  ok  y 136.2
-own deck: screw: link bar rear, right rail to fork switch B                                            0.99  (want 0.40)  ok  y 109.0
-own deck: screw: link bar front, right rail to fork switch B                                           0.99  (want 0.40)  ok  y 190.7
-own deck: screw: link bar rear, right rail to fork switch A                                            1.01  (want 0.40)  ok  y 202.3
-own deck: screw: link bar rear, right rail to deck flat 1                                              1.20  (want 0.40)  ok  y 89.6
-own deck: screw: link bar front, right rail to deck flat 1                                             1.20  (want 0.40)  ok  y 171.2
-own deck: screw: link bar rear, right rail to deck flat 2                                              1.20  (want 0.40)  ok  y 206.2
-own deck: screw: link bar rear, left rail to pinion 1                                                  1.60  (want 0.40)  ok  y 101.2
-own deck: screw: link bar rear, left rail to pinion 2                                                  1.61  (want 0.40)  ok  y 190.7
-own deck: screw: link bar front, left rail to pinion 1                                                 1.61  (want 0.40)  ok  y 194.5
+own deck: screw: link bar front, left rail to deck                                                     0.20  (want 0.15)  ok  y 133.8
+own deck: screw: link bar front, right rail to deck                                                    0.20  (want 0.15)  ok  y 133.8
+own deck: screw: link bar rear, right rail to fork switch B                                            0.99  (want 0.40)  ok  y 97.9
+own deck: screw: link bar rear, right rail to fork switch A                                            0.99  (want 0.40)  ok  y 201.6
+own deck: screw: link bar front, right rail to fork switch B                                           0.99  (want 0.40)  ok  y 189.7
+own deck: screw: link bar rear, right rail to deck flat 1                                              1.20  (want 0.40)  ok  y 90.0
+own deck: screw: link bar front, right rail to deck flat 1                                             1.20  (want 0.40)  ok  y 169.7
+own deck: screw: link bar rear, right rail to deck flat 2                                              1.20  (want 0.40)  ok  y 205.6
+own deck: screw: link bar rear, left rail to pinion 1                                                  1.55  (want 0.40)  ok  y 101.9
+own deck: screw: link bar front, left rail to pinion 1                                                 1.56  (want 0.40)  ok  y 193.7
+own deck: screw: link bar rear, left rail to pinion 2                                                  1.56  (want 0.40)  ok  y 189.7
 
 14c. The fork's screws in rack B, slots 1, 2 and 16
    0 pairs came nearer than their rule + 1.5
