@@ -117,9 +117,11 @@ Read this section before you touch the machine.
     **With Gripper-B:** if X is to the left of 300 and Y is more than 8, `G28` is dangerous.
     - If the firmware knows the position, it refuses `G28`. Send `G90`, `G1 Z100 F600`, `G1 Y0 F600`, `G1 Z0 F600`, then `G28`.
     - After a reset, an E-stop or a motor-power loss, or if someone pushed an axis by hand, the firmware does not know the
-      position. Remove the motor power (push the E-stop). The head can go down then: hold it. Push the head to the back by hand,
-      until Y is at its rear end. If the pad touches the chuck, turn the Z screw by hand first and lift the head a few millimeters, never more
-      than 30. Do not push it to the right. Then reset the board, release the E-stop and send `G28`.
+      position. Remove the motor power (push the E-stop). The head can go down then: hold it. Make sure that the lid is fully open. If it is
+      not, open it fully by hand first. If the pad touches the chuck, turn the Z screw by hand and lift the head a few millimeters, never
+      more than 30. Then push the head to the back by hand, until Y is at its rear end. Do not push it to the right. During the push, look at
+      the gap between the head and the lid at the right rear: about 10 mm is left at the rear end (calculated, not measured). Stop if it is
+      less than 5 mm, and tell the owner. Then reset the board, release the E-stop and send `G28`.
     - The pages ask before each `G28` that you send: `Is the head behind the chuck (Y 8 or less)?` Look at the
       head before you push **OK**. If you are not sure, push **Cancel**. The home button of the operator panel does not ask:
       do not use it with Gripper-B.
@@ -726,20 +728,23 @@ hit the rails that carry the syringe`. From a serial terminal the answer is
 chuck. Send both to the owner. The owner gives you the new Z limit. Set it as `Z_MAX_POS` for Gripper-B in
 `Configuration_adv.h` and in `HEADS.B` in both pages. Install the firmware from Step I.2, and do Task 24 again.
 
-**Step 21.8** — The chuck must be empty and stopped, the lid open and the syringe up. Send `G28`, then `G90`, then `G1 X117 F3000`.
-Now go in slowly. Look at the gaps between the column and the rails, between the column and the syringe, and between the head and the
-basin. If a gap is less than 3 mm, send no more moves in and go back the same way. Do not move X while the head is in the
+**Step 21.8** — The chuck must be empty and stopped, and the syringe up. Send `G28`, then `M280 P1 S30`, then `G90`, then
+`G1 X117 F3000`. Look at the lid: it must be fully open before Z goes down. By calculation the head touches the lid if the lid is 5 degrees
+short of fully open.
+Now go in slowly. Look at the gaps between the column and the rails, between the column and the syringe, between the head and the
+basin, and between the head and the open lid at the right rear. The gap to the lid is smallest at Y 0 with the head low: about 10 mm by
+calculation. If a gap is less than 3 mm, send no more moves in and go back the same way. Do not move X while the head is in the
 basin: the firmware does not stop it, and the head hits the wall. Push the E-stop only if something touches or moves in the wrong direction: the
 head can go down when the motors have no power.
 1. Move Z down to 100 in steps of 10 mm (`G1 Z10 F300`, `G1 Z20 F300`, and so on). Y stays at 0.
 2. Move Y to 31 in steps of 5 mm (`G1 Y5 F300`, and so on).
 3. Move Z down in steps of 10 mm, and in steps of 1 mm for the last 10 mm. Stop above the chuck.
-4. Record X, Y and Z, and the smallest gap that you saw at each of the three places.
+4. Record X, Y and Z, and the smallest gap that you saw at each of the four places.
 
 **Step 21.9** — Send `G28` at this place. It must be refused with `Home refused: head under the syringe rails (way out: Z to 100, then
 Y back to 8 or less, then G28)`. Nothing must move. Then push **Stop**. In the Syringe block set the height to 0 and push **Lower**.
-The head must go up to Z 100, then Y to the back, then the head to the top, then X to 385. It must not touch anything. If you do
-this with typed commands, use `G90`, `G1 Z100 F600`, `G1 Y0 F600`, `G1 Z0 F600`, in this sequence.
+The head must go up to Z 100, then Y to the back, then the head to the top, then X to 385. It must not touch anything. While
+Y goes to the back, look at the gap between the head and the open lid. If you do this with typed commands, use `G90`, `G1 Z100 F600`, `G1 Y0 F600`, `G1 Z0 F600`, in this sequence.
 
 **Step 21.10** — Send `G1 X400 F6000` and wait. Push the E-stop. If pin 43 is wired, `MOTOR POWER LOST` must come. Do rule 10,
 then rule 13, then send `G28`. All four axes must home.
@@ -1181,7 +1186,7 @@ Send an answer to each of these. The numbers that are not in the table are answe
 | 17 | Does the motor power input give a false loss while the axes move? | 20 |
 | 18 | How large is the gap between Gripper-B and the frame when the X switch clicks? | 21 |
 | 19 | Does the chuck come to rest at the same angle after each spin, and how far from the zero? | 23 |
-| 20 | How large are the smallest gaps on Gripper-B's way to the chuck: column to rails, column to syringe, head to basin? | 21 |
+| 20 | How large are the smallest gaps on Gripper-B's way to the chuck: column to rails, column to syringe, head to basin, head to the open lid? | 21 |
 
 ---
 
