@@ -2,7 +2,8 @@
 # and X part of GcodeSuite::G28() with its lock clearing at the end (G28.cpp), the motor-power lock of G0/G1 with its way
 # out (G0_G1.cpp), check(), refusesXYHome() and lidMayOpenForHoming() (rmr_guards.cpp) and the whole guard of
 # syringe_guard.cpp, with a host C++ compiler, for Gripper-A and for Gripper-B without and with its X switch moved, on its
-# collar and with the numbers of the planned adapter, at both places of the syringe.
+# collar and with the numbers of the planned adapter, at both places of the syringe. Three more builds have the X1P storage
+# tower on (issue 638): what its lock and its rules for the head do to the way out after a power loss.
 # The settings are the text of Configuration.h and Configuration_adv.h, worked out by the compiler, so each head has its own
 # offsets, limits and home position (issue 542).
 #
@@ -30,7 +31,13 @@ Builds = {   # name: head, X switch moved, syringe place, Gripper-B's numbers th
     "Gripper-B, syringe at its new place": (2, 0, 2, {}), "Gripper-B, the same with its X switch moved": (2, 1, 2, {}),
     "Gripper-B on the adapter, syringe at its new place": (2, 0, 2, Adapter), "Gripper-B, the same, X switch moved": (2, 1, 2, Adapter),
 }
+Towers = {"Gripper-A with the X1P tower": (1, 0, 1, {}), "Gripper-B with the X1P tower": (2, 0, 1, {}), "Gripper-B with the X1P tower, X switch moved": (2, 1, 1, {})}
+Builds.update(Towers)
 Rehome = "echo:Move refused: re-home (G28) after motor power loss"
+X1P = "echo:Move refused: A not referenced (X1P %s)"   # the tower's lines (issue 638)
+Locked = X1P % "locked: the motors lost their power; look, then G28 U A"
+RightNoZ = X1P % "no way right before Z is homed; near the syringe look first: run sheet, rule 13"
+DownNoX = X1P % "no way down before X and Z are homed"
 Left = "echo:G28: lid left at 115 deg"
 HeadUp = "echo:Home refused: X and Y need the head up: "
 NoZ, Low = "Z not homed, home first (G28)", "head low (Z 100.00, limit %s), raise it first (G1 Z0)"
@@ -49,11 +56,12 @@ UnderNoZ = "echo:Home refused: head under the syringe rails, Z unknown (motor po
 # name, builds, [(command, what the machine does and prints)]. A build's kind is A or B for the head, R for Gripper-B with the
 # syringe at today's place, under its rails, and X behind it for the moved switch. None = all; B and BX mean R and RX too, and
 # so do the answers, unless one is given for R or RX. RD = the RX build that reaches the chuck, RF = the other one, the
-# first day's; NX = BX alone.
+# first day's; NX = BX alone. TA, TR and TRX are the builds with the X1P tower: they run only the cases that name them.
 # Commands besides G-code: RESET, LOSS (motor power lost, then back), OFF and ON (the pin), AT x y z b (where the axes stand),
 # HOMED <axes> (these and no others).
 # STOP <event>: an M410 comes during that event, chuck = the chuck check, which is printed then. GO: it has been handled.
 # STEPS: an M410 now, which counts the position in whole motor steps. STALE <axis> <mm>: the planner's place is that much more.
+# TOWER: a G28 U A has homed the X1P tower.
 # "home Z" = homeaxis(Z), "move X5" = queued. The first command of every case is a RESET with the lid at 115.
 # X is the head's axis, but Y is the carriage's: Native() adds the head's offset to every Y of a case, but for a relative move.
 Full = ["home Z", "lid 30", "home Y", "home B"]
@@ -156,6 +164,22 @@ Cases = [
     ("the refusal of G28 goes by the planner's place, not by a target that was never reached (#636)", "RX",
      [("G28", ...), ("AT 117 0 100 0", []), ("STALE Y 31", []), ("G28 Z", [Under]), ("STALE Y 0", []), ("AT 400 31 100 0", []), ("STALE X -283", []), ("G28 Z", [Under]),
       ("STALE X 0", []), ("AT 117 31 100 0", []), ("STALE Y -31", []), ("G28 Z", ...), ("STATE", ["homed XYZB"])]),
+    ("a power loss with the X1P tower homed: Y back and B up pass, X right waits for Z, and every refusal is the tower's line (#638)", "TRX",
+     [("G28", ...), ("TOWER", []), ("LID 115", []), ("G1 X20", ["move X20"]), ("AT 100 60 100 200", []), ("LOSS", []), ("G1 Y50", [Locked]), ("G28 B", [Left, "home B"]), ("AT 100 60 100 50", []), ("G91", []),
+      ("G1 Y-5", ["move Y55"]), ("G1 B-5", ["move B45"]), ("G1 Y-5 B-5", ["move Y50 B40"]), ("G1 F600", ["feed 600"])]
+     + [("G1 " + w, [Locked]) for w in ("X5", "X5 Y-5", "X-5", "Y5", "B5", "Z-5", "Z5", "C1", "A1", "U1", "X5 F99")] + [("FEED", ["feed 600"]),
+      ("G28 Z", ["home Z", Left]), ("G1 X5", ["move X105"]), ("G1 X235.9", ["move X340.9"]), ("G1 X5", [Locked]), ("G28", ...), ("G1 X5", [Locked]), ("TOWER", []), ("G1 X5", ["move X21"])]),
+    ("a power loss right behind the G28 that homes X: X may be unknown, so nothing passes until the next home (#638)", "TA,TRX",
+     [("G28", ...), ("TOWER", []), ("LID 115", []), ("AT 100 60 100 200", []), ("LOSS", []), ("G28 B", [Left, "home B"]), ("G1 Y50", [Locked])]),
+    ("the same with Gripper-A: X right passes at once, up to X 341 (#638)", "TA",
+     [("G28", ...), ("TOWER", []), ("LID 115", []), ("G1 X20", ["move X20"]), ("AT 100 60 100 200", []), ("LOSS", []), ("G1 X200", [Locked]), ("G28 B", [Left, "home B"]), ("G1 X200", ["move X200"]), ("G1 Y50", ["move Y50"]),
+      ("G1 X345", [Locked]), ("G1 X340", ["move X340"]), ("G1 Z0", [Locked])]),
+    ("X never homed, so no move could lower the head: with the X1P tower locked every move is refused (#638)", "TR",
+     [("G28", ...), ("TOWER", []), ("LID 115", []), ("G1 Z5", [DownNoX]), ("LOSS", []), ("G28 B", [Left, "home B"]), ("G1 Y0", [Locked]), ("G28 Z", ["home Z", Left]), ("G1 Y0", [Locked])]),
+    ("a power loss with the X1P tower not homed: no lock, and the line of #404 stays (#638)", "TA,TRX",
+     [("G28", ...), ("LID 115", []), ("AT 100 60 100 200", []), ("LOSS", []), ("G28 B", [Left, "home B"]), ("G1 Y50", ["move Y50"]), ("G1 Z0", [Rehome]), ("G1 X50", [Rehome])]),
+    ("after a reset, with the X1P tower: X right waits for Z, also with Gripper-A (#638)", "TA,TR,TRX",
+     [("AT 100 60 100 200", []), ("G1 X200", [RightNoZ]), ("G1 Z110", [DownNoX]), ("G28 Z", ["home Z", Left]), ("G1 X200", ["move X200"])]),
 ]
 
 Head = r"""
@@ -251,10 +275,45 @@ static bool skippedAfterStop() { if (StopNow) Says("echo:Skipped after Stop; lid
 namespace Spincoater { static bool lidMayOpenForHoming(int) { if (StopOn == "chuck") Event("chuck"); return !StopNow; } }
 #define GET_TEXT_F(x) x
 #define kill(x) Says("kill\n")
-namespace motor_power { static int loss_count() { return 0; } static bool ok() { return Power; } static bool needs_rehome() { return Lock; } static void clear_rehome() { Lock = false; } }
-static const char *Line;
-static struct { bool seen_test(char c) { return strchr(Line + 2, c); } } parser;
+static int Losses;
+namespace motor_power { static int loss_count() { return Losses; } static bool ok() { return Power; } static bool needs_rehome() { return Lock; } static void clear_rehome() { Lock = false; } }
+static const char *Line, *Whole;
+static struct {
+  bool seen_test(char c) { return strchr(Line + 2, c); } bool seen_axis() { return strpbrk(Line + 2, "XYZABCU"); }
+  bool is_command(char, int) { return !strncmp(Whole, "G28", 3); }
+} parser;
 #include "syringe_guard_core.h"
+"""
+
+# The tower at rest, homed and at the handover's height, under the firmware's own core, texts and gantry rules.
+TowerHead = r"""
+#include "x1p_tower_core.h"
+typedef const char *FSTR_P;
+#define F(x) x
+#define SERIAL_ECHOF(x) Says(x)
+#define ALL_AXES_ENUM NUM_AXES
+static void set_current_from_steppers_for_axis(AxisEnum) {}
+static void sync_plan_position() {}
+namespace x1p_tower {
+  using namespace x1p_core;
+  static int lossesKnown, lossesSynced; static bool xKnown, xHoming;
+  struct Machine {
+    static bool level(Input) { return false; }   // LOW: every switch closed
+    static float pos(Axis ax) { return ax == ELEVATOR ? float(X1P_HANDOVER) : 0; }
+    static bool trusted(Axis ax) { return Homed[ax == ELEVATOR ? I_AXIS : U_AXIS]; }
+    static void unhome() { Homed[I_AXIS] = Homed[U_AXIS] = false; }
+    static bool stopSeen() { return false; }
+    static bool lossSeen() { return Losses != lossesKnown; }
+    static void forget() { lossesKnown = Losses; }
+  };
+  static Tower<Machine> tower;
+@TOWERCODE@
+  static bool endsLine() {
+@TOWERRULE@
+  }
+  static void homedNow() { Homed[I_AXIS] = Homed[U_AXIS] = tower.homedA = tower.homedU = true; tower.locked = FINE; }
+  static void reset() { memset(&tower, 0, sizeof tower); lossesKnown = lossesSynced = Losses; xKnown = xHoming = false; }
+}
 """
 
 Tail = r"""
@@ -272,11 +331,13 @@ static void G28() {
 }
 static void G1() {
   destination = current_position; float feed = feedrate_mm_s; static const char names[] = "XYZABCU";
+@TOWERFIRST@
 @REHOME@
   const feedRate_t syringe_entry_feedrate = feedrate_mm_s;
   for (int a = 0; a < 7; a++) if (const char *p = strchr(Line + 2, names[a])) destination[a] = (Rel ? current_position[a] : 0) + atof(p + 1);
   if (const char *p = strchr(Line, 'F')) feedrate_mm_s = atof(p + 1);
 @WAYOUT@
+@TOWERLAST@
   if (syringe_guard::refusesMove(destination)) { feedrate_mm_s = syringe_entry_feedrate; return; }
   std::string m; apply_motion_limits(destination);
   for (int a = 0; a < 7; a++) if (destination[a] != current_position[a]) { std::ostringstream o; o << " " << names[a] << destination[a]; m += o.str(); }
@@ -284,14 +345,16 @@ static void G1() {
   current_position = destination;
 }
 static void Do(const char *c) {
-  Line = c; Out.clear(); float x, y, z, b; char a; int d;
+  Line = Whole = c; Out.clear(); float x, y, z, b; char a; int d;
+  if (*c == 'G' && c[1] != '9' && c[1] != 'O') { @TOWERNEXT@ }   // as gcode.cpp does before every command
   if (!strcmp(c, "RESET")) { memset(&Stale, 0, sizeof Stale); for (int i = 0; i < 7; i++) current_position[i] = Lo[i]; std::fill(Homed, Homed + 7, false); Rel = Lock = false; Power = true; feedrate_mm_s = 0; servo[1].deg = 115; StopOn.clear(); StopNow = false; }
   else if (!strncmp(c, "STOP ", 5)) StopOn = c + 5;
   else if (!strcmp(c, "GO")) { StopOn.clear(); StopNow = false; }
   else if (!strcmp(c, "STEPS")) for (int i = 0; i < 7; i++) current_position[i] = std::lround(current_position[i] * Steps[i]) / Steps[i];
   else if (!strcmp(c, "LID")) Says("lid ", servo[1].deg, "\n");
-  else if (!strcmp(c, "LOSS")) { std::fill(Homed, Homed + 7, false); Lock = true; }
-  else if (!strcmp(c, "OFF")) { std::fill(Homed, Homed + 7, false); Lock = true; Power = false; }
+  else if (!strcmp(c, "LOSS")) { std::fill(Homed, Homed + 7, false); Lock = true; Losses++; }
+  else if (!strcmp(c, "OFF")) { std::fill(Homed, Homed + 7, false); Lock = true; Power = false; Losses++; }
+  else if (!strcmp(c, "TOWER")) { @TOWERHOMED@ }
   else if (!strcmp(c, "ON")) Power = true;
   else if (!strcmp(c, "FEED")) Says("feed ", int(feedrate_mm_s), "\n");
   else if (!strcmp(c, "STATE")) { Says("homed "); for (int i : { 0, 1, 2, 4 }) if (Homed[i]) Says("XYZABCU"[i]); Says("\n"); }
@@ -413,6 +476,33 @@ def CheckOrder(g28):
             sys.exit("FAIL: G28.cpp has %s ahead of refusesHome(): something moves before the refusal" % word)
 
 
+def CheckTowerOrder(g1):
+    """The tower's lock comes ahead of every other refusal, since a program halts on its line. Its head rules come after the
+    way out of a power loss, which they count on, and ahead of the syringe guard and the queueing. Tail has the same order."""
+    body = g1[g1.index("void GcodeSuite::G0_G1("):]
+    words = ("while (planner.is_full()) idle();", "if (x1p_tower::refusesLine()) return;", "if (!motor_power::ok())", "#define REHOME_WHY ", "get_destination_from_command();   ",
+             "!syringe_guard::isWayOut(destination)", "if (x1p_tower::endsLine()) {", "if (syringe_guard::refusesMove(destination)) {", "prepare_line_to_destination();")
+    places = [body.find(w) for w in words]
+    if places != sorted(places) or places[0] < 0 or any(body.count("x1p_tower::" + f) != 1 for f in ("refusesLine()", "endsLine()")):
+        sys.exit("FAIL: G0_G1.cpp does not ask the X1P tower and the other guards in this order: " + ", ".join(words))
+
+
+def WithTower(out, tail, g1):
+    """The X1P tower's numbers, core, texts, lock and rules for the head, and its calls in G0/G1."""
+    code, on, off = Read("src", "feature", "x1p_tower.cpp"), "", "\n  }\n"
+    for f in ("  static FSTR_P text(", "  static bool refuse(", "  static float startPos(", "  static bool wayOutOpen(", "  void nextCommand(", "  bool refusesLine("):
+        on += Cut(code, f, off)
+    on += Cut(code, "  bool saysLocked()", "\n")
+    rule = Cut(code, "    xyz_pos_t to = destination, from;", ", onlyZ));\n")
+    numbers = "#define RMR_X1P_TOWER\n" + Cut(Read("Configuration.h"), "#if ENABLED(RMR_X1P_TOWER)\n\n", "\n#endif // RMR_X1P_TOWER\n")
+    parts = {"@TOWERFIRST@": Cut(g1, "    if (x1p_tower::refusesLine())", "\n"), "@TOWERLAST@": Cut(g1, "    if (x1p_tower::endsLine()) {", "\n    }\n"),
+             "@TOWERNEXT@": "x1p_tower::nextCommand();", "@TOWERHOMED@": "x1p_tower::homedNow();"}
+    for name, value in parts.items():
+        tail = tail.replace(name, value)
+    tail = tail.replace('if (!strcmp(c, "RESET")) {', 'if (!strcmp(c, "RESET")) { x1p_tower::reset();')
+    return out + numbers + TowerHead.replace("@TOWERCODE@", on).replace("@TOWERRULE@", rule), tail
+
+
 def Program(build):
     head, switch, place, numbers = Builds[build]
     g28, g1, guards, guard = (Read(*p) for p in (("src", "gcode", "calibrate", "G28.cpp"), ("src", "gcode", "motion", "G0_G1.cpp"),
@@ -424,6 +514,7 @@ def Program(build):
         sys.exit("FAIL: %s: RMR_LID_CLEAR_Z is %g, not 0.5" % (build, clear))
     steps = re.search(r"(?m)^#define DEFAULT_AXIS_STEPS_PER_UNIT +\{ *([^}]*)\}", Read("Configuration.h"))[1]
     CheckOrder(g28)
+    CheckTowerOrder(g1)
     out = Head.replace("@CONFIG@", Config(head, switch, place, numbers)).replace("@STEPS@", ", ".join(steps.split(",")[:7]))
     must = {"RMR_HEAD_Y_OFFSET": off, "RMR_LID_CLEAR_Z": clear, "X_MIN_POS": 0, "Y_MIN_POS": off, "Z_MIN_POS": 0}
     if head == 2:   # X homes to its switch, so its minimum is where the switch stands, as the head reads it
@@ -442,15 +533,20 @@ def Program(build):
     tail = tail.replace("@LOCK@", lock).replace("@UNDER@", Cut(g28, "  // RMR (#636): Z homes first and lifts the head.", "    }\n  #endif\n"))
     tail = tail.replace("@REHOME@", Cut(g1, "    #define REHOME_WHY ", "return; }\n"))
     tail = tail.replace("@WAYOUT@", Cut(g1, "    if (rehomeLock && !syringe_guard::isWayOut(destination)) {", "\n    }\n"))
+    if build in Towers:
+        out, tail = WithTower(out, tail, g1)
+    tail = re.sub(r"@TOWER[A-Z]+@", "", tail)
     rails = head == 2 and place == 1
     kind = ("R" if rails else "B" if head == 2 else "A") + ("X" if switch else "")
     kinds = {kind, kind.replace("R", "B"), {"RX": "RD" if numbers is Deep else "RF", "BX": "NX"}.get(kind)}
+    if build in Towers:
+        kinds = {"T" + kind}
     low, top = Low % ("%.2f" % clear), Limits(head, numbers)
     y = float(steps.split(",")[1])   # after a Stop, Y at its rear end moves on by the rounding of one step, if that end is no whole step
     rear = "" if abs(round(off * y) / y - off) < 1e-6 else " Y%g" % off
     cases = []
     for name, builds, steps in Cases:
-        if builds and not kinds & set(builds.split(",")):
+        if not kinds & set((builds or "A,AX,B,BX").split(",")):
             continue
         cases.append('  Do("RESET");\n')
         relative = False

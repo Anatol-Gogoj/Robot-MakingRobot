@@ -56,6 +56,10 @@
   #include "../../feature/rmr_towers.h"  // RMR (#393): tower homes (clear run, then one approach)
 #endif
 
+#if ENABLED(RMR_X1P_TOWER)
+  #include "../../feature/x1p_tower.h"   // RMR (#638): the X1P tower homes itself
+#endif
+
 #if HAS_HOMING_CURRENT
   #include "../../module/motion.h" // for set/restore_homing_current
 #endif
@@ -266,7 +270,7 @@ void GcodeSuite::G28() {
   #if HAS_K_AXIS
     if (!parser.seen_test(AXIS6_NAME)) oMask &= ~_BV(K_AXIS);
   #endif
-  #if ENABLED(RMR_STORAGE_TOWERS)
+  #if ANY(RMR_STORAGE_TOWERS, RMR_X1P_TOWER)
     if (!parser.seen_test(AXIS7_NAME)) oMask &= ~_BV(U_AXIS);
     if (!parser.seen_test(AXIS4_NAME)) oMask &= ~_BV(I_AXIS);
   #endif
@@ -601,7 +605,7 @@ void GcodeSuite::G28() {
 
     // 'R' to specify a specific raise. 'R0' indicates no raise, e.g., for recovery.resume
     // When 'R0' is used, there should already be adequate clearance, e.g., from homing Z to max.
-    const bool seenR = parser.seenval('R');
+    const bool seenR = DISABLED(RMR_X1P_TOWER) && parser.seenval('R');   // RMR (#638): +Z is down, so R would lower the head on the tower
 
     // Use raise given by 'R' or Z_HOMING_HEIGHT (above the probe trigger point)
     float z_homing_height = seenR ? parser.value_linear_units() : Z_HOMING_HEIGHT;
@@ -700,6 +704,8 @@ void GcodeSuite::G28() {
     #if ENABLED(RMR_STORAGE_TOWERS)
       if (doU && !stopped()) rmr_towers::home(U_AXIS);
       if (doI && !stopped()) rmr_towers::home(I_AXIS);
+    #elif ENABLED(RMR_X1P_TOWER)
+      if ((doU || doI) && !stopped()) x1p_tower::home(doU, doI);   // RMR (#638): fork, then elevator, only when named
     #elif HAS_I_AXIS
       if (doI) homeaxis(I_AXIS);
     #endif
@@ -738,7 +744,7 @@ void GcodeSuite::G28() {
         NOOP, /* I — already homed */
         NOOP, /* J — already homed */
         if (doK && !stopped()) homeaxis(K_AXIS),   // only when the G28 named C (see doK above)
-        if (TERN1(RMR_STORAGE_TOWERS, false) && doU) homeaxis(U_AXIS),   // U homed above (#393)
+        if (NONE(RMR_STORAGE_TOWERS, RMR_X1P_TOWER) && doU) homeaxis(U_AXIS),   // U homed above (#393)
         if (doV) homeaxis(V_AXIS),
         if (doW) homeaxis(W_AXIS)
       );

@@ -302,11 +302,17 @@ namespace x1p_tower {
       return true;                                  // done here, or refused
     }
 
-    xyz_pos_t to = destination;
+    xyz_pos_t to = destination, from;
     apply_motion_limits(to);                        // what the planner will get
-    const float p0[3] = { startPos(X_AXIS), startPos(Y_AXIS), startPos(Z_AXIS) }, p1[3] = { to.x, to.y, to.z };
+    // A Stop counts in whole motor steps, so an axis at its limit can read up to a step outside it. The start
+    // then counts as on the limit, or a plain Z line would read as a move of that axis too (as in syringe_guard.cpp).
+    LOOP_NUM_AXES(i) from[i] = startPos(AxisEnum(i));
+    xyz_pos_t inside = from;
+    apply_motion_limits(inside);
+    LOOP_NUM_AXES(i) if (ABS(inside[i] - from[i]) <= 0.05f) from[i] = inside[i];
+    const float p0[3] = { from.x, from.y, from.z }, p1[3] = { to.x, to.y, to.z };
     bool onlyZ = true;
-    LOOP_NUM_AXES(i) if (i != Z_AXIS && ABS(to[i] - startPos(AxisEnum(i))) > 0.001f) onlyZ = false;
+    LOOP_NUM_AXES(i) if (i != Z_AXIS && ABS(to[i] - from[i]) > 0.001f) onlyZ = false;
     // While needs_rehome() holds, G0_G1.cpp has let only the way out of #404 come this far.
     // X lets go by itself after a while without a move, so "homed" must do for it.
     return refuse(tower.gantry(p0, p1, axis_was_homed(X_AXIS), axis_was_homed(Z_AXIS) && axis_is_trusted(Z_AXIS), wayOutOpen(), onlyZ));

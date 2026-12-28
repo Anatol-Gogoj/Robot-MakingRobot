@@ -3707,7 +3707,9 @@
  * 0c5412d). tools/check_tower_constants.py compares each one with it and fails on a drift over
  * 0.001; change them only through the storage lead.
  */
-#define RMR_STORAGE_TOWERS
+#if DISABLED(RMR_X1P_TOWER)   // the X1P tower (Configuration.h, #638) takes these axes and pins
+  #define RMR_STORAGE_TOWERS
+#endif
 #if ENABLED(RMR_STORAGE_TOWERS)
   #define RMR_TRAVEL_U            225.877   // Travel["U"]: pad A's travel = U_MAX_POS
   #define RMR_TRAVEL_I            195.242   // Travel["I"]: pad C's travel = I_MAX_POS

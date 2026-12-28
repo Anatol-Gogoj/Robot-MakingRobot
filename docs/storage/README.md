@@ -1,10 +1,10 @@
 # Storage documents
 
-**The plan for storage is X1P, the printable forklift tower: read [`X1P_TOWER.md`](X1P_TOWER.md).** It is a prototype. Its test pieces set the fits, most parts of the hand-moved prototype are printed but not put together, and no test of it has been run. [`X1P_STEP2_ASSEMBLY.md`](X1P_STEP2_ASSEMBLY.md) says how to build and test it.
+**The plan for storage is X1P, the printable forklift tower: read [`X1P_TOWER.md`](X1P_TOWER.md).** It is a prototype. Its test pieces set the fits, most parts of the hand-moved prototype are printed but not put together, and no test of it has been run. [`X1P_STEP2_ASSEMBLY.md`](X1P_STEP2_ASSEMBLY.md) says how to build and test it. [`X1P_FIRMWARE.md`](X1P_FIRMWARE.md) is the firmware for its elevator and fork, written but off.
 
 [`X1_TOWER.md`](X1_TOWER.md) describes X1, the earlier concept that X1P replaces ([ADR-0046](../adr/0046-x1p-printable-forklift-tower-replaces-x1.md)). Do not print or cut from it.
 
-Everything else in this folder describes the two belt towers. They are **parked** since 2026-12-11 and stay as the fallback ([ADR-0040](../adr/0040-x1-forklift-tower-replaces-the-belt-towers.md)). Do not order or print any part of them.
+Apart from the X1P files and the X1 concept, this folder describes the two belt towers. They are **parked** since 2026-12-11 and stay as the fallback ([ADR-0040](../adr/0040-x1-forklift-tower-replaces-the-belt-towers.md)). Do not order or print any part of them.
 
 | Belt tower document | What it holds |
 |---|---|

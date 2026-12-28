@@ -44,6 +44,10 @@
   #include "../../feature/rmr_towers.h"
 #endif
 
+#if ENABLED(RMR_X1P_TOWER)
+  #include "../../feature/x1p_tower.h"
+#endif
+
 #include "../../MarlinCore.h"
 
 #if ALL(FWRETRACT, FWRETRACT_AUTORETRACT)
@@ -78,6 +82,12 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
 
   // RMR (#594): a Stop (M410) came during that wait, so this line was sent before it.
   if (skippedAfterStop()) return;
+
+  #if ENABLED(RMR_X1P_TOWER)
+    // RMR (#638): a locked storage tower refuses every line, the gantry's too. Ahead of the refusals below, because
+    // a program halts on this text and not on "Move refused: re-home".
+    if (x1p_tower::refusesLine()) return;
+  #endif
 
   #if ENABLED(RMR_MOTOR_POWER_REQUIRED)
     // RMR (#569): no motor power. Ahead of the re-home refusal, so the operator reads the cause first.
@@ -167,7 +177,20 @@ void GcodeSuite::G0_G1(TERN_(HAS_FAST_MOVES, const bool fast_move/*=false*/)) {
     // lowers Y or lowers B.
     if (rehomeLock && !syringe_guard::isWayOut(destination)) {
       feedrate_mm_s = syringe_entry_feedrate;
+      // RMR (#638): with the storage tower locked, its own text: a program halts on that one
+      #if ENABLED(RMR_X1P_TOWER)
+        if (!x1p_tower::saysLocked())
+      #endif
       SERIAL_ECHO_MSG(REHOME_WHY);
+      TERN_(FULL_REPORT_TO_HOST_FEATURE, report_current_grblstate_moving());
+      return;
+    }
+  #endif
+
+  #if ENABLED(RMR_X1P_TOWER)
+    // RMR (#638): the head over the storage tower, and the tower's own G1 A and G1 U, which are done in there.
+    if (x1p_tower::endsLine()) {
+      feedrate_mm_s = syringe_entry_feedrate;
       TERN_(FULL_REPORT_TO_HOST_FEATURE, report_current_grblstate_moving());
       return;
     }

@@ -52,7 +52,7 @@ UV lamp: `M42 P4 S1` on, `S0` off, and off by itself after 600 s. It also lights
 | CAD: which file is current, how files are named | [CAD/README.md](CAD/README.md) |
 | which script makes which file | [tools/README.md](tools/README.md), then the script's header |
 | the head and its keep-out zones | [docs/head/INTERFACE.md](docs/head/INTERFACE.md) |
-| storage: the X1P plan, the earlier concept X1, and the parked belt towers | [docs/storage/README.md](docs/storage/README.md) |
+| storage: the X1P plan and its firmware, the earlier concept X1, and the parked belt towers | [docs/storage/README.md](docs/storage/README.md) |
 | why something was decided | [docs/adr/README.md](docs/adr/README.md) |
 | all other documents | [docs/README.md](docs/README.md) |
 | open work | GitHub issues |
@@ -70,7 +70,7 @@ python -m unittest pi-panel/test_rmr_bridge.py pi-panel/test_mask_service.py pi-
 python -m reuse lint
 ```
 
-These six need a C++ compiler on the PC. Run the one whose code you changed: `python tools/keepout_host_test.py`, `python tools/syringe_guard_host_test.py`, `python tools/lid_chuck_host_test.py`, `python tools/spincoater_host_test.py`, `python tools/rmr_stop_host_test.py`, `python tools/g28_rules_host_test.py`.
+These seven need a C++ compiler on the PC. Run the one whose code you changed: `python tools/keepout_host_test.py`, `python tools/syringe_guard_host_test.py`, `python tools/lid_chuck_host_test.py`, `python tools/spincoater_host_test.py`, `python tools/rmr_stop_host_test.py`, `python tools/g28_rules_host_test.py`, `python tools/x1p_tower_host_test.py`.
 
 - Build from a short path. The AVR toolchain fails above 260 characters.
 - The board is `BOARD_RAMPS_14_RMR`, ID **1025**. ID 1020 compiles too, but it is a stock board with the wrong pins.
@@ -124,3 +124,4 @@ The full text is in [docs/firmware/GOTCHAS.md](docs/firmware/GOTCHAS.md). Number
 32. No crash switch is fitted, so nothing stops a move down. The Z crash input exists only in a Gripper-B build with `RMR_Z_CRASH_FITTED`. There, open means a crash or a broken wire: then only a Z-only move up and the Z home pass. After a crash stop every move is refused until a `G28` that homes Z. It lifts the head straight up, so look above the head first.
 33. A spin, an index search or a lid move needs Z homed, with no plain `M18` or `M84` since, and the head up (Gripper-A: Z 0). `M750` refuses more than 1500 RPM. The lamp goes off before the lid opens and after 600 s. Before it opens the lid, `M280 P1` waits up to 30 s for a turning chuck. If it cannot read the speed at all, it opens, but refuses once if the chuck was last read as turning: look at the chuck first.
 34. Syringe guard: moves that would drive the X beam or the head into the syringe are refused. With Gripper-B so is a move that brings the Z column up against the syringe's rails, as long as the board knows the place: left of X 300 and in front of Y 8 the head must be at Z 100 or deeper. Way in: Y 8, Z 100, forward, down. Way out: Z 100, Y back, up. In a Gripper-A build the column is not covered until the syringe stands at its new place (#583).
+35. X1P storage tower: its firmware (`M760` to `M762`, `G28 U A`) is written but off (`RMR_X1P_TOWER`), and never ran on a board. On, it replaces the belt towers'. After any doubt it refuses every `G0` and `G1` until a full `G28 U A`.

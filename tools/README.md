@@ -78,7 +78,8 @@ The comment at the top of each script says what it reads, what it writes and wha
 | `lid_chuck_host_test.py` | that the firmware opens the lid only over a stopped chuck, on a PC. Needs a C++ compiler |
 | `spincoater_host_test.py` | that the chuck's motor stays on until the chuck stands at its zero angle, on a PC. Needs a C++ compiler |
 | `rmr_stop_host_test.py` | which commands a Stop (`M410`) skips and which still run, on a PC. Needs a C++ compiler |
-| `g28_rules_host_test.py` | when `G28` homes X and Y, moves the lid and clears the lock after a motor-power loss, for each head, on a PC. Needs a C++ compiler |
+| `g28_rules_host_test.py` | when `G28` homes X and Y, moves the lid and clears the lock after a motor-power loss, for each head, and with the X1P tower on, on a PC. Needs a C++ compiler |
+| `x1p_tower_host_test.py` | the rules of the X1P storage tower against a simulated tower, with every input, the light, the motors, the head, a Stop and the power failing at every step, on a PC. Needs a C++ compiler |
 | `check_x1_tower_motion.py` | gaps of the X1 tower along its movements (FreeCAD) |
 | `x1_tower_stiffness.py` | sag and tilt of the X1 tower's deck |
 | `x1_check/` | checker and parts list for the X1 tower's detailed design. See its [README](x1_check/README.md) |

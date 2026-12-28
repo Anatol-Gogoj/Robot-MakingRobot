@@ -199,7 +199,7 @@
   // to 0V-S = LOW = there. Deck: an open-collector beam receiver, LOW = beam cut = a set on the deck.
   // Read and driven only by src/feature/x1p_tower.cpp, but for the endstop on switch A that M119 shows.
   #define U_MIN_PIN            57   // A3 (AUX1_05): fork switch A
-  #define RMR_X1P_FORK_B_PIN   69   // A15: fork switch B, on rack B's side
+  #define RMR_X1P_FORK_B_PIN   69   // A15: fork switch B, on rack B's side. ASSUMED
   #define RMR_X1P_DECK_PIN     58   // A4 (AUX1_07): the deck sensor's receiver
   #define RMR_X1P_EMITTER_PIN  67   // A13: the deck sensor's light, an OUTPUT. ASSUMED
 #else

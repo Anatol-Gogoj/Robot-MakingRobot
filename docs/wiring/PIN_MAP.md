@@ -141,6 +141,7 @@ Several stock RAMPS 1.4 pin assignments had to be freed for our auxiliary axes a
 | 37, 41, 49 | LCD options | U STEP, DIR, ENABLE (library tower) | OK while no LCD or SD card is fitted |
 | 47  | (free / AUX-4)     | Storage beam CB2         | Read only by `M757`                        |
 | 57, 58 | (free / AUX-1)  | U_MAX, U_MIN endstops (library beams A and B) | Plain GPIO on this build |
+| 15, 57, 58, 67, 69 | Y+ header, AUX-1, thermistor inputs | only with `RMR_X1P_TOWER` (#638, off): elevator home switch, fork switch A, deck sensor's receiver, deck sensor's light (output), fork switch B | Assumed pins, see `docs/storage/X1P_FIRMWARE.md`. 67 and 69 must have no thermistor circuit on them |
 | 63  | (free / AUX2_04)    | K_MIN endstop (Syringe)  | Syringe fully-open switch                  |
 | 64  | (free / AUX2_05)    | K_MAX endstop (Syringe)  | Syringe fully-pushed switch, C_MAX (#284)  |
 
@@ -197,7 +198,7 @@ Pins below are free in the current build (`pins_RAMPS.h` + custom `pins_RAMPS_14
 | 26  | PA4      | none          | old E0 STEP    | Free (`E0_STEP_PIN -1`), not verified | An extruder is defined |
 | 28  | PA6      | none          | old E0 DIR     | Free (`E0_DIR_PIN -1`), not verified | An extruder is defined |
 | 45  | PL4      | OC5B (Timer5) | AUX4_05        | Free for a servo or digital use | — |
-| 67–69 | PK5–PK7 (A13–A15) | none | thermistor inputs | Free while every `TEMP_SENSOR_x` is 0; analog | A temperature sensor is enabled |
+| 67–69 | PK5–PK7 (A13–A15) | none | thermistor inputs | Free while every `TEMP_SENSOR_x` is 0; analog. 67 and 69 are planned for the X1P tower (#638, off) | A temperature sensor or `RMR_X1P_TOWER` is enabled |
 
 Used since this table was first written: 37, 41 and 49 (U axis), 47, 57 and 58 (storage beams), 39 (UV lid interlock switch, `UV_LID_INTERLOCK` disabled 2026-09-17 until the switch is wired), 42 (valve relay), 43 (motor-power sense), 63 and 64 (K endstops), 66 (A12, Z crash switch, #447); reserved: 44, 59, 65 (table above). Pins 25, 27, 29, 33 and 35 (AUX-4) are not assigned; stock RAMPS uses them only for LCD options, all off; not verified.
 

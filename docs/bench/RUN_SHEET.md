@@ -130,6 +130,8 @@ Read this section before you touch the machine.
     - Send `G28 B`. Only the syringe moves, up to its switch. The lid stays where it is, and the
       line `G28: lid left at <n> deg` comes. With firmware from before issue #567, do not send `G28 B`: it opens the lid first. Use the
       jog button of B in small steps, and look at the syringe.
+    - With a firmware that has `RMR_X1P_TOWER` on (none has it now), X to the right is refused after a reset. Do as
+      [X1P_FIRMWARE.md](../storage/X1P_FIRMWARE.md) says in "The head after a reset or a loss of motor power".
     - Then move Y to the back and X to the right, with the jog buttons or with relative moves in small steps:
       `G91`, then `G1 Y-5 F600` again and again, then `G1 X5 F600`, and `G90` at the end. Nothing stops these
       moves at the end of the axis: look at the machine. Do not use `G28 Y` or `G28 X` here.
@@ -150,7 +152,7 @@ Three lanes exist. Do them one after the other: they use the same machine.
 |---|---|---|
 | **A — ODrive** | 1 | Start now. |
 | **B — Firmware** | 24, 5, 18, 19, 22, 6 and 8, 7, 9, 10, 16, 17, 23 | Start after Task 1 and "Install the firmware". |
-| **B, later** | 20, 21 | Only when the owner tells you to: Task 20 after pin 43 is wired. With Gripper-B on the machine, do Task 21 first, immediately after Task 24. |
+| **B, later** | 20, 21, 25 | Only when the owner tells you to: Task 20 after pin 43 is wired. With Gripper-B on the machine, do Task 21 first, immediately after Task 24. Task 25 only with the powered storage tower. |
 | **D — Shop** | 12, 13 | Start after Task 1 and "Install the firmware". |
 
 Inside Lane B, do the tasks in the sequence of this sheet, which is the sequence of the table. Do not do Task 20 now, and Task 21 only with Gripper-B on the
@@ -1132,6 +1134,16 @@ the same way. This step separates an electrical fault from a mechanical fault.
 **Step 13.6** — Install a digital servo in place of the analog servo. Find if the shake stops.
 
 **Step 13.7** — Send all the measurements to the owner.
+
+---
+
+## Task 25 — First motions of the X1P storage tower (issue #638)
+
+Do this task only when the powered tower is there and the board has a firmware with `RMR_X1P_TOWER` on. The firmware from the
+repo has it off. A person must be in the room with a hand on the E-stop.
+
+**Step 25.1** — Read [X1P_FIRMWARE.md](../storage/X1P_FIRMWARE.md). Do the six steps of its section "First motions" in their order. Record the
+value of each number that you change, and send the list to the owner.
 
 ---
 
