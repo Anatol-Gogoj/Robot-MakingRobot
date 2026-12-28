@@ -3526,7 +3526,9 @@
   // velocity limit is set on the drive, never from here (docs/adr/0004). Both pages mirror it.
   // RMR_SPIN_TEST_RPM (#636) is for a supervised test of the bare, dry chuck only: no resin, nothing on
   // the chuck, the lid closed. It takes the place of the 1500 in this build and the board says so in one
-  // line at its start. The pages keep 1500, so the test is typed in the console. Turn it off afterwards.
+  // line at its start. The pages keep 1500, so the test is typed in the console. Give M750 slow ramps
+  // (A10 C10): without them it brakes in 1 s, and what the supply does with that energy is not known.
+  // Turn it off afterwards.
   //#define RMR_SPIN_TEST_RPM           3000
   #ifdef RMR_SPIN_TEST_RPM
     #if RMR_SPIN_TEST_RPM > 3000 || RMR_SPIN_TEST_RPM < 1
@@ -3868,7 +3870,7 @@
  * The lines, each still answered with 'ok':
  *   echo:Move refused: syringe guard, <beam|column|head> (look first; then B to 0, Y back, X right)
  *   echo:Move refused: syringe guard, X, Y or B not homed (G28; until then no X-, Y+ or B+)
- *   echo:Move refused: syringe guard, rails (look first; then Z down to 100, Y back to 8, then up)
+ *   echo:Move refused: syringe guard, rails (left of X 300 and in front of Y 8 Z must be 100 or more; way out: Z to 100, Y back to 8, then up)
  *   echo:Move refused: syringe guard, Z not homed (look first; until then only Y back and B up)
  * G28 homes X only with Y homed and within RMR_SYRINGE_REAR_TOL of its rear stop and B homed and at
  * or below RMR_SYRINGE_B_UP, because the X home never passes the test above. Otherwise X does not
@@ -3877,7 +3879,7 @@
  * A bare G28 always passes that check: Y and B home before X.
  * G28 lifts the head first. With the "rails" region it is refused as a whole, before the lid or an axis
  * moves, while X and Y are homed and stand below SIDE_X and in front of RAILS_Y:
- *   echo:Home refused: head under the syringe rails (first Z down to 100 and Y back to 8 or less, then G28)
+ *   echo:Home refused: head under the syringe rails (way out: Z to 100, then Y back to 8 or less, then G28)
  * If Z has lost its home there (a Z crash stop), no move can bring the head out:
  *   echo:Home refused: head under the syringe rails, Z unknown (motor power off, push Y back by hand to 8 or less, then reset the board)
  * After a reset or a motor-power loss the board cannot know where the head stands: both pages ask before
@@ -3909,7 +3911,7 @@
   #endif
   #define RMR_SYRINGE_BEAM_Y     (50.0 + (RMR_HEAD_Y_OFFSET))  // (mm)
   #define RMR_SYRINGE_COLUMN_Y   (50.0 + (RMR_HEAD_Y_OFFSET))  // (mm)
-  #define RMR_SYRINGE_SIDE_X     300.0  // (mm)
+  #define RMR_SYRINGE_SIDE_X     300    // (mm)
   #define RMR_SYRINGE_B_UP        20.0  // (mm) the syringe counts as up at or below this
   #define RMR_SYRINGE_REAR_TOL     1.0  // (mm) Y counts as at its rear stop within this
   #if RMR_SYRINGE_PLACE == RMR_SYRINGE_PLACE_NEW

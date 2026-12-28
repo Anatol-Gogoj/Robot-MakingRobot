@@ -6,7 +6,7 @@
  * down by hand with the drivers off is not seen, except that M18/M84 and a motor-power loss make
  * Z untrusted or unhomed. A motor-power loss needs the contactor's aux contact on pin 43 (gotcha
  * 16): unwired, a raise that the E-stop cut short still counts to Z0 here, and so does a Z that
- * stalled. Send G28 after every E-stop.
+ * stalled. After every E-stop reset the board, look at the head, and only then send G28 (gotchas 33, 34).
  *
  * M280 P1 also waits for a turning chuck before it opens the lid (#576). G28 has its own chuck check
  * (Spincoater::lidMayOpenForHoming(), #362), which keeps the lid when the speed cannot be read.

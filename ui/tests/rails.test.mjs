@@ -5,9 +5,10 @@
 //
 // 1  The page's mirror: the way to the chuck and back is sent, a lift or a short cut is not.
 // 2  After a Stop at the chuck, whatever raises the head goes up to Z 100, back with Y, and only then up.
-// 3  A G28 while the position is unknown: asked before every one, from a button, the console, a program and a sequence.
-//    No sends nothing, faults the run and halts the program. Not asked with a known position, for Gripper-A, or with the
-//    syringe at its new place.
+// 3  A G28: asked before every one, from a button, the console, a program and a sequence, also while the page says homed
+//    (it cannot see a power loss without pin 43, or a push by hand). No sends nothing, faults the run and halts the
+//    program. Not asked again in a run that has homed after a yes, until its place is lost; never asked for Gripper-A, or
+//    with the syringe at its new place.
 // 4  The firmware's refusals (rails, Z not homed, a G28 under the rails) fault the run and halt the program before the 'ok'.
 //
 // The machine here has two positions: what the board believes, and where the head really is. A reset forgets only the
@@ -39,10 +40,10 @@ const waitFor = async (pred, ms = 8000) => { const t0 = Date.now(); while (!pred
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const AXES = ['X', 'Y', 'Z', 'B'], f2 = v => v.toFixed(2);
 const L = {
-  rails: 'echo:Move refused: syringe guard, rails (look first; then Z down to 100, Y back to 8, then up)',
+  rails: 'echo:Move refused: syringe guard, rails (left of X 300 and in front of Y 8 Z must be 100 or more; way out: Z to 100, Y back to 8, then up)',
   noZ: 'echo:Move refused: syringe guard, Z not homed (look first; until then only Y back and B up)',
   not: 'echo:Move refused: syringe guard, X, Y or B not homed (G28; until then no X-, Y+ or B+)',
-  home: 'echo:Home refused: head under the syringe rails (first Z down to 100 and Y back to 8 or less, then G28)',
+  home: 'echo:Home refused: head under the syringe rails (way out: Z to 100, then Y back to 8 or less, then G28)',
   homeNoZ: 'echo:Home refused: head under the syringe rails, Z unknown (motor power off, push Y back by hand to 8 or less, then reset the board)',
 };
 
@@ -53,7 +54,7 @@ function open(head, place) {
   ev('HEADS.B.limits.Z[1] = 138');
   const lim = ev('KEEPOUT').limits;
   ev('globalThis.WebSocket = { OPEN: 1 }');
-  ev('globalThis.confirm = 0'); p.ctx.confirm = q => { p.asked.push(q); return p.answer; };
+  ev('globalThis.confirm = 0'); p.ctx.confirm = q => { p.asked.push(q); return typeof p.answer === 'function' ? p.answer() : p.answer; };
   p.wire = ev('globalThis.__wire = []'); p.toast = ev('globalThis.__toast = []'); p.errs = ev('globalThis.__errs = []');
   ev('showToast = (t, k) => { globalThis.__toast.push([k, String(t)]); }');
   ev('{ const le = logErr; logErr = m => { globalThis.__errs.push(String(m)); return le(m); }; }');
@@ -135,7 +136,7 @@ B.fresh(); await program(B, [...IN, ...OUT].join('\n'));
 ok('in and out in this order: every line is sent, nothing refused, no crash', same(B.gcode(), [...IN, ...OUT]) && !B.refused.length && !B.crash.length && B.pos.Z === 0, [B.gcode(), B.refused, B.crash, B.toast]);
 for (const [cmd, at] of [['G1 Z0', CHUCK], ['G1 Z99', CHUCK], ['G1 Z75', CHUCK], ['G1 Y0 Z0', CHUCK], ['G1 Y31', { X: 117 }], ['G1 Y9', { X: 117, Z: 99 }], ['G1 X117', { X: 400, Y: 100 }], ['G1 Z100\nG1 Z0', CHUCK]]) {
   B.fresh({ at }); await B.ev('sendCmd')(cmd); await B.idle();
-  ok(`${JSON.stringify(cmd)} from ${JSON.stringify(at)}: not sent, and the toast has the way out`, !B.gcode().length && error(B, /^Move not sent: the Z column would hit the rails.*Z down to 100, Y back to 8, and only then up/), [B.gcode(), B.toast]);
+  ok(`${JSON.stringify(cmd)} from ${JSON.stringify(at)}: not sent, and the toast has the way out`, !B.gcode().length && error(B, /^Move not sent: the Z column would hit the rails.*move Z to 100, Y back to 8, and only then up/), [B.gcode(), B.toast]);
 }
 for (const [cmd, at] of [['G1 Y8', { X: 117 }], ['G1 X300', { X: 400, Y: 100 }], ['G1 X400', CHUCK], ['G1 X110', CHUCK], ['G1 Z0', BEHIND], ['G1 Z0', { X: 607, Y: 143, Z: 40 }]]) {
   B.fresh({ at }); await B.ev('sendCmd')(cmd); await B.idle();
@@ -162,9 +163,9 @@ for (const [name, fn] of [['Dispense', 'runSyringeBlock'], ['Purge', 'runSyringe
 B.fresh({ at: CHUCK }); await B.ev('sendCmd')('M410'); B.el('syrPos').value = '0'; B.ev('syrLower')(); await waitFor(() => !B.ev('seqRunning')); await B.idle();
 ok('Lower with 0 as the syringe height is a way out by one button: the head ends at X 385, Y 0, Z 0', B.pos.X === 385 && B.pos.Y === 0 && B.pos.Z === 0 && B.pos.B === 0 && !B.crash.length, [B.pos, B.gcode(), B.crash]);
 
-console.log('\n3  a G28 while nobody knows where the head stands');
-const ASK = /^Is the head behind the chuck \(Y 8 or less\)\?[\s\S]*motor power off, push it back by hand/i;
-const NO = /^G28 not sent: motor power off, push Y back by hand to 8 or less, then home$/;
+console.log('\n3  the question before a G28');
+const HAND = 'motor power off, push Y back by hand to 8 or less, reset the board, then home', JOG = 'if the motor power stayed on and nobody pushed the head since the last home, move Z to 100, Y back to 8, then home. If not: ';
+const asks = (q, way) => /^Is the head behind the chuck \(Y 8 or less\)\?\nTo the right of X 300 is good too\./.test(q) && q.endsWith('Then: ' + way + '.');
 const consoleSend = (p, cmd) => { p.el('cmdInput').value = cmd; p.ev('sendManual')(); };
 const page = (await import('fs')).readFileSync(FILE, 'utf8');
 const buttons = [...new Set([...page.matchAll(/onclick="(sendCmd\('G28[^"]*'\))"/g)].map(m => m[1]))];
@@ -175,10 +176,14 @@ const senders = Object.fromEntries([
 ]);
 for (const [name, send] of Object.entries(senders)) {
   B.fresh({ at: CHUCK, lost: true, answer: false }); send(B); await B.idle();
-  const no = B.asked.length === 1 && ASK.test(B.asked[0]) && !B.gcode().length && B.toast.some(([k, t]) => k === 'warn' && NO.test(t)) && !B.crash.length && same([B.real.X, B.real.Y, B.real.Z], [117, 31, 138]);
+  const no = B.asked.length === 1 && asks(B.asked[0], HAND) && !B.gcode().length && B.toast.some(([k, t]) => k === 'warn' && t === 'G28 not sent. Way out: ' + HAND) && !B.crash.length && same([B.real.X, B.real.Y, B.real.Z], [117, 31, 138]);
   const got = [B.asked, B.gcode(), B.toast, B.crash];
   B.fresh({ at: BEHIND, lost: true, answer: true }); send(B); await B.idle();
   ok(`${name}: asked once; no: nothing is sent and the head stays; yes: it homes`, no && B.asked.length === 1 && B.gcode().some(c => /G *0*28/.test(c)) && !B.crash.length, [got, B.asked, B.gcode(), B.crash]);
+  // The motor power was off, and pin 43 is not wired: board and page count on as homed at Y 0, and the head stands at the chuck.
+  B.fresh({ at: CHUCK, answer: false }); B.pos = { ...B.pos, X: 16, Y: 0, Z: 0 }; send(B); await B.idle();
+  ok(`${name}: asked too while the page says homed; no: nothing is sent`, B.ev('seqHomed') === true && B.asked.length === 1 && asks(B.asked[0], JOG + HAND) && !B.gcode().length &&
+    B.toast.some(([k, t]) => k === 'warn' && t === 'G28 not sent. Way out: ' + JOG + HAND) && !B.crash.length, [B.asked, B.gcode(), B.toast]);
 }
 B.fresh({ at: CHUCK, lost: true }); await B.ev('sendCmd')('G28'); await B.idle();
 ok('the test sees the crash when the answer is a wrong yes', B.crash.length > 0, B.crash);
@@ -193,17 +198,26 @@ ok('a program: Yes lets it run, and its second G28 has a known position: not ask
 B.el('homeAll').checked = true;
 B.fresh({ at: CHUCK, lost: true, answer: false });
 { const err = await block(B, 'runHomingBlock');
-  ok('a sequence: No fails the Homing block, and nothing that moves is sent', B.asked.length === 1 && /homing: not sent/.test(err || '') && !B.gcode().some(c => /^G|M752/.test(c)), [err, B.asked, B.gcode()]); }
+  ok('a sequence: No fails the Homing block, nothing that moves is sent, and the layer gets no flag', B.asked.length === 1 && /homing: not sent/.test(err || '') && !B.gcode().some(c => /^G|M752/.test(c)) && B.ev('seqNothingRan') === true, [err, B.asked, B.gcode()]); }
 B.fresh({ at: BEHIND, lost: true });
 { const err = await block(B, 'runHomingBlock');
   ok('a sequence: Yes homes', B.asked.length === 1 && !err && B.gcode().includes('G28') && B.ev('seqHomed') === true && !B.crash.length, [err, B.asked, B.gcode()]); }
-for (const [why, line] of [['a reset', 'start'], ['a power loss', 'echo:MOTOR POWER LOST — motion halted; re-home (G28) required'], ['a kill', 'Error:Printer halted. kill() called!'], ['a crash stop', 'echo:Z CRASH STOP -- motion halted; re-home (G28) required']]) {
-  B.fresh({ answer: false }); await B.ev('sendCmd')('G28 Z'); await B.idle(); const before = B.asked.length; B.wire.length = B.answered = 0;
-  B.rx(line); await sleep(3); B.asked.length = 0; await B.ev('sendCmd')('G28 Z'); await B.idle();
-  ok(`homed: not asked; after ${why}: asked`, before === 0 && B.asked.length === 1 && !B.gcode().some(c => /^G28/.test(c)), [before, B.asked, B.gcode()]);
+B.fresh({ at: BEHIND, lost: true, answer: () => { const t0 = Date.now(); while (Date.now() - t0 < 150); return true; } });
+{ let err = null; B.ev('seqBegin')(); await B.ev('seqCmd')('G28', true, 100).catch(e => { err = e.message; }); B.ev('seqEnd')('');
+  ok('a person who takes longer to answer than the G28 may take: the time counts from the answer', !err && B.gcode()[0] === 'G28', [err, B.gcode()]); }
+// In a run that has homed after a yes a G28 is not asked again. Whatever loses the place ends that.
+const bridge = m => () => { B.ev('useWS = true'); B.ev('handleWSMessage')(JSON.stringify(m)); B.ev('useWS = false'); };
+const released = 'echo:RMR_HOMEBITS: homed=XYZ-B-- trusted=--Z-B-- idle=XY-----';
+for (const [why, lose] of [['a reset', 'start'], ['a reset in the middle of a line', 'X:117.00 Y:3start'], ['a power loss', 'echo:MOTOR POWER LOST \u2014 motion halted; re-home (G28) required'],
+  ['a kill', 'Error:Printer halted. kill() called!'], ['a crash stop', 'echo:Z CRASH STOP -- motion halted; re-home (G28) required'], ['the E-stop message of the bridge', bridge({ _rmr: 'estop', pressed: true })],
+  ['a new port on the bridge', bridge({ _rmr: 'status', serial: 'open' })], ['an M84', () => B.ev('sendCmd')('M84')], ['an M84 X Y whose report says homed', async () => { await B.ev('sendCmd')('M84 X Y'); await B.idle(); B.rx(released); }]]) {
+  B.fresh({ at: BEHIND }); await program(B, 'G28'); const first = B.asked.length, again = B.ev("homeAsk('G28', true)"), quiet = B.asked.length;
+  if (typeof lose === 'string') B.rx(lose); else await lose();
+  await B.idle(); B.answer = false; const sent = B.ev("homeAsk('G28', true)");
+  ok(`homed after a yes: not asked again; after ${why}: asked`, first === 1 && again === true && quiet === 1 && sent === false && B.asked.length === 2, [first, again, quiet, sent, B.asked.length]);
 }
-B.fresh({ answer: false }); await B.ev('sendCmd')('M84'); await B.idle(); await B.ev('sendCmd')('G28'); await B.idle();
-ok('after an M84, when the head can be pushed by hand: asked', B.asked.length === 1 && !B.gcode().includes('G28'), [B.asked, B.gcode()]);
+B.fresh({ at: BEHIND }); await program(B, 'G28'); B.asked.length = 0; await program(B, 'G28');
+ok('the next program is asked again', B.asked.length === 1, B.asked);
 for (const [name, p] of [['with the syringe at its new place', N], ['with Gripper-A', A]]) {
   p.fresh({ lost: true, answer: false }); await p.ev('sendCmd')('G28'); await p.idle();
   ok(`${name}: no question`, !p.asked.length && p.gcode()[0] === 'G28', [p.asked, p.gcode()]);
@@ -214,9 +228,9 @@ B.fresh({ lost: true }); B.ev(TOUCH ? 'jogOnce' : 'jog')('X', 1); await B.idle()
 ok('a jog right after a reset: refused by the firmware, and the toast says to home first and what may move', B.refused.length === 1 && error(B, /^Move refused: home first \(G28\).*Until Z is homed, only Y back and syringe up are allowed/), [B.refused, B.toast]);
 B.fresh({ lost: true }); B.ev(TOUCH ? 'jogOnce' : 'jog')('Y', -1); await B.idle();
 ok('Y back right after a reset passes', !B.refused.length && !B.toast.length, [B.refused, B.toast]);
-B.fresh({ at: CHUCK }); await B.ev('sendCmd')('G28'); await B.idle();
-ok('G28 at the chuck with a known position: not asked; the firmware refuses it, with the way out in an error toast', !B.asked.length && same(B.refused, ['G28']) && error(B, /^G28 refused: head under the syringe rails \(first Z down to 100 and Y back to 8/) && !B.crash.length, [B.asked, B.refused, B.toast, B.crash]);
-ok('...and the page still counts the machine as homed, with the lid where it was', B.ev('seqHomed') === true && B.ev('lidLastDeg') === 30, [B.ev('seqHomed'), B.ev('lidLastDeg')]);
+B.fresh({ at: CHUCK }); B.ev('lidLastDeg = 115'); await B.ev('sendCmd')('G28'); await B.idle();
+ok('G28 at the chuck with a known position and a wrong yes: the firmware refuses it, with the way out in an error toast', B.asked.length === 1 && same(B.refused, ['G28']) && error(B, /^G28 refused: head under the syringe rails \(way out: Z to 100, then Y back to 8/) && !B.crash.length, [B.asked, B.refused, B.toast, B.crash]);
+ok('...and the page still counts the machine as homed, with the lid where it was', B.ev('seqHomed') === true && B.ev('lidLastDeg') === 115, [B.ev('seqHomed'), B.ev('lidLastDeg')]);
 await B.ev('sendCmd')('M114'); for (const c of OUT) { await B.ev('sendCmd')(c); await B.idle(); } await B.ev('sendCmd')('G28'); await B.idle();
 ok('...and after the way out the same G28 homes', B.homed.X && B.pos.X === 16 && !B.crash.length && B.refused.length === 1, [B.pos, B.refused, B.crash]);
 B.fresh({ at: CHUCK }); await program(B, 'M400\nG28\nG1 X100');

@@ -1936,6 +1936,7 @@ function handleWSMessage(data) {
         bridgeGreet(m);   // what this bridge reads from a page (#218, #564)
         logInfo('Bridge: serial ' + m.serial + (m.port ? ' (' + m.port + ')' : '') + (m.error ? ' — ' + m.error : ''));
         bridgeSerialTrack(m.serial);
+        homeYes = false;   // the board resets when the bridge opens its port (#636)
         // The port (re)opened or closed: the Mega resets on open, so nothing outstanding is answered.
         // A close also fails a running sequence (#182); an open follows a close, or greets a new connection.
         okLedgerLost('bridge: serial ' + m.serial, m.serial !== 'open',
@@ -2360,7 +2361,7 @@ async function sendCmd(cmd, opts) {
   if (syringe) { syringeRefusedUi(syringe, cmd); return; }
   const range = rangeCheck(cmd);   // a place outside Gripper-B's range: the firmware would cut it without a message (#542)
   if (range) { rangeRefusedUi(range, cmd); return; }
-  if (!homeAsk(cmd)) return;   // where the head stands is not known: a person must say that a G28 may lift it (#636)
+  if (!(opts && opts.asked) && !homeAsk(cmd, !!(opts && opts.tracked))) return;   // a person must say that a G28 may lift the head (#636)
   const tracked = !!(opts && opts.tracked);
   const onOk = (opts && opts.onOk) || null;
   stopTrackTx(cmd);   // an M410 typed here cuts this page's own run short too (#594)
@@ -2698,6 +2699,7 @@ function progRun() {
   progIndex = 0;
   progLampLit = false;
   progRunning = true;
+  homeYes = false;
   progPaused = false;
   progWaitingOk = false;
   // Suspend the auto-report poll for the run (#48); progStop / progComplete restore it.
@@ -3110,9 +3112,10 @@ async function seqCmd(cmd, waitOk = true, timeoutMs = 90000) {
   if (seqAbort) throw new Error('aborted');
   if (!isConnected) throw new Error('not connected');
   if (waitOk) {
+    if (!homeAsk(cmd, true)) throw new Error(seqFaultReason || 'aborted');   // before the wait starts its clock: a person may take minutes to look (#636)
     const wait = seqAwaitOk(timeoutMs, cmd);
     const waiter = seqWaiter;
-    sendCmd(cmd, { tracked: true, onOk: () => seqOnOk(waiter) });
+    sendCmd(cmd, { tracked: true, asked: true, onOk: () => seqOnOk(waiter) });
     await wait;
   } else {
     sendCmd(cmd, { tracked: true });
@@ -3219,6 +3222,7 @@ function numv(id, def) {
 //           M18/M84 without a number after S (steppers off, #575), a firmware restart ('start'), a physical E-stop, and
 //           the firmware's own MOTOR POWER LOST fault.
 let seqHomed = false;
+let homeYes = false;    // a person said yes to a G28 in this run, and nothing has unhomed the machine since (homeAsk, #636)
 let seqCHome = 'unknown';      // C (syringe plunger): 'homed' | 'no' | 'unknown' (#284, see above)
 let seqFaultReason = null;      // set by a firmware line that must fail the running sequence at once
 let seqNothingRan = false;      // the run's failure touched no layer: refused before anything was sent or moved (#567)
@@ -3257,6 +3261,7 @@ function isCHomeCmd(cmd) {
 function seqSetHomed(on, why) {
   const was = seqHomed;
   seqHomed = !!on;
+  if (!on) homeYes = false;   // the next G28 asks again (#636)
   seqApplyHomeLock();
   if (was === seqHomed) return;
   if (seqHomed) {
@@ -3536,6 +3541,7 @@ function homedTrackTx(cmd) {
 // 'Unknown command' echo or a plain M118 do not clear a relay highlight.
 function homedTrackRx(line) {
   kpTrackRx(line);   // the keep-out mirror's position model (#285)
+  if (/start$/.test(line)) homeYes = false;   // a reset, also where its 'start' is stuck to a line that it cut off (#636)
   if (/^echo:Skipped after Stop: /.test(line)) { skippedAfterStopRx(line); return; }   // first: it quotes a command (#594)
   const rep = homeReportParse(line);
   if (rep) { homeReportRx(rep); return; }
@@ -3778,7 +3784,7 @@ function syringeWhy(kind) {
   if (kind === 'not homed') return 'home first (G28). Until X, Y and B are homed, only X right, Y back and syringe up are allowed';
   if (kind === 'Z not homed') return 'home first (G28). Until Z is homed, only Y back and syringe up are allowed';
   return SYRINGE_WHY[kind] + '. Look first, then ' + (kind === 'rails'
-    ? 'move Z down to ' + SYRINGE.railsZ + ', Y back to ' + SYRINGE.railsY + ', and only then up'
+    ? 'move Z to ' + SYRINGE.railsZ + ', Y back to ' + SYRINGE.railsY + ', and only then up'
     : 'raise the syringe (B0), move Y back, then X right');
 }
 function syringeRefusedRx(line) {
@@ -3809,20 +3815,29 @@ function rangeRefusedUi(why, cmd) {
 // ─── Homing with Gripper-B and the syringe at today's place (#636) ───
 // A G28 lifts the head first. At the chuck the Z column stands under the syringe's rails, and that lift would drive it into
 // them. Where the board knows the position, it refuses such a G28 itself (homeRefusedRx). After a reset, a kill or a power
-// loss it cannot know, so this page asks before every G28 that it sends itself: a button, the console, a program or a
-// sequence. Another client's G28, or that of a button on the Pi, does not come by here.
+// loss it cannot know. Nor does it know that the motor power was off while pin 43 is not wired, or that somebody pushed the
+// head by hand; then this page may still say "homed". So it asks before every G28 that it sends itself: a button, the
+// console, a program or a sequence. Only a program or sequence that has homed after a yes is not asked again, until its place
+// is lost. Another client's G28, or that of a button on the Pi, does not come by here.
+function homeWayOut() {
+  const hand = 'motor power off, push Y back by hand to ' + SYRINGE.railsY + ' or less, reset the board, then home';
+  return !seqHomed ? hand : 'if the motor power stayed on and nobody pushed the head since the last home, move Z to ' + SYRINGE.railsZ + ', Y back to ' +
+    SYRINGE.railsY + ', then home. If not: ' + hand;
+}
 function homeAskMsg() {
-  return 'Is the head behind the chuck (Y ' + SYRINGE.railsY + ' or less)?\n\nIf not: motor power off, push it back by hand.\n\n' +
-    'OK: yes, it is. Home now.\nCancel: no, or not sure. Nothing is sent.';
+  return 'Is the head behind the chuck (Y ' + SYRINGE.railsY + ' or less)?\nTo the right of X ' + SYRINGE.sideX + ' is good too.\n\n' +
+    'The head goes up first. Under the syringe\'s rails it would hit them.\n\n' +
+    'OK: yes, it is. Home now.\nCancel: no, or not sure. Nothing is sent. Then: ' + homeWayOut() + '.';
 }
 // A G28 as the firmware's parser reads it: 'G028' and 'G 28' too, and 'G28 x', whose lower-case x it does not know
 const HOME_LINE = /^\s*(?:N\d+\s*)?G *0*28(?!\d)/;
-// true = this write may go out
-function homeAsk(cmd) {
-  if (!railsOn() || seqHomed || !String(cmd).split(/[\r\n]/).some(l => HOME_LINE.test(l)) || confirm(homeAskMsg())) return true;
-  const msg = 'not sent: "' + String(cmd).trim() + '": the head may stand under the syringe\'s rails. Motor power off, push Y back by hand to ' + SYRINGE.railsY + ' or less, then home';
+// true = this write may go out. tracked: a line of this page's own program or sequence
+function homeAsk(cmd, tracked) {
+  if (!railsOn() || !String(cmd).split(/[\r\n]/).some(l => HOME_LINE.test(l)) || (tracked && homeYes && seqHomed)) return true;
+  if (confirm(homeAskMsg())) { if (tracked) homeYes = true; return true; }
+  const msg = 'not sent: "' + String(cmd).trim() + '": the head may stand under the syringe\'s rails. Way out: ' + homeWayOut();
   logErr('Homing: ' + msg);
-  showToast('G28 not sent: motor power off, push Y back by hand to ' + SYRINGE.railsY + ' or less, then home', 'warn');
+  showToast('G28 not sent. Way out: ' + homeWayOut(), 'warn');
   seqFault('homing: ' + msg, true);
   if (progRunning) { logErr('Program halted: homing: ' + msg); progStop(); }
   return false;
@@ -3971,6 +3986,7 @@ function seqBegin() {
   seqAbort = false;
   seqFaultReason = null;
   seqNothingRan = false;
+  homeYes = false;
   document.getElementById('seqRunAllBtn').disabled = true;
   document.getElementById('seqStopBtn').disabled = false;
   document.querySelectorAll('.seq-run-btn').forEach(b => b.disabled = true);
@@ -6934,9 +6950,11 @@ const rmrLog = (function () {
     'uvTime', 'uvSeqPin', 'uvLid', 'uvSpinHome', 'uvLidClose', 'uvLidOpen', 'uvArgon', 'uvArgonLead', 'uvArgonLag', 'uvArgonPin',
     'stampGrabDelay', 'stampHold', 'stampForce', 'stampLiftZ',
     'stLX', 'stLY', 'stLZ', 'stRX', 'stRY', 'stRZ', 'stSX', 'stSY', 'stApproachZ', 'stDX', 'stDZ', 'stSafeZ', 'stGOpen', 'stGClose', 'stXYF', 'stZF', 'stPF'];
+  // Gripper-B's fixed lift height (#636): a preset must not write into it, nor carry it to a page with another head.
+  const lockedField = (id, e) => id === 'stampLiftZ' && !!e.disabled;
   function seqSnapshot() {
     const o = {};
-    SEQ_IDS.forEach(id => { const e = el(id); if (!e || (!e.type && e.value === undefined)) return; o[id] = (e.type === 'checkbox') ? !!e.checked : e.value; });
+    SEQ_IDS.forEach(id => { const e = el(id); if (!e || lockedField(id, e) || (!e.type && e.value === undefined)) return; o[id] = (e.type === 'checkbox') ? !!e.checked : e.value; });
     const side = document.querySelector ? document.querySelector('input[name="stampSide"]:checked') : null;
     if (side) o.stampSide = side.value;
     if (document.querySelectorAll) document.querySelectorAll('.seq-enable').forEach(cb => { if (cb.dataset && cb.dataset.block) o['enable.' + cb.dataset.block] = !!cb.checked; });
@@ -6948,7 +6966,7 @@ const rmrLog = (function () {
       if (k === 'stampSide') { const r = document.querySelector ? document.querySelector('input[name="stampSide"][value="' + o[k] + '"]') : null; if (r) { r.checked = true; n++; } return; }
       if (k.startsWith('enable.')) { const cb = document.querySelector ? document.querySelector('.seq-enable[data-block="' + k.slice(7) + '"]') : null; if (cb) { cb.checked = !!o[k]; n++; } return; }
       if (!SEQ_IDS.includes(k)) return;
-      const e = el(k); if (!e) return;
+      const e = el(k); if (!e || lockedField(k, e)) return;
       if (e.type === 'checkbox') e.checked = !!o[k]; else e.value = o[k];
       n++;
     });

@@ -1,6 +1,6 @@
 # Gripper-A, the first head (CAD group 14)
 
-**State:** on the machine. **Open first:** `14-00_Gripper_A_assembly.SLDASM` (SolidWorks). There is no STEP file of the whole head yet.
+**State:** complete, taken off the machine. **Open first:** `14-00_Gripper_A_assembly.SLDASM` (SolidWorks). There is no STEP file of the whole head yet.
 
 | You want | Open |
 |---|---|
@@ -9,7 +9,7 @@
 | the top plate | the assembly uses `14-02_Top` v16. v18 is the newest file. Older ones are in [`90_superseded/14_gripper_a/`](../90_superseded/14_gripper_a/) |
 | bought parts, for reference | `14-90` to `14-92` (stress ball, servo, servo screw adapter) |
 
-**`14-20_Pad_overmold_base_v04.SLDPRT` and `14-21_Pad_overmold_v08.SLDPRT` belong to Gripper-B**, the [next head](../20_gripper_b/): the base of its press pad and the mold for that pad. They are here because Gripper-A's assembly uses them too and finds them by name. To print them, use the STEP files in [`20_gripper_b/pad/`](../20_gripper_b/pad/). `docs/layout/CAD_NAMING.md` still has the two the wrong way round: `14-20` is the base, `14-21` is the mold.
+**`14-20_Pad_overmold_base_v04.SLDPRT` and `14-21_Pad_overmold_v08.SLDPRT` belong to Gripper-B**, the [head on the machine today](../20_gripper_b/): the base of its press pad and the mold for that pad. They are here because Gripper-A's assembly uses them too and finds them by name. To print them, use the STEP files in [`20_gripper_b/pad/`](../20_gripper_b/pad/). `docs/layout/CAD_NAMING.md` still has the two the wrong way round: `14-20` is the base, `14-21` is the mold.
 
 ## Origin
 

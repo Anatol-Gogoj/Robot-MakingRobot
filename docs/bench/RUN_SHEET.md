@@ -109,17 +109,20 @@ Read this section before you touch the machine.
     syringe (B) down before the first `G28`.** It writes `Move refused: syringe guard, X, Y or B not
     homed`. Send `G28` first. With Gripper-A, X right, Y back, B up and all Z moves still operate. The firmware for
     Gripper-B permits less (issue #636): until Z is homed, only Y back and B up. For all other moves it writes
-    `Move refused: syringe guard, Z not homed`.
+    `Move refused: syringe guard, Z not homed`. Until Step 21.5 is complete, `G28` does not home X. Then X to the left, Y to the
+    front and B down stay refused after a good `G28` too.
 13. **Look at the head before each `G28`.** `G28` moves the head up first. If the head is below the
     syringe or its shelf, the head hits it.
 
     **With Gripper-B:** if X is to the left of 300 and Y is more than 8, `G28` is dangerous.
-    - If the firmware knows the position, it refuses `G28`. Send `G1 Z100 F600`, `G1 Y0 F600`, `G1 Z0 F600`, then `G28`.
+    - If the firmware knows the position, it refuses `G28`. Send `G90`, `G1 Z100 F600`, `G1 Y0 F600`, `G1 Z0 F600`, then `G28`.
     - After a reset, an E-stop or a motor-power loss, or if someone pushed an axis by hand, the firmware does not know the
       position. Remove the motor power (push the E-stop). The head can go down then: hold it. Push the head to the back by hand,
-      until Y is at its rear end. Do not push it to the right and do not lift it first. Then reset the board, release the E-stop and send `G28`.
-    - The pages ask before each `G28` in this condition: `Is the head behind the chuck (Y 8 or less)?` Look at the
-      head before you push **OK**. If you are not sure, push **Cancel**. The home button of the operator panel does not ask: do not use it then.
+      until Y is at its rear end. If the pad touches the chuck, turn the Z screw by hand first and lift the head a few millimeters, never more
+      than 30. Do not push it to the right. Then reset the board, release the E-stop and send `G28`.
+    - The pages ask before each `G28` that you send: `Is the head behind the chuck (Y 8 or less)?` Look at the
+      head before you push **OK**. If you are not sure, push **Cancel**. The home button of the operator panel does not ask:
+      do not use it with Gripper-B.
 
     **With Gripper-A:** if X is to the left of about 300, clear the head first:
     - If someone used the E-stop, reset the board first (rule 10). Without the reset, `G28 B` can open the lid
@@ -150,7 +153,8 @@ Three lanes exist. Do them one after the other: they use the same machine.
 | **B, later** | 20, 21 | Only when the owner tells you to: Task 20 after pin 43 is wired. With Gripper-B on the machine, do Task 21 first, immediately after Task 24. |
 | **D — Shop** | 12, 13 | Start after Task 1 and "Install the firmware". |
 
-Inside Lane B, do the tasks in the sequence of this sheet, which is the sequence of the table. Do not do Tasks 20 and 21 now. Tasks 18, 19 and 22
+Inside Lane B, do the tasks in the sequence of this sheet, which is the sequence of the table. Do not do Task 20 now, and Task 21 only with Gripper-B on the
+machine: then it comes before Task 5. Tasks 18, 19 and 22
 come early, because they test the guards that protect the machine in the other tasks.
 
 Tasks 2, 3, 4, 11, 14 and 15 are closed: [`RUN_SHEET_2026-08_results.md`](RUN_SHEET_2026-08_results.md). The task numbers did not change.
@@ -344,7 +348,8 @@ receive path for **every** command, not only for the spin coater commands.
 the lid opens, Y, then B, then X. With Gripper-A the gripper closes before X. A, U and C must not move.
 
 **Step 5.2** — Move X, Y, Z and B with `G1`. Make sure that each axis moves the correct distance in
-the correct direction. Move Z only at X 385 and Y 0, and not lower than `G1 Z20`. Send `G1 Z0` before you
+the correct direction. Move Y only at X 385: more to the left the firmware for
+Gripper-B refuses it. Move Z only at X 385 and Y 0, and not lower than `G1 Z20`. Send `G1 Z0` before you
 move X or Y again. Do not move C: it needs `G28 C`, which pulls the plunger fully back. Do not send
 `G28 A` or `G28 U`. They are for the storage towers, which are not on the machine. The firmware then turns the motor for the full
 length of a tower (195 mm for A, 226 mm for U) before it stops. A mechanism that is still connected to that
@@ -669,6 +674,8 @@ task when the owner tells you to, before all other tasks that move the head.** A
 >
 > At the chuck the Z column is below the rails that hold the syringe. If the head goes up there, the column hits them. The only
 > way in: Y to 8 or less, Z down to 100, Y to the front, then down. The only way out: Z up to 100, Y back to 8 or less, then up.
+> The firmware stops a wrong lift only while it knows the position. Never push the head by hand between two steps. X and Y let go
+> after 120 seconds without a move, and the firmware does not see a push. If it occurs, do rule 13.
 >
 > Do not define `RMR_X_SWITCH_MOVED` before Step 21.5.
 
@@ -686,7 +693,7 @@ position, because the Z home searches only 60 mm. If it is lower, turn the Z scr
 Z is homed. Apply the motor power. Send `G28 Z` on the page. The page must ask if the head is behind the chuck. Push **Cancel**:
 nothing must move. Send `G28 Z` again, look at the head, and push **OK**. Z must go up to its switch.
 
-**Step 21.3** — Send these commands one at a time. The page asks again before each `G28`, because X is not homed yet.
+**Step 21.3** — Send these commands one at a time. The page asks before each `G28`.
 
 | Send | The answer must be |
 |---|---|
@@ -711,24 +718,26 @@ Y must be the `Min:` values of Task 24.
 
 **Step 21.6** — Send `G1 X200 F3000`. Then send `G1 Y20 F600`. Nothing must move. The page shows `Move not sent: the Z column would
 hit the rails that carry the syringe`. From a serial terminal the answer is
-`Move refused: syringe guard, rails (look first; then Z down to 100, Y back to 8, then up)`.
+`Move refused: syringe guard, rails (left of X 300 and in front of Y 8 Z must be 100 or more; way out: Z to 100, Y back to 8, then up)`.
 
 **Step 21.7** — With the head at the top, measure the height of the head's lowest point above the bench, and the height of the
 chuck. Send both to the owner. The owner gives you the new Z limit. Set it as `Z_MAX_POS` for Gripper-B in
 `Configuration_adv.h` and in `HEADS.B` in both pages. Install the firmware from Step I.2, and do Task 24 again.
 
-**Step 21.8** — The chuck must be empty and stopped, the lid open and the syringe up. Send `G28`, then `G1 X117 F3000`. Now go in
-slowly. Look at the gaps between the column and the rails, between the column and the syringe, and between the head and the basin. If a gap is
-less than 3 mm, push the E-stop.
+**Step 21.8** — The chuck must be empty and stopped, the lid open and the syringe up. Send `G28`, then `G90`, then `G1 X117 F3000`.
+Now go in slowly. Look at the gaps between the column and the rails, between the column and the syringe, and between the head and the
+basin. If a gap is less than 3 mm, send no more moves in and go back the same way. Do not move X while the head is in the
+basin: the firmware does not stop it, and the head hits the wall. Push the E-stop only if something touches or moves in the wrong direction: the
+head can go down when the motors have no power.
 1. Move Z down to 100 in steps of 10 mm (`G1 Z10 F300`, `G1 Z20 F300`, and so on). Y stays at 0.
 2. Move Y to 31 in steps of 5 mm (`G1 Y5 F300`, and so on).
 3. Move Z down in steps of 10 mm, and in steps of 1 mm for the last 10 mm. Stop above the chuck.
 4. Record X, Y and Z, and the smallest gap that you saw at each of the three places.
 
-**Step 21.9** — Send `G28` at this place. It must be refused with `Home refused: head under the syringe rails (first Z down to 100 and
+**Step 21.9** — Send `G28` at this place. It must be refused with `Home refused: head under the syringe rails (way out: Z to 100, then
 Y back to 8 or less, then G28)`. Nothing must move. Then push **Stop**. In the Syringe block set the height to 0 and push **Lower**.
 The head must go up to Z 100, then Y to the back, then the head to the top, then X to 385. It must not touch anything. If you do
-this with typed commands, use `G1 Z100 F600`, `G1 Y0 F600`, `G1 Z0 F600`, in this sequence.
+this with typed commands, use `G90`, `G1 Z100 F600`, `G1 Y0 F600`, `G1 Z0 F600`, in this sequence.
 
 **Step 21.10** — Send `G1 X400 F6000` and wait. Push the E-stop. If pin 43 is wired, `MOTOR POWER LOST` must come. Do rule 10,
 then rule 13, then send `G28`. All four axes must home.

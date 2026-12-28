@@ -166,6 +166,12 @@ ok('Stamp, Run: nothing sent, and it says why', !B.gcode().length && B.toast.som
   ok('a preset that turns Stamp on: Run All sends nothing, and it says why', boxes.stamp.checked && !B.gcode().length && B.toast.some(t => t[0] === 'error' && t[1].includes(STAMP_MSG)), [boxes, B.gcode(), B.toast]);
   B.document.querySelector = real;
 }
+{ // the lift height that Gripper-B fixes (#636): a preset neither changes it nor takes it along
+  const quiet = console.error; console.error = () => {}; const log = p => p.ev('rmrLog');
+  log(B).seqApply({ stampLiftZ: '75', stampHold: '3' }); A.el('stampLiftZ').value = '80'; log(A).seqApply(log(B).seqSnapshot()); console.error = quiet;
+  ok("Gripper-B's fixed lift height: a preset leaves it at 100, and one made here leaves the other head's alone", +B.el('stampLiftZ').value === 100 && +B.el('stampHold').value === 3 &&
+     !('stampLiftZ' in log(B).seqSnapshot()) && +A.el('stampLiftZ').value === 80 && 'stampLiftZ' in log(A).seqSnapshot(), [B.el('stampLiftZ').value, A.el('stampLiftZ').value]);
+}
 enable(B, ['homing', 'stamp']);
 B.fresh(); await B.ev('seqRunAll')(); await sleep(5);
 ok('Run All with Stamp on: nothing sent, and it says why', !B.gcode().length && B.toast.some(t => t[0] === 'error' && t[1].includes(STAMP_MSG)), [B.gcode(), B.toast]);

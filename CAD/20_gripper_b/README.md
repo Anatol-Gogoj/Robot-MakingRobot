@@ -1,6 +1,6 @@
-# Gripper-B, the next head (CAD group 20)
+# Gripper-B, the head on the machine (CAD group 20)
 
-**State:** designed, not on the machine. **Open first:** `20-00_Gripper_B_head_v01_assembly.step`.
+**State:** on the machine, on its own collar. **Open first:** `20-00_Gripper_B_head_v01_assembly.step`.
 
 ![Gripper-B head](20-00_Gripper_B_head_v01_view.png)
 

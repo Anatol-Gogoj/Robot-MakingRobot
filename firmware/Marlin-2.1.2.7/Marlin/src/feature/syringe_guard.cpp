@@ -7,7 +7,10 @@
  * Homed, not trusted: X and Y are released after 120 s of idle (DISABLE_IDLE_X/Y), which untrusts
  * them, and every long cure would otherwise lock the sequences. So a gantry pushed by hand with
  * its drivers off is not seen, nor is a syringe turned down by hand after M18/M84, nor a move
- * that an E-stop cut short while pin 43 is unwired (gotcha 16). Send G28 after each of them.
+ * that an E-stop cut short while pin 43 is unwired (gotcha 16). After each of them reset the board, so
+ * that it knows that it does not know the place, and look at the head before the G28, which lifts it:
+ * with Gripper-B and the syringe at today's place Y must stand at RMR_RAILS_Y or less by then, pushed
+ * back by hand if need be (#636).
  */
 #include "../inc/MarlinConfig.h"
 
@@ -91,7 +94,7 @@ namespace syringe_guard {
       else if (r == syringe_core::Z_NOT_HOMED)
         SERIAL_ECHOLNPGM("Z not homed (look first; until then only Y back and B up)");
       else if (r == syringe_core::RAILS)
-        SERIAL_ECHOLNPGM("rails (look first; then Z down to " STRINGIFY(RMR_RAILS_Z) ", Y back to " STRINGIFY(RMR_RAILS_Y) ", then up)");
+        SERIAL_ECHOLNPGM("rails (left of X " STRINGIFY(RMR_SYRINGE_SIDE_X) " and in front of Y " STRINGIFY(RMR_RAILS_Y) " Z must be " STRINGIFY(RMR_RAILS_Z) " or more; way out: Z to " STRINGIFY(RMR_RAILS_Z) ", Y back to " STRINGIFY(RMR_RAILS_Y) ", then up)");
     #endif
     else {
       if (r == syringe_core::BEAM)        SERIAL_ECHOPGM("beam");
@@ -142,7 +145,7 @@ namespace syringe_guard {
         SERIAL_ECHO_START();
         SERIAL_ECHOPGM("Home refused: head under the syringe rails");
         if (axis_was_homed(Z_AXIS))
-          SERIAL_ECHOLNPGM(" (first Z down to " STRINGIFY(RMR_RAILS_Z) " and Y back to " STRINGIFY(RMR_RAILS_Y) " or less, then G28)");
+          SERIAL_ECHOLNPGM(" (way out: Z to " STRINGIFY(RMR_RAILS_Z) ", then Y back to " STRINGIFY(RMR_RAILS_Y) " or less, then G28)");
         else   // a Z crash stop unhomed Z: every move is refused until a G28, and that would lift the head
           SERIAL_ECHOLNPGM(", Z unknown (motor power off, push Y back by hand to " STRINGIFY(RMR_RAILS_Y) " or less, then reset the board)");
         return true;

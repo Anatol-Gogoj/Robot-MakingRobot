@@ -41,9 +41,9 @@ Beam = "echo:Move refused: syringe guard, beam (look first; then B to 0, Y back,
 NeedsYB = "echo:Home refused: X needs Y at its rear stop and B up (%s; look first, then G28 X Y B)"
 NotHomed = "echo:Move refused: syringe guard, X, Y or B not homed (G28; until then no X-, Y+ or B+)"
 # Gripper-B with the syringe at today's place (issue 636)
-Rails = "echo:Move refused: syringe guard, rails (look first; then Z down to 100, Y back to 8, then up)"
+Rails = "echo:Move refused: syringe guard, rails (left of X 300 and in front of Y 8 Z must be 100 or more; way out: Z to 100, Y back to 8, then up)"
 NoZYet = "echo:Move refused: syringe guard, Z not homed (look first; until then only Y back and B up)"
-Under = "echo:Home refused: head under the syringe rails (first Z down to 100 and Y back to 8 or less, then G28)"
+Under = "echo:Home refused: head under the syringe rails (way out: Z to 100, then Y back to 8 or less, then G28)"
 UnderNoZ = "echo:Home refused: head under the syringe rails, Z unknown (motor power off, push Y back by hand to 8 or less, then reset the board)"
 
 # name, builds, [(command, what the machine does and prints)]. A build's kind is A or B for the head, R for Gripper-B with the
@@ -53,7 +53,7 @@ UnderNoZ = "echo:Home refused: head under the syringe rails, Z unknown (motor po
 # Commands besides G-code: RESET, LOSS (motor power lost, then back), OFF and ON (the pin), AT x y z b (where the axes stand),
 # HOMED <axes> (these and no others).
 # STOP <event>: an M410 comes during that event, chuck = the chuck check, which is printed then. GO: it has been handled.
-# STEPS: an M410 now, which counts the position in whole motor steps.
+# STEPS: an M410 now, which counts the position in whole motor steps. STALE <axis> <mm>: the planner's place is that much more.
 # "home Z" = homeaxis(Z), "move X5" = queued. The first command of every case is a RESET with the lid at 115.
 # X is the head's axis, but Y is the carriage's: Native() adds the head's offset to every Y of a case, but for a relative move.
 Full = ["home Z", "lid 30", "home Y", "home B"]
@@ -151,6 +151,11 @@ Cases = [
      [("LOSS", []), ("HOMED YZB", []), ("AT 100 0 0 0", []), ("STEPS", []), ("G1 X200", ["move X200<rear>"]), ("STEPS", []), ("G1 X150", [Rehome])]),
     ("a start 1 mm outside is no rounding: the way back in counts as a move to the front (#636)", "A,B",
      [("HOMED YZB", []), ("AT 100 -1 0 0", []), ("G1 X200", [NotHomed]), ("LOSS", []), ("HOMED YZB", []), ("G1 X200", [Rehome])]),
+    ("so does one 0.06 mm outside: a rounding is at most 0.05 (#636)", "A,B",
+     [("HOMED YZB", []), ("AT 100 -0.06 0 0", []), ("G1 X200", [NotHomed]), ("AT 100 -0.04 0 0", []), ("G1 X200", ["move X200 Y0"])]),
+    ("the refusal of G28 goes by the planner's place, not by a target that was never reached (#636)", "RX",
+     [("G28", ...), ("AT 117 0 100 0", []), ("STALE Y 31", []), ("G28 Z", [Under]), ("STALE Y 0", []), ("AT 400 31 100 0", []), ("STALE X -283", []), ("G28 Z", [Under]),
+      ("STALE X 0", []), ("AT 117 31 100 0", []), ("STALE Y -31", []), ("G28 Z", ...), ("STATE", ["homed XYZB"])]),
 ]
 
 Head = r"""
@@ -293,7 +298,7 @@ static void Do(const char *c) {
   else if (!strncmp(c, "HOMED ", 6)) for (int i = 0; i < 7; i++) Homed[i] = strchr(c + 6, "XYZABCU"[i]);
   else if (sscanf(c, "LID %d", &d) == 1) servo[1].deg = d;
   else if (sscanf(c, "AT %f %f %f %f", &x, &y, &z, &b) == 4) { current_position.x = x; current_position.y = y; current_position.z = z; current_position.j = b; }
-  else if (sscanf(c, "STALE %c %f", &a, &x) == 2) Stale[Z_AXIS] = x;
+  else if (sscanf(c, "STALE %c %f", &a, &x) == 2) Stale[strchr("XYZABCU", a) - "XYZABCU"] = x;
   else if (!strcmp(c, "G91")) Rel = true;
   else if (!strcmp(c, "G90")) Rel = false;
   else if (!strncmp(c, "G28", 3)) { std::string l = std::string("  ") + (c + 3); Line = l.c_str(); G28(); }
@@ -394,6 +399,20 @@ def Native(line, off):
     return re.sub(r"\bY(-?[\d.]+)", lambda m: "Y%g" % (float(m[1]) + off), line) if line.startswith(("G1 ", "move ")) else line
 
 
+def CheckOrder(g28):
+    """Tail puts the refusal under the rails (#636) ahead of every home. Does it stand there in G28.cpp too?"""
+    body = g28[g28.index("void GcodeSuite::G28()"):]
+    if body.count("syringe_guard::refusesHome()") != 1:
+        sys.exit("FAIL: G28.cpp asks refusesHome() %d times, not once" % body.count("syringe_guard::refusesHome()"))
+    before = body[:body.index("if (syringe_guard::refusesHome()) {")]
+    wait, stop = before.rfind("planner.synchronize();"), before.rfind("if (skippedAfterStop()) {")
+    if not 0 <= wait < stop:
+        sys.exit("FAIL: G28.cpp must wait for the queued moves, and look for a Stop, before it asks refusesHome()")
+    for word in ("homeaxis(", "home_z_safely(", "do_z_clearance(", "do_blocking_move", "servo[", "MOVE_SERVO", "lampOffForLid(", "set_axis_never_homed(", "clear_rehome("):
+        if word in before:
+            sys.exit("FAIL: G28.cpp has %s ahead of refusesHome(): something moves before the refusal" % word)
+
+
 def Program(build):
     head, switch, place, numbers = Builds[build]
     g28, g1, guards, guard = (Read(*p) for p in (("src", "gcode", "calibrate", "G28.cpp"), ("src", "gcode", "motion", "G0_G1.cpp"),
@@ -404,6 +423,7 @@ def Program(build):
     if head == 1 and clear != 0.5:   # its lowest point at Z 0 is not measured, so only the top of travel is safe
         sys.exit("FAIL: %s: RMR_LID_CLEAR_Z is %g, not 0.5" % (build, clear))
     steps = re.search(r"(?m)^#define DEFAULT_AXIS_STEPS_PER_UNIT +\{ *([^}]*)\}", Read("Configuration.h"))[1]
+    CheckOrder(g28)
     out = Head.replace("@CONFIG@", Config(head, switch, place, numbers)).replace("@STEPS@", ", ".join(steps.split(",")[:7]))
     must = {"RMR_HEAD_Y_OFFSET": off, "RMR_LID_CLEAR_Z": clear, "X_MIN_POS": 0, "Y_MIN_POS": off, "Z_MIN_POS": 0}
     if head == 2:   # X homes to its switch, so its minimum is where the switch stands, as the head reads it
