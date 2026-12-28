@@ -37,7 +37,7 @@ namespace x1p_tower {
   void home(const bool doU, const bool doA);
 
   void take(const long slot);                       // M760 S
-  void put(const long slot, const bool unseen);     // M761 S [L1]
+  void put(const long slot, const bool looked);     // M761 S [L1]
   void expect(const bool empty);                    // M762 E1, E0
   void teach(const bool on);                        // M762 T1, T0
   void badWord();                                   // a word that is neither 0 nor 1

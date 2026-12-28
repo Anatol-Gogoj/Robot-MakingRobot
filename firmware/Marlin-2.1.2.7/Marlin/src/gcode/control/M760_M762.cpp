@@ -3,7 +3,8 @@
  *
  *   M760 S<slot>        take the set out of slot 1..16 and bring it to the handover
  *   M761 S<slot> [L1]   put the set on the deck into that slot. Refused until an M762 E1 has passed since
- *                       the last M760. L1 skips only that, for runs without the head after a person looked
+ *                       the last M760, and for a slot that no M760 has emptied. L1 skips only these two:
+ *                       a person has looked at the deck and at the slot
  *   A Stop skips M762 E and T that were sent before it, as it skips M760 and M761.
  *   M762                report. It waits for queued moves first, and blinks the deck's light once
  *   M762 E1             the deck must be empty now, or the tower locks: the head took the set
@@ -40,8 +41,8 @@ static int8_t bitWord(const char c) {
 void GcodeSuite::M760() { x1p_tower::take(slotWord()); }
 
 void GcodeSuite::M761() {
-  const int8_t unseen = bitWord('L');
-  if (unseen == -2) x1p_tower::badWord(); else x1p_tower::put(slotWord(), unseen == 1);
+  const int8_t looked = bitWord('L');
+  if (looked == -2) x1p_tower::badWord(); else x1p_tower::put(slotWord(), looked == 1);
 }
 
 void GcodeSuite::M762() {

@@ -30,12 +30,13 @@ namespace x1p_core {
     FINE = 0,
     // Refusals: nothing moved and nothing changed
     LOCKED, NOT_HOMED, HEAD_LOW, NO_POWER, WRONG_SCALE, BAD_WORD, NAME_BOTH, FORK_FIRST, PUSH_FORK, DECK_FULL,
-    ONE_AXIS, OUT_OF_RANGE, FORK_IS_OUT, NO_SLOT_HEIGHT, BAD_SLOT, NOT_TAUGHT, NO_SENSOR, NO_PICK_SEEN,
+    ONE_AXIS, OUT_OF_RANGE, FORK_IS_OUT, NO_SLOT_HEIGHT, BAD_SLOT, NOT_TAUGHT, NO_SENSOR, NO_PICK_SEEN, NOT_TAKEN,
     DOWN_UNHOMED, RIGHT_UNHOMED, DOWN_IN_TEACH, OVER_TOWER, NOT_READY, ONLY_Z,
     // Faults: they lock
     STOP, POWER_LOST, MOVED_SHORT, COUNT_CHANGED, HEAD_CAME_DOWN,
-    FORK_NOT_HOME, FORK_DID_NOT_LEAVE, FORK_LOST, FORK_NOT_BACK, FORK_NOT_IN,
-    FORK_NO_EDGE, FORK_B_FIRST, ELEVATOR_NO_SWITCH, ELEVATOR_SWITCH_STUCK, ELEVATOR_TWO_EDGES, ELEVATOR_SWITCH_EARLY,
+    FORK_NOT_HOME, FORK_DID_NOT_LEAVE, FORK_LOST, FORK_NOT_BACK, FORK_NOT_IN, FORK_STEPS_IN, FORK_STEPS_BACK,
+    FORK_NO_EDGE, FORK_B_FIRST, FORK_B_TOGETHER, FORK_B_STUCK,
+    ELEVATOR_NO_SWITCH, ELEVATOR_SWITCH_STUCK, ELEVATOR_TWO_EDGES, ELEVATOR_SWITCH_EARLY, ELEVATOR_STEPS, ELEVATOR_NOT_DOWN,
     RECEIVER_BROKEN, DECK_NOT_EMPTY, NO_SET, SET_STAYED,
     WHY_COUNT
   };
@@ -44,6 +45,7 @@ namespace x1p_core {
   // Tolerances (mm). The planner drops a move under 6 steps: 0.015 of the elevator, 0.118 of the fork.
   constexpr float Tol     = 0.01f,    // a limit is passed only beyond this
                   AtTol   = 0.5f,     // "at home" and "at full depth"
+                  Bounce  = 0.1f,     // a contact that opens may bounce this long. After that it is a loose one
                   CountTol[2] = { 0.05f, 0.13f };   // a count that nobody moved, and the end of a move
 
   // The numbers in Configuration.h must fit together. A new number that does not is a compile error.
@@ -60,6 +62,18 @@ namespace x1p_core {
   static_assert((X1P_U_EDGE_BACK) > 0 && (X1P_U_EDGE_BACK) < (X1P_U_EDGE_MAX) && (X1P_U_LEAVE) > 0,
                 "RMR_X1P_TOWER: check the fork's home edge.");
   static_assert((X1P_U_B_OPEN) > 0 && (X1P_U_DEPTH) - 2 * (X1P_U_B_OPEN) > (X1P_U_LEAVE), "RMR_X1P_TOWER: check X1P_U_B_OPEN.");
+  static_assert((X1P_U_B_AFTER_MIN) > 0 && (X1P_U_B_AFTER_MIN) < (X1P_U_B_AFTER_MAX),
+                "RMR_X1P_TOWER: check where switch B opens in the fork's home.");
+  // Beyond the tolerance there must be way left, or a fork that lost more would never reach the switch.
+  static_assert((X1P_U_CLOSE_TOL) > 0 && (X1P_U_B_CLOSES) + (X1P_U_CLOSE_TOL) < (X1P_U_DEPTH)
+                && (X1P_U_B_CLOSES) - (X1P_U_CLOSE_TOL) > (X1P_U_DEPTH) - (X1P_U_B_OPEN), "RMR_X1P_TOWER: check X1P_U_B_CLOSES.");
+  static_assert((X1P_U_A_CLOSES) - (X1P_U_CLOSE_TOL) > 0 && (X1P_U_A_CLOSES) + (X1P_U_CLOSE_TOL) < (X1P_U_A_LAST),
+                "RMR_X1P_TOWER: check X1P_U_A_CLOSES.");
+  // On the way in switch A opens about 0.5 after that place. A healthy fork must have left by X1P_U_LEAVE.
+  static_assert((X1P_U_A_CLOSES) + 0.8 < (X1P_U_LEAVE), "RMR_X1P_TOWER: X1P_U_A_CLOSES is too close to X1P_U_LEAVE.");
+  static_assert((X1P_A_CHECK_TOL) > 0 && (X1P_A_HOME) - (X1P_A_CHECK_TOL) > (X1P_A_STOP_LOW)
+                && (X1P_A_HOME) + (X1P_A_CHECK_TOL) < (X1P_A_PARK),
+                "RMR_X1P_TOWER: the check at the end of M761 needs room under home and between home and park.");
 
   constexpr uint8_t Slots = 16;
 
@@ -139,6 +153,8 @@ namespace x1p_core {
          teach,       // the fork may go in at any height
          pickSeen,    // the deck was seen empty after the head took a set: the sensor's light lives
          running;     // a tower command moves the axes
+    uint16_t taken;   // bit n - 1: a take emptied slot n, and no put has filled it since
+    float shutAt[2];  // for the report: where switch B closed on the last way in, and switch A on the last way home
 
     // A Stop, a power loss or an M84 that came while no tower command ran. Called first by everything here.
     // Such a Stop loses no position. It locks only in teach mode and with the fork away from home: the head
@@ -184,6 +200,7 @@ namespace x1p_core {
       }
       running = true;
       teach = pickSeen = false;
+      taken = 0;
       Why w = FINE;
       if (doU) { homedU = false; w = homeFork(); }
       if (!w && doA) { homedA = false; w = homeElevator(); }
@@ -196,15 +213,23 @@ namespace x1p_core {
     Why take(const long slot) {
       if (const Why w = mayWork(slot)) return w;
       running = true;
-      return done(takeSteps(uint8_t(slot)));
+      const Why w = done(takeSteps(uint8_t(slot)));
+      if (!w) taken |= bitOf(slot);
+      return w;
     }
 
-    // M761 S<slot>: the set on the deck goes into that slot. unseen (L1): without the M762 E1 before it.
-    Why put(const long slot, const bool unseen) {
+    // M761 S<slot>: the set on the deck goes into that slot. Nothing sees whether a slot is full, so only one that
+    // a take has emptied is good. looked (L1): a person has seen the deck and the slot, both tests are left out.
+    Why put(const long slot, const bool looked) {
       if (const Why w = mayWork(slot)) return w;
-      if (!pickSeen && !unseen) return NO_PICK_SEEN;
+      if (!looked) {
+        if (!(taken & bitOf(slot))) return NOT_TAKEN;        // first: a wrong slot must not hide behind the other reason
+        if (!pickSeen) return NO_PICK_SEEN;
+      }
       running = true;
-      return done(putSteps(uint8_t(slot)));
+      const Why w = done(putSteps(uint8_t(slot)));
+      if (!w) taken &= ~bitOf(slot);
+      return w;
     }
 
     // M762 E1: the deck must be empty now. M762 E0: a set must lie on it now.
@@ -239,6 +264,7 @@ namespace x1p_core {
         case DECK_BROKEN: return done(RECEIVER_BROKEN);
         default: break;
       }
+      if (on || teach) taken = 0;
       teach = on;
       return FINE;
     }
@@ -281,6 +307,7 @@ namespace x1p_core {
   private:
     float rest[2];    // where each axis stood when its last move here ended
 
+    static uint16_t bitOf(const long slot) { return uint16_t(1) << (slot - 1); }
     bool forkOut() const { return homedU && !near(rest[FORK], 0, AtTol); }
     bool live() const { return homedA || homedU || teach || running; }
     bool movedByOthers(const Axis ax) { return !near(hw.pos(ax), rest[ax], CountTol[ax]); }
@@ -293,6 +320,7 @@ namespace x1p_core {
     void lock(const Why why) {
       locked = why;
       homedA = homedU = teach = pickSeen = false;
+      taken = 0;
       hw.unhome();
     }
 
@@ -345,9 +373,9 @@ namespace x1p_core {
       pickSeen = false;
       if ((w = needEmpty(DECK_NOT_EMPTY)))                               return w;
       if ((w = go(ELEVATOR, in, X1P_A_FEED)))                            return w;
-      if ((w = go(FORK, X1P_U_DEPTH, X1P_U_FEED)))                       return w;
+      if ((w = go(FORK, X1P_U_DEPTH, X1P_U_FEED, true)))                 return w;
       if ((w = go(ELEVATOR, up, X1P_A_LIFT_FEED)))                       return w;   // the lift, with the fork in
-      if ((w = go(FORK, 0, X1P_U_FEED)))                                 return w;
+      if ((w = go(FORK, 0, X1P_U_FEED, true)))                           return w;
       if ((w = needSet()))                                               return w;
       if ((w = go(ELEVATOR, X1P_HANDOVER, X1P_A_FEED)))                  return w;
       return needSet();
@@ -359,11 +387,12 @@ namespace x1p_core {
       if ((w = needSet()))                                               return w;
       if ((w = go(ELEVATOR, up, X1P_A_FEED)))                            return w;
       if ((w = needSet()))                                               return w;
-      if ((w = go(FORK, X1P_U_DEPTH, X1P_U_FEED)))                       return w;
+      if ((w = go(FORK, X1P_U_DEPTH, X1P_U_FEED, true)))                 return w;
       if ((w = go(ELEVATOR, in, X1P_A_LIFT_FEED)))                       return w;   // down, with the fork in
-      if ((w = go(FORK, 0, X1P_U_FEED)))                                 return w;
+      if ((w = go(FORK, 0, X1P_U_FEED, true)))                           return w;
       if ((w = needEmpty(SET_STAYED)))                                   return w;
-      return go(ELEVATOR, X1P_A_PARK, X1P_A_FEED);
+      if ((w = go(ELEVATOR, X1P_A_PARK, X1P_A_FEED)))                    return w;
+      return checkElevator();
     }
 
     Why interrupted() {
@@ -380,16 +409,58 @@ namespace x1p_core {
       return FINE;
     }
 
+    // One closing of a switch while the fork moves. It lies between the last count at which the switch read open
+    // and the first at which it read closed. The fork goes on while the pins are read, so the first of the two is
+    // taken before its reading and the second after it: the true place is always in between.
+    struct Closing {
+      float open, shut;
+      bool wasOpen, seen;
+      void look(const bool closedNow, const float before, const float after, const bool counts) {
+        if (seen) return;
+        if (!closedNow) { open = before; wasOpen = true; }
+        else {
+          if (wasOpen && counts) { shut = after; seen = true; }
+          wasOpen = false;
+        }
+      }
+      // It may have been at place, +- X1P_U_CLOSE_TOL
+      bool fits(const float place) const {
+        const float lo = open < shut ? open : shut, hi = open < shut ? shut : open;
+        return seen && lo <= place + float(X1P_U_CLOSE_TOL) && hi >= place - float(X1P_U_CLOSE_TOL);
+      }
+    };
+
+    // Each switch also closes once in the middle of the way. That one does not count.
+    static bool closingCounts(const float at, const bool in) {
+      return in ? at > float(X1P_U_DEPTH) - float(X1P_U_B_OPEN) : at < float(X1P_U_A_LAST);
+    }
+
+    // The report gets the place at once, so it is there after a lock too
+    void look(Closing &c, const bool closedNow, const float before, const float after, const bool in) {
+      c.look(closedNow, before, after, closingCounts(after, in));
+      if (c.seen) shutAt[in ? 0 : 1] = c.shut;
+    }
+
+    // The switches are closed over several mm, so "closed" at the end does not show that no step was lost.
+    // Where they close does: switch B on the way in, switch A on the way home.
+    static Why stepsLost(const Closing &c, const bool in) {
+      if (in) return c.fits(X1P_U_B_CLOSES) ? FINE : FORK_STEPS_IN;
+      return c.fits(X1P_U_A_CLOSES) ? FINE : FORK_STEPS_BACK;
+    }
+
     // Both switches closed is true only close to home. Beyond X1P_U_LEAVE it means that the fork
-    // does not move, or that a switch is stuck. Switch B also closes for a stretch on the way. A fork that
-    // stands there would pass for one at full depth, so B must be open for a while before that depth.
-    Why forkWatch() {
+    // does not move, that it is home too early, or that a switch is stuck. Switch B also closes for a
+    // stretch on the way. A fork that stands there would pass for one at full depth, so B must be open
+    // for a while before that depth.
+    // c takes up the one closing that counts on this way.
+    Why forkWatch(Closing &c, const bool in) {
       constexpr float far = float(X1P_U_DEPTH) - float(X1P_U_B_OPEN);
       const float before = hw.pos(FORK);
-      const bool b = closed(IN_FORK_B), both = b && closed(IN_FORK_A);
+      const bool b = closed(IN_FORK_B), a = closed(IN_FORK_A);
       const float after = hw.pos(FORK);
+      look(c, in ? b : a, before, after, in);
       const auto inside = [&](const float lo, const float hi) { return before > lo && after > lo && before < hi && after < hi; };
-      if (both && inside(X1P_U_LEAVE, X1P_U_STOP)) return FORK_DID_NOT_LEAVE;
+      if (a && b && inside(X1P_U_LEAVE, X1P_U_STOP)) return in ? FORK_DID_NOT_LEAVE : FORK_STEPS_BACK;
       return b && inside(far - float(X1P_U_B_OPEN), far) ? FORK_LOST : FINE;
     }
 
@@ -411,16 +482,21 @@ namespace x1p_core {
     }
 
     // One move of one axis, checked before, during and after. The other axis must stand still.
-    Why go(const Axis ax, const float target, const float feed) {
+    // stroke: the fork's full way in M760 and M761. Its switch must close at its place.
+    Why go(const Axis ax, const float target, const float feed, const bool stroke=false) {
       Why w = interrupted();                                 // first: it is the cause of what else may be wrong
       if (w) return w;
       if (movedByOthers(ELEVATOR) || movedByOthers(FORK)) return COUNT_CHANGED;
       const bool lifting = ax == ELEVATOR && !near(rest[FORK], 0, AtTol);
       if ((w = ax == ELEVATOR ? elevatorWatch(lifting) : forkEnd())) return w;
 
+      const bool in = target > rest[ax];
+      Closing c = {};
+      if (ax == FORK) shutAt[in ? 0 : 1] = 0;
       if ((w = begin(ax, target, feed))) return w;
       while (hw.moving()) {
-        if ((w = interrupted()) || (w = ax == ELEVATOR ? elevatorWatch(lifting) : forkWatch())) {
+        if ((w = interrupted()) || (w = ax == ELEVATOR ? elevatorWatch(lifting) : forkWatch(c, in))
+            || (stroke && c.seen && (w = stepsLost(c, in)))) {
           hw.halt();
           return w;
         }
@@ -429,27 +505,44 @@ namespace x1p_core {
       hw.settle();
       rest[ax] = hw.pos(ax);
       if (!near(rest[ax], target, CountTol[ax])) return MOVED_SHORT;
-      return ax == ELEVATOR ? elevatorWatch(lifting) : forkEnd();
+      if (ax == ELEVATOR) return elevatorWatch(lifting);
+      if ((w = forkEnd())) return w;
+      look(c, closed(in ? IN_FORK_B : IN_FORK_A), rest[ax], rest[ax], in);   // it may have come after the last look
+      return stroke ? stepsLost(c, in) : FINE;
     }
 
     // The fork stands near home, both switches closed. It goes slowly away from rack B until switch A
-    // opens, then X1P_U_EDGE_BACK the other way: that is U 0.
+    // opens, and on until switch B opens. B's edge is only a test: it finds a short between the two wires
+    // and a stuck switch, which would put home at a wrong place. U 0 is X1P_U_EDGE_BACK before A's edge.
     Why homeFork() {
       hw.place(FORK, 0);
-      Why w = begin(FORK, -float(X1P_U_EDGE_MAX), X1P_U_HOME_FEED);
+      Why w = begin(FORK, -float(X1P_U_EDGE_MAX) - float(X1P_U_B_AFTER_MAX), X1P_U_HOME_FEED);
       if (w) return w;
-      bool edge = false;
-      while (!edge && !w && hw.moving()) {
+      bool open = false, bothOpen = false;
+      float edge = 0, after = 0;              // the count where A opened, and the way since
+      while (!bothOpen && !w && hw.moving()) {
         if ((w = interrupted())) break;
-        const bool b = closed(IN_FORK_B);       // B first: if it reads open while A is still closed, B was the first
-        edge = !closed(IN_FORK_A);
-        if (!b) w = FORK_B_FIRST;
+        const bool b = closed(IN_FORK_B),     // B first: if it reads open while A is still closed, B was the first
+                   a = closed(IN_FORK_A);
+        const float at = hw.pos(FORK);
+        if (a) {
+          if (!b) w = FORK_B_FIRST;
+          else if (at < -float(X1P_U_EDGE_MAX) || (open && edge - at > Bounce)) w = FORK_NO_EDGE;
+          open = false;
+        }
+        else {
+          if (!open) { open = true; edge = at; }
+          after = edge - at;
+          bothOpen = !b;
+          if (b && after > float(X1P_U_B_AFTER_MAX)) w = FORK_B_STUCK;
+        }
       }
       hw.halt();
       if (w || (w = interrupted())) return w;                // a Stop or a power loss also ends the move
-      if (closed(IN_FORK_A)) return FORK_NO_EDGE;            // never opened, or only for a moment: a loose contact
-      if (!closed(IN_FORK_B)) return FORK_B_FIRST;
-      hw.place(FORK, -float(X1P_U_EDGE_BACK));
+      if (closed(IN_FORK_A)) return FORK_NO_EDGE;            // a loose contact
+      if (!bothOpen || closed(IN_FORK_B)) return FORK_B_STUCK;
+      if (after < float(X1P_U_B_AFTER_MIN)) return FORK_B_TOGETHER;
+      hw.place(FORK, hw.pos(FORK) - edge - float(X1P_U_EDGE_BACK));
       if ((w = begin(FORK, 0, X1P_U_HOME_FEED))) return w;   // the halt took a second
       while (hw.moving()) if ((w = interrupted())) { hw.halt(); return w; }
       if ((w = interrupted())) { hw.halt(); return w; }
@@ -462,11 +555,10 @@ namespace x1p_core {
       return FINE;
     }
 
-    // One slow move of the elevator until its switch is closed (or open), at most this way (+ is up).
-    // FINE when it got there; moved is the way it took.
-    Why seek(const bool wantClosed, const float way, float &moved, const Why ifNot) {
-      hw.place(ELEVATOR, 0);
-      Why w = begin(ELEVATOR, way, X1P_A_HOME_FEED);
+    // One slow move of the elevator until its switch is closed (or open), at the latest to that count.
+    // FINE when the switch got there. The count stays what it was.
+    Why until(const bool wantClosed, const float target, const Why ifNot) {
+      Why w = begin(ELEVATOR, target, X1P_A_HOME_FEED);
       if (w) return w;
       bool found = false;
       while (!found && !w && hw.moving()) {
@@ -475,9 +567,27 @@ namespace x1p_core {
         if (!w) found = closed(IN_A_HOME) == wantClosed;
       }
       hw.halt();
-      moved = hw.pos(ELEVATOR);
       if (w || (w = interrupted())) return w;
       return found || closed(IN_A_HOME) == wantClosed ? FINE : ifNot;
+    }
+
+    // The same from a count of 0, at most this way (+ is up). moved is the way it took.
+    Why seek(const bool wantClosed, const float way, float &moved, const Why ifNot) {
+      hw.place(ELEVATOR, 0);
+      const Why w = until(wantClosed, way, ifNot);
+      moved = hw.pos(ELEVATOR);
+      return w;
+    }
+
+    // The elevator stands at its parking height. Nothing up there shows whether it has lost steps, but its home
+    // switch must still close where the home found it. Closed at once: the elevator is too low. The count is
+    // never set from this: a slow drift would go on unseen.
+    Why checkElevator() {
+      Why w = until(true, float(X1P_A_HOME) - float(X1P_A_CHECK_TOL), ELEVATOR_NOT_DOWN);
+      if (w) return w;
+      rest[ELEVATOR] = hw.pos(ELEVATOR);
+      if (!near(rest[ELEVATOR], float(X1P_A_HOME), float(X1P_A_CHECK_TOL) + Tol)) return ELEVATOR_STEPS;
+      return go(ELEVATOR, X1P_A_PARK, X1P_A_FEED);
     }
 
     // The fork is home. Down slowly to the switch, wherever the elevator stands. That closing may have
@@ -487,7 +597,8 @@ namespace x1p_core {
       if (movedByOthers(FORK)) return COUNT_CHANGED;
       Why w;
       float up = 0, down = 0;
-      if (closed(IN_A_HOME) && (w = seek(false, X1P_A_RELEASE_MAX, up, ELEVATOR_SWITCH_STUCK))) return w;
+      // It may stand anywhere down to its lower stop.
+      if (closed(IN_A_HOME) && (w = seek(false, float(X1P_A_HOME) - float(X1P_A_STOP_LOW) + float(X1P_A_RELEASE_MAX), up, ELEVATOR_SWITCH_STUCK))) return w;
       if ((w = seek(true, float(X1P_A_STOP_LOW) - float(X1P_A_STOP_HIGH), down, ELEVATOR_NO_SWITCH))) return w;
       if ((w = seek(false, X1P_A_RELEASE_MAX, up, ELEVATOR_SWITCH_STUCK))) return w;
       if ((w = seek(true, -up - float(X1P_A_EDGE_TOL), down, ELEVATOR_NO_SWITCH))) return w;

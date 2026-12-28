@@ -273,7 +273,7 @@ M757             # storage beam report (#393): echo:RMR_BEAMS: A=0 B=0 C1=0 C2=0
 M758 U<nA>       # library stack count after G28 U (0..43): echo:RMR_STACK: axis=U n=<nA> pos=<mm>
 M758 A<nC>       # cartridge stack count after G28 A (1..41); refusals: echo:Stack refused: <reason>
 M760 S<1-16>     # X1P tower (#638, only with RMR_X1P_TOWER, off): take the set of that slot to the handover
-M761 S<1-16> [L1] # X1P tower: put the set on the deck into that slot. Refused until an M762 E1 since the last M760; L1 skips that
+M761 S<1-16> [L1] # X1P tower: put the set on the deck into that slot. Refused until an M762 E1 since the last M760, and for a slot that no M760 emptied; L1 skips both
 M762 [E1|E0] [T1|T0] # X1P tower: report; E1 = the deck must be empty, E0 = a set must lie on it, else lock; T = teach mode
 M503             # report all active firmware settings
 M92              # report steps/mm (M92 X57.14 Y57.14 Z320 A666.667 B320 C1600 U666.667 to override — C = Syringe)

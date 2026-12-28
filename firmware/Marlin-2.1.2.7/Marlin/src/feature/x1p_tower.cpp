@@ -197,6 +197,7 @@ namespace x1p_tower {
       case NOT_TAUGHT:           return F("slots 1 and 16 are not taught: RMR_X1P_TAUGHT");
       case NO_SENSOR:            return F("no deck sensor: RMR_X1P_SENSOR");
       case NO_PICK_SEEN:         return F("no M762 E1 since the last M760");
+      case NOT_TAKEN:            return F("no M760 has emptied this slot: look at the deck and at it, then M761 S<n> L1");
       case DOWN_UNHOMED:         return F("no way down before X and Z are homed");
       case RIGHT_UNHOMED:        return F("no way right before Z is homed; near the syringe look first: run sheet, rule 13");
       case DOWN_IN_TEACH:        return F("no way down in teach mode or with the fork out");
@@ -213,12 +214,18 @@ namespace x1p_tower {
       case FORK_LOST:            return F("fork switches: B is closed where it must be open");
       case FORK_NOT_BACK:        return F("fork switches: it did not come home");
       case FORK_NOT_IN:          return F("fork switches: not fully in the rack");
-      case FORK_NO_EDGE:         return F("fork home: switch A never opened");
+      case FORK_STEPS_IN:        return F("fork lost steps: B did not close at its place on the way in");
+      case FORK_STEPS_BACK:      return F("fork lost steps: A did not close at its place on the way back");
+      case FORK_NO_EDGE:         return F("fork home: switch A did not open for good");
       case FORK_B_FIRST:         return F("fork home: switch B opened before switch A");
+      case FORK_B_TOGETHER:      return F("fork home: A and B opened together, a short between their wires");
+      case FORK_B_STUCK:         return F("fork home: switch B did not open after switch A");
       case ELEVATOR_NO_SWITCH:   return F("elevator home: its switch never closed");
       case ELEVATOR_SWITCH_STUCK:return F("elevator home: its switch never opened");
       case ELEVATOR_TWO_EDGES:   return F("elevator home: its switch closed at two heights");
       case ELEVATOR_SWITCH_EARLY:return F("elevator: its home switch is closed too high up");
+      case ELEVATOR_STEPS:       return F("elevator lost steps: its home switch closed at a wrong height");
+      case ELEVATOR_NOT_DOWN:    return F("elevator check: no home switch at home: lost steps, or its wire is broken");
       case RECEIVER_BROKEN:      return F("deck sensor: it sees light with the light off");
       case DECK_NOT_EMPTY:       return F("the deck is not empty, or its light is out");
       case NO_SET:               return F("no set on the deck");
@@ -332,16 +339,16 @@ namespace x1p_tower {
     if (!refuse(tower.take(slot))) said(F("take"), slot);
   }
 
-  void put(const long slot, const bool unseen) {
+  void put(const long slot, const bool looked) {
     EndstopsOff off;
-    if (!refuse(tower.put(slot, unseen))) said(F("put"), slot);
+    if (!refuse(tower.put(slot, looked))) said(F("put"), slot);
   }
 
   void expect(const bool empty) { refuse(tower.expect(empty)); }
 
   void teach(const bool on) { refuse(tower.setTeach(on)); }
 
-  // echo:RMR_X1P: A=327.850 U=0.000 homed=1 up=1 power=1 home=0 forkA=1 forkB=1 deck=set seen=0 teach=0 lock=none
+  // echo:RMR_X1P: A=327.850 U=0.000 homed=1 up=1 power=1 home=0 forkA=1 forkB=1 inB=130.80 backA=1.60 deck=set seen=0 teach=0 lock=none
   void report() {
     Machine::settle();
     tower.refresh();
@@ -357,6 +364,10 @@ namespace x1p_tower {
     flag(F(" home="), tower.closed(IN_A_HOME));
     flag(F(" forkA="), tower.closed(IN_FORK_A));
     flag(F(" forkB="), tower.closed(IN_FORK_B));
+    SERIAL_ECHOPGM(" inB=");
+    SERIAL_ECHO_F(tower.shutAt[0], 2);
+    SERIAL_ECHOPGM(" backA=");
+    SERIAL_ECHO_F(tower.shutAt[1], 2);
     SERIAL_ECHOPGM(" deck=");
     switch (tower.deck()) {
       case DECK_EMPTY: SERIAL_ECHOPGM("empty"); break;

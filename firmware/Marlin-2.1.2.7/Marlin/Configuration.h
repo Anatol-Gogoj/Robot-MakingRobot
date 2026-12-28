@@ -3468,7 +3468,7 @@
   #define X1P_A_HOME         76.6   // ASSUMED. Where the home switch (pin 15) closes on the way down
   #define X1P_A_MIN          76.6   // ASSUMED. Soft limits, inside the two hard stops
   #define X1P_A_MAX         329.0   // ASSUMED
-  #define X1P_A_STOP_LOW     75.6   // ASSUMED. Hard stops
+  #define X1P_A_STOP_LOW     74.6   // ASSUMED. Hard stops
   #define X1P_A_STOP_HIGH   330.3   // ASSUMED
   #define X1P_SLOT_1         78.1   // ASSUMED. Taught: the empty fork under a set in slot 1
   #define X1P_SLOT_16       318.1   // ASSUMED. Taught: the same for slot 16. The 14 between lie on the line
@@ -3478,6 +3478,7 @@
   #define X1P_A_RELEASE_MAX   2.0   // ASSUMED. Going up from home, the switch opens within this
   #define X1P_A_EDGE_TOL      0.3   // ASSUMED. In a home the switch closes twice at the same height, within this
   #define X1P_A_SWITCH_MAX    3.0   // ASSUMED. Closed higher than this over home: a stuck switch or lost steps
+  #define X1P_A_CHECK_TOL     0.5   // ASSUMED. At the end of M761 the home switch must close at home +- this, or steps were lost
 
   // Fork: U 0 is home, + goes into rack B (mm)
   #define X1P_U_DEPTH       134.1   // ASSUMED. Fully in the rack
@@ -3486,6 +3487,12 @@
   #define X1P_U_B_OPEN       10.0   // ASSUMED. From 20 to 10 before the full depth switch B is open
   #define X1P_U_EDGE_MAX      5.0   // ASSUMED. The home goes back at most this far until switch A opens
   #define X1P_U_EDGE_BACK     2.0   // ASSUMED. From that edge forward to U 0. Taught
+  #define X1P_U_B_AFTER_MIN   0.3   // ASSUMED. In the home switch B opens after switch A, nominal 1.0. Sooner than this:
+  #define X1P_U_B_AFTER_MAX   2.5   // ASSUMED. a short between the two wires. Not within this: switch B is stuck
+  #define X1P_U_B_CLOSES    130.8   // ASSUMED. Where switch B closes on the way in, and where switch A closes on the way
+  #define X1P_U_A_CLOSES      1.6   // ASSUMED. home. Teach both: M762 shows them after a move of the fork
+  #define X1P_U_CLOSE_TOL     1.0   // ASSUMED. M760 and M761 lock when one of them closes farther off: lost steps
+  #define X1P_U_A_LAST       10.0   // ASSUMED. Only a closing of switch A nearer to home counts: it also closes at 33 to 28
 
   // Speeds (mm/s)
   #define X1P_A_FEED         10.0

@@ -10,6 +10,8 @@ something, move two axes at once, or move at all with the head down or the motor
   losses, the head coming down, and the set falling off the fork, each starting at every single step of
   take, put and the homes. Then the tower must be locked, for the right reason and with its motors at rest,
   or the end must be what the command promised. What no sensor can see is counted and named.
+- Lost steps: a fork and an elevator that lose some way at every single step, a slow loop that must not be
+  taken for lost steps, two crossed wires, and a set for a slot that nobody has emptied.
 - The edges of every rule, the head rule against a second opinion, and numbers that must not compile.
 - All expectations come from the numbers in Configuration.h, so the test also holds after the teaching.
   It runs a second time with other numbers.
@@ -32,7 +34,7 @@ Feature = os.path.join(Marlin, "src", "feature")
 
 # What the brief of #638 says a take and a put are. A height is a word here, a number in the simulation.
 Take = ["deck empty", "A in", "U depth", "A up", "U 0", "deck set", "A handover", "deck set"]
-Put = ["deck set", "A up", "deck set", "U depth", "A in", "U 0", "deck empty", "A park"]
+Put = ["deck set", "A up", "deck set", "U depth", "A in", "U 0", "deck empty", "A park", "A check", "A park"]
 
 
 def Read(*path):
@@ -77,7 +79,7 @@ enum Fault { NONE, HIGH_A_HOME, HIGH_FORK_A, HIGH_FORK_B, HIGH_DECK, LOW_A_HOME,
              POWER_FLICK, MOVE_ENDS, HEAD_FALLS, SET_FALLS, FAULTS };
 static const char *FaultName[] = { "none", "home switch reads HIGH", "switch A reads HIGH", "switch B reads HIGH", "receiver reads HIGH",
   "home switch reads LOW", "switch A reads LOW", "switch B reads LOW", "receiver reads LOW", "light dead", "home switch flickers", "switch A flickers",
-  "elevator stalls", "fork stalls", "elevator slips 2 mm", "fork slips 2 mm", "Stop", "power cut", "power blinks", "power cut, counted later",
+  "elevator stalls", "fork stalls", "elevator slips", "fork slips", "Stop", "power cut", "power blinks", "power cut, counted later",
   "power flicker, only counted", "the move ends early",
   "the head comes down", "the set falls off the fork" };
 // An input that reads "there" or "not there" from now on, whatever the levels are
@@ -86,7 +88,9 @@ static constexpr Fault Reads(const Input in, const bool there) { return Fault((C
 
 // The numbers of Configuration.h, by short names
 static const float Home = X1P_A_HOME, Slot1 = X1P_SLOT_1, Slot16 = X1P_SLOT_16, Lift = X1P_LIFT, Handover = X1P_HANDOVER, Park = X1P_A_PARK,
-                   Depth = X1P_U_DEPTH, HeadX = X1P_HEAD_X, HeadUp = X1P_HEAD_UP_Z, WinX = X1P_WINDOW_X, WinY = X1P_WINDOW_Y, WinTol = X1P_WINDOW_TOL;
+                   Depth = X1P_U_DEPTH, Back = X1P_U_EDGE_BACK, AtB = X1P_U_B_CLOSES, AtA = X1P_U_A_CLOSES, CloseTol = X1P_U_CLOSE_TOL,
+                   HeadX = X1P_HEAD_X, HeadUp = X1P_HEAD_UP_Z, WinX = X1P_WINDOW_X, WinY = X1P_WINDOW_Y, WinTol = X1P_WINDOW_TOL,
+                   CheckTol = X1P_A_CHECK_TOL;
 static float Height(const int n) { return Slot1 + (Slot16 - Slot1) / 15 * (n - 1); }     // the test's own line through the two taught slots
 
 struct Machine {
@@ -105,7 +109,17 @@ struct Machine {
   Fault fault = NONE; long at = -1, events = 0;
   bool active() const { return fault != NONE && events >= at; }
   std::vector<std::string> log; long moves = 0; std::string crashWhy;
-  float slip[2] = { 0, 0 };         // way that the motor still turns without its axis
+  float slip[2] = { 0, 0 }, slipBy = 2;   // way that the motor still turns without its axis. It ends with the move
+  float slipFrom = -1;              // or: it slips once when it gets here
+  float slipAt = 0; bool slipIn = false;  // the fork's place and direction when it began to slip
+  // The fork's switches. A lever opens 0.5 later than it closes, so what a switch reads depends on the way it came
+  int swA = -1, swB = -1;           // 1 closed, 0 open, -1 not known yet
+  float shiftA = 0, shiftB = 0;     // where A closes on the way home and B on the way in, beside the numbers
+  float bAfter = 1;                 // behind home B opens this much after A
+  bool crossed = false;             // the wires of A and B touch: either switch closes both
+  float bounce = 0;                 // in the home A closes once more for 0.02, so far behind its edge
+  // The loop: way per look at the switches (0: big steps far from an end), and way while a pin is read
+  float loop = 0, creep = 0;
   uint32_t litFor = 0;              // ms since the light was switched. The receiver answers after 2
 
   void Crash(const char *why) { if (!crash) { crash = true; crashWhy = why; } }
@@ -119,8 +133,8 @@ struct Machine {
       if (fault == POWER_SLOW) power = false;       // the motors are dead at once, Marlin's task looks 20 times a second
       if (fault == HEAD_FALLS) headZ = HeadUp + 0.1f;
       if (fault == SET_FALLS) onFork = false;
-      if (fault == SLIP_A) slip[0] = 2;
-      if (fault == SLIP_U) slip[1] = 2;
+      if (fault == SLIP_A) slip[0] = slipBy;
+      if (fault == SLIP_U) slip[1] = slipBy;
     }
     if (fault == POWER_BLINK && events == at + 3) power = true;
     if (fault == POWER_SLOW && events == at + 8) { loss = true; axis = -1; flag[0] = flag[1] = false; zHomed = false; }
@@ -152,10 +166,20 @@ struct Machine {
   bool teachRun = false;
 
   // The interface of x1p_tower_core.h
-  bool within(const float a, const float b) const { return f >= a && f <= b; }
-  // Each fork switch also closes for a stretch on the way, never both. The places are those of the drawing
-  bool forkA() const { return within(-float(X1P_U_EDGE_BACK), 2.2f) || within(27.4f, 33.5f); }
-  bool forkB() const { return within(-1 - float(X1P_U_EDGE_BACK), 2.4f) || within(Depth - 33.5f, Depth - 29.1f) || within(Depth - 3.9f, Depth + 2); }
+  // Each fork switch also closes for a stretch in the middle, never both. The places are those of the drawing
+  static void Cam(int &sw, const float at, const float (&zone)[3][4]) {   // open below, closed from, closed to, open beyond
+    bool in = false, near_ = false;
+    for (const auto &z : zone) { in |= at >= z[1] && at <= z[2]; near_ |= at >= z[0] && at <= z[3]; }
+    if (in) sw = 1; else if (!near_) sw = 0; else if (sw < 0) sw = 1;
+  }
+  void Cams() {
+    const float a = AtA + shiftA, b = AtB + shiftB, no = 1e6f;
+    const float za[3][4] = { { -Back, 0.5f - Back, a, a + 0.5f }, { 27.6f, 28.1f, 32.9f, 33.4f }, { no, no, no, no } },
+                zb[3][4] = { { -Back - bAfter, 0.5f - Back - bAfter, AtA, AtA + 0.5f }, { AtB - 30, AtB - 29.5f, AtB - 26.4f, AtB - 25.9f }, { b - 0.4f, b, no, no } };
+    Cam(swA, f, za); Cam(swB, f, zb);
+  }
+  bool forkA() { Cams(); return swA == 1; }
+  bool forkB() { Cams(); return swB == 1; }
   bool truth(const Input in) {
     Tick();
     if (active()) {
@@ -164,8 +188,8 @@ struct Machine {
     }
     switch (in) {
       case IN_A_HOME: return aHome == ClosedLevel(in);
-      case IN_FORK_A: return forkA() == ClosedLevel(in);
-      case IN_FORK_B: return forkB() == ClosedLevel(in);
+      case IN_FORK_A: { const bool a = forkA() || (bounce > 0 && f < -Back - bounce && f > -Back - bounce - 0.02f), b = forkB(); return (a || (crossed && b)) == ClosedLevel(in); }
+      case IN_FORK_B: { const bool a = forkA(), b = forkB(); return (b || (crossed && a)) == ClosedLevel(in); }
       default: return (onFork || !lit() || (active() && fault == LIGHT_DEAD)) == ClosedLevel(in);
     }
   }
@@ -173,7 +197,9 @@ struct Machine {
   // The same input, wrong for 3 events only
   bool flicker(const Input in) const { return events >= at && events < at + 3 && ((fault == FLICKER_A_HOME && in == IN_A_HOME) || (fault == FLICKER_FORK_A && in == IN_FORK_A)); }
   bool level(const Input in) {
+    if (axis == 1 && creep > 0) Go(creep);
     const bool v = truth(in), out = flicker(in) ? !v : v;
+    if (axis == 1 && creep > 0) Go(creep);
     if (in == IN_DECK && light) log.push_back(out == ClosedLevel(in) ? "deck set" : "deck empty");
     return out;
   }
@@ -188,30 +214,38 @@ struct Machine {
     // The power may go in the few readings between the last look at it and this. Then the next look stops the move.
     if (!power && events > at + 7) Crash("a move without motor power");
     if (stop || loss) return false;                  // the planner refuses for a second
-    axis = ax; target = to; feed = fd;
+    axis = ax; target = to; feed = fd; slip[ax] = 0;
     char s[60]; snprintf(s, sizeof s, "%c %.2f @%.1f", ax ? 'U' : 'A', to, fd); log.push_back(s); moves++;
     return true;
   }
   bool moving() {
     Tick();
     if (axis < 0) return false;
-    float &c = count[axis];
-    const float left = fabsf(target - c), done = fabsf(c - from());
-    const float step = feed <= 2 && !(feed == float(X1P_A_LIFT_FEED) && f > 40) ? (left > 20 ? 5.0f : 0.05f) : (left > 4 && done > 4 ? 3.0f : 0.5f);
-    const float d = (target > c ? 1 : -1) * (left < step ? left : step);
-    const bool stalled = active() && fault == (axis ? STALL_U : STALL_A);
-    float &real = axis ? f : h;
-    const float before = real;
+    const float c = count[axis], left = fabsf(target - c), done = fabsf(c - from());
+    const float step = axis && loop > 0 ? loop : feed <= 2 && !(feed == float(X1P_A_LIFT_FEED) && f > 40) ? (left > 20 ? 5.0f : 0.05f) : (left > 4 && done > 4 ? 3.0f : 0.5f);
     // A long way down to the home switch goes in big steps here: it must not jump over the edge.
-    if (axis == 0 && feed == float(X1P_A_HOME_FEED) && d < -1 && real + d < Home + 1) { slow = true; }
-    const float dd = slow && d < -0.05f ? -0.05f : d;
-    c += dd;
-    float way = stalled ? 0 : dd;
-    if (slip[axis] > 0 && way) { const float s = fabsf(way) < slip[axis] ? fabsf(way) : slip[axis]; slip[axis] -= s; way -= way > 0 ? s : -s; }
-    real += way;
-    Physics(axis, before);
-    if (fabsf(target - c) < 1e-4f) { axis = -1; slow = false; return false; }
+    if (axis == 0 && feed == float(X1P_A_HOME_FEED) && target < c && step > 1 && h - step < Home + 1) slow = true;
+    Go(slow && step > 0.05f ? 0.05f : step);
+    if (fabsf(target - count[axis]) < 1e-4f) { axis = -1; slow = false; return false; }
     return true;
+  }
+  // The axis moves on by so much, or to its target
+  void Go(const float most) {
+    float &c = count[axis], &real = axis ? f : h;
+    const float left = fabsf(target - c), d = (target > c ? 1 : -1) * (left < most ? left : most);
+    const float before = real;
+    float way = active() && fault == (axis ? STALL_U : STALL_A) ? 0 : d;
+    if (axis && slipFrom >= 0 && f >= slipFrom) { slip[1] = slipBy; slipFrom = -1; }
+    if (slip[axis] > 0 && way) {
+      if (slip[axis] == slipBy && axis) { slipAt = f; slipIn = d > 0; }
+      const float s = fabsf(way) < slip[axis] ? fabsf(way) : slip[axis]; slip[axis] -= s; way -= way > 0 ? s : -s;
+    }
+    c = left < most ? target : c + d;
+    // In small steps past the fork's switches: they must not miss a stretch
+    if (axis) for (float gone = 0; fabsf(way) - gone > 0.2f; gone += 0.2f) { f = before + (way > 0 ? gone : -gone); Cams(); }
+    real = before + way;
+    if (axis) Cams();
+    Physics(axis, before);
   }
   bool slow = false;
   float from() const { return start_; }
@@ -257,7 +291,7 @@ static std::string S(const char *f, double a=0, double b=0, double c=0) { char s
 static void ExpectLocked(T &t, const std::string &what) {
   t.refresh();
   Expect(t.locked >= FirstFault, what + ": not locked");
-  Expect(!t.homedA && !t.homedU && !t.hw.flag[0] && !t.hw.flag[1] && !t.teach && !t.pickSeen && !t.ready(), what + ": homed in the lock");
+  Expect(!t.homedA && !t.homedU && !t.hw.flag[0] && !t.hw.flag[1] && !t.teach && !t.pickSeen && !t.taken && !t.ready(), what + ": homed in the lock");
   const long moves = t.hw.moves;
   t.hw.power = true; t.hw.zHomed = true; t.hw.headZ = 0;
   Expect(t.take(2) == LOCKED && t.put(2, true) == LOCKED && t.expect(true) == LOCKED && t.expect(false) == LOCKED
@@ -267,7 +301,7 @@ static void ExpectLocked(T &t, const std::string &what) {
 }
 // A person repairs the fault, pushes the fork home, takes the set off, and sends G28 U A
 static void Recover(T &t, const std::string &what) {
-  t.hw.fault = NONE; t.hw.onFork = false; t.hw.f = 0.3f; t.hw.slip[0] = t.hw.slip[1] = 0;
+  t.hw.fault = NONE; t.hw.crossed = t.hw.onFork = false; t.hw.f = 0.3f; t.hw.slip[0] = t.hw.slip[1] = 0;
   t.hw.power = t.hw.zHomed = true; t.hw.headZ = 0;
   t.hw.crash = false; Expect(t.home(true, true) == FINE && !t.locked && t.homed() && !t.hw.crash, what + ": G28 U A does not free it");
 }
@@ -296,7 +330,8 @@ static void Sweep(const Job job, const int n) {
     if (k == STOP_NOW) Expect(t.locked == STOP, what + S(": the lock says %.0f and not a Stop", t.locked));
     if (power && (t.locked || k != POWER_SLOW)) Expect(t.locked == POWER_LOST, what + S(": the lock says %.0f and not the power", t.locked));
     // An elevator that lost steps far from its home switch: nothing sees it, and the fork can hit the rack.
-    if (t.hw.crash && elevator && job < HOME) { collided++; continue; }
+    // At the end of a put its home switch tells.
+    if (t.hw.crash && elevator && job < HOME) { collided++; if (job == PUT) Expect(t.locked >= FirstFault, what + ": a collision and no lock"); continue; }
     Expect(!t.hw.crash, what + ": " + t.hw.crashWhy);
     if (t.locked) {
       Expect(w >= FirstFault || w == FINE || w == LOCKED || w == NAME_BOTH || w == DECK_FULL || w == PUSH_FORK || w == FORK_FIRST || w == HEAD_LOW || w == NO_POWER, what + S(": odd answer %.0f", w));
@@ -306,13 +341,14 @@ static void Sweep(const Job job, const int n) {
       Expect(w < FirstFault && t.hw.moves == 0, what + S(": answer %.0f without a lock", w)); harmless++; continue;
     }
     // It said it worked. Then it did, or it is one of the things that nothing can see.
-    // Steps that the fork loses in its last 2 mm stay unseen: both switches are closed there already.
-    const bool fork = t.hw.forkA() && t.hw.forkB() && fabsf(t.hw.f) < (k == STALL_U || k == SLIP_U ? 2.3f : 0.2f);
+    // Steps that the fork loses after switch A has closed stay unseen: both switches are closed there already.
+    const bool fork = t.hw.forkA() && t.hw.forkB() && fabsf(t.hw.f) < (k == STALL_U || k == SLIP_U ? AtA + 0.1f : 0.21f);
     const bool set = job == TAKE ? t.hw.onFork && !t.hw.slot[n] : job == PUT ? !t.hw.onFork && t.hw.slot[n] : !t.hw.onFork;
     const float end = job == TAKE ? Handover : job == PUT ? Park : Home, tol = job >= HOME ? float(X1P_A_EDGE_TOL) + 0.06f : 0.1f;
     const bool height = job == HOME_U || fabsf(t.hw.h - end) < tol, flags = job == HOME_U ? t.homedU : t.homed();
     if (fork && set && height && flags) { harmless++; continue; }
-    if (elevator && job < HOME && fork && set) { wrongHeight++; continue; }
+    // In a put only the last way up from the home switch is left for it.
+    if (elevator && fork && set && (job == TAKE || (job == PUT && fabsf(t.hw.h - end) < Park - Home + CheckTol))) { wrongHeight++; continue; }
     if (k == SET_FALLS && job == PUT && fork && height && !t.hw.onFork) { lost++; continue; }
     Expect(false, what + S(": it says it worked, and it did not: fork at %.2f, elevator at %.2f", t.hw.f, t.hw.h));
   }
@@ -324,7 +360,7 @@ static void Sweep(const Job job, const int n) {
 static void Order(const Job job, const char *want[], const int count) {
   for (int n = 1; n <= 16; n++) {
     T t = job == PUT ? AfterPick(n == 5 ? 4 : n) : Fresh();
-    if (job == PUT && n == 5) t.hw.slot[4] = true;    // the set of 4 goes into the empty 5
+    if (job == PUT && n == 5) { t.hw.slot[4] = true; t.taken = 1 << 4; }    // the set of 4 goes into the empty 5
     if (job == TAKE && n == 5) t.hw.slot[5] = true;
     std::string w, got;
     const auto move = [](const char axis, const float to, const float feed) { return std::string(1, axis) + S(" %.2f @%.1f|", to, feed); };
@@ -334,6 +370,7 @@ static void Order(const Job job, const char *want[], const int count) {
       else if (m == "A up") w += move('A', Height(n) + Lift, job == TAKE ? X1P_A_LIFT_FEED : X1P_A_FEED);
       else if (m == "A handover") w += move('A', Handover, X1P_A_FEED);
       else if (m == "A park") w += move('A', Park, X1P_A_FEED);
+      else if (m == "A check") w += move('A', Home - CheckTol, X1P_A_HOME_FEED);
       else if (m == "U 0") w += move('U', 0, X1P_U_FEED);
       else if (m == "U depth") w += move('U', Depth, X1P_U_FEED);
       else w += m + "|";
@@ -439,7 +476,7 @@ static void Edges() {
   const float back = X1P_U_EDGE_BACK, edgeMax = X1P_U_EDGE_MAX;
   for (float f0 : { 0.1f - back, -back / 2, 0.0f, 1.5f, 2.1f }) { T t = T(); t.hw.f = f0;
     const Why w = t.home(true, false); Expect(w == FINE && fabsf(t.hw.f) < 0.11f, S("the fork's home from %.1f ends at %.3f", f0, t.hw.f)); }
-  for (float f0 : { -back - 0.5f, 2.3f, 20.0f, 30.0f, Depth - 31, Depth }) { T t = T(); t.hw.f = f0;       // 20: both switches open
+  for (float f0 : { -back - 0.5f, AtA + 0.7f, 20.0f, 30.0f, Depth - 31, Depth }) { T t = T(); t.hw.f = f0;       // 20: both switches open
     Expect(t.home(true, true) == PUSH_FORK && t.hw.moves == 0 && !t.locked, S("the fork's home from %.1f", f0)); }
   // Switch A stays closed: B opens first, 1 later. The fork does not move at all: A is still closed at the end
   { T t = T(); t.hw.f = 0.5f; t.hw.fault = Reads(IN_FORK_A, true); t.hw.at = 0; const Why w = t.home(true, true);
@@ -447,13 +484,13 @@ static void Edges() {
   { T t = T(); t.hw.f = 0.5f; t.hw.fault = Reads(IN_FORK_B, false); t.hw.at = 20; const Why w = t.home(true, true);
     Expect(w == FORK_B_FIRST && t.locked && t.hw.moves == 1 && t.hw.f > 0.1f - back, S("switch B opens first: answer %.0f, the fork stops at %.2f", w, t.hw.f)); }
   { T t = T(); t.hw.f = 0.5f; t.hw.fault = STALL_U; t.hw.at = 0; const Why w = t.home(true, true);
-    Expect(w == FORK_NO_EDGE && t.locked && t.hw.moves == 1 && fabsf(t.hw.count[1] + edgeMax) < 0.01f, S("switch A never opens: answer %.0f, the count stops at %.2f", w, t.hw.count[1])); }
+    Expect(w == FORK_NO_EDGE && t.locked && t.hw.moves == 1 && fabsf(t.hw.count[1] + edgeMax) < 0.11f, S("switch A never opens: answer %.0f, the count stops at %.2f", w, t.hw.count[1])); }
   // The elevator's home: high up, on the switch, at the lower stop
   for (float h0 : { float(X1P_A_STOP_HIGH), 200.0f, Home + 1.4f, Home + 0.2f, Home, float(X1P_A_STOP_LOW) }) { T t = T(); t.hw.h = h0; t.hw.aHome = h0 < Home + 0.5f;
     const Why w = t.home(true, true); Expect(w == FINE && fabsf(t.hw.h - Home) < 0.11f && t.hw.count[0] == Home, S("the elevator's home from %.1f ends at %.3f", h0, t.hw.h)); }
   // Every search has its end
   { T t = T(); t.hw.h = 200; Expect(t.home(true, true) == FINE && t.hw.moves == 5, S("a home has %.0f moves", t.hw.moves));
-    const float want[4] = { -edgeMax, 0, float(X1P_A_STOP_LOW) - float(X1P_A_STOP_HIGH), X1P_A_RELEASE_MAX }, feed[4] = { X1P_U_HOME_FEED, X1P_U_HOME_FEED, X1P_A_HOME_FEED, X1P_A_HOME_FEED };
+    const float want[4] = { -edgeMax - float(X1P_U_B_AFTER_MAX), 0, float(X1P_A_STOP_LOW) - float(X1P_A_STOP_HIGH), X1P_A_RELEASE_MAX }, feed[4] = { X1P_U_HOME_FEED, X1P_U_HOME_FEED, X1P_A_HOME_FEED, X1P_A_HOME_FEED };
     std::vector<std::string> m; for (const std::string &s : t.hw.log) if (s[0] != 'd') m.push_back(s);
     for (int i = 0; i < 4 && m.size() == 5; i++) Expect(m[i] == std::string(i < 2 ? "U" : "A") + S(" %.2f @%.1f", want[i], feed[i]), "a home's move is " + m[i]);
     Expect(m.size() == 5 && atof(m[4].c_str() + 2) < 0 && atof(m[4].c_str() + 2) > -float(X1P_A_RELEASE_MAX) - float(X1P_A_EDGE_TOL) - 0.01, "the last move of a home"); }
@@ -557,6 +594,148 @@ static void Edges() {
   for (int n = 1; n <= 16; n++) Expect(fabsf(slotHeight(n) - Height(n)) < 0.001f, S("slot %.0f is at %.4f", n, slotHeight(n)));
 }
 
+// Lost steps, slow loops, crossed wires, and a set for the wrong slot
+static float Lift_(const T &t, const int n) { return t.hw.h - Height(n); }
+static void Lost() {
+  // Healthy: whatever the loop takes (1.0 mm at full speed is 20 ms), and with the switches up to 0.9 beside their numbers
+  long good = 0, off = 0;
+  for (float loop : { 0.02f, 0.15f, 0.36f, 1.0f }) for (float creep : { 0.0f, 0.03f, 0.1f, 0.25f }) for (float a : { -0.9f, 0.0f, 0.9f }) for (float b : { -0.9f, 0.0f, 0.9f }) {
+    T t = Fresh(); t.hw.loop = loop; t.hw.creep = creep; t.hw.shiftA = a; t.hw.shiftB = b;
+    Why w = t.take(8);
+    if (!w) { t.hw.onFork = false; w = t.expect(true); }
+    if (!w) { t.hw.onFork = true; w = t.expect(false); }
+    if (!w) w = t.put(8, false);
+    Expect(w == FINE && !t.locked && !t.hw.crash, S("a healthy tower, %.2f a loop and %.2f a pin, the switches %.1f beside: ", loop, creep, a) + S("answer %.0f, B %.1f", w, b));
+    const float play = loop + 7 * creep + 0.11f;           // to the next look, which reads four times. 0.1 is the home's own step here
+    Expect(t.shutAt[0] > AtB + b - 0.11f && t.shutAt[0] < AtB + b + play && t.shutAt[1] < AtA + a + 0.11f && t.shutAt[1] > AtA + a - play,
+           S("the report's places: %.2f and %.2f", t.shutAt[0], t.shutAt[1]));
+    good++;
+  }
+  // Farther off than the tolerance and one loop: locked, before the elevator moves
+  for (float loop : { 0.02f, 0.15f, 0.36f, 1.0f }) for (float d : { -1.0f, 1.0f }) {
+    const float way = d * (CloseTol + loop + 0.06f);
+    T t = Fresh(); t.hw.loop = loop; t.hw.shiftB = way; const Why w = t.take(8);
+    Expect(w == FORK_STEPS_IN && t.locked == w && fabsf(Lift_(t, 8)) < 0.01f, S("B closes %.2f beside its place: answer %.0f, lifted %.2f", way, w, Lift_(t, 8)));
+    T u = Fresh(); u.hw.loop = loop; u.hw.shiftA = d > 0 ? way : -AtA - 0.1f; const Why v = u.take(8);    // toward 0 it closes too late or never
+    Expect(v == (d > 0 ? FORK_STEPS_BACK : FORK_NOT_BACK) && u.locked == v, S("A closes %.2f beside its place: answer %.0f", u.hw.shiftA, v));
+    T p = AfterPick(8); p.hw.loop = loop; p.hw.shiftB = way; const Why x = p.put(8, false);
+    Expect(x == FORK_STEPS_IN && p.locked == x && fabsf(Lift_(p, 8) - Lift) < 0.01f, S("put, B closes %.2f beside its place: answer %.0f, %.2f over the slot", way, x, Lift_(p, 8)));
+    T q = AfterPick(8); q.hw.loop = loop; q.hw.shiftA = d > 0 ? way : -AtA - 0.1f; const Why y = q.put(8, false);
+    Expect(y == (d > 0 ? FORK_STEPS_BACK : FORK_NOT_BACK) && q.locked == y, S("put, A closes %.2f beside its place: answer %.0f", q.hw.shiftA, y));
+    off += 4;
+  }
+  // The fork loses way at every event of a take and of a put
+  long before = 0, after = 0, back = 0, small = 0;
+  for (const Job job : { TAKE, PUT }) for (float by : { 2.0f, 3.0f, 6.0f, 20.0f }) {
+    const T base = job == PUT ? AfterPick(8) : Fresh();
+    T run = base; run.hw.loop = 0.36f; Do(run, job, 8); const long total = run.hw.events;
+    for (long at = 1; at <= total; at++) {
+      T t = base; t.hw.loop = 0.36f; t.hw.fault = SLIP_U; t.hw.slipBy = by; t.hw.at = at; t.hw.slipAt = -99;
+      const Why w = Do(t, job, 8);
+      if (t.hw.slipAt < -50) { Expect(w == FINE, "a slip that did not come"); continue; }
+      const std::string what = S("%.0f: the fork loses %.0f at %.1f", job, by, t.hw.slipAt) + (t.hw.slipIn ? " on the way in" : " on the way home");
+      Expect(!t.hw.crash, what + ": " + t.hw.crashWhy);
+      const float lift = Lift_(t, 8) - (job == PUT ? Lift : 0);
+      if (t.hw.slipIn && t.hw.slipAt < AtB - 0.01f) {      // it must not lift, and not lower
+        before++; Expect(t.locked && (w == FORK_STEPS_IN || w == FORK_NOT_IN || w == FORK_DID_NOT_LEAVE || w == FORK_LOST) && fabsf(lift) < 0.01f, what + S(": answer %.0f, moved %.2f", w, lift));
+      }
+      else if (t.hw.slipIn) {                              // B has closed. The rest is seen on the way home
+        const float lost = Depth - t.hw.slipAt < by ? Depth - t.hw.slipAt : by;
+        if (lost > CloseTol + 0.4f) { after++; Expect(w == FORK_STEPS_BACK && t.locked == w && fabsf(fabsf(lift) - Lift) < 0.01f, what + S(": answer %.0f, moved %.2f", w, lift)); }
+        else { small++; Expect((w == FINE && !t.locked) || (w == FORK_STEPS_BACK && lost > CloseTol - 0.06f), what + S(": %.2f lost, answer %.0f", lost, w)); }
+      }
+      else if (w) { back++; Expect(t.locked && (w == FORK_STEPS_BACK || w == FORK_NOT_BACK || w == FORK_NOT_IN || w == FORK_LOST), what + S(": answer %.0f", w)); }
+      else { small++; Expect(t.hw.slipAt < AtA + 0.01f && fabsf(t.hw.f) < AtA + 0.1f, what + S(", and it says it worked. The fork is at %.2f", t.hw.f)); }
+    }
+  }
+  Expect(before > 1000 && after > 5 && back > 1000 && small > 0, "each kind of a loss came");
+  printf("the fork: %ld healthy cycles, %ld with a switch too far off; it lost way before B closed %ld times, after it %ld times, on the way home %ld times; %ld times too little to see\n", good, off, before, after, back, small);
+  // The elevator loses 2 or 5 at every event of a take or a put. At the latest the end of the put finds it
+  long low = 0, high = 0, atEnd = 0, late = 0;
+  for (float by : { 1.0f, 2.0f, 5.0f }) for (int in = 0; in < 2; in++) {
+    const T base = in ? AfterPick(8) : Fresh();
+    T run = base; Do(run, in ? PUT : TAKE, 8); const long total = run.hw.events;
+    for (long at = 1; at <= total; at++) {
+      T t = base; t.hw.fault = SLIP_A; t.hw.slipBy = by; t.hw.at = at;
+      Why w = Do(t, in ? PUT : TAKE, 8);
+      const float gone = t.hw.h - t.hw.count[0];
+      if (!in) { if (w || fabsf(gone) < 0.1f) continue;
+        t.hw.fault = NONE; t.hw.onFork = false; w = t.expect(true); t.hw.onFork = true; if (!w) w = t.expect(false); if (!w) w = Do(t, PUT, 8); }
+      const std::string what = S("%.0f: the elevator loses %.0f and stands %.2f beside its count", in, by, gone);
+      if (w == FINE) {                                     // only on the last way up, after the check. The next put finds it
+        Expect(fabsf(gone) <= (in ? Park - Home + CheckTol : CheckTol + 0.06f), what + ", and the put says it worked");
+        if (gone < -CheckTol - 0.1f) { late++; t.hw.fault = NONE; w = t.take(3); t.hw.onFork = false; if (!w) w = t.expect(true); t.hw.onFork = true; if (!w) w = t.expect(false); if (!w) w = t.put(3, false);
+          Expect(w >= FirstFault && t.locked == w, what + S(": the next cycle ends with %.0f", w)); }
+        continue;
+      }
+      Expect(w >= FirstFault && t.locked == w, what + S(": answer %.0f and no lock", w));
+      if (w == ELEVATOR_STEPS || w == ELEVATOR_NOT_DOWN) atEnd++;
+      if (gone < 0) low++; else if (gone > 0) high++;
+    }
+  }
+  Expect(low > 100 && high > 100 && atEnd > 100 && late > 0, "the elevator lost way in both directions");
+  printf("the elevator: too low %ld times, too high %ld times, found at the end of the put %ld times, only in the next cycle %ld times\n", low, high, atEnd, late);
+  { T t = AfterTake(3); t.hw.h -= 2; t.hw.onFork = false; t.expect(true); t.hw.onFork = true; t.expect(false);
+    Expect(t.put(3, false) == ELEVATOR_STEPS && t.locked == ELEVATOR_STEPS && t.hw.moves == 6, "2 lost on the way up to the handover"); }
+  // The check itself: how far the switch may be off, and that it never sets the count
+  for (float d : { -0.6f, -0.45f, 0.45f, 0.6f }) { T t = AfterPick(3); t.hw.h += d; const Why w = t.put(3, false);
+    Expect(w == (fabsf(d) < CheckTol ? FINE : d < 0 ? ELEVATOR_STEPS : ELEVATOR_NOT_DOWN) && fabsf(t.hw.h - t.hw.count[0] - d) < 0.01f, S("the elevator %.2f beside its count: answer %.0f, then %.2f", d, w, t.hw.h - t.hw.count[0])); }
+  { T t = AfterPick(3); t.hw.fault = Reads(IN_A_HOME, false); t.hw.at = 0; Expect(t.put(3, false) == ELEVATOR_NOT_DOWN && t.locked && t.hw.h > Home - CheckTol - 0.1f, "the home switch's wire broken before the check"); }
+  // A home switch that is stuck closed: the first way up ends 4.0 over the start
+  for (float from : { float(X1P_A_STOP_LOW), Home, 200.0f }) { T t = T(); t.hw.f = 0.5f; t.hw.h = from; t.hw.fault = Reads(IN_A_HOME, true); t.hw.at = 0; const Why w = t.home(true, true);
+    Expect(w == ELEVATOR_SWITCH_STUCK && t.locked == w && t.hw.h - from < Home - float(X1P_A_STOP_LOW) + float(X1P_A_RELEASE_MAX) + 0.06f, S("the home switch stuck closed at %.1f: answer %.0f, %.2f up", from, w, t.hw.h - from)); }
+  // The places in the report are those of the last way, also when it ended in a lock, and 0 when the switch did not close
+  { T t = Fresh(); t.take(3); t.hw.onFork = false; t.expect(true); t.hw.onFork = true; t.expect(false); t.hw.loop = 0.02f; t.hw.shiftB = -2.5f;
+    const Why w = t.put(3, false); Expect(w == FORK_STEPS_IN && near(t.shutAt[0], AtB - 2.5f, 0.08f) && near(t.shutAt[1], AtA, 0.6f), S("the report after a lock: %.2f and %.2f, answer %.0f", t.shutAt[0], t.shutAt[1], w)); }
+  { T t = Fresh(); t.jog(ELEVATOR, Height(3), 10); t.setTeach(true); t.jog(FORK, Depth, 5); t.jog(FORK, 0, 5); const bool both = t.shutAt[0] > 100 && t.shutAt[1] > 1;
+    t.jog(FORK, 10, 5); Expect(both && t.shutAt[0] == 0 && t.shutAt[1] > 1, "a way in on which B did not close"); }
+  // Switch A opens or closes for a moment beside its edge: home is right, or the tower locks
+  for (const Fault k : { FLICKER_FORK_A, NONE }) { long right = 0, lock = 0;
+    for (long at = 1; at < 400; at++) { T t = T(); t.hw.f = 0.5f; t.hw.fault = k; t.hw.at = at; const Why w = t.home(true, false);
+      if (w) lock++; else { right++; Expect(fabsf(t.hw.f) < 0.21f, S("a flicker at event %.0f puts home at %.2f", at, t.hw.f)); } }
+    Expect(right > 100 && (lock > 0) == (k != NONE), S("a flicker of switch A in the home: %.0f right, %.0f locked", right, lock)); }
+  // The contact of A bounces when it opens: within 0.1 that is healthy, later it is a loose one
+  for (float d : { 0.02f, 0.04f, 0.07f, 0.13f, 0.5f }) { T t = T(); t.hw.f = 0.5f; t.hw.loop = 0.005f; t.hw.bounce = d; const Why w = t.home(true, false);
+    Expect(w == (d < 0.1f ? FINE : FORK_NO_EDGE) && (w || fabsf(t.hw.f) < 0.11f), S("A bounces %.2f behind its edge: answer %.0f, the fork at %.2f", d, w, t.hw.f)); }
+  // Two crossed wires, a stuck switch B, and where B may open behind home
+  { T t = T(); t.hw.f = 0.5f; t.hw.crossed = true; const Why w = t.home(true, true);
+    Expect(w == FORK_B_TOGETHER && t.locked == w && t.hw.moves == 1 && t.hw.f > -Back - 1.2f, S("crossed wires: answer %.0f at %.2f", w, t.hw.f)); ExpectLocked(t, "crossed wires"); Recover(t, "crossed wires"); }
+  { T t = T(); t.hw.f = 0.5f; t.hw.fault = Reads(IN_FORK_B, true); t.hw.at = 0; const Why w = t.home(true, true);
+    Expect(w == FORK_B_STUCK && t.locked == w && t.hw.moves == 1 && t.hw.f > -Back - float(X1P_U_B_AFTER_MAX) - 0.2f, S("switch B stuck: answer %.0f at %.2f", w, t.hw.f)); }
+  for (float d : { 0.2f, 0.4f, 1.0f, 2.4f, 2.7f }) { T t = T(); t.hw.f = 0.5f; t.hw.bAfter = d; const Why w = t.home(true, true);
+    const Why want = d < float(X1P_U_B_AFTER_MIN) ? FORK_B_TOGETHER : d > float(X1P_U_B_AFTER_MAX) ? FORK_B_STUCK : FINE;
+    Expect(w == want && (w || fabsf(t.hw.f) < 0.11f), S("B opens %.1f after A: answer %.0f, the fork at %.2f", d, w, t.hw.f)); }
+  { T t = Fresh(); t.hw.crossed = true; Expect(t.take(3) == FORK_DID_NOT_LEAVE && t.locked && fabsf(Lift_(t, 3)) < 0.01f, "wires that cross later"); }
+  // The slots: only one that a take has emptied takes a set
+  { T t = AfterPick(3); const long moves = t.hw.moves;
+    for (int n = 1; n <= 16; n++) if (n != 3) Expect(t.put(n, false) == NOT_TAKEN && !t.locked && t.homed(), S("put into slot %.0f after a take from 3", n));
+    Expect(t.hw.moves == moves && t.taken == 1 << 2 && t.put(3, false) == FINE && t.taken == 0, "put into the slot that the set came from");
+    t.hw.onFork = true; Expect(t.put(3, false) == NOT_TAKEN && !t.locked, "put into it once more"); }
+  { T t = AfterTake(3); Expect(t.put(4, false) == NOT_TAKEN && t.put(3, false) == NO_PICK_SEEN && !t.locked, "a wrong slot is named before the missing E1"); }
+  { T t = AfterPick(3); Expect(t.put(5, true) == FINE && t.taken == 1 << 2 && t.hw.slot[5], "L1 into a slot that a person has looked at"); }
+  { T t = AfterTake(1); t.hw.onFork = false; t.expect(true); Expect(t.take(16) == FINE && t.taken == 0x8001 && t.put(1, true) == FINE && t.taken == 0x8000, "two slots emptied"); }
+  { T t = Fresh(); Expect(t.take(5) == NO_SET && t.taken == 0, "a take that failed empties nothing"); }
+  { T t = AfterPick(3); t.hw.onFork = false; Expect(t.home(true, true) == FINE && t.taken == 0, "a home forgets the slots"); }
+  { T t = AfterPick(3); t.hw.onFork = false; Expect(t.home(false, true) == FINE && t.taken == 0, "G28 A forgets the slots"); }
+  { T t = AfterPick(3); t.hw.onFork = false; Expect(t.setTeach(false) == FINE && t.taken == 1 << 2 && t.setTeach(true) == FINE && t.taken == 0, "teach mode forgets the slots"); }
+  { T t = Fresh(); t.setTeach(true); t.hw.teachRun = true; Expect(t.take(3) == FINE && t.taken == 1 << 2, "a take in teach mode"); t.hw.onFork = false; Expect(t.setTeach(false) == FINE && t.taken == 0, "its end forgets the slots too"); }
+  { T t = AfterPick(3); t.hw.loss = true; t.refresh(); Expect(t.locked && t.taken == 0, "a lock forgets the slots"); }
+}
+
+// Way of any size, lost at any place on the way in: what is not found before the lift
+static void Any() {
+  float lo = 1e6f, hi = 0; long n = 0, missed = 0;
+  T base = Fresh(); base.jog(ELEVATOR, Height(8), X1P_A_FEED);
+  for (float loop : { 0.1f, 0.36f, 1.0f }) for (float by = 1.5f; by < Depth; by += by > 27.9f && by < 33 ? 0.1f : 0.5f) for (float from = 1; from < AtB; from += loop == 0.36f ? 2 : 9) {
+    T t = base; t.hw.slot[8] = false; t.hw.loop = loop; t.hw.slipBy = by; t.hw.slipFrom = from;
+    const Why w = t.take(8); n++;
+    Expect(w >= FirstFault && t.locked == w, S("the fork loses %.1f at %.0f: answer %.0f", by, from, w));
+    if (fabsf(t.hw.h - Height(8)) > 0.01f && by > CloseTol + loop + 0.05f) { missed++; if (by < lo) lo = by; if (by > hi) hi = by; }
+  }
+  printf("the fork loses 1.5 to %.0f on the way in, %ld cases: %ld found only after the lift, all between %.1f and %.1f\n", Depth, n, missed, lo, hi);
+  Expect(missed > 0 && lo > 28.9f && hi < 31.2f, "a loss that is found only after the lift");
+}
+
 // RMR_X1P_TAUGHT false, as in the repo
 static void Untaught() {
   T t = Fresh();
@@ -580,6 +759,7 @@ int main() {
     Order(PUT, PutWant, sizeof PutWant / sizeof *PutWant);
     Edges(); HeadRule();
   }
+  else if (part == "lost") { Lost(); Any(); }
   else if (part == "untaught") Untaught();
   else if (part == "blind") Blind();
   else if (part == "home") { Sweep(HOME, 0); Sweep(HOME, 1); Sweep(HOME_U, 0); Sweep(HOME_A, 1); }
@@ -645,27 +825,33 @@ def Main():
         return Sim.replace("@BLOCK@", With(block, **values)).replace("@TAKE@", quoted[0]).replace("@PUT@", quoted[1])
 
     num = {name: float(Value("X1P_" + name)) for name in ("SLOT_1", "SLOT_16", "LIFT", "HANDOVER", "A_HOME", "A_PARK", "A_MAX", "A_STOP_LOW",
-                                                          "A_STOP_HIGH", "U_DEPTH", "U_STOP", "U_EDGE_MAX", "U_EDGE_BACK", "HEAD_X", "WINDOW_X")}
+                                                          "A_STOP_HIGH", "U_DEPTH", "U_STOP", "U_EDGE_MAX", "U_EDGE_BACK", "U_B_CLOSES", "U_A_CLOSES", "U_B_OPEN",
+                                                          "U_B_AFTER_MAX", "U_CLOSE_TOL", "A_CHECK_TOL", "HEAD_X", "WINDOW_X")}
     flipped = {name: "false" if Value(name) == "true" else "true" for name in ("X1P_A_HOME_CLOSED", "X1P_FORK_A_CLOSED", "X1P_FORK_B_CLOSED", "X1P_BEAM_CUT")}
     # As after a teaching and a measurement: every place a little elsewhere, and the slots not 16.0 apart
     taught = dict(X1P_SLOT_1=num["SLOT_1"] + 0.3, X1P_SLOT_16=num["SLOT_1"] + 0.3 + 239.4, X1P_LIFT=num["LIFT"] - 0.2, X1P_HANDOVER=num["HANDOVER"] - 0.35,
-                  X1P_A_PARK=num["A_PARK"] + 0.5, X1P_U_DEPTH=num["U_DEPTH"] - 0.4, X1P_U_EDGE_BACK=num["U_EDGE_BACK"] - 0.3,
+                  X1P_A_PARK=num["A_PARK"] + 0.5, X1P_U_DEPTH=num["U_DEPTH"] - 0.4, X1P_U_EDGE_BACK=num["U_EDGE_BACK"] - 0.3, X1P_U_B_CLOSES=num["U_B_CLOSES"] - 0.5, X1P_U_A_CLOSES=num["U_A_CLOSES"] + 0.2,
                   X1P_HEAD_X=num["HEAD_X"] - 3, X1P_WINDOW_X=num["WINDOW_X"] + 1.5)
     taught = {name: round(value, 3) for name, value in taught.items()}
     jobs = []
     bad = Lists()
     with tempfile.TemporaryDirectory() as tmp, concurrent.futures.ThreadPoolExecutor(6) as pool:
-        for part in ("edges", "take", "put", "home"):
+        for part in ("edges", "lost", "take", "put", "home"):
             jobs.append(pool.submit(Part, cxx, tmp, part, Text(), part))
         jobs.append(pool.submit(Part, cxx, tmp, "edges, every level the other way round", Text(**flipped), "edges"))
         jobs.append(pool.submit(Part, cxx, tmp, "edges, with other numbers", Text(**taught), "edges"))
+        jobs.append(pool.submit(Part, cxx, tmp, "lost, with other numbers", Text(**taught), "lost"))
         jobs.append(pool.submit(Part, cxx, tmp, "home, with other numbers", Text(**taught), "home"))
         jobs.append(pool.submit(Part, cxx, tmp, "not taught, as in the repo", Text(RMR_X1P_TAUGHT="false"), "untaught"))
         jobs.append(pool.submit(Part, cxx, tmp, "without a sensor", Text(RMR_X1P_SENSOR="false"), "blind"))
         for name, value, why in (("X1P_SLOT_16", num["SLOT_1"] + 241.1, "240 +- 1"), ("X1P_SLOT_16", num["SLOT_1"] + 238.9, "240 +- 1"),
                                  ("X1P_A_MAX", num["A_STOP_HIGH"] + 0.1, "inside its hard stops"), ("X1P_A_MIN", num["A_STOP_LOW"] - 0.1, "inside its hard stops"),
                                  ("X1P_U_DEPTH", num["U_STOP"] + 0.1, "before its hard stop"), ("X1P_HANDOVER", num["A_MAX"] + 0.5, "under the elevator's upper limit"),
-                                 ("X1P_LIFT", 16.0, "shorter than the slot pitch"), ("X1P_U_B_OPEN", num["U_DEPTH"] / 2, "check X1P_U_B_OPEN"), ("X1P_U_EDGE_BACK", num["U_EDGE_MAX"] + 0.5, "fork's home edge")):
+                                 ("X1P_LIFT", 16.0, "shorter than the slot pitch"), ("X1P_U_B_OPEN", num["U_DEPTH"] / 2, "check X1P_U_B_OPEN"), ("X1P_U_EDGE_BACK", num["U_EDGE_MAX"] + 0.5, "fork's home edge"),
+                                 ("X1P_U_B_AFTER_MIN", num["U_B_AFTER_MAX"], "where switch B opens"), ("X1P_U_B_CLOSES", num["U_DEPTH"] - num["U_CLOSE_TOL"], "check X1P_U_B_CLOSES"),
+                                 ("X1P_U_B_CLOSES", num["U_DEPTH"] - num["U_B_OPEN"] + num["U_CLOSE_TOL"], "check X1P_U_B_CLOSES"),
+                                 ("X1P_U_A_CLOSES", num["U_CLOSE_TOL"], "check X1P_U_A_CLOSES"), ("X1P_U_LEAVE", num["U_A_CLOSES"] + 0.8, "too close to X1P_U_LEAVE"), ("X1P_U_A_LAST", num["U_A_CLOSES"] + num["U_CLOSE_TOL"], "check X1P_U_A_CLOSES"),
+                                 ("X1P_A_CHECK_TOL", num["A_HOME"] - num["A_STOP_LOW"], "end of M761 needs room"), ("X1P_A_PARK", num["A_HOME"] + num["A_CHECK_TOL"], "end of M761 needs room")):
             value = round(value, 3)
             jobs.append(pool.submit(Refused, cxx, tmp, "%s %s" % (name, value), Text(**{name: value}), why))
         for job in jobs:
