@@ -52,14 +52,14 @@ A cycle in a program looks like this. `<down>` is the head's height at the deck,
 ```gcode
 G28 U A             ; at the start of a run
 M760 S3
-G1 Z0 F3000
+G1 Z0 F3000         ; the head's pushers must be up from here on
 G1 X506 Y85 F6000
 G1 Z<down> F300     ; the head picks the set up
 G1 Z0 F300
 M762 E1             ; the deck must be empty now
-; ... the press ...
+; ... the press, then the pushers up again ...
 G1 X506 Y85 F6000
-G1 Z<down> F300     ; the head gives the set back
+G1 Z<down> F300     ; the head gives the set back, then the pushers up again
 G1 Z0 F300
 M762 E0             ; the set must be there now
 M761 S3
@@ -87,7 +87,7 @@ In the report, `up` is the head, `power` is pin 43, `home`, `forkA` and `forkB` 
 3. **The fork goes into the rack only at a slot's height, or 5.7 above it with a set in `M761`.** An empty fork at 5.7 above would run into a set. In teach mode it goes in at any height. At least one fork switch must open within 3 mm of home. From 20 to 10 before the full depth switch B must be open. The right switches must be closed at each end.
 4. **Slot heights** come from two taught numbers, slot 1 and slot 16, and a straight line between them. The two must lie 240 +- 1 apart, or the firmware does not compile. Until `RMR_X1P_TAUGHT` is on, `M760` and `M761` are refused.
 5. **`M761` is refused until an `M762 E1` has passed since the last `M760`.** A dead light looks like a set for ever. Only this change from "set" to "empty" shows that it lives.
-6. **The head over the tower:** right of X 341 the head stays at Z 0.5 or higher up. The one way down is at X 506, Y 85, each +- 1, with the fork home and the elevator at the handover. Down there only Z may move. A `G28 Z` is always allowed. It lifts the head to its switch, **lowers it by 1 and lifts it again**. So more than 2 must be free under the head, or under a set that it holds, at Z 0, everywhere right of X 341. The smallest known gap is 5, between a held set and the tower's highest part. It is calculated, and with every tolerance against it only 2 are left, so measure it (step 7 below). Without the tower the way down is 10: `HOMING_BUMP_MM` in `Configuration_adv.h`. More than 2 does not compile with the tower on. In teach mode, and with the fork not home, the head must stay up everywhere: a Stop locks then, and a lock would keep it down.
+6. **The head over the tower:** right of X 341 the head stays at Z 0.5 or higher up. The one way down is at X 506, Y 85, each +- 1, with the fork home and the elevator at the handover. Down there only Z may move. A `G28 Z` is always allowed. It lifts the head to its switch, **lowers it by 1 and lifts it again**. So more than 2 must be free under the head, or under a set that it holds, at Z 0, everywhere right of X 341. The gap between a held set and the tower's highest part is calculated, 12 or more at Z 0, not measured (step 7 below). Without the tower the way down is 10: `HOMING_BUMP_MM` in `Configuration_adv.h`. More than 2 does not compile with the tower on. **The head's pushers must be up before the head goes right of X 341, and before each Z home there.** A pusher that is down hangs up to 14.25 lower, which can be more than the gap. The firmware does not check it. In teach mode, and with the fork not home, the head must stay up everywhere: a Stop locks then, and a lock would keep it down.
 7. **Before a home:** until X and Z are homed, no move may lower the head. Until Z is homed, X may not move right: nobody knows then how low the head is, and the tower stands on that side. An `M84` that lets Z go counts as not homed. With Gripper-B, X homes only after its switch is checked (`RMR_X_SWITCH_MOVED`).
 8. **`M92` must not change `A` or `U`.** Then every tower motion is refused until a reset.
 
@@ -113,7 +113,7 @@ A dead light or a broken receiver wire keeps the lock, because the home needs an
 
 **Look at the head first, and follow rule 13 of the [run sheet](../bench/RUN_SHEET.md).** `G28` and `G28 Z` lift the head and do not know what is over it. Left of about X 300 that can be the syringe or its rails.
 
-- **Nothing over the head, by rule 13:** send `G28`, then push the fork home and send `G28 U A`. The Z home searches only 60. If the head is 50 or more below its highest place, turn the Z screw by hand first.
+- **Nothing over the head, by rule 13:** right of X 341 look first that the head's pushers are up (rule 6). Send `G28`, then push the fork home and send `G28 U A`. The Z home searches only 60. If the head is 50 or more below its highest place, turn the Z screw by hand first.
 - **Gripper-B left of X 300:** rule 13 holds as it stands. The way out is to the *rear*, by hand, never to the right.
 - **Gripper-A left of X 300:** one step of rule 13 is different. After a reset **X to the right is refused**. So send `G28 B`, then Y to the rear. Then take the motor power off, hold the head, and push X to the right by hand until it is clear of the syringe, but not beyond X 341: the tower stands there. Then reset the board, switch the power on and send `G28`.
 
@@ -127,6 +127,7 @@ After a loss of motor power home X, Y, Z and B before the tower. The firmware ch
 - **A light that dies while a set lies on the deck.** The next test for "empty" finds it, and locks.
 - **A slot that is not empty.** `M761` puts the set where it is told. The program must know which slot is free.
 - **A set that the head still holds.** An `M760` between `M762 E1` and the return brings a second set up, and the head then comes down on it with its own. A program must give the first set back before the next `M760`.
+- **A pusher of the head that is down.** It can hit the tower while the head stands at Z 0 (rule 6).
 - **Whether rack B is latched.** No input for it exists.
 - **A head that someone pushed along X or Y while those motors were off.** They let go by themselves after 120 s without a move, and the firmware keeps its old count. Send `G28` after pushing the head.
 
@@ -167,7 +168,7 @@ A person stands at the E-stop. The tower moves only with Z homed, the head up an
 4. **Homes, ten times each.** The spread must be 0.1 or less. Then teach the slots: in teach mode move the elevator until the fork goes freely under a set in slot 1, note the height, and do the same at slot 16. Put both numbers in, turn `RMR_X1P_TAUGHT` on, run the host test, flash.
 5. **An empty take on every slot, with no set in the rack,** must end with "no set on the deck". Each one locks the tower, so `G28 U A` comes after each. From slot 16 that home takes about 4 minutes, for all 16 slots together about 34 by calculation. Then one set in slots 1, 8 and 16, ten times each.
 6. **The Z switch, before the head goes over the tower for the first time.** Home X, Y, Z and B, and put the head left of X 341. Send `G1 Z1 F60`, then `M400`, then `M119`: `z_min` must be `open`. Then send `G28 Z` ten times, and measure the height of the head after each: the spread must be 0.1 or less. If the switch needs more than 1 to open, tell the owner. Do not raise the number.
-7. **In the machine:** the handover with the head at a tenth of the speed, dry. It needs a Z limit that is deep enough. Look at `M211`: with today's Gripper-B limit of Z 40 the head may stop above the set, without a message. Before the first `G28 Z` over the tower measure the gap at Z 0 over the tower's highest part, under the head and under a set that it holds: more than 2 must be free, because the Z home goes down by 1.
+7. **In the machine:** the handover with the head at a tenth of the speed, dry. It needs a Z limit that is deep enough. Look at `M211`: with today's Gripper-B limit of Z 40 the head may stop above the set, without a message. Before the first `G28 Z` over the tower measure the gap at Z 0 over the tower's highest part, under the head and under a set that it holds, with the pushers up. Calculated are 12 or more at Z 0, not measured. More than 2 must be free, because the Z home goes down by 1.
 
 ## The code
 
